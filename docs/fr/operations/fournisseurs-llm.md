@@ -186,16 +186,85 @@ organisation obtient réellement.
 catalogue** — `GET /v1/models` en liste 46, eux compris. Le catalogue n'est donc
 pas le critère ; le **quota accordé par le plan** l'est.
 
-Les deux modes d'échec se distinguent, et aucun ne dit « modèle inconnu » :
+## Les trois refus, et comment les distinguer
 
-| Réponse | Signification |
-|---|---|
-| **403** | modèle **absent** du catalogue de l'organisation |
-| **429** + `x-ratelimit-limit-req-minute: 0` | modèle **présent**, mais **zéro quota** sur ce plan |
+Aucun ne dit « modèle inconnu », et aucun ne ressemble à ce qu'il est :
 
-Le second se lit exactement comme un compte saturé. Il a coûté un après-midi, et
-deux clés API rotées, avant qu'on pense à changer le nom du modèle. **Devant un
-429, lire cet en-tête avant de soupçonner le plan ou la clé.**
+| Réponse | Signification | Ce qu'il faut faire |
+|---|---|---|
+| **402** `billing_no_api_budget_configured` | le **plan ne donne pas accès à l'API** | créditer le compte, activer le pay-as-you-go |
+| **403** | modèle **absent** du catalogue de l'organisation | changer de modèle |
+| **429** + `x-ratelimit-limit-req-minute: 0` | modèle **présent**, mais **zéro quota** sur ce plan | changer de modèle |
+| **429** + une limite non nulle | débit dépassé, régime normal sous charge | réessayer |
+
+Le 429-à-zéro se lit exactement comme un compte saturé. Il a coûté un
+après-midi, et deux clés API rotées, avant qu'on pense à changer le nom du
+modèle. **Devant un 429, lire cet en-tête avant de soupçonner le plan ou la
+clé.**
+
+### Le 402 : le palier gratuit a cessé de comprendre l'API
+
+Mesuré le 2026-11-29, en appelant l'API depuis la prod :
+
+```
+HTTP/2 402
+{"object":"error","message":"You need a subscription to access this API.",
+ "type":"billing_no_api_budget_configured","code":"2314","raw_status_code":402}
+```
+
+Première occurrence dans les logs : **2026-11-25 à 14:25**. Aucun déploiement de
+notre côté à cette date — c'est un changement unilatéral côté Mistral. Des
+rapports de développeurs concordants datent de fin novembre 2026 le retrait de
+l'accès API du plan Free, la documentation d'usage indiquant désormais que le
+mode Free couvre Vibe et Studio *sans* l'API. Mistral ne l'a pas annoncé
+publiquement, donc tenir ça pour une piste solide et non pour une certitude.
+
+**Ce n'est pas un quota épuisé, et il importe de ne pas le confondre.** Deux
+mesures le prouvent :
+
+- entre le 25 et le 29 novembre, **aucun appel n'a abouti** : 12 requêtes, 12
+  échecs, zéro 200. Le 25 novembre il y a eu *une seule* requête dans la
+  journée, et elle a échoué. Un quota ne se vide pas en une requête ;
+- la réponse 402 **ne porte aucun en-tête de quota** — ni
+  `x-ratelimit-limit-req-minute`, ni `Retry-After`. Un refus de débit annonce la
+  limite qu'il applique ; celui-ci n'annonce rien, et les en-têtes `x-kong-*`
+  montrent un rejet à la passerelle, en amont de tout comptage.
+
+**Corollaire : le seau de jetons ne protège pas de ça.** `llm_throttle.go` lisse
+le *débit* (3 req/s, burst 1) pour éviter les 429 sur une clé partagée, et les
+quotas par utilisateur protègent cette même clé des utilisateurs. Aucun des deux
+n'a prise sur un droit d'accès qui manque : à un appel par jour comme à cent par
+seconde, la réponse est 402.
+
+### Comment ce refus se voit, depuis novembre 2026
+
+Il ne se voyait pas. Pendant quatre jours, Sentry n'a montré qu'un
+« HTTP 502 sur POST /chat » synthétique, et la cause réelle n'existait que dans
+un `log.Printf` du conteneur — c'est-à-dire dans des logs tournants, lisibles
+seulement en SSH sur la prod.
+
+Deux raisons, toutes deux corrigées :
+
+- le handler répondait `c.JSON(502, …)` **sans appeler `c.Error(err)`**. Or
+  `captureServerErrors` ([`observability.go`](../../../ArboreBackend/observability.go))
+  ne remonte la cause que si une erreur est déclarée à Gin ; sinon il se rabat
+  sur un événement synthétique qui porte le statut et la route, jamais le
+  pourquoi ;
+- `generateLLM` ne distinguait qu'`ErrLLMSurcharge`. Tout le reste — plus de
+  budget, clé révoquée, modèle retiré, timeout, panne — s'effondrait dans le
+  même 502 « temporairement indisponible », qui était faux dans trois cas sur
+  cinq.
+
+Désormais `erreurHTTPFournisseur` classe 401, 402 et 403 en
+**`ErrLLMSansDroits`**, les handlers répondent un `code: "AI_NO_ACCESS"` sans
+promettre de retour « temporaire », et la cause part à Sentry. Le corps de la
+réponse du fournisseur, lui, ne quitte jamais l'observabilité : il peut nommer
+l'URL sortante ou le plan du compte, et c'est testé.
+
+⚠️ Ces messages d'erreur sont **en français en dur**, et le client iOS affiche
+la chaîne `error` telle quelle quelle que soit la langue de l'appareil. Un
+utilisateur anglophone lit donc du français. C'est antérieur à ce correctif et
+non traité ici.
 
 Conséquence pour une bascule automatique : une limite à **0** n'est pas une
 saturation passagère, c'est un **refus durable**. Réessayer plus tard, ou

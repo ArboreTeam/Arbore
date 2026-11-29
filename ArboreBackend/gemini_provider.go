@@ -169,7 +169,7 @@ func (p *GeminiProvider) postGenerateContent(ctx context.Context, payload map[st
 		}
 
 		if resp.StatusCode != http.StatusOK {
-			lastErr = fmt.Errorf("HTTP %d: %s", resp.StatusCode, string(respData))
+			lastErr = erreurHTTPFournisseur("gemini", resp.StatusCode, respData)
 			if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= http.StatusInternalServerError {
 				attempt++
 				if berr := backoffOrCancel(ctx, time.Duration(attempt*attempt)*time.Second); berr != nil {

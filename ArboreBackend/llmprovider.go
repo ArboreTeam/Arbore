@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"strings"
 )
@@ -59,6 +60,43 @@ type LLMProvider interface {
 	Limits() LLMLimits
 	// Generate produit une réponse à partir d'une requête neutre.
 	Generate(ctx context.Context, req LLMRequest) (LLMResult, error)
+}
+
+// ErrLLMSansDroits signale que le fournisseur REFUSE de servir, et non qu'il
+// est tombé : plus de budget API, clé révoquée, modèle absent du catalogue de
+// l'organisation. Aucun réessai n'y change rien — il faut une action humaine
+// sur le compte du fournisseur.
+//
+// La distinction a coûté quatre jours. Le 2026-11-25, Mistral a retiré l'accès
+// API de son palier gratuit et s'est mis à répondre 402
+// `billing_no_api_budget_configured`. Le handler a traduit ça en 502 « service
+// temporairement indisponible », le middleware d'observabilité n'a vu qu'un
+// « HTTP 502 sur POST /chat » synthétique faute d'erreur déclarée, et il a
+// fallu lire les logs du conteneur en SSH pour retrouver un message que l'API
+// disait en clair dès le premier appel.
+//
+// Cf. docs/fr/operations/fournisseurs-llm.md, section « Les trois refus ».
+var ErrLLMSansDroits = errors.New("le fournisseur d'IA refuse l'accès (droits ou facturation)")
+
+// erreurHTTPFournisseur construit l'erreur d'un appel fournisseur non-200,
+// commune à toutes les implémentations.
+//
+// Elle conserve le corps de la réponse : c'est lui qui porte la cause réelle,
+// et c'est lui que Sentry doit recevoir. Ce corps ne doit en revanche JAMAIS
+// atteindre le client — il peut nommer l'URL sortante ou le plan du compte. Les
+// handlers répondent donc un message neutre, et déclarent l'erreur à Gin pour
+// que seule l'observabilité la voie.
+//
+// 401, 402 et 403 sont des refus de droits ; tout le reste reste traité comme
+// une panne, donc comme réessayable.
+func erreurHTTPFournisseur(fournisseur string, statut int, corps []byte) error {
+	brute := fmt.Errorf("HTTP %d: %s", statut, string(corps))
+	switch statut {
+	case http.StatusUnauthorized, http.StatusPaymentRequired, http.StatusForbidden:
+		return fmt.Errorf("%w (%s): %w", ErrLLMSansDroits, fournisseur, brute)
+	default:
+		return brute
+	}
 }
 
 // activeLLMProvider est le fournisseur en service. Posé par initLLMProvider() au

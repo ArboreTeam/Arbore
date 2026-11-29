@@ -233,7 +233,7 @@ func (p *MistralProvider) postChatCompletions(ctx context.Context, payload map[s
 		}
 
 		if resp.StatusCode != http.StatusOK {
-			lastErr = fmt.Errorf("HTTP %d: %s", resp.StatusCode, string(respData))
+			lastErr = erreurHTTPFournisseur("mistral", resp.StatusCode, respData)
 			// 429 et 5xx se retentent ; le reste est définitif.
 			//
 			// Le palier gratuit est plafonné à environ une requête par seconde,

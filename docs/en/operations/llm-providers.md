@@ -182,16 +182,82 @@ actually gets.
 `GET /v1/models` lists 46, including them. The catalogue is not the criterion;
 the **quota the plan grants** is.
 
-The two failure modes differ, and neither says "unknown model":
+## The three refusals, and how to tell them apart
 
-| Response | Meaning |
-|---|---|
-| **403** | model **absent** from the organisation's catalogue |
-| **429** + `x-ratelimit-limit-req-minute: 0` | model **present**, but **zero quota** on this plan |
+None says "unknown model", and none looks like what it is:
 
-The second reads exactly like a saturated account. It cost an afternoon, and two
-rotated API keys, before anyone thought to change the model name. **On a 429,
-read that header before suspecting the plan or the key.**
+| Response | Meaning | What to do |
+|---|---|---|
+| **402** `billing_no_api_budget_configured` | the **plan grants no API access** | fund the account, enable pay-as-you-go |
+| **403** | model **absent** from the organisation's catalogue | change model |
+| **429** + `x-ratelimit-limit-req-minute: 0` | model **present**, but **zero quota** on this plan | change model |
+| **429** + a non-zero limit | rate exceeded, normal under load | retry |
+
+The zero-quota 429 reads exactly like a saturated account. It cost an afternoon,
+and two rotated API keys, before anyone thought to change the model name. **On a
+429, read that header before suspecting the plan or the key.**
+
+### The 402: the free tier stopped including the API
+
+Measured on 2026-11-29, calling the API from production:
+
+```
+HTTP/2 402
+{"object":"error","message":"You need a subscription to access this API.",
+ "type":"billing_no_api_budget_configured","code":"2314","raw_status_code":402}
+```
+
+First occurrence in the logs: **2026-11-25 at 14:25**. No deployment on our side
+that day — this is a unilateral change on Mistral's end. Consistent developer
+reports date the removal of API access from the Free plan to late November 2026,
+with the usage documentation now stating that Free mode covers Vibe and Studio
+*without* API access. Mistral did not announce it publicly, so treat this as a
+strong lead rather than a certainty.
+
+**This is not an exhausted quota, and the difference matters.** Two measurements
+prove it:
+
+- between 25 and 29 November, **no call succeeded**: 12 requests, 12 failures,
+  zero 200s. On 25 November there was *one single* request all day, and it
+  failed. A quota does not drain in one request;
+- the 402 response **carries no quota header at all** — no
+  `x-ratelimit-limit-req-minute`, no `Retry-After`. A rate refusal advertises
+  the limit it applies; this one advertises nothing, and the `x-kong-*` headers
+  show a rejection at the gateway, upstream of any metering.
+
+**Corollary: the token bucket does not protect against this.**
+`llm_throttle.go` smooths the *rate* (3 req/s, burst 1) to avoid 429s on a
+shared key, and the per-user quotas protect that same key from users. Neither
+has any purchase on a missing access right: at one call a day as at a hundred a
+second, the answer is 402.
+
+### How this refusal shows up, as of November 2026
+
+It did not. For four days Sentry showed only a synthetic
+"HTTP 502 sur POST /chat", and the real cause existed only in a `log.Printf`
+inside the container — that is, in rotating logs, readable only over SSH on
+production.
+
+Two reasons, both fixed:
+
+- the handler answered `c.JSON(502, …)` **without calling `c.Error(err)`**. But
+  `captureServerErrors` ([`observability.go`](../../../ArboreBackend/observability.go))
+  only reports the cause when an error is declared to Gin; otherwise it falls
+  back to a synthetic event carrying the status and the route, never the why;
+- `generateLLM` distinguished only `ErrLLMSurcharge`. Everything else — no
+  budget, revoked key, withdrawn model, timeout, outage — collapsed into the
+  same 502 "temporarily unavailable", which was false in three cases out of
+  five.
+
+`erreurHTTPFournisseur` now classifies 401, 402 and 403 as
+**`ErrLLMSansDroits`**, the handlers answer with `code: "AI_NO_ACCESS"` without
+promising a "temporary" return, and the cause reaches Sentry. The provider's
+response body never leaves observability: it may name the outbound URL or the
+account plan, and that is tested.
+
+⚠️ These error messages are **hardcoded in French**, and the iOS client displays
+the `error` string verbatim whatever the device language. An English-speaking
+user therefore reads French. This predates the fix and is not addressed here.
 
 Consequence for automatic failover: a limit of **0** is not transient
 saturation, it is a **durable refusal**. Retrying later, or switching provider,

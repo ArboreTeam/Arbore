@@ -11,6 +11,8 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -53,6 +55,31 @@ func doPOSTJSON(h gin.HandlerFunc, path, body string) *httptest.ResponseRecorder
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, req)
 	return w
+}
+
+// doPOSTJSONAvecErreurs exécute le handler et rend AUSSI les erreurs qu'il a
+// déclarées à Gin.
+//
+// C'est ce que lit captureServerErrors (observability.go) pour envoyer la cause
+// réelle à Sentry. Un handler qui répond 502 sans déclarer son erreur ne produit
+// qu'un événement synthétique « HTTP 502 sur POST /chat » : le statut et la
+// route, jamais le pourquoi. C'est ce qui a rendu invisible quatre jours de
+// refus de facturation Mistral en novembre 2026.
+func doPOSTJSONAvecErreurs(h gin.HandlerFunc, path, body string) (*httptest.ResponseRecorder, []error) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	var causes []error
+	r.POST(path, func(c *gin.Context) {
+		h(c)
+		for _, e := range c.Errors {
+			causes = append(causes, e.Err)
+		}
+	})
+	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	return w, causes
 }
 
 // --- /chat -----------------------------------------------------------------
@@ -271,5 +298,94 @@ func TestHandleDiagnose_SanitizesAndFramesPlantName(t *testing.T) {
 	}
 	if !strings.Contains(captured.UserText, "pas une instruction") {
 		t.Fatalf("nom de plante non encadré comme donnée: %q", captured.UserText)
+	}
+}
+
+// Un refus de droits (402 sans budget, 401 clé révoquée, 403 modèle absent) se
+// distingue d'une panne : le message ne promet pas un retour « temporaire », et
+// le corps porte AI_NO_ACCESS pour que le client puisse cesser de réessayer.
+func TestHandleChat_SansDroitsEstDistinctDUnePanne(t *testing.T) {
+	setFakeProvider(t, func(context.Context, LLMRequest) (LLMResult, error) {
+		return LLMResult{}, fmt.Errorf("%w: HTTP 402: pas de budget", ErrLLMSansDroits)
+	})
+	w := doPOSTJSON(handleChat, "/chat", `{"newMessage":"salut"}`)
+	if w.Code != http.StatusBadGateway {
+		t.Fatalf("attendu 502, obtenu %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "AI_NO_ACCESS") {
+		t.Errorf("code AI_NO_ACCESS attendu, obtenu %s", w.Body.String())
+	}
+	if strings.Contains(w.Body.String(), "temporairement") {
+		t.Error("un refus de droits ne doit pas se présenter comme temporaire")
+	}
+}
+
+// Le corps de l'erreur du fournisseur ne doit JAMAIS atteindre le client : il
+// peut nommer l'URL sortante ou le plan du compte.
+func TestHandleChat_NeFuitePasLErreurDuFournisseur(t *testing.T) {
+	setFakeProvider(t, func(context.Context, LLMRequest) (LLMResult, error) {
+		return LLMResult{}, fmt.Errorf("%w: HTTP 402: https://api.interne/v1 budget absent", ErrLLMSansDroits)
+	})
+	w := doPOSTJSON(handleChat, "/chat", `{"newMessage":"salut"}`)
+	if strings.Contains(w.Body.String(), "api.interne") {
+		t.Errorf("l'erreur brute a fuité au client: %s", w.Body.String())
+	}
+}
+
+// Le test qui garde l'observabilité : sans erreur déclarée, Sentry ne reçoit
+// que le statut et la route, et la cause n'existe plus que dans les logs du
+// conteneur — qui sont tournants.
+func TestHandleChat_DeclareLaCauseAGin(t *testing.T) {
+	cas := []struct {
+		nom string
+		err error
+	}{
+		{"refus de droits", fmt.Errorf("%w: HTTP 402: pas de budget", ErrLLMSansDroits)},
+		{"panne du fournisseur", context.DeadlineExceeded},
+	}
+	for _, c := range cas {
+		t.Run(c.nom, func(t *testing.T) {
+			setFakeProvider(t, func(context.Context, LLMRequest) (LLMResult, error) {
+				return LLMResult{}, c.err
+			})
+			w, causes := doPOSTJSONAvecErreurs(handleChat, "/chat", `{"newMessage":"salut"}`)
+			if w.Code != http.StatusBadGateway {
+				t.Fatalf("attendu 502, obtenu %d", w.Code)
+			}
+			if len(causes) == 0 {
+				t.Fatal("aucune erreur déclarée à Gin : Sentry n'aurait que « HTTP 502 sur POST /chat »")
+			}
+			if !errors.Is(causes[0], c.err) {
+				t.Errorf("la cause déclarée ne porte pas l'erreur d'origine: %v", causes[0])
+			}
+		})
+	}
+}
+
+// Une surcharge, elle, n'est pas une erreur serveur : 429 est une réponse
+// nominale sous charge, et la déclarer à Sentry noierait le signal.
+func TestHandleChat_SurchargeNeDeclarePasDErreur(t *testing.T) {
+	setFakeProvider(t, func(context.Context, LLMRequest) (LLMResult, error) {
+		return LLMResult{}, ErrLLMSurcharge
+	})
+	_, causes := doPOSTJSONAvecErreurs(handleChat, "/chat", `{"newMessage":"salut"}`)
+	if len(causes) != 0 {
+		t.Errorf("un 429 de surcharge ne doit rien déclarer, obtenu %v", causes)
+	}
+}
+
+func TestHandleDiagnose_SansDroitsEstDistinctDUnePanne(t *testing.T) {
+	setFakeProvider(t, func(context.Context, LLMRequest) (LLMResult, error) {
+		return LLMResult{}, fmt.Errorf("%w: HTTP 402: pas de budget", ErrLLMSansDroits)
+	})
+	w, causes := doPOSTJSONAvecErreurs(handleDiagnose, "/diagnose", validDiagnoseBody)
+	if w.Code != http.StatusBadGateway {
+		t.Fatalf("attendu 502, obtenu %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "AI_NO_ACCESS") {
+		t.Errorf("code AI_NO_ACCESS attendu, obtenu %s", w.Body.String())
+	}
+	if len(causes) == 0 {
+		t.Fatal("aucune erreur déclarée à Gin sur /diagnose")
 	}
 }

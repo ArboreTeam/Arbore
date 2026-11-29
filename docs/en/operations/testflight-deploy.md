@@ -315,7 +315,13 @@ editable version must exist in ASC (App Store → **+ VERSION**).
 ```bash
 bundle exec fastlane upload_metadata      # description, subtitle, keywords, URLs, release notes
 bundle exec fastlane upload_screenshots   # screenshots, 4 languages
+bundle exec fastlane soumettre            # "Add for Review" on the prepared version
 ```
+
+`soumettre` is the last step, and it compiles nothing: it checks the ASC draft,
+then calls "Add for Review". Everything about public release — App Privacy,
+screenshots inherited from the previous version, submission traps — lives in
+[`app-store-release.md`](app-store-release.md), not here.
 
 `upload_metadata` also pushes `release_notes.txt`, which **is** the "What's New
 in This Version" field. Two traps:

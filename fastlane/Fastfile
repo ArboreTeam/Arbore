@@ -23,6 +23,7 @@
 #   bundle exec fastlane current_build   # affiche le dernier build_number sur TestFlight
 #   bundle exec fastlane upload_metadata     # textes de la fiche App Store (4 langues)
 #   bundle exec fastlane upload_screenshots  # captures de la fiche App Store (4 langues)
+#   bundle exec fastlane soumettre           # soumet la version préparée à l'App Store Review
 #
 # Interne ou externe, la différence n'est pas cosmétique :
 #
@@ -721,6 +722,91 @@ platform :ios do
 
     UI.success("✅ Captures poussées dans le brouillon ASC (version #{version}). Rien n'a été soumis.")
     UI.message("Les fichiers en 1290 × 2796 atterrissent dans le slot 6,9\" — le seul requis depuis 2024.")
+  end
+
+  desc "Soumet à l'App Store Review une version DÉJÀ préparée dans ASC."
+  desc "Ne compile rien et ne téléverse aucun binaire : la fiche doit être"
+  desc "remplie (upload_metadata) et une build attachée à la version."
+  desc "Usage : fastlane soumettre"
+  lane :soumettre do
+    version = get_version_number(xcodeproj: "ArboreUi/ArboreUi.xcodeproj")
+
+    # On lit l'état réel dans ASC avant de soumettre, parce que l'écran
+    # « Unable to Add for Review » ne dit jamais CE qui manque : il faut
+    # rouvrir chaque langue à la main pour le trouver. Autant échouer ici, en
+    # nommant la cause (cf. docs/*/operations/publication-app-store.md).
+    require "spaceship"
+    Spaceship::ConnectAPI.token =
+      Spaceship::ConnectAPI::Token.from_json_file(AUTH_KEY)
+    app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER)
+    v = app.get_app_store_versions(
+      filter: { versionString: version }, limit: 1
+    ).first
+
+    if v.nil?
+      UI.user_error!(
+        "Aucune version #{version} dans App Store Connect.\n\n" \
+        "La créer d'abord : App Store → le « + » à côté de iOS App → " \
+        "#{version}. Les lanes de fiche écrivent dans un brouillon, " \
+        "elles ne le créent pas."
+      )
+    end
+
+    unless v.app_store_state == "PREPARE_FOR_SUBMISSION"
+      UI.user_error!(
+        "La version #{version} est en #{v.app_store_state}, " \
+        "elle n'est plus modifiable. Rien n'a été soumis."
+      )
+    end
+
+    if v.build.nil?
+      UI.user_error!(
+        "Aucune build attachée à la version #{version}. " \
+        "L'attacher dans ASC, ou via `select_build`."
+      )
+    end
+
+    # Une langue sans notes ou sans captures ne bloque pas toujours la
+    # soumission : ASC retombe parfois sur la langue par défaut, et la fiche
+    # part incomplète sans que rien ne le signale.
+    v.get_app_store_version_localizations.each do |loc|
+      if loc.whats_new.to_s.strip.empty?
+        UI.user_error!("Notes de version vides pour #{loc.locale}.")
+      end
+      captures = loc.get_app_screenshot_sets.sum do |jeu|
+        (jeu.app_screenshots || []).size
+      end
+      UI.user_error!("Aucune capture pour #{loc.locale}.") if captures.zero?
+      UI.message("#{loc.locale} : #{captures} capture(s), notes présentes")
+    end
+
+    publication = if v.release_type == "AFTER_APPROVAL"
+                    "AUTOMATIQUE dès l'approbation, y compris la nuit"
+                  else
+                    v.release_type
+                  end
+    UI.important("Version #{version}, build #{v.build.version}.")
+    UI.important("Publication : #{publication}.")
+
+    upload_to_app_store(
+      api_key_path: AUTH_KEY,
+      app_version: version,
+      skip_binary_upload: true,          # la build est déjà en ligne
+      skip_screenshots: true,            # déjà en place dans le brouillon
+      skip_metadata: true,               # déjà poussés par upload_metadata
+      submit_for_review: true,           # … soumettre est le seul but ici
+      force: true,                       # pas de prompt preview HTML
+      run_precheck_before_submit: false,
+      precheck_include_in_app_purchases: false,
+      submission_information: {
+        # Ni AdSupport ni NSUserTrackingUsageDescription dans le projet ;
+        # l'App Privacy de la fiche déclare « aucun suivi ».
+        add_id_info_uses_idfa: false
+      }
+    )
+
+    UI.success("✅ #{version} (build #{v.build.version}) soumise à l'App Store Review.")
+    UI.message("Vérifier l'état réel dans ASC : un « Add for Review » peut échouer sans que la lane le voie.")
   end
 
   desc "Pousse les infos TestFlight (description testeurs + compte démo de Beta"

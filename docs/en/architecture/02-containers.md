@@ -28,7 +28,7 @@ flowchart TB
         firebase_admin["[System Ext] Firebase Admin SDK<br/>Token verification"]
         mongo[("[System Ext] MongoDB Atlas<br/>users · plants · gardens · consents")]
         apple["[System Ext] Apple ID<br/>Sign in with Apple / revocation"]
-        llm["[System Ext] Mistral AI · Gemini<br/>Assistant and diagnosis"]
+        llm["[System Ext] Mistral AI (EU)<br/>Assistant and diagnosis"]
         disque[("VPS disk<br/>USDZ · thumbnails · photos")]
     end
 

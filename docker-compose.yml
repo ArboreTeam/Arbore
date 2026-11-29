@@ -77,7 +77,6 @@ services:
       # installation qui ne monte rien démarre comme avant.
       - MONGODB_URI_PATH=${MONGODB_URI_PATH:-}
       - ARBORE_API_KEY_PATH=${ARBORE_API_KEY_PATH:-}
-      - GEMINI_API_KEY_PATH=${GEMINI_API_KEY_PATH:-}
       # Origines navigateur autorisées. Vide = CORS désactivé (audit #338
       # constat 5) : le web passe par son proxy Next.js côté serveur.
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-}
@@ -100,29 +99,22 @@ services:
       - APPLE_KEY_ID=${APPLE_KEY_ID:-}
       - APPLE_SIWA_CLIENT_ID=${APPLE_SIWA_CLIENT_ID:-}
       - APPLE_SIWA_KEY_PATH=/run/secrets/apple-siwa.p8
-      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
-      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
       # Fournisseur d'IA du backend (/chat, /diagnose) — #553, #555.
       #
       # Noms nus depuis la dépose du générateur (#558) : il était le seul autre
       # service à lire AI_PROVIDER, et c'est cette collision qui imposait un
       # suffixe _BACKEND. Plus de second lecteur, plus de suffixe.
       #
-      # DÉFAUT MISTRAL, et c'est un choix de sûreté, pas une préférence. Si la
-      # variable venait à manquer, un repli sur Gemini enverrait les photos
-      # d'intérieurs des utilisateurs vers un palier gratuit dont les conditions
-      # demandent explicitement de ne PAS y soumettre de données personnelles
-      # (#555). Le repli doit viser la destination sûre, pas l'ancienne.
+      # MISTRAL EST LE SEUL FOURNISSEUR depuis le retrait de Gemini le
+      # 2026-11-29. La variable ne survit que pour échouer bruyamment : toute
+      # autre valeur — `gemini` comprise, et avec un message qui dit pourquoi —
+      # fait échouer le démarrage au lieu de replier en silence.
       #
-      # Le code a le MÊME défaut depuis que les deux ont été réalignés : ce
-      # `:-mistral` n'est donc plus la seule protection, il la redouble. Tant
-      # qu'ils coïncident, aucun chemin — variable absente, fichier d'env perdu,
-      # service démarré à la main — ne peut déplacer le destinataire des photos
-      # hors de l'UE ni contredire ce que la politique de confidentialité
-      # annonce aux utilisateurs.
-      #
-      # Poser AI_PROVIDER=gemini reste possible et reste le retour arrière :
-      # GEMINI_API_KEY est toujours transmise.
+      # Ce qui était garanti par la coïncidence de deux défauts est désormais
+      # garanti par l'absence de second destinataire. Aucun chemin — variable
+      # absente, fichier d'env perdu, service démarré à la main — ne peut
+      # envoyer les photos d'intérieurs des utilisateurs hors de l'UE, ni
+      # contredire ce que la politique de confidentialité leur annonce.
       - AI_PROVIDER=${AI_PROVIDER:-mistral}
       - MISTRAL_API_KEY=${MISTRAL_API_KEY:-}
       # Vide = défaut du code (ministral-8b-2512). Seule la famille Ministral
@@ -133,9 +125,8 @@ services:
       # Chemin fichier, même mécanique que les autres secrets (#338 constat 4).
       - MISTRAL_API_KEY_PATH=${MISTRAL_API_KEY_PATH:-}
       # Étranglement du fournisseur (#553). Vides = valeurs du code : 3 req/s
-      # pour Mistral, aucune limite pour Gemini, 5 s d'attente maximale.
+      # pour Mistral, 5 s d'attente maximale.
       - MISTRAL_RPS=${MISTRAL_RPS:-}
-      - GEMINI_RPS=${GEMINI_RPS:-}
       - AI_THROTTLE_MAX_WAIT=${AI_THROTTLE_MAX_WAIT:-}
       - GIN_MODE=${GIN_MODE:-release}
       # Le port interne reste fixe ; PORT ne change que le port publié sur l'hôte.
@@ -184,7 +175,6 @@ services:
       # et jamais de répertoire fantôme quand le fichier n'est pas fourni.
       - ${MONGODB_URI_HOST_PATH:-/dev/null}:/run/secrets/mongodb-uri:ro
       - ${ARBORE_API_KEY_HOST_PATH:-/dev/null}:/run/secrets/arbore-api-key:ro
-      - ${GEMINI_API_KEY_HOST_PATH:-/dev/null}:/run/secrets/gemini-api-key:ro
       # Anciennes images communautaires, accessibles uniquement pour effacement RGPD.
       - ${LEGACY_COMMUNITY_UPLOADS_HOST_PATH:-./ArboreBackend/uploads/community}:/app/uploads/community
     healthcheck:

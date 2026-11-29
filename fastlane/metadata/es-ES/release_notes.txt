@@ -1,10 +1,5 @@
-Lo que la app dice sobre la toxicidad de las plantas ya está escrito en las condiciones.
+El escaneo de salud ya no cierra la aplicación en iPad.
 
-• Las condiciones de uso indican lo que vale la información botánica: se facilita a título informativo y no sustituye el consejo de un veterinario ni de un médico.
-• La ausencia de advertencia en una planta no significa que sea inocua. Los filtros de seguridad del hogar descartan lo que se conoce como peligroso, no aquello cuya toxicidad aún no se ha establecido. La app ya lo señalaba y ahora las condiciones también lo dicen.
-• El diagnóstico de salud y el asistente se basan en un modelo de inteligencia artificial: sus respuestas pueden ser inexactas y no constituyen un diagnóstico.
-• Al crear una cuenta, aceptas las condiciones marcando una casilla, en lugar de hacerlo por el simple hecho de registrarte.
-• El acceso sin cuenta empieza por una pantalla que indica lo que ofrece la app y pide tu conformidad.
-• Las condiciones llevan un número de versión. Toda modificación importante se te señalará en la app antes de su entrada en vigor.
+• Al tomar la foto, la aplicación pedía el flash sin comprobar que existiera. Los iPad no lo tienen en la parte trasera, y la aplicación se cerraba. Ahora el flash solo se activa en los dispositivos que lo tienen.
 
 El catálogo, los filtros y la colocación en realidad aumentada no cambian.

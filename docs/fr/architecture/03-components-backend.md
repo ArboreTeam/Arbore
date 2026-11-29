@@ -6,7 +6,7 @@ Le code est organisé autour d'un `main.go` (**3 030 lignes**, `wc -l` au 2026-1
 
 - `middleware/` pour l'authentification et l'autorisation — `api_key.go`, `firebase_auth.go`, `roles.go`, `security.go` ;
 - des fichiers spécialisés — `config.go`, `secrets.go`, `crypto.go`, `apple_revocation.go`, `setdefault.go`, `indexes.go`, `httplogging.go`, `observability.go`, `account_cleanup.go`, `climate.go` ;
-- la **couche IA** — `llmprovider.go`, `gemini_provider.go`, `mistral_provider.go`, `llm_throttle.go`, `catalog_context.go`, `httphardening.go`, `promptsafety.go`, `diagnose_normalize.go` ;
+- la **couche IA** — `llmprovider.go`, `mistral_provider.go`, `llm_throttle.go`, `catalog_context.go`, `httphardening.go`, `promptsafety.go`, `diagnose_normalize.go` ;
 - le **stockage des assets** — `storageprovider.go`, `storage_s3.go`, `storage_guard.go`.
 
 Pour la vue d'ensemble des containers, consulter [`02-containers.md`](02-containers.md). Pour les composants côté iOS et web, consulter [`03-components-ios.md`](03-components-ios.md) et [`03-components-web.md`](03-components-web.md).
@@ -35,7 +35,7 @@ flowchart TB
     mongo[("[System Ext]<br/>MongoDB Atlas")]
     firebase_admin["[System Ext]<br/>Firebase Admin SDK"]
     apple["[System Ext]<br/>Apple ID (SIWA)"]
-    gemini["[System Ext]<br/>Fournisseur IA<br/>(Mistral AI · Gemini)"]
+    llm["[System Ext]<br/>Fournisseur IA<br/>(Mistral AI, UE)"]
     storage_ext[("Disque du VPS<br/>arbore-data/models-<env>")]
 
     client --> public
@@ -44,7 +44,7 @@ flowchart TB
     protected --> firebase_admin
     access --> mongo
     access --> apple
-    handlers --> gemini
+    handlers --> llm
     storage --> storage_ext
 
     classDef ext   fill:#999,stroke:#666,color:#fff
@@ -52,7 +52,7 @@ flowchart TB
     classDef cont  fill:#2E7D32,stroke:#1B5E20,color:#fff
     class public,apikey,protected,handlers,access,storage layer
     class client cont
-    class mongo,firebase_admin,apple,gemini,storage_ext ext
+    class mongo,firebase_admin,apple,llm,storage_ext ext
 ```
 
 Le backend expose **six niveaux d'accès** distincts, définis dans `buildRouter()` : des routes **publiques** (aucun middleware), un groupe **API-key-only**, un groupe **protégé** (clé API *puis* token Firebase), un sous-groupe **`account`** fermé aux invités, un sous-groupe **`admin`**, et un groupe **`/internal`** pour les appelants qui ne sont pas des personnes (#696). Cette discipline est imposée par la composition des `router.Group(...)`.
@@ -221,14 +221,14 @@ la surface n'existe pas chez elle.
 
 #### Domaine Assistant IA (`/chat`, `/diagnose`)
 
-Ces deux routes sont des **proxies** vers le fournisseur d'IA configuré — **Mistral AI depuis le 2026-09-20** (#555), Gemini restant implémenté — : le backend relaie l'appel côté serveur pour que la clé ne soit **jamais** exposée au client. Le prompt système est envoyé via le champ `systemInstruction` (séparé du contenu utilisateur).
+Ces deux routes sont des **proxies** vers **Mistral AI**, en service depuis le 2026-09-20 (#555) et seul fournisseur depuis le retrait de Gemini le 2026-11-29 : le backend relaie l'appel côté serveur pour que la clé ne soit **jamais** exposée au client. Le prompt système part dans un tour `system` en tête des `messages`, séparé du contenu utilisateur.
 
 | Endpoint | Handler | Notes |
 |---|---|---|
 | `POST /chat` | `handleChat` | Assistant jardinage conversationnel (historique + message + image optionnelle). Réponse en texte brut (markdown retiré). |
 | `POST /diagnose` | `handleDiagnose` | Diagnostic phytopathologique à partir d'une photo + données colorimétriques. Réponse **JSON normalisée** (cf. ci-dessous). |
 
-Les handlers construisent une requête **neutre** (`LLMRequest`) et l'envoient via l'interface `LLMProvider` : ils ignorent tout du fournisseur. Avant l'envoi, ils **ancrent** la requête sur le catalogue (cf. `catalog_context.go` ci-dessous). L'implémentation `GeminiProvider` (`gemini_provider.go`) porte la clé dans l'en-tête `x-goog-api-key` (jamais dans l'URL, qui fuiterait dans les `*url.Error`), avec retries à backoff et **propagation du `context`** : un client déconnecté annule l'appel en cours (`http.NewRequestWithContext`). L'erreur brute n'est jamais renvoyée au client (log serveur + `502` générique). Changer de fournisseur (Gemini, Mistral, …) = ajouter une implémentation de `LLMProvider`, sans toucher aux handlers.
+Les handlers construisent une requête **neutre** (`LLMRequest`) et l'envoient via l'interface `LLMProvider` : ils ignorent tout du fournisseur. Avant l'envoi, ils **ancrent** la requête sur le catalogue (cf. `catalog_context.go` ci-dessous). L'implémentation `MistralProvider` (`mistral_provider.go`) porte la clé dans l'en-tête `Authorization` (jamais dans l'URL, qui fuiterait dans les `*url.Error`), avec retries à backoff et **propagation du `context`** : un client déconnecté annule l'appel en cours (`http.NewRequestWithContext`). L'erreur brute n'est jamais renvoyée au client — log serveur, `502` générique, et la cause déclarée à Gin pour que Sentry la reçoive. Un refus de droits (401, 402, 403) est classé en `ErrLLMSansDroits` et distingué d'une panne. Ajouter un fournisseur = ajouter une implémentation de `LLMProvider`, sans toucher aux handlers ; Gemini, qui a précédé Mistral, a été retiré le 2026-11-29 (cf. [`../operations/fournisseurs-llm.md`](../operations/fournisseurs-llm.md)).
 
 ### Fournisseur IA & durcissement (#303, #312, #319)
 
@@ -237,8 +237,8 @@ Les proxies `/chat` et `/diagnose` sont découplés du fournisseur concret via `
 | Fichier | Rôle |
 |---|---|
 | `llmprovider.go` — `LLMProvider` | **Abstraction du fournisseur** : interface + types neutres (`LLMRequest`/`LLMResult`) + sélection via `AI_PROVIDER` (défaut `mistral`). Les handlers ignorent le fournisseur concret (couplage faible). |
-| `gemini_provider.go` — `GeminiProvider` | Implémentation Gemini : traduction du payload (`systemInstruction`/`contents`/`inlineData`), appel HTTP (`x-goog-api-key`, retries), extraction des candidats. |
-| `middleware/security.go` — `WindowLimiter` | **Rate limiting par `uid`** (fenêtre fixe, quotas minute + jour) : `/chat` 20/min, `/diagnose` 6/min (couvre aussi generate/uploads/thumbnails). Les quotas **journaliers** sont modulés par profil via `TieredWindowLimiter` — `/chat` 10 (invité) / 100 (free) / 500 (premium), `/diagnose` 3 / 20 / 100 : c'est le quota journalier qui borne la dépense Gemini, donc l'endroit où le niveau d'abonnement a du sens. Le quota minute reste uniforme, il protège le service contre les rafales. Dépassement → `429` + en-têtes `X-RateLimit-*`. Clé du compteur via `rateLimitKey` : `uid` authentifié en priorité, sinon l'IP réelle rendue par `TrustedClientIP` (`CF-Connecting-IP` puis `X-Real-IP`, validées comme IP). **`X-Forwarded-For` n'est jamais lu** — nginx le construit avec `$proxy_add_x_forwarded_for`, donc sa partie gauche vient du client et rendait le quota contournable (audit #338, constat 2). Mémoire bornée (constat 10) : purge des entrées expirées toutes les minutes indépendamment de la fenêtre (avant, une fenêtre de 24 h gardait une entrée expirée jusqu'à 48 h), et plafond de `limiterMaxEntries` compteurs — au-delà, les plus anciens sont évincés et l'événement est journalisé. Compromis assumé : évincer rend du quota gratuit, ce qui reste préférable à une croissance mémoire non bornée. |
+| `mistral_provider.go` — `MistralProvider` | **Seule implémentation** : traduction du payload (`messages` avec le prompt système en tête, image en URI de données), appel HTTP (`Authorization`, retries sur 429 et 5xx uniquement), extraction des choix. |
+| `middleware/security.go` — `WindowLimiter` | **Rate limiting par `uid`** (fenêtre fixe, quotas minute + jour) : `/chat` 20/min, `/diagnose` 6/min (couvre aussi generate/uploads/thumbnails). Les quotas **journaliers** sont modulés par profil via `TieredWindowLimiter` — `/chat` 10 (invité) / 100 (free) / 500 (premium), `/diagnose` 3 / 20 / 100 : c'est le quota journalier qui borne la dépense chez le fournisseur, donc l'endroit où le niveau d'abonnement a du sens. Le quota minute reste uniforme, il protège le service contre les rafales. Dépassement → `429` + en-têtes `X-RateLimit-*`. Clé du compteur via `rateLimitKey` : `uid` authentifié en priorité, sinon l'IP réelle rendue par `TrustedClientIP` (`CF-Connecting-IP` puis `X-Real-IP`, validées comme IP). **`X-Forwarded-For` n'est jamais lu** — nginx le construit avec `$proxy_add_x_forwarded_for`, donc sa partie gauche vient du client et rendait le quota contournable (audit #338, constat 2). Mémoire bornée (constat 10) : purge des entrées expirées toutes les minutes indépendamment de la fenêtre (avant, une fenêtre de 24 h gardait une entrée expirée jusqu'à 48 h), et plafond de `limiterMaxEntries` compteurs — au-delà, les plus anciens sont évincés et l'événement est journalisé. Compromis assumé : évincer rend du quota gratuit, ce qui reste préférable à une croissance mémoire non bornée. |
 | `middleware/security.go` — `MaxBodyBytes` | **Cap du corps** (10 Mo) global sur le groupe protégé : `413` anticipé sur `Content-Length` + `http.MaxBytesReader` (gère le chunked). |
 | `httphardening.go` — `newServer` | **Timeouts serveur explicites** (`ReadHeaderTimeout` 15 s anti-Slowloris, `ReadTimeout` 60 s, `WriteTimeout` 300 s, `IdleTimeout` 120 s) au lieu de `router.Run`. |
 | `httphardening.go` — `backoffOrCancel` | Backoff des retries **interruptible** par le `context` (pas d'attente ni de rappel du fournisseur pour une requête abandonnée). |
@@ -246,7 +246,7 @@ Les proxies `/chat` et `/diagnose` sont découplés du fournisseur concret via `
 | `indexes.go` — `ensureIndexesAtStartup` | **Index Mongo sur les champs `uid`** créés au démarrage (idempotent, non bloquant). Évite un balayage complet de `users` à chaque requête authentifiée. Cf. [modèle de données](04-data-model.md#index). |
 | `observability.go` — `initSentry` | **Reporting Sentry** (#388) : panics interceptés et 5xx remontés, ainsi que les échecs de démarrage. **No-op sans DSN**. Détails dans [`../operations/observability.md`](../operations/observability.md). |
 | `promptsafety.go` | **Anti-prompt-injection** : clause de sécurité prioritaire ajoutée aux system prompts (le contenu utilisateur est une donnée, jamais une instruction) ; entrées bornées (message, historique) ; `plantName` assaini (une ligne, sans caractères de contrôle) et encadré comme donnée non fiable au lieu d'être interpolé brut. |
-| `mistral_provider.go` — `MistralProvider` | Implémentation Mistral, **fournisseur en service depuis le 2026-09-20** (#555). Forme Chat Completions : prompt système en tour `system`, rôle `assistant` (et non `model`), image en objet `image_url` portant une URI de données. Les trois diffèrent de Gemini et sont verrouillées par test. Modèle par défaut `ministral-8b-2512` — seule la famille Ministral reçoit du quota sur le plan actuel. |
+| `mistral_provider.go` — `MistralProvider` | Implémentation Mistral, **seul fournisseur**, en service depuis le 2026-09-20 (#555). Forme Chat Completions : prompt système en tour `system`, rôle `assistant` (et non `model`), image en objet `image_url` portant une URI de données. Les trois sont verrouillées par test. Modèle par défaut `ministral-8b-2512` — seule la famille Ministral reçoit du quota sur le plan actuel. |
 | `llm_throttle.go` — `throttledProvider` | **Porte globale** devant le fournisseur (#553). Les limiteurs de `middleware` sont posés PAR UTILISATEUR et répondent à l'équité ; ils ne peuvent pas protéger le quota du fournisseur, dix clients chacun dans son droit produisant ensemble bien plus que le débit autorisé. Décorateur plutôt qu'ajout dans `Generate` : chaque fournisseur garde une seule raison de changer, et un fournisseur ajouté demain en hérite. Attente bornée, puis `ErrLLMSurcharge` → **429 + `Retry-After`**, jamais 502. ⚠️ La porte est globale **par instance**. |
 | `catalog_context.go` | **Ancrage sur le catalogue** (#554). Les noms de plantes cités sont rapprochés des fiches du catalogue (274 au 2026-11-13), dont les soins, nuisibles et signes d'arrosage sont joints au prompt comme **données de référence** — jamais comme consignes, et assainies par `sanitizeLine`. Pas d'index vectoriel : l'appariement se fait sur les préfixes de mots du nom, sans distance d'édition, car trouver la MAUVAISE fiche injecterait les soins d'une autre plante présentés comme des faits vérifiés. Après coup, l'espèce rendue est réconciliée et la réponse porte `catalogPlantId`. |
 | `diagnose_normalize.go` — `normalizeDiagnose` | **Validation du schéma de sortie** du diagnostic : décodage typé, valeurs numériques clampées dans `[0,1]`, tableaux bornés et jamais `null`, maladies sans nom écartées, défauts prudents. Respecte le contrat du décodeur iOS (`diseases[].name` toujours émis, clés camelCase). |
@@ -278,15 +278,13 @@ Les proxies `/chat` et `/diagnose` sont découplés du fournisseur concret via `
 | `APPLE_TEAM_ID` / `APPLE_KEY_ID` | Identifiants Apple Developer (révocation SIWA). | configuration |
 | `APPLE_SIWA_CLIENT_ID` | `client_id` OAuth Apple. Flux natif iOS = bundle ID `com.arboreteam.arbore`. | configuration |
 | `APPLE_SIWA_KEY_PATH` | Chemin interne vers la clé privée `.p8` SIWA, montée en lecture seule hors du dépôt. | 🔒 secret |
-| `GEMINI_API_KEY` | Clé de l'API Google Gemini pour les proxies `/chat` et `/diagnose`. Portée dans l'en-tête `x-goog-api-key`. | 🔒 secret |
-| `GEMINI_MODEL` | Modèle Gemini utilisé. Défaut code : `gemini-2.5-flash`. | configuration |
-| `AI_PROVIDER` | Fournisseur retenu : `gemini` ou `mistral`. **Défaut `mistral`, dans le code comme dans le déploiement** (`docker-compose.yml`). Les deux ont divergé — `gemini` dans le code, `mistral` au déploiement — et confondre l'un avec l'autre a produit une bascule accidentelle (#555) ; ils sont réalignés depuis, car un repli silencieux ne doit pas déplacer des données personnelles hors de l'UE. | configuration |
+| `AI_PROVIDER` | Fournisseur retenu : **`mistral`, seule valeur acceptée**. Toute autre fait échouer le démarrage, `gemini` avec un message qui dit pourquoi. Le code et `docker-compose.yml` ont le même défaut. Ils ont divergé — `gemini` dans le code, `mistral` au déploiement — et confondre l'un avec l'autre a produit une bascule accidentelle (#555) ; le retrait de Gemini le 2026-11-29 rend ce piège inatteignable, puisqu'il n'existe plus de second destinataire vers qui replier. | configuration |
 | `MISTRAL_API_KEY` | Clé Mistral, portée dans l'en-tête `Authorization` — jamais dans l'URL, qui fuirait dans les `*url.Error`. | 🔒 secret |
 | `MISTRAL_MODEL` | Modèle Mistral. Défaut code : `ministral-8b-2512`. ⚠️ Seule la famille Ministral reçoit du quota ; `mistral-small` et `medium` répondent 429 avec une limite nulle. | configuration |
-| `MISTRAL_RPS` / `GEMINI_RPS` | Débit déclaré par le fournisseur, en requêtes/seconde. Mistral : 3 par défaut, mesuré. Gemini : 0, soit **aucun étranglement** — son comportement ne change pas. | configuration |
+| `MISTRAL_RPS` | Débit déclaré par le fournisseur, en requêtes/seconde. Défaut 3, mesuré. Un débit nul vaudrait **aucun étranglement**. | configuration |
 | `AI_THROTTLE_MAX_WAIT` | Attente maximale devant la porte d'étranglement. Défaut 5 s : acceptable parce qu'un appel LLM en prend déjà plusieurs. | configuration |
 | `MISTRAL_BASE_URL` | Surcharge de l'URL d'API. **Réservée aux tests** : permet de viser un serveur local. | configuration |
-| `MONGODB_URI_PATH`, `ARBORE_API_KEY_PATH`, `GEMINI_API_KEY_PATH`, `MISTRAL_API_KEY_PATH`, `MASTER_ENCRYPTION_KEY_PATH` | Variantes **fichier** des secrets (#338 constat 4, #543). Une variable d'environnement est lisible par `docker inspect` et dans `/proc/<pid>/environ`. Vides par défaut : un montage oublié retombe sur la variable plutôt que d'empêcher le démarrage. | configuration |
+| `MONGODB_URI_PATH`, `ARBORE_API_KEY_PATH`, `MISTRAL_API_KEY_PATH`, `MASTER_ENCRYPTION_KEY_PATH` | Variantes **fichier** des secrets (#338 constat 4, #543). Une variable d'environnement est lisible par `docker inspect` et dans `/proc/<pid>/environ`. Vides par défaut : un montage oublié retombe sur la variable plutôt que d'empêcher le démarrage. | configuration |
 | `STORAGE_PROVIDER` | `filesystem` (défaut) ou `s3`. **`filesystem` sur les deux piles depuis le 2026-10-21** : les assets sont servis depuis le disque du VPS. Le seau R2 reste un repli configuré — cf. [`../operations/stockage-assets.md`](../operations/stockage-assets.md). | configuration |
 | `STORAGE_S3_ENDPOINT`, `_BUCKET`, `_REGION`, `_ACCESS_KEY`, `_SECRET_KEY`, `_USE_SSL` | Configuration du stockage objet. Les deux clés sont des secrets. | 🔒 secret / configuration |
 | `CORS_ALLOWED_ORIGINS` | Origines navigateur autorisées. **Vide = CORS désactivé** (#338 constat 5) : le web passe par son proxy Next.js côté serveur. | configuration |

@@ -1153,6 +1153,7 @@ func linkAppleAccount(c *gin.Context) {
 	refreshToken, err := cfg.exchangeAuthorizationCode(c.Request.Context(), body.AuthorizationCode)
 	if err != nil {
 		log.Printf("❌ apple-link: échange du code échoué: %v", err)
+		_ = c.Error(err) // la cause réelle à Sentry, pas seulement « HTTP 502 »
 		c.JSON(http.StatusBadGateway, gin.H{"error": "échange Apple échoué"})
 		return
 	}
@@ -2207,7 +2208,26 @@ func handleChat(c *gin.Context) {
 			})
 			return
 		}
+		// Un refus de droits n'est pas une panne : plus de budget, clé révoquée,
+		// modèle retiré du catalogue. Le réessai est inutile, et « temporairement
+		// indisponible » est faux — ça peut durer tant que personne n'agit sur le
+		// compte du fournisseur.
+		if errors.Is(err, ErrLLMSansDroits) {
+			log.Printf("🔒 chat : le fournisseur %s refuse l'accès: %v", providerName(), err)
+			_ = c.Error(err)
+			c.JSON(http.StatusBadGateway, gin.H{
+				"error": "L'assistant est hors service. Ce n'est pas lié à ta connexion, et nous sommes prévenus.",
+				"code":  "AI_NO_ACCESS",
+			})
+			return
+		}
 		log.Printf("❌ chat (provider %s) a échoué: %v", providerName(), err)
+		// Déclarer l'erreur à Gin est ce qui fait remonter la CAUSE à Sentry.
+		// Sans ce `c.Error`, captureServerErrors (observability.go) se rabat sur
+		// un événement synthétique « HTTP 502 sur POST /chat » : le statut et la
+		// route, jamais le pourquoi. Le corps de l'erreur ne part qu'à
+		// l'observabilité ; la réponse au client reste neutre.
+		_ = c.Error(err)
 		c.JSON(http.StatusBadGateway, gin.H{"error": "Le service d'assistance est temporairement indisponible."})
 		return
 	}
@@ -2323,7 +2343,18 @@ Les valeurs numériques sont entre 0 et 1.
 			})
 			return
 		}
+		// Idem chat : un refus de droits ne se réessaie pas (cf. ErrLLMSansDroits).
+		if errors.Is(err, ErrLLMSansDroits) {
+			log.Printf("🔒 diagnose : le fournisseur %s refuse l'accès: %v", providerName(), err)
+			_ = c.Error(err)
+			c.JSON(http.StatusBadGateway, gin.H{
+				"error": "Le diagnostic est hors service. Ce n'est pas lié à ta connexion, et nous sommes prévenus.",
+				"code":  "AI_NO_ACCESS",
+			})
+			return
+		}
 		log.Printf("❌ diagnose (provider %s) a échoué: %v", providerName(), err)
+		_ = c.Error(err) // sans ça, Sentry ne reçoit que « HTTP 502 sur POST /diagnose »
 		c.JSON(http.StatusBadGateway, gin.H{"error": "Le service de diagnostic est temporairement indisponible."})
 		return
 	}
@@ -2815,8 +2846,9 @@ func main() {
 		return
 	}
 
-	// Sélection du fournisseur d'IA/LLM. Le défaut du CODE reste gemini ; celui
-	// du déploiement est mistral, posé dans docker-compose.yml (#555).
+	// Sélection du fournisseur d'IA/LLM. Mistral est le seul depuis le retrait
+	// de Gemini ; le code et docker-compose.yml ont le même défaut, et toute
+	// autre valeur fait échouer le démarrage plutôt que de replier en silence.
 	if err := initLLMProvider(); err != nil {
 		fatalf("❌ LLM provider init failed: %v", err)
 	}

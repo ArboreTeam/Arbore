@@ -5,25 +5,48 @@ Arbore calls a language model on two routes: the gardening assistant
 what runs today, what the free quotas cost, and what the code would need to
 learn in order to switch providers.
 
-## Measured state, 2026-09-23
+## Measured state, 2026-11-29
 
 | | Value | Source |
 |---|---|---|
-| Abstraction | `LLMProvider` (Name, Generate) | [`ArboreBackend/llmprovider.go`](../../../ArboreBackend/llmprovider.go) |
-| Implementations | **two** — Gemini and Mistral | [`gemini_provider.go`](../../../ArboreBackend/gemini_provider.go), [`mistral_provider.go`](../../../ArboreBackend/mistral_provider.go) |
-| Provider in service | **Mistral AI** since 2026-09-20 (#555) | `AI_PROVIDER=mistral` in prod |
-| Model | `gemini-2.5-flash`, overridable via `GEMINI_MODEL` | `defaultGeminiModel` |
-| Mistral model | `ministral-8b-2512` — **only the Ministral family is granted** | `defaultMistralModel` |
-| Selection | `AI_PROVIDER`, read **once at startup**, default `mistral` | `initLLMProvider()` |
-| Key | **a single key, shared by every user** | `MISTRAL_API_KEY` / `GEMINI_API_KEY` |
+| Abstraction | `LLMProvider` (Name, Limits, Generate) | [`ArboreBackend/llmprovider.go`](../../../ArboreBackend/llmprovider.go) |
+| Implementations | **one** — Mistral | [`mistral_provider.go`](../../../ArboreBackend/mistral_provider.go) |
+| Provider in service | **Mistral AI** since 2026-09-20 (#555), the only one since 2026-11-29 | `AI_PROVIDER=mistral` in prod |
+| Model | `ministral-8b-2512` — **only the Ministral family is granted** | `defaultMistralModel` |
+| Selection | `AI_PROVIDER`, read **once at startup**, default `mistral`; any other value fails startup | `initLLMProvider()` |
+| Key | **a single key, shared by every user** | `MISTRAL_API_KEY` |
 | Throughput to the provider | globally throttled, 3 req/s by default | `llm_throttle.go`, `MISTRAL_RPS` |
 | Catalogue grounding | **yes** since #554 | `catalog_context.go` |
 | Timeout | 60 s | `http.Client{Timeout: ...}` |
 | Max image | 6 MB once base64-decoded | `validateAIImage` |
 
-The abstraction held: handlers deal in neutral types (`LLMRequest`,
+The abstraction held both ways: handlers deal in neutral types (`LLMRequest`,
 `LLMResult`) and know nothing of the concrete provider. Switching to Mistral
-took exactly one more implementation — no handler moved.
+took exactly one more implementation, and **removing Gemini** touched no handler
+at all.
+
+### Why one provider, and why this is not temporary
+
+Gemini was removed on **2026-11-29**. It was not kept as a useful fallback but
+as an open door: one environment value was enough to contradict what the
+published privacy policy (version 2.5) tells users in four languages — that the
+assistant and the diagnosis "no longer go through Google (Gemini) but through
+Mistral AI, hosted in the European Union", and that they "involve no transfer
+outside the EU".
+
+While that path existed, compliance with the policy rested on the vigilance of
+whoever deploys. It now rests on the absence of a second recipient, which is a
+guarantee of a different kind.
+
+There was also the data regime, detailed below: Gemini's free tier provides for
+human review and explicitly asks that **no** personal information be submitted
+to it — while these two routes carry photos people take inside their homes.
+
+`AI_PROVIDER=gemini` **now fails startup**, with a message that gives the
+reason. Failing is the intended behaviour: silently falling back to Mistral
+would give whoever sets that value a false certainty in the other direction, and
+would hide a configuration that needs fixing. Restoring Gemini would mean
+republishing the policy and notifying users, not uncommenting a line.
 
 Two limits, however, remain structural.
 
@@ -182,16 +205,82 @@ actually gets.
 `GET /v1/models` lists 46, including them. The catalogue is not the criterion;
 the **quota the plan grants** is.
 
-The two failure modes differ, and neither says "unknown model":
+## The three refusals, and how to tell them apart
 
-| Response | Meaning |
-|---|---|
-| **403** | model **absent** from the organisation's catalogue |
-| **429** + `x-ratelimit-limit-req-minute: 0` | model **present**, but **zero quota** on this plan |
+None says "unknown model", and none looks like what it is:
 
-The second reads exactly like a saturated account. It cost an afternoon, and two
-rotated API keys, before anyone thought to change the model name. **On a 429,
-read that header before suspecting the plan or the key.**
+| Response | Meaning | What to do |
+|---|---|---|
+| **402** `billing_no_api_budget_configured` | the **plan grants no API access** | fund the account, enable pay-as-you-go |
+| **403** | model **absent** from the organisation's catalogue | change model |
+| **429** + `x-ratelimit-limit-req-minute: 0` | model **present**, but **zero quota** on this plan | change model |
+| **429** + a non-zero limit | rate exceeded, normal under load | retry |
+
+The zero-quota 429 reads exactly like a saturated account. It cost an afternoon,
+and two rotated API keys, before anyone thought to change the model name. **On a
+429, read that header before suspecting the plan or the key.**
+
+### The 402: the free tier stopped including the API
+
+Measured on 2026-11-29, calling the API from production:
+
+```
+HTTP/2 402
+{"object":"error","message":"You need a subscription to access this API.",
+ "type":"billing_no_api_budget_configured","code":"2314","raw_status_code":402}
+```
+
+First occurrence in the logs: **2026-11-25 at 14:25**. No deployment on our side
+that day — this is a unilateral change on Mistral's end. Consistent developer
+reports date the removal of API access from the Free plan to late November 2026,
+with the usage documentation now stating that Free mode covers Vibe and Studio
+*without* API access. Mistral did not announce it publicly, so treat this as a
+strong lead rather than a certainty.
+
+**This is not an exhausted quota, and the difference matters.** Two measurements
+prove it:
+
+- between 25 and 29 November, **no call succeeded**: 12 requests, 12 failures,
+  zero 200s. On 25 November there was *one single* request all day, and it
+  failed. A quota does not drain in one request;
+- the 402 response **carries no quota header at all** — no
+  `x-ratelimit-limit-req-minute`, no `Retry-After`. A rate refusal advertises
+  the limit it applies; this one advertises nothing, and the `x-kong-*` headers
+  show a rejection at the gateway, upstream of any metering.
+
+**Corollary: the token bucket does not protect against this.**
+`llm_throttle.go` smooths the *rate* (3 req/s, burst 1) to avoid 429s on a
+shared key, and the per-user quotas protect that same key from users. Neither
+has any purchase on a missing access right: at one call a day as at a hundred a
+second, the answer is 402.
+
+### How this refusal shows up, as of November 2026
+
+It did not. For four days Sentry showed only a synthetic
+"HTTP 502 sur POST /chat", and the real cause existed only in a `log.Printf`
+inside the container — that is, in rotating logs, readable only over SSH on
+production.
+
+Two reasons, both fixed:
+
+- the handler answered `c.JSON(502, …)` **without calling `c.Error(err)`**. But
+  `captureServerErrors` ([`observability.go`](../../../ArboreBackend/observability.go))
+  only reports the cause when an error is declared to Gin; otherwise it falls
+  back to a synthetic event carrying the status and the route, never the why;
+- `generateLLM` distinguished only `ErrLLMSurcharge`. Everything else — no
+  budget, revoked key, withdrawn model, timeout, outage — collapsed into the
+  same 502 "temporarily unavailable", which was false in three cases out of
+  five.
+
+`erreurHTTPFournisseur` now classifies 401, 402 and 403 as
+**`ErrLLMSansDroits`**, the handlers answer with `code: "AI_NO_ACCESS"` without
+promising a "temporary" return, and the cause reaches Sentry. The provider's
+response body never leaves observability: it may name the outbound URL or the
+account plan, and that is tested.
+
+⚠️ These error messages are **hardcoded in French**, and the iOS client displays
+the `error` string verbatim whatever the device language. An English-speaking
+user therefore reads French. This predates the fix and is not addressed here.
 
 Consequence for automatic failover: a limit of **0** is not transient
 saturation, it is a **durable refusal**. Retrying later, or switching provider,
@@ -234,8 +323,9 @@ Two families of answers, at different costs:
    transfer for these two routes, at the cost of a setting to maintain and
    re-verify.
 
-In every case, **Gemini's free tier is the only entry whose terms explicitly ask
-you not to send personal data**.
+In every case, **Gemini's free tier was the only entry whose terms explicitly
+ask you not to send personal data**. That is one of the two reasons it was
+removed on 2026-11-29; the other is that it contradicted the published policy.
 
 ## What the code would need to learn
 
@@ -284,7 +374,7 @@ deployment's (`docker-compose.yml`) are both `mistral` and must stay aligned.
 The idea: each user supplies their own key, consumes their own free quota, and
 the project's shared key disappears.
 
-Technically it is feasible — `GeminiProvider` already carries its key as a
+Technically it is feasible — `MistralProvider` already carries its key as a
 field, so taking it per request is a small change. But three obstacles decide
 before the technical question does:
 

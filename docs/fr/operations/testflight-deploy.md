@@ -320,7 +320,14 @@ une version éditable doit donc exister dans ASC (App Store → **+ VERSION**).
 ```bash
 bundle exec fastlane upload_metadata      # description, sous-titre, mots-clés, URLs, notes de version
 bundle exec fastlane upload_screenshots   # captures, 4 langues
+bundle exec fastlane soumettre            # « Add for Review » sur la version préparée
 ```
+
+`soumettre` est la dernière marche, et elle ne compile rien : elle contrôle le
+brouillon dans ASC puis appelle « Add for Review ». Tout ce qui concerne la
+publication publique — App Privacy, captures héritées de la version
+précédente, pièges de soumission — vit dans
+[`publication-app-store.md`](publication-app-store.md), pas ici.
 
 `upload_metadata` pousse aussi `release_notes.txt`, qui **est** le champ
 « What's New in This Version ». Deux pièges :

@@ -20,7 +20,7 @@ flowchart TB
     subgraph runtime["Systèmes externes — runtime"]
         firebase["[System Ext] Firebase<br/>Auth + Admin SDK"]
         mongo[("[System Ext] MongoDB Atlas<br/>Users / plants / gardens")]
-        llm["[System Ext] Mistral AI · Gemini<br/>Assistant et diagnostic"]
+        llm["[System Ext] Mistral AI (UE)<br/>Assistant et diagnostic"]
         apple_id["[System Ext] Apple ID<br/>Sign in with Apple"]
         cloudflare["[System Ext] Cloudflare<br/>DNS proxifié · TLS · WAF"]
     end
@@ -60,7 +60,7 @@ flowchart TB
 - **Trois catégories d'acteurs humains** sont distinguées : utilisateurs finaux (jardiniers), reviewer Apple (compte dédié `appstore.review@arbore.app`) et équipe interne. La review Apple est représentée comme un acteur distinct car son parcours d'usage fait l'objet d'une documentation spécifique (notes TestFlight).
 - **Sign in with Apple** est intégré (Guideline 5.1.1) : à la suppression de compte, le backend révoque le token Apple associé (cf. [`03-components-backend.md`](03-components-backend.md)).
 - **Sentry est opt-in** : la télémétrie n'est activée que si l'utilisateur accepte le partage de diagnostics (off par défaut), conformément au RGPD. Détails dans [`../operations/observability.md`](../operations/observability.md).
-- **Le fournisseur d'IA est joint par le backend, jamais par l'app.** `/chat` et `/diagnose` sont des proxies : la clé ne quitte pas le serveur. Mistral AI est en service depuis le 2026-09-20 (#555), Gemini reste implémenté. Le microservice Python qui générait les fiches a été déposé le même jour (#558) ; cette vue l'a représenté jusqu'au 2026-11-13.
+- **Le fournisseur d'IA est joint par le backend, jamais par l'app.** `/chat` et `/diagnose` sont des proxies : la clé ne quitte pas le serveur. Mistral AI est en service depuis le 2026-09-20 (#555) et en est le SEUL fournisseur depuis le retrait de Gemini le 2026-11-29 : la politique de confidentialité promet un traitement dans l'UE, sans transfert hors UE. Le microservice Python qui générait les fiches a été déposé le même jour (#558) ; cette vue l'a représenté jusqu'au 2026-11-13.
 - **Unsplash n'est plus un système externe en runtime.** `UNSPLASH_ACCESS_KEY` est morte avec ce microservice : les images du catalogue sont nos propres rendus, servis par le backend. Plus aucun appel tiers au moment de l'exécution.
 - **Le stockage objet n'est pas dans cette vue, et c'est voulu.** Le seau R2 existe et ses identifiants sont conservés, mais `STORAGE_PROVIDER=filesystem` des deux côtés depuis le 2026-10-21 : les modèles sont servis depuis le disque du VPS, par le backend. R2 est un repli dormant, pas une dépendance d'exécution — cf. [`../operations/stockage-assets.md`](../operations/stockage-assets.md).
 - **Aucun système de paiement externe** n'est intégré à ce jour : Arbore est gratuit et ne propose pas d'achats in-app. Toute évolution dans ce sens devra mettre à jour ce diagramme (Apple In-App Purchase et éventuellement un PSP).

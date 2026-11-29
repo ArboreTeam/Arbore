@@ -313,7 +313,7 @@ attendues (sources de vérité indiquées) :
 | `FIREBASE_SERVICE_ACCOUNT_HOST_PATH` | Chemin absolu du JSON Firebase | Voir étape 7 ; monté en lecture seule |
 | `MASTER_ENCRYPTION_KEY` | Secret opérateur | Clé 32 octets **encodée en hexadécimal** (64 caractères), pour les jetons Apple. Générer avec `openssl rand -hex 32`. ⚠️ Pas du base64 : `parseMasterEncryptionKey` fait un `hex.DecodeString`. Préférer le fichier, cf. `MASTER_ENCRYPTION_KEY_PATH` |
 | `MASTER_ENCRYPTION_KEY_PATH` / `..._HOST_PATH` | Secret opérateur | **Source recommandée** de la clé maître : un fichier plutôt qu'une variable, cf. plus bas |
-| `MONGODB_URI_PATH`, `ARBORE_API_KEY_PATH`, `GEMINI_API_KEY_PATH` (+ `..._HOST_PATH`) | Secret opérateur | Même source fichier, étendue aux trois secrets restants (#338 constat 4). Laisser vide conserve la variable : la bascule se fait machine par machine |
+| `MONGODB_URI_PATH`, `ARBORE_API_KEY_PATH`, `MISTRAL_API_KEY_PATH` (+ `..._HOST_PATH`) | Secret opérateur | Même source fichier, étendue aux secrets restants (#338 constat 4). Laisser vide conserve la variable : la bascule se fait machine par machine |
 | `APPLE_TEAM_ID` / `APPLE_KEY_ID` | Apple Developer → Keys | Identifiants de la clé Sign in with Apple |
 | `APPLE_SIWA_CLIENT_ID` | Bundle ID | `com.arboreteam.arbore` pour le flux iOS natif |
 | `APPLE_SIWA_KEY_HOST_PATH` | Chemin absolu du `.p8` Apple | Fichier `0600`, hors Git |
@@ -321,9 +321,8 @@ attendues (sources de vérité indiquées) :
 | `MODELS_HOST_PATH` | Stockage persistant du VPS | Dossier USDZ, indépendant du checkout de code |
 | `THUMBNAILS_HOST_PATH` | Stockage persistant du VPS | Dossier de miniatures générées |
 | `LEGACY_COMMUNITY_UPLOADS_HOST_PATH` | Stockage persistant du VPS | Conservé uniquement pour l'effacement RGPD |
-| `GEMINI_API_KEY` | Google AI Studio → API keys | Fournisseur d'IA de repli |
 | `MISTRAL_API_KEY` | admin.mistral.ai → API Keys | **Fournisseur en service** pour `/chat` et `/diagnose` |
-| `AI_PROVIDER` | Constante config | `gemini` ou `mistral`. Défaut `mistral`, dans le code comme au déploiement |
+| `AI_PROVIDER` | Constante config | `mistral`, seule valeur acceptée depuis le retrait de Gemini. Toute autre fait échouer le démarrage |
 | `GIN_MODE` | Constante config | `release` en prod |
 | `PORT` | Constante config | `8080` |
 
@@ -363,7 +362,6 @@ CORS_ALLOWED_ORIGINS=
 # opté-in à l'entraînement par défaut, et un modèle Labs annule l'opt-out (#555).
 AI_PROVIDER=mistral
 MISTRAL_API_KEY=...
-GEMINI_API_KEY=...
 
 # Config Gin
 GIN_MODE=release

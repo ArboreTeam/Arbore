@@ -83,7 +83,7 @@ Stratégie de test complète : [`docs/fr/testing/`](docs/fr/testing/).
 | **Mobile** | SwiftUI, ARKit, RoomPlan, RealityKit, Firebase, GoogleSignIn |
 | **Web** | Next.js, React, TypeScript, Tailwind, shadcn/ui |
 | **Backend** | Go, Gin, MongoDB driver |
-| **IA** | Mistral AI (Gemini en repli), relayés par le backend |
+| **IA** | Mistral AI (UE), seul fournisseur, relayé par le backend |
 | **Auth** | Firebase Auth, Google OAuth, Sign in with Apple |
 | **Données** | MongoDB Atlas |
 | **Observabilité** | Sentry (iOS + web) |

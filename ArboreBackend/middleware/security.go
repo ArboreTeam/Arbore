@@ -242,8 +242,8 @@ func MaxBodyBytes(limit int64) gin.HandlerFunc {
 // TieredWindowLimiter applique un budget distinct selon le profil d'accès de
 // l'appelant (issue #377).
 //
-// Motivation : les routes qui appellent Gemini coûtent de l'argent à chaque
-// requête. Moduler leur quota selon le niveau d'abonnement est l'usage le plus
+// Motivation : les routes qui appellent le modèle de langage coûtent de
+// l'argent à chaque requête. Moduler leur quota selon le niveau d'abonnement est l'usage le plus
 // direct de `tier` — bien plus que le verrouillage de styles de jardin.
 //
 // Chaque classe possède son propre WindowLimiter, donc son propre compteur.

@@ -5,25 +5,48 @@ Arbore calls a language model on two routes: the gardening assistant
 what runs today, what the free quotas cost, and what the code would need to
 learn in order to switch providers.
 
-## Measured state, 2026-09-23
+## Measured state, 2026-11-29
 
 | | Value | Source |
 |---|---|---|
-| Abstraction | `LLMProvider` (Name, Generate) | [`ArboreBackend/llmprovider.go`](../../../ArboreBackend/llmprovider.go) |
-| Implementations | **two** — Gemini and Mistral | [`gemini_provider.go`](../../../ArboreBackend/gemini_provider.go), [`mistral_provider.go`](../../../ArboreBackend/mistral_provider.go) |
-| Provider in service | **Mistral AI** since 2026-09-20 (#555) | `AI_PROVIDER=mistral` in prod |
-| Model | `gemini-2.5-flash`, overridable via `GEMINI_MODEL` | `defaultGeminiModel` |
-| Mistral model | `ministral-8b-2512` — **only the Ministral family is granted** | `defaultMistralModel` |
-| Selection | `AI_PROVIDER`, read **once at startup**, default `mistral` | `initLLMProvider()` |
-| Key | **a single key, shared by every user** | `MISTRAL_API_KEY` / `GEMINI_API_KEY` |
+| Abstraction | `LLMProvider` (Name, Limits, Generate) | [`ArboreBackend/llmprovider.go`](../../../ArboreBackend/llmprovider.go) |
+| Implementations | **one** — Mistral | [`mistral_provider.go`](../../../ArboreBackend/mistral_provider.go) |
+| Provider in service | **Mistral AI** since 2026-09-20 (#555), the only one since 2026-11-29 | `AI_PROVIDER=mistral` in prod |
+| Model | `ministral-8b-2512` — **only the Ministral family is granted** | `defaultMistralModel` |
+| Selection | `AI_PROVIDER`, read **once at startup**, default `mistral`; any other value fails startup | `initLLMProvider()` |
+| Key | **a single key, shared by every user** | `MISTRAL_API_KEY` |
 | Throughput to the provider | globally throttled, 3 req/s by default | `llm_throttle.go`, `MISTRAL_RPS` |
 | Catalogue grounding | **yes** since #554 | `catalog_context.go` |
 | Timeout | 60 s | `http.Client{Timeout: ...}` |
 | Max image | 6 MB once base64-decoded | `validateAIImage` |
 
-The abstraction held: handlers deal in neutral types (`LLMRequest`,
+The abstraction held both ways: handlers deal in neutral types (`LLMRequest`,
 `LLMResult`) and know nothing of the concrete provider. Switching to Mistral
-took exactly one more implementation — no handler moved.
+took exactly one more implementation, and **removing Gemini** touched no handler
+at all.
+
+### Why one provider, and why this is not temporary
+
+Gemini was removed on **2026-11-29**. It was not kept as a useful fallback but
+as an open door: one environment value was enough to contradict what the
+published privacy policy (version 2.5) tells users in four languages — that the
+assistant and the diagnosis "no longer go through Google (Gemini) but through
+Mistral AI, hosted in the European Union", and that they "involve no transfer
+outside the EU".
+
+While that path existed, compliance with the policy rested on the vigilance of
+whoever deploys. It now rests on the absence of a second recipient, which is a
+guarantee of a different kind.
+
+There was also the data regime, detailed below: Gemini's free tier provides for
+human review and explicitly asks that **no** personal information be submitted
+to it — while these two routes carry photos people take inside their homes.
+
+`AI_PROVIDER=gemini` **now fails startup**, with a message that gives the
+reason. Failing is the intended behaviour: silently falling back to Mistral
+would give whoever sets that value a false certainty in the other direction, and
+would hide a configuration that needs fixing. Restoring Gemini would mean
+republishing the policy and notifying users, not uncommenting a line.
 
 Two limits, however, remain structural.
 
@@ -300,8 +323,9 @@ Two families of answers, at different costs:
    transfer for these two routes, at the cost of a setting to maintain and
    re-verify.
 
-In every case, **Gemini's free tier is the only entry whose terms explicitly ask
-you not to send personal data**.
+In every case, **Gemini's free tier was the only entry whose terms explicitly
+ask you not to send personal data**. That is one of the two reasons it was
+removed on 2026-11-29; the other is that it contradicted the published policy.
 
 ## What the code would need to learn
 
@@ -350,7 +374,7 @@ deployment's (`docker-compose.yml`) are both `mistral` and must stay aligned.
 The idea: each user supplies their own key, consumes their own free quota, and
 the project's shared key disappears.
 
-Technically it is feasible — `GeminiProvider` already carries its key as a
+Technically it is feasible — `MistralProvider` already carries its key as a
 field, so taking it per request is a small change. But three obstacles decide
 before the technical question does:
 

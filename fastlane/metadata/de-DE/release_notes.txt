@@ -1,10 +1,5 @@
-Was die App zur Giftigkeit von Pflanzen sagt, steht jetzt auch in den Bedingungen.
+Der Gesundheits-Scan beendet die App auf dem iPad nicht mehr.
 
-• Die Nutzungsbedingungen sagen, was die botanischen Informationen wert sind: Sie dienen ausschließlich der Information und ersetzen keinen tierärztlichen oder ärztlichen Rat.
-• Fehlt bei einer Pflanze ein Warnhinweis, heißt das nicht, dass sie unbedenklich ist. Die Sicherheitsfilter für den Haushalt schließen aus, was als gefährlich bekannt ist, nicht das, dessen Giftigkeit noch nicht belegt wurde. Die App wies bereits darauf hin, die Bedingungen sagen es nun ebenfalls.
-• Die Gesundheitsdiagnose und der Assistent beruhen auf einem Modell künstlicher Intelligenz: Ihre Antworten können ungenau sein und stellen keine Diagnose dar.
-• Beim Erstellen eines Kontos akzeptierst du die Bedingungen, indem du ein Kästchen ankreuzt, statt allein durch die Registrierung.
-• Der Zugang ohne Konto beginnt mit einem Bildschirm, der sagt, was die App liefert, und um deine Zustimmung bittet.
-• Die Bedingungen tragen eine Versionsnummer. Jede wesentliche Änderung wird dir vor ihrem Inkrafttreten in der App angezeigt.
+• Beim Auslösen des Fotos forderte die App den Blitz an, ohne zu prüfen, ob er vorhanden ist. iPads haben auf der Rückseite keinen, und die App wurde beendet. Der Blitz wird jetzt nur auf Geräten gesetzt, die einen haben.
 
 Katalog, Filter und die Platzierung in erweiterter Realität bleiben unverändert.

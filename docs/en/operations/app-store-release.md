@@ -18,15 +18,23 @@ happened.
 | **App Privacy** | ASC, by hand |
 | Categories, age rating, Content Rights | ASC, by hand |
 | Pricing and Availability | ASC, by hand |
-| Release mode, then “Add for Review” | ASC, by hand |
+| Release mode (automatic or manual) | ASC, by hand |
+| “Add for Review” | `fastlane soumettre` |
 
 Both listing lanes push into the current version's **draft** and never submit
 anything. They read the version from the Xcode project, so an editable version
 must exist in ASC.
 
-There is no `release` lane chaining it all. That is deliberate: the right moment
-to write one is after a **second** submission, once the real shape of the
-repeatable cycle is known.
+There is still no `release` lane chaining it all, and that stays deliberate:
+App Privacy, categories and availability have not moved since 1.0.0. Automating
+them would be writing code that runs once.
+
+`soumettre`, on the other hand, exists as of **1.0.4** (2026-11-29, the second
+submission). It compiles nothing and uploads no binary. It reads the draft's
+real state in ASC — editable version, build attached, release notes and
+screenshots present in all four languages — then calls “Add for Review”. Those
+checks exist because the “Unable to Add for Review” screen never says *what* is
+missing: you have to reopen each language by hand to find out.
 
 ## The traps, in the order they spring
 
@@ -106,6 +114,17 @@ the upload, not during retries.
 
 **Always recount after a push**; “Successfully uploaded all screenshots” is not
 enough. Duplicates can be deleted through the API or in Media Manager.
+
+### A new version inherits the previous one's screenshots
+
+When you create the listing for a new version, App Store Connect **copies the
+screenshots from the last published version**. Measured on 2026-11-29 for
+1.0.4: all four languages already carried 7 screenshots in `APP_IPHONE_67`
+before anything was pushed.
+
+Running `upload_screenshots` then gains nothing, and exposes you to the trap
+above for no reason. **Recount first**, and push only if a screenshot actually
+changed.
 
 ### `copyright.txt` is global, and its absence blocks everything
 

@@ -18,15 +18,23 @@ s'est réellement passé.
 | **App Privacy** | ASC, à la main |
 | Catégories, classification d'âge, Content Rights | ASC, à la main |
 | Pricing and Availability | ASC, à la main |
-| Mode de publication, puis « Add for Review » | ASC, à la main |
+| Mode de publication (automatique ou manuel) | ASC, à la main |
+| « Add for Review » | `fastlane soumettre` |
 
 Les deux lanes de fiche poussent dans le **brouillon** de la version courante et
 ne soumettent jamais rien. Elles lisent la version depuis le projet Xcode : une
 version éditable doit donc exister dans ASC.
 
-Il n'existe pas de lane `release` qui enchaînerait tout. C'est délibéré : le bon
-moment pour l'écrire est après une **deuxième** soumission, quand la forme réelle
-du cycle répétable sera connue.
+Il n'existe toujours pas de lane `release` qui enchaînerait tout, et c'est
+délibéré : App Privacy, catégories et disponibilité n'ont pas bougé depuis la
+1.0.0. Les automatiser serait écrire du code qui ne tourne qu'une fois.
+
+`soumettre`, en revanche, existe depuis la **1.0.4** (2026-11-29, deuxième
+soumission). Elle ne compile rien et ne téléverse aucun binaire. Elle lit l'état
+réel du brouillon dans ASC — version éditable, build attachée, notes et captures
+présentes dans les quatre langues — puis appelle « Add for Review ». Ces
+contrôles existent parce que l'écran « Unable to Add for Review » ne dit jamais
+*ce* qui manque : il faut rouvrir chaque langue à la main pour le trouver.
 
 ## Les pièges, dans l'ordre où ils tombent
 
@@ -109,6 +117,17 @@ pendant les reprises.
 **Toujours recompter après un push** ; le « Successfully uploaded all
 screenshots » ne suffit pas. Les doublons se suppriment par l'API ou dans Media
 Manager.
+
+### Une version neuve hérite des captures de la précédente
+
+En créant la fiche d'une nouvelle version, App Store Connect **recopie les
+captures de la dernière version publiée**. Mesuré le 2026-11-29 sur la 1.0.4 :
+les quatre langues portaient déjà 7 captures en `APP_IPHONE_67` avant qu'on
+pousse quoi que ce soit.
+
+Lancer `upload_screenshots` n'apporte alors rien, et expose au piège ci-dessus
+sans raison. **Recompter d'abord**, et ne pousser que si une capture a
+réellement changé.
 
 ### `copyright.txt` est global, et son absence bloque tout
 

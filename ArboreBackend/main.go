@@ -2846,8 +2846,9 @@ func main() {
 		return
 	}
 
-	// Sélection du fournisseur d'IA/LLM. Le défaut du CODE reste gemini ; celui
-	// du déploiement est mistral, posé dans docker-compose.yml (#555).
+	// Sélection du fournisseur d'IA/LLM. Mistral est le seul depuis le retrait
+	// de Gemini ; le code et docker-compose.yml ont le même défaut, et toute
+	// autre valeur fait échouer le démarrage plutôt que de replier en silence.
 	if err := initLLMProvider(); err != nil {
 		fatalf("❌ LLM provider init failed: %v", err)
 	}

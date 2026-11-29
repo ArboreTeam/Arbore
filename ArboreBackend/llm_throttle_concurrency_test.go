@@ -156,20 +156,26 @@ func TestThrottled_SousSaturationLesRefusSontPropres(t *testing.T) {
 
 // --- initLLMProvider : le câblage réel --------------------------------------
 
-func TestInitLLMProvider_GeminiNestPasEtrangle(t *testing.T) {
+// Gemini a été retiré : la demander doit faire ÉCHOUER le démarrage, pas
+// retomber en silence sur Mistral.
+//
+// Un repli silencieux serait pire que l'échec. Quelqu'un qui pose
+// AI_PROVIDER=gemini croit envoyer les données chez Google ; le laisser
+// démarrer sur Mistral lui donnerait une certitude fausse dans l'autre sens, et
+// masquerait une configuration à corriger. L'échec, lui, se voit tout de suite.
+func TestInitLLMProvider_GeminiEstRefuse(t *testing.T) {
 	prev := activeLLMProvider
 	t.Cleanup(func() { activeLLMProvider = prev })
 
 	t.Setenv("AI_PROVIDER", "gemini")
-	t.Setenv("GEMINI_RPS", "")
-	if err := initLLMProvider(); err != nil {
-		t.Fatalf("erreur inattendue: %v", err)
+	err := initLLMProvider()
+	if err == nil {
+		t.Fatal("AI_PROVIDER=gemini doit faire échouer l'initialisation")
 	}
-	if _, enveloppe := activeLLMProvider.(*throttledProvider); enveloppe {
-		t.Fatal("Gemini ne déclare aucun débit : il ne doit pas être enveloppé")
-	}
-	if providerName() != "gemini" {
-		t.Errorf(`providerName() doit valoir "gemini", obtenu %q`, providerName())
+	// Le message doit dire POURQUOI, sinon la prochaine personne le prendra
+	// pour une faute de frappe et réintroduira le fournisseur.
+	if !contientTous(err.Error(), "retiré", "confidentialité") {
+		t.Errorf("le message doit expliquer le retrait, obtenu %q", err)
 	}
 }
 
@@ -220,7 +226,7 @@ func TestInitLLMProvider_NomInconnuEchoue(t *testing.T) {
 	if err == nil {
 		t.Fatal("un AI_PROVIDER inconnu doit faire échouer l'initialisation")
 	}
-	if !contientTous(err.Error(), "gemini", "mistral") {
+	if !contientTous(err.Error(), "mistral") {
 		t.Errorf("le message doit énumérer les valeurs attendues, obtenu %q", err)
 	}
 }

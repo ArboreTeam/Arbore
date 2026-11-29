@@ -21,7 +21,9 @@ func (p *providerFactice) Generate(ctx context.Context, req LLMRequest) (LLMResu
 }
 
 // Un fournisseur sans débit déclaré ne doit pas être enveloppé du tout : pas
-// d'indirection, donc pas de latence ajoutée au comportement actuel de Gemini.
+// d'indirection, donc aucune latence ajoutée. Plus aucun fournisseur en service
+// n'est dans ce cas depuis le retrait de Gemini, mais l'invariant reste celui
+// de `throttled` et vaut pour le prochain qui n'annoncerait pas de débit.
 func TestThrottled_SansDebitDeclareNenveloppePas(t *testing.T) {
 	p := &providerFactice{rps: 0}
 	if got := throttled(p); got != LLMProvider(p) {
@@ -170,13 +172,5 @@ func TestMistralDeclareLeDebitDuPalierGratuit(t *testing.T) {
 	t.Setenv("MISTRAL_RPS", "")
 	if got := (&MistralProvider{}).Limits().RequestsPerSecond; got != defaultMistralRPS {
 		t.Fatalf("%v req/s attendu, obtenu %v", defaultMistralRPS, got)
-	}
-}
-
-// Gemini ne déclare rien : son comportement ne doit pas changer.
-func TestGeminiNeDeclareAucunDebitParDefaut(t *testing.T) {
-	t.Setenv("GEMINI_RPS", "")
-	if got := (&GeminiProvider{}).Limits().RequestsPerSecond; got != 0 {
-		t.Fatalf("0 attendu (aucun étranglement), obtenu %v", got)
 	}
 }

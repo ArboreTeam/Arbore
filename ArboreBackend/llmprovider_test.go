@@ -78,9 +78,7 @@ func TestMistralGenerate_Le402DeFacturationEstUnRefusDeDroits(t *testing.T) {
 	}
 }
 
-// Pas d'équivalent bout en bout pour Gemini : son implémentation ne permet pas
-// de viser un serveur local, contrairement à MISTRAL_BASE_URL. Lui en ajouter
-// un reviendrait à créer une variable d'environnement capable de détourner le
-// trafic en production — un risque hors de proportion avec ce test. Le 403 est
-// couvert par TestErreurHTTPFournisseur_Classification, et les deux
-// fournisseurs appellent désormais le même constructeur d'erreur.
+// Un seul fournisseur reste à couvrir bout en bout : Gemini a été retiré. Le
+// 401 et le 403 restent couverts par TestErreurHTTPFournisseur_Classification,
+// qui porte sur le constructeur partagé et vaudra pour le prochain fournisseur
+// sans qu'il ait à réécrire quoi que ce soit.

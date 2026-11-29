@@ -5,25 +5,50 @@ Arbore appelle un modèle de langage sur deux routes : l'assistant de jardinage
 page décrit ce qui tourne aujourd'hui, ce que coûtent les quotas gratuits, et ce
 que le code devrait apprendre à faire pour basculer d'un fournisseur à l'autre.
 
-## État mesuré au 2026-09-23
+## État mesuré au 2026-11-29
 
 | | Valeur | Source |
 |---|---|---|
-| Abstraction | `LLMProvider` (Name, Generate) | [`ArboreBackend/llmprovider.go`](../../../ArboreBackend/llmprovider.go) |
-| Implémentations | **deux** — Gemini et Mistral | [`gemini_provider.go`](../../../ArboreBackend/gemini_provider.go), [`mistral_provider.go`](../../../ArboreBackend/mistral_provider.go) |
-| Fournisseur en service | **Mistral AI** depuis le 2026-09-20 (#555) | `AI_PROVIDER=mistral` en prod |
-| Modèle | `gemini-2.5-flash`, surchargeable par `GEMINI_MODEL` | `defaultGeminiModel` |
-| Modèle Mistral | `ministral-8b-2512` — **seule la famille Ministral est accordée** | `defaultMistralModel` |
-| Sélection | `AI_PROVIDER` lu **une fois au démarrage**, défaut `mistral` | `initLLMProvider()` |
-| Clé | **une seule, partagée par tous les utilisateurs** | `MISTRAL_API_KEY` / `GEMINI_API_KEY` |
+| Abstraction | `LLMProvider` (Name, Limits, Generate) | [`ArboreBackend/llmprovider.go`](../../../ArboreBackend/llmprovider.go) |
+| Implémentations | **une seule** — Mistral | [`mistral_provider.go`](../../../ArboreBackend/mistral_provider.go) |
+| Fournisseur en service | **Mistral AI** depuis le 2026-09-20 (#555), seul depuis le 2026-11-29 | `AI_PROVIDER=mistral` en prod |
+| Modèle | `ministral-8b-2512` — **seule la famille Ministral est accordée** | `defaultMistralModel` |
+| Sélection | `AI_PROVIDER` lu **une fois au démarrage**, défaut `mistral` ; toute autre valeur fait échouer le démarrage | `initLLMProvider()` |
+| Clé | **une seule, partagée par tous les utilisateurs** | `MISTRAL_API_KEY` |
 | Débit vers le fournisseur | étranglé globalement, 3 req/s par défaut | `llm_throttle.go`, `MISTRAL_RPS` |
 | Ancrage catalogue | **oui** depuis #554 | `catalog_context.go` |
 | Timeout | 60 s | `http.Client{Timeout: ...}` |
 | Image max | 6 Mo après décodage base64 | `validateAIImage` |
 
-L'abstraction a tenu : les handlers manipulent des types neutres (`LLMRequest`,
-`LLMResult`) et ignorent tout du fournisseur concret. La bascule vers Mistral
-n'a demandé qu'une implémentation de plus — aucun handler n'a bougé.
+L'abstraction a tenu dans les deux sens : les handlers manipulent des types
+neutres (`LLMRequest`, `LLMResult`) et ignorent tout du fournisseur concret. La
+bascule vers Mistral n'a demandé qu'une implémentation de plus, et le **retrait
+de Gemini** n'a touché aucun handler.
+
+### Pourquoi un seul fournisseur, et pourquoi ce n'est pas un provisoire
+
+Gemini a été retiré le **2026-11-29**. Il ne restait pas comme repli utile mais
+comme porte ouverte : une valeur d'environnement suffisait à contredire ce que
+la politique de confidentialité publiée (version 2.5) dit aux utilisateurs en
+quatre langues — que l'assistant et le diagnostic « ne passent plus par Google
+(Gemini) mais par Mistral AI, hébergé dans l'Union européenne », et qu'ils « ne
+font l'objet d'aucun transfert hors UE ».
+
+Tant que ce chemin existait, le respect de la politique reposait sur la
+vigilance de qui déploie. Il repose maintenant sur l'absence de second
+destinataire, ce qui est une garantie d'une autre nature.
+
+S'y ajoutait le régime des données, détaillé plus bas : le palier gratuit de
+Gemini prévoit la relecture humaine et demande explicitement de **ne pas** lui
+soumettre d'informations personnelles — alors que ces deux routes transportent
+des photos prises par les gens chez eux.
+
+`AI_PROVIDER=gemini` **fait désormais échouer le démarrage**, avec un message
+qui en donne la raison. L'échec est le comportement voulu : un repli silencieux
+sur Mistral donnerait à qui pose cette valeur une certitude fausse dans l'autre
+sens, et masquerait une configuration à corriger. Rétablir Gemini demanderait de
+republier la politique et d'en notifier les utilisateurs, pas de décommenter une
+ligne.
 
 Deux limites, en revanche, restent structurelles.
 
@@ -308,9 +333,10 @@ Deux familles de réponses, et elles ne coûtent pas la même chose :
    hors UE pour ces deux routes, au prix d'une configuration à maintenir et à
    revérifier.
 
-Dans tous les cas, **le palier gratuit de Gemini est le seul de la liste dont
+Dans tous les cas, **le palier gratuit de Gemini était le seul de la liste dont
 les conditions demandent explicitement de ne pas envoyer de données
-personnelles**.
+personnelles**. C'est l'une des deux raisons de son retrait le 2026-11-29 ;
+l'autre est qu'il contredisait la politique publiée.
 
 ## Ce que le code devrait apprendre à faire
 
@@ -362,7 +388,7 @@ alignés. `TestInitLLMProvider_ValeurVideVautMistral` garde cet alignement.
 L'idée : chaque utilisateur fournit sa propre clé, consomme son propre quota
 gratuit, et la clé partagée du projet disparaît.
 
-Techniquement c'est faisable — `GeminiProvider` porte déjà sa clé en champ, il
+Techniquement c'est faisable — `MistralProvider` porte déjà sa clé en champ, il
 suffirait de la prendre par requête. Mais trois obstacles décident avant la
 technique :
 

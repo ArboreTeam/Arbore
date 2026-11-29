@@ -14,10 +14,11 @@ import (
 
 // Implémentation Mistral de LLMProvider (issues #553, #555).
 //
-// Pourquoi Mistral à côté de Gemini : c'est le seul fournisseur européen des
+// Pourquoi Mistral, et pourquoi seul : c'est le seul fournisseur européen des
 // candidats retenus, donc le seul qui supprime le transfert hors UE pour /chat
-// et /diagnose. Le comparatif complet est dans
-// docs/fr/operations/fournisseurs-llm.md.
+// et /diagnose. Gemini, qui l'a précédé, a été retiré le 2026-11-29 pour que
+// cette propriété ne dépende plus d'une variable d'environnement. Le comparatif
+// complet est dans docs/fr/operations/fournisseurs-llm.md.
 //
 // ⚠️ Le palier gratuit « Experiment » est opté-IN par défaut dans le programme
 // d'amélioration de Mistral. Avant d'y envoyer la moindre photo d'utilisateur,

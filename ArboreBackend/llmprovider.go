@@ -14,8 +14,14 @@ import (
 // Objectif : couplage faible / cohésion forte. Les handlers (/chat, /diagnose)
 // manipulent des types NEUTRES (prompt système, historique, message, image) et
 // une interface stable `LLMProvider` ; ils ignorent tout du fournisseur concret.
-// Changer de fournisseur (Gemini, Mistral, …) = ajouter une implémentation de
-// `LLMProvider`, sans toucher aux handlers.
+// Ajouter un fournisseur = ajouter une implémentation de `LLMProvider`, sans
+// toucher aux handlers. L'abstraction a fait sa preuve dans les deux sens : la
+// bascule de Gemini vers Mistral n'a demandé qu'une implémentation de plus, et
+// le retrait de Gemini n'a touché aucun handler.
+//
+// Un seul fournisseur est en service, et ce n'est pas un provisoire : la
+// politique de confidentialité nomme Mistral AI et promet l'absence de
+// transfert hors UE (cf. initLLMProvider).
 
 // LLMMessage est un tour de conversation, indépendant du fournisseur.
 type LLMMessage struct {
@@ -106,17 +112,43 @@ var activeLLMProvider LLMProvider
 // initLLMProvider sélectionne le fournisseur selon AI_PROVIDER (défaut : mistral)
 // et le pose dans activeLLMProvider. Appelé une fois au démarrage.
 //
-// Le défaut du CODE et celui du DÉPLOIEMENT valent tous deux `mistral` depuis
-// qu'ils ont été réalignés. Ils divergeaient — `gemini` ici, `mistral` dans
-// docker-compose.yml — et cet écart était un piège : une variable d'environnement
-// perdue suffisait à envoyer les photos des utilisateurs chez Google, hors UE,
-// sans qu'aucune erreur ne le signale et alors que l'app comme la politique de
-// confidentialité nomment Mistral. Un repli silencieux ne doit jamais changer le
-// destinataire de données personnelles.
+// Mistral est désormais le SEUL fournisseur. Le défaut du code et celui du
+// déploiement valent tous deux `mistral` ; ils divergeaient autrefois — `gemini`
+// ici, `mistral` dans docker-compose.yml — et cet écart était un piège, une
+// variable perdue suffisant à envoyer les photos des utilisateurs hors UE sans
+// qu'aucune erreur ne le signale.
+//
+// Le retrait de Gemini rend ce piège inatteignable : il n'existe plus de valeur,
+// absente ou fautive, qui déplace le destinataire de données personnelles. Un
+// repli silencieux ne pouvait jamais être la bonne réponse ; ne plus avoir de
+// second destinataire est mieux que de bien choisir entre deux.
 func initLLMProvider() error {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv("AI_PROVIDER"))) {
 	case "gemini":
-		activeLLMProvider = newGeminiProvider()
+		// Gemini a été RETIRÉ le 2026-11-29, et ce n'est pas une régression à
+		// réparer : c'est la seule façon de rendre structurelle une promesse qui
+		// n'était jusque-là que disciplinaire.
+		//
+		// La politique de confidentialité publiée (version 2.5) dit aux
+		// utilisateurs, en quatre langues, que l'assistant et le diagnostic
+		// « ne passent plus par Google (Gemini) mais par Mistral AI, hébergé
+		// dans l'Union européenne », et qu'ils « ne font l'objet d'aucun
+		// transfert hors UE ». Tant qu'une valeur d'environnement suffisait à
+		// contredire ces phrases, le respect de la politique reposait sur la
+		// vigilance de qui déploie.
+		//
+		// S'y ajoutait le régime des données : le palier gratuit de Gemini
+		// prévoit la relecture humaine et demande explicitement de ne PAS lui
+		// soumettre d'informations personnelles. Or ces routes transportent des
+		// photos prises par les gens chez eux.
+		//
+		// Échouer ici est donc le comportement voulu. Rétablir Gemini
+		// demanderait de republier la politique et d'en notifier les
+		// utilisateurs, pas de décommenter une ligne.
+		return errors.New(
+			"AI_PROVIDER=gemini a été retiré : la politique de confidentialité " +
+				"publiée promet un traitement par Mistral AI dans l'UE, sans transfert " +
+				"hors UE. Cf. docs/fr/operations/fournisseurs-llm.md")
 	case "", "mistral":
 		// ⚠️ DEUX réglages à vérifier sur https://admin.mistral.ai/plateforme/privacy
 		// AVANT d'envoyer la moindre photo d'utilisateur ici (#555) :
@@ -135,7 +167,7 @@ func initLLMProvider() error {
 		// Cf. docs/fr/operations/fournisseurs-llm.md.
 		activeLLMProvider = newMistralProvider()
 	default:
-		return fmt.Errorf("AI_PROVIDER inconnu: %q (attendu: gemini, mistral)", os.Getenv("AI_PROVIDER"))
+		return fmt.Errorf("AI_PROVIDER inconnu: %q (attendu: mistral)", os.Getenv("AI_PROVIDER"))
 	}
 	// L'étranglement est posé ici, une fois, plutôt que dans chaque
 	// implémentation : un fournisseur ajouté demain en hérite sans rien écrire.

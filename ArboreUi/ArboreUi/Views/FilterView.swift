@@ -159,7 +159,11 @@ struct FilterView: View {
     /// Chaque choix s'applique dès qu'il est fait (friction F8 : en séance, un
     /// filtre choisi puis la feuille fermée sans « Appliquer » était perdu). La
     /// croix et le glissement vers le bas ferment donc en gardant les choix.
-    private let initialFilters: PlantFilters
+    ///
+    /// En `@State` et pas en `let` : chaque choix écrit dans `filters`, le parent
+    /// reconstruit alors cette vue et rappelle `init`. Un `let` y prendrait la
+    /// valeur courante, et « Annuler » ne reviendrait plus à rien.
+    @State private var initialFilters: PlantFilters
 
     /// Catalogue affiché, pour n'offrir que les niveaux d'entretien auxquels les
     /// données peuvent répondre (#485).
@@ -168,7 +172,7 @@ struct FilterView: View {
     init(filters: Binding<PlantFilters>, plants: [Plant] = []) {
         self._filters = filters
         self._tempFilters = State(initialValue: filters.wrappedValue)
-        self.initialFilters = filters.wrappedValue
+        self._initialFilters = State(initialValue: filters.wrappedValue)
         self.plants = plants
     }
     

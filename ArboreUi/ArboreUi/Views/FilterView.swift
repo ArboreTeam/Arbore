@@ -154,6 +154,13 @@ struct FilterView: View {
     
     @State private var tempFilters: PlantFilters
 
+    /// Filtres à l'ouverture de la feuille : seul « Annuler » y revient.
+    ///
+    /// Chaque choix s'applique dès qu'il est fait (friction F8 : en séance, un
+    /// filtre choisi puis la feuille fermée sans « Appliquer » était perdu). La
+    /// croix et le glissement vers le bas ferment donc en gardant les choix.
+    private let initialFilters: PlantFilters
+
     /// Catalogue affiché, pour n'offrir que les niveaux d'entretien auxquels les
     /// données peuvent répondre (#485).
     private let plants: [Plant]
@@ -161,6 +168,7 @@ struct FilterView: View {
     init(filters: Binding<PlantFilters>, plants: [Plant] = []) {
         self._filters = filters
         self._tempFilters = State(initialValue: filters.wrappedValue)
+        self.initialFilters = filters.wrappedValue
         self.plants = plants
     }
     
@@ -246,6 +254,9 @@ struct FilterView: View {
                 bottomActionBar
             }
         }
+        .onChange(of: tempFilters) { _, newFilters in
+            filters = newFilters
+        }
     }
     
     // MARK: - Barre d'action en bas
@@ -255,9 +266,7 @@ struct FilterView: View {
             Divider()
             
             HStack(spacing: 12) {
-                Button(action: {
-                    dismiss()
-                }) {
+                Button(action: cancelFilters) {
                     Text(L10n.t("FILTER_CANCEL"))
                         .font(ArboreDesign.Typography.button)
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
@@ -299,6 +308,11 @@ struct FilterView: View {
     
     func applyFilters() {
         filters = tempFilters
+        dismiss()
+    }
+
+    func cancelFilters() {
+        filters = initialFilters
         dismiss()
     }
     

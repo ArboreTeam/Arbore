@@ -968,7 +968,7 @@
 "WIZARD_INTRO_SUBTITLE" = "Beantworte ein paar Fragen, um\ndeinen Bereich mit unseren\nExpertentipps zu personalisieren.";
 "WIZARD_STEP_PROGRESS_FORMAT" = "SCHRITT %d VON %d";
 "WIZARD_STYLE_TITLE" = "Welcher Stil inspiriert dich?";
-"WIZARD_STYLE_SUBTITLE" = "Denk an den Garten, den du gestalten möchtest, nicht an den von heute. Wähle die Stimmung, die am besten dazu passt.";
+"WIZARD_STYLE_SUBTITLE" = "Denk an den Garten, den du gestalten möchtest, nicht an den von heute.";
 "WIZARD_STYLE_MODERN_TITLE" = "Modern & minimalistisch";
 "WIZARD_STYLE_FLORAL_TITLE" = "Blumig & farbenfroh";
 "WIZARD_STYLE_WILD_TITLE" = "Ländlich & wild";

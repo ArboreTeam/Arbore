@@ -386,17 +386,42 @@ struct GardenWizardView: View {
         case .intro:
             IntroStepView(onNext: goToNext)
         case .style:
-            StyleStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            StyleStepView(
+                state: state,
+                onNext: goToNext,
+                onChoose: { goToNextAfterChoice(from: .style) },
+                onBack: goToPrevious
+            )
         case .spaceType:
-            SpaceTypeStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            SpaceTypeStepView(
+                state: state,
+                onNext: goToNext,
+                onChoose: { goToNextAfterChoice(from: .spaceType) },
+                onBack: goToPrevious
+            )
         case .exposure:
-            ExposureStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            ExposureStepView(
+                state: state,
+                onNext: goToNext,
+                onChoose: { goToNextAfterChoice(from: .exposure) },
+                onBack: goToPrevious
+            )
         case .maintenance:
-            MaintenanceStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            MaintenanceStepView(
+                state: state,
+                onNext: goToNext,
+                onChoose: { goToNextAfterChoice(from: .maintenance) },
+                onBack: goToPrevious
+            )
         case .safety:
             SafetyStepView(state: state, onNext: goToNext, onBack: goToPrevious)
         case .soil:
-            SoilStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            SoilStepView(
+                state: state,
+                onNext: goToNext,
+                onChoose: { goToNextAfterChoice(from: .soil) },
+                onBack: goToPrevious
+            )
         case .scanMethod:
             ScanMethodStepView(
                 state: state,
@@ -427,6 +452,22 @@ struct GardenWizardView: View {
         if nextIndex < visibleSteps.count {
             isMovingForward = true
             withAnimation(.easeInOut) { currentStep = visibleSteps[nextIndex] }
+        }
+    }
+
+    /// Friction F1 : sur une étape à choix unique, choisir suffit pour avancer.
+    /// En séance, 4 personnes sur 5 cherchaient la suite après avoir choisi.
+    ///
+    /// Le court délai laisse voir la carte cochée avant le glissement. Si l'on
+    /// a déjà quitté l'étape entre-temps (double appui, « Retour »), on ne fait
+    /// rien : un second choix ne saute pas une étape. Avec VoiceOver, l'écran
+    /// ne change pas sous le doigt : on garde « Continuer ».
+    private func goToNextAfterChoice(from step: GardenWizardStep) {
+        guard !UIAccessibility.isVoiceOverRunning else { return }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard currentStep == step else { return }
+            goToNext()
         }
     }
 

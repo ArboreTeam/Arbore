@@ -33,6 +33,22 @@ struct ProfileView: View {
     @State private var selectedDestination: DestinationItem? = nil
 
     var body: some View {
+        // Friction F5 : les réglages étaient ouverts en plein écran, sans pile
+        // de navigation, donc sans retour par balayage. Ils sont maintenant
+        // poussés ; la barre d'onglets reste masquée comme avant.
+        NavigationStack {
+            profileContent
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(item: $selectedDestination) { dest in
+                    dest.view
+                        .environmentObject(themeManager)
+                        .environment(\.settingsPageIsPushed, true)
+                        .toolbar(.hidden, for: .tabBar)
+                }
+        }
+    }
+
+    private var profileContent: some View {
         AppBackground {
             ScrollView {
                 VStack(spacing: ArboreDesign.Spacing.xl) {
@@ -48,11 +64,6 @@ struct ProfileView: View {
         .onAppear {
             loadUserData()
             fetchProfileImage()
-        }
-        .fullScreenCover(item: $selectedDestination) { dest in
-            dest.view
-                .environmentObject(themeManager)
-                .interactiveDismissDisabled()
         }
         .sheet(isPresented: $showImagePicker) {
             PhotoPicker(selectedImage: $profileImage) { image in

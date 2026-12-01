@@ -392,14 +392,23 @@ struct SettingsPage<Content: View>: View {
     }
 }
 
+extension EnvironmentValues {
+    /// Vrai quand un écran de réglages est poussé dans une pile de navigation
+    /// (depuis le Profil) plutôt que présenté par-dessus (depuis la connexion,
+    /// par exemple). Sa barre montre alors une flèche retour, pas une croix.
+    @Entry var settingsPageIsPushed = false
+}
+
 struct SettingsTopBar: View {
     let title: String
     let dismissAction: () -> Void
 
+    @Environment(\.settingsPageIsPushed) private var isPushed
+
     var body: some View {
         HStack {
             Button(action: dismissAction) {
-                Image(systemName: "xmark")
+                Image(systemName: isPushed ? "chevron.left" : "xmark")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                     .frame(width: 38, height: 38)
@@ -407,6 +416,7 @@ struct SettingsTopBar: View {
                     .clipShape(Circle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t(isPushed ? "COMMON_BACK" : "COMMON_CLOSE"))
 
             Spacer()
 

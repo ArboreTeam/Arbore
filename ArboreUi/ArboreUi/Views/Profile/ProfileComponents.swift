@@ -66,9 +66,12 @@ struct SettingRowItem {
 }
 
 // MARK: - Destination Item
-struct DestinationItem: Identifiable {
+struct DestinationItem: Identifiable, Hashable {
     let id = UUID()
     let view: AnyView
+
+    static func == (lhs: DestinationItem, rhs: DestinationItem) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 // MARK: - Photo Picker (PHPicker)

@@ -289,7 +289,7 @@ struct FilterView: View {
                 Button(action: applyFilters) {
                     HStack(spacing: 8) {
                         Image(systemName: "checkmark")
-                        Text(L10n.t("FILTER_APPLY"))
+                        Text(L10n.t("FILTER_DONE"))
                     }
                     .font(ArboreDesign.Typography.button)
                     .foregroundColor(.white)

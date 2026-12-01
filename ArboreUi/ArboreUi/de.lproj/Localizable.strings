@@ -1743,7 +1743,7 @@
 "CATALOG_TITLE" = "Katalog";
 "FILTER_RESET" = "Zurücksetzen";
 "FILTER_CANCEL" = "Abbrechen";
-"FILTER_APPLY" = "Anwenden";
+"FILTER_DONE" = "Fertig";
 "FILTER_LIGHT_TITLE" = "Licht";
 "FILTER_LIGHT_LOW" = "Schwach";
 "FILTER_LIGHT_MEDIUM" = "Mittel";

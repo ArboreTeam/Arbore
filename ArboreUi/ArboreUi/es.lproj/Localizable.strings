@@ -1739,7 +1739,7 @@
 "CATALOG_TITLE" = "Catálogo";
 "FILTER_RESET" = "Restablecer";
 "FILTER_CANCEL" = "Cancelar";
-"FILTER_APPLY" = "Aplicar";
+"FILTER_DONE" = "Listo";
 "FILTER_LIGHT_TITLE" = "Luz";
 "FILTER_LIGHT_LOW" = "Baja";
 "FILTER_LIGHT_MEDIUM" = "Moderada";

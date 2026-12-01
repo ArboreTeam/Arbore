@@ -1786,7 +1786,7 @@
 "CATALOG_TITLE" = "Catalogue";
 "FILTER_RESET" = "Réinitialiser";
 "FILTER_CANCEL" = "Annuler";
-"FILTER_APPLY" = "Appliquer";
+"FILTER_DONE" = "Terminé";
 "FILTER_LIGHT_TITLE" = "Luminosité";
 "FILTER_LIGHT_LOW" = "Faible";
 "FILTER_LIGHT_MEDIUM" = "Modérée";

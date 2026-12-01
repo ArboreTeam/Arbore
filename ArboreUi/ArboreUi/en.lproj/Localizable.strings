@@ -1759,7 +1759,7 @@
 "CATALOG_TITLE" = "Catalog";
 "FILTER_RESET" = "Reset";
 "FILTER_CANCEL" = "Cancel";
-"FILTER_APPLY" = "Apply";
+"FILTER_DONE" = "Done";
 "FILTER_LIGHT_TITLE" = "Light";
 "FILTER_LIGHT_LOW" = "Low";
 "FILTER_LIGHT_MEDIUM" = "Moderate";

@@ -103,6 +103,13 @@ struct PlantDetailView: View {
             galleryOverlay
         }
         .toolbar(showGallery ? .hidden : .visible, for: .tabBar)
+        // Friction F11 : sans fond, la barre d'onglets restait transparente et
+        // les dernières cartes du Care guide se lisaient à travers ; en séance,
+        // on tapait dans « Jardin » ou « Catalogue » en croyant ouvrir une carte.
+        // Un fond opaque cache ce qui passe dessous, et la marge en bas du
+        // contenu laisse la dernière carte s'arrêter au-dessus de la barre.
+        .toolbarBackground(ArboreDesign.Colors.background, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 
     // MARK: - TOP BAR
@@ -203,7 +210,7 @@ struct PlantDetailView: View {
                         }
                     }
                     .padding(.horizontal)
-                    .padding(.bottom, 24)
+                    .padding(.bottom, 48)
                     .padding(.top, 5)
                 }
             }

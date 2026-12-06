@@ -47,10 +47,19 @@ private struct SwipeBackEnabler: UIViewControllerRepresentable {
             navigation = nil
         }
 
-        /// Sur l'écran racine, il n'y a rien à dépiler : laisser partir le
-        /// geste figerait la pile de navigation.
+        /// Deux refus, et chacun évite de figer la pile de navigation.
+        ///
+        /// Sur l'écran racine, il n'y a rien à dépiler.
+        ///
+        /// Pendant une transition, le refus venait du délégué d'UIKit
+        /// (`_UINavigationInteractiveTransition`). En prenant sa place on a pris
+        /// sa décision sans reprendre ce refus : un balayage amorcé au milieu
+        /// d'une animation de `push` ou de `pop` désaccorde la pile, et l'écran
+        /// ne répond plus au retour.
         func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-            (navigation?.viewControllers.count ?? 0) > 1
+            guard let navigation else { return false }
+            guard navigation.transitionCoordinator == nil else { return false }
+            return navigation.viewControllers.count > 1
         }
     }
 }

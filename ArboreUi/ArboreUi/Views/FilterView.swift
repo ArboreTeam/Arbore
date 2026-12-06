@@ -286,7 +286,7 @@ struct FilterView: View {
                         )
                 }
                 
-                Button(action: applyFilters) {
+                Button(action: closeFilters) {
                     HStack(spacing: 8) {
                         Image(systemName: "checkmark")
                         Text(L10n.t("FILTER_DONE"))
@@ -310,8 +310,11 @@ struct FilterView: View {
     
     // MARK: - Actions
     
-    func applyFilters() {
-        filters = tempFilters
+    /// Friction F8 : depuis que chaque choix s'applique seul par `onChange`,
+    /// ce bouton n'applique plus rien — il ferme. Le réaffecter ici laissait
+    /// croire que la feuille gardait un état à valider, alors que « Annuler »
+    /// est la seule action qui écrit encore dans `filters`.
+    func closeFilters() {
         dismiss()
     }
 

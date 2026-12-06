@@ -50,7 +50,15 @@ struct ChangePasswordView: View {
     }
 
     var body: some View {
-        SettingsPage(title: L10n.t("CHANGE_PASSWORD_TITLE")) {
+        // Friction F5 : même raison qu'aux informations personnelles. Son
+        // `interactiveDismissDisabled` était inconditionnel, mais il ne valait
+        // que pour une feuille ; poussé, cet écran n'était plus protégé du
+        // tout. On verrouille le temps de la requête, `isUpdating`, puisque
+        // c'est elle qu'on ne doit pas quitter en route.
+        SettingsPage(
+            title: L10n.t("CHANGE_PASSWORD_TITLE"),
+            exitLocked: isUpdating
+        ) {
             if isPasswordAccount {
                 passwordForm
             } else {
@@ -65,7 +73,6 @@ struct ChangePasswordView: View {
                 }
             }
         }
-        .interactiveDismissDisabled()
     }
 
     private var passwordForm: some View {

@@ -98,6 +98,7 @@ struct PlantDetailView: View {
             topBar
         }
         .navigationBarBackButtonHidden(true)
+        .swipeBackEnabled()
         .onAppear(perform: fetchPlantDetails)
         .fullScreenCover(isPresented: $showGallery) {
             galleryOverlay

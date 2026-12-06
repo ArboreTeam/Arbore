@@ -346,6 +346,9 @@ struct GardenWizardView: View {
     /// l'ordre inverse et réécrire un snapshot plus ancien sur le backend.
     @State private var pendingWizardPersistence: Task<Void, Never>?
     @State private var pendingClimateEnrichment: Task<Void, Never>?
+    /// Avance automatique de l'étape en cours (friction F1), gardée pour être
+    /// annulable : elle attend 350 ms, et l'écran peut disparaître avant.
+    @State private var pendingAutoAdvance: Task<Void, Never>?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
@@ -386,17 +389,42 @@ struct GardenWizardView: View {
         case .intro:
             IntroStepView(onNext: goToNext)
         case .style:
-            StyleStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            StyleStepView(
+                state: state,
+                onNext: goToNext,
+                onChoose: { goToNextAfterChoice(from: .style) },
+                onBack: goToPrevious
+            )
         case .spaceType:
-            SpaceTypeStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            SpaceTypeStepView(
+                state: state,
+                onNext: goToNext,
+                onChoose: { goToNextAfterChoice(from: .spaceType) },
+                onBack: goToPrevious
+            )
         case .exposure:
-            ExposureStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            ExposureStepView(
+                state: state,
+                onNext: goToNext,
+                onChoose: { goToNextAfterChoice(from: .exposure) },
+                onBack: goToPrevious
+            )
         case .maintenance:
-            MaintenanceStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            MaintenanceStepView(
+                state: state,
+                onNext: goToNext,
+                onChoose: { goToNextAfterChoice(from: .maintenance) },
+                onBack: goToPrevious
+            )
         case .safety:
             SafetyStepView(state: state, onNext: goToNext, onBack: goToPrevious)
         case .soil:
-            SoilStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            SoilStepView(
+                state: state,
+                onNext: goToNext,
+                onChoose: { goToNextAfterChoice(from: .soil) },
+                onBack: goToPrevious
+            )
         case .scanMethod:
             ScanMethodStepView(
                 state: state,
@@ -427,6 +455,32 @@ struct GardenWizardView: View {
         if nextIndex < visibleSteps.count {
             isMovingForward = true
             withAnimation(.easeInOut) { currentStep = visibleSteps[nextIndex] }
+        }
+    }
+
+    /// Friction F1 : sur une étape à choix unique, choisir suffit pour avancer.
+    /// En séance, 4 personnes sur 5 cherchaient la suite après avoir choisi.
+    ///
+    /// Le court délai laisse voir la carte cochée avant le glissement. Si l'on
+    /// a déjà quitté l'étape entre-temps (double appui, « Retour »), on ne fait
+    /// rien : un second choix ne saute pas une étape. Avec VoiceOver, l'écran
+    /// ne change pas sous le doigt : on garde « Continuer ».
+    ///
+    /// La tâche est retenue et annulable. `try?` avalait l'annulation du
+    /// sommeil et laissait l'avance se produire quand même : l'annulation se
+    /// lit donc explicitement, et un choix plus récent remplace le précédent.
+    private func goToNextAfterChoice(from step: GardenWizardStep) {
+        guard !UIAccessibility.isVoiceOverRunning else { return }
+        pendingAutoAdvance?.cancel()
+        pendingAutoAdvance = Task { @MainActor in
+            do {
+                try await Task.sleep(nanoseconds: 350_000_000)
+            } catch {
+                return
+            }
+            guard !Task.isCancelled, currentStep == step else { return }
+            pendingAutoAdvance = nil
+            goToNext()
         }
     }
 
@@ -817,6 +871,8 @@ struct GardenWizardView: View {
             aiSelectedPlants = []
             pendingClimateEnrichment?.cancel()
             pendingClimateEnrichment = nil
+            pendingAutoAdvance?.cancel()
+            pendingAutoAdvance = nil
 
             // 🤖 Fetch all catalogue plants for AI suggestion
             fetchCataloguePlants()
@@ -840,6 +896,12 @@ struct GardenWizardView: View {
             if !visibleSteps.contains(currentStep) {
                 currentStep = visibleSteps.last ?? .aiSuggestion
             }
+        }
+        // Quitter le questionnaire pendant les 350 ms de l'avance automatique
+        // laissait la tâche se réveiller sur un écran parti.
+        .onDisappear {
+            pendingAutoAdvance?.cancel()
+            pendingAutoAdvance = nil
         }
     }
 

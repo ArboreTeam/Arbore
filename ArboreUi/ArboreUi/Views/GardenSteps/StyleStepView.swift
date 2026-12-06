@@ -6,6 +6,10 @@ struct StyleStepView: View {
     // En bêta `membership.enforced == false` → aucun style n'est verrouillé.
     @ObservedObject private var remoteConfig = RemoteConfigService.shared
     let onNext: () -> Void
+    /// Appelé dès qu'une réponse est choisie : le questionnaire passe seul à
+    /// l'étape suivante (friction F1). « Continuer » reste pour revenir sur une
+    /// étape déjà répondue.
+    let onChoose: () -> Void
     let onBack: () -> Void
     
     var body: some View {
@@ -41,6 +45,7 @@ struct StyleStepView: View {
                                 // sélectionne pas. Le paywall sera branché avec #4.
                                 guard !isLocked else { return }
                                 state.style = style
+                                onChoose()
                             }
                             .overlay(alignment: .topTrailing) {
                                 if isLocked {

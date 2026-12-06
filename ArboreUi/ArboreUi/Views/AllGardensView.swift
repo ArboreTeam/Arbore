@@ -62,6 +62,7 @@ struct AllGardensView: View {
             }
         }
         .navigationBarHidden(true)
+        .swipeBackEnabled()
         .onAppear { Task { await fetchGardens() } }
         .preferredColorScheme(themeManager.colorScheme)
         .alert(L10n.t("ALL_GARDENS_DELETE_CONFIRM_TITLE"), isPresented: deleteConfirmationPresented) {

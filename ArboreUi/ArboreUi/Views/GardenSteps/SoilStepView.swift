@@ -3,6 +3,10 @@ import SwiftUI
 struct SoilStepView: View {
     @ObservedObject var state: GardenWizardState
     let onNext: () -> Void
+    /// Appelé dès qu'une réponse est choisie : le questionnaire passe seul à
+    /// l'étape suivante (friction F1). « Continuer » reste pour revenir sur une
+    /// étape déjà répondue.
+    let onChoose: () -> Void
     let onBack: () -> Void
     
     var body: some View {
@@ -28,6 +32,7 @@ struct SoilStepView: View {
                                 title: soil.title
                             ) {
                                 state.soil = soil
+                                onChoose()
                             }
                         }
                     }

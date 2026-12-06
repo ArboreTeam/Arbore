@@ -1011,7 +1011,7 @@
 "WIZARD_INTRO_SUBTITLE" = "Répondez à quelques questions pour\npersonnaliser votre espace avec nos\nconseils d'experts.";
 "WIZARD_STEP_PROGRESS_FORMAT" = "ÉTAPE %d SUR %d";
 "WIZARD_STYLE_TITLE" = "Quel style vous inspire ?";
-"WIZARD_STYLE_SUBTITLE" = "Pensez au jardin que vous voulez créer, pas à celui d'aujourd'hui. Choisissez l'ambiance qui lui correspond le mieux.";
+"WIZARD_STYLE_SUBTITLE" = "Pensez au jardin que vous voulez créer, pas à celui d'aujourd'hui.";
 "WIZARD_STYLE_MODERN_TITLE" = "Moderne & minimaliste";
 "WIZARD_STYLE_FLORAL_TITLE" = "Fleuri & coloré";
 "WIZARD_STYLE_WILD_TITLE" = "Champêtre & sauvage";
@@ -1786,7 +1786,7 @@
 "CATALOG_TITLE" = "Catalogue";
 "FILTER_RESET" = "Réinitialiser";
 "FILTER_CANCEL" = "Annuler";
-"FILTER_APPLY" = "Appliquer";
+"FILTER_DONE" = "Terminé";
 "FILTER_LIGHT_TITLE" = "Luminosité";
 "FILTER_LIGHT_LOW" = "Faible";
 "FILTER_LIGHT_MEDIUM" = "Modérée";

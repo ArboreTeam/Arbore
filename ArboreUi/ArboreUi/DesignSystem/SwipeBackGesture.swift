@@ -40,8 +40,16 @@ private struct SwipeBackEnabler: UIViewControllerRepresentable {
         var enabled = true
 
         private weak var navigation: UINavigationController?
-        private weak var previousDelegate: UIGestureRecognizerDelegate?
-        private var wasEnabled = true
+        /// Les gestes de bord repris, avec ce qu'il faudra leur rendre.
+        ///
+        /// Pluriel, et c'est tout le sujet. `interactivePopGestureRecognizer`
+        /// n'en rend qu'UN, alors que la vue conteneur en porte DEUX : celui de
+        /// la pile où l'on se trouve, et celui d'une pile englobante qui n'a
+        /// rien à dépiler. Le second refusait, et son refus emportait le
+        /// premier — le geste ne commençait jamais.
+        private var repris: [(geste: UIGestureRecognizer,
+                              delegue: UIGestureRecognizerDelegate?,
+                              etait: Bool)] = []
 
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
@@ -49,18 +57,26 @@ private struct SwipeBackEnabler: UIViewControllerRepresentable {
                   let gesture = navigation.interactivePopGestureRecognizer,
                   gesture.delegate !== self else { return }
             self.navigation = navigation
-            previousDelegate = gesture.delegate
-            wasEnabled = gesture.isEnabled
-            gesture.delegate = self
-            gesture.isEnabled = true
+
+            // Tous les gestes de bord de la vue qui porte le nôtre, et pas lui
+            // seul : voir `repris`.
+            let candidats = (gesture.view?.gestureRecognizers ?? [gesture])
+                .filter { String(describing: type(of: $0)).contains("Parallax") }
+            repris = (candidats.isEmpty ? [gesture] : candidats).map {
+                let avant = ($0, $0.delegate, $0.isEnabled)
+                $0.delegate = self
+                $0.isEnabled = true
+                return avant
+            }
         }
 
         override func viewWillDisappear(_ animated: Bool) {
             super.viewWillDisappear(animated)
-            guard let gesture = navigation?.interactivePopGestureRecognizer,
-                  gesture.delegate === self else { return }
-            gesture.delegate = previousDelegate
-            gesture.isEnabled = wasEnabled
+            for (geste, delegue, etait) in repris where geste.delegate === self {
+                geste.delegate = delegue
+                geste.isEnabled = etait
+            }
+            repris = []
             navigation = nil
         }
 

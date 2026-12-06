@@ -12,16 +12,33 @@ extension View {
     /// UIKit dès qu'on le quitte. La vue RA et le questionnaire, qui ne portent
     /// pas ce modificateur, gardent le geste coupé : un balayage y ferait sortir
     /// de tout le parcours au lieu de revenir d'une étape.
-    func swipeBackEnabled() -> some View {
-        background(SwipeBackEnabler().frame(width: 0, height: 0))
+    ///
+    /// `enabled` à `false` refuse le geste sans rien désinstaller : un écran
+    /// qui se verrouille le temps d'un enregistrement le repasse à `true`
+    /// ensuite, sans toucher au délégué.
+    func swipeBackEnabled(_ enabled: Bool = true) -> some View {
+        background(SwipeBackEnabler(enabled: enabled).frame(width: 0, height: 0))
     }
 }
 
 private struct SwipeBackEnabler: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> Controller { Controller() }
-    func updateUIViewController(_ uiViewController: Controller, context: Context) {}
+    let enabled: Bool
+
+    func makeUIViewController(context: Context) -> Controller {
+        let controller = Controller()
+        controller.enabled = enabled
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: Controller, context: Context) {
+        uiViewController.enabled = enabled
+    }
 
     final class Controller: UIViewController, UIGestureRecognizerDelegate {
+        /// Lu à chaque geste, et non au moment de l'installation : la valeur
+        /// change pendant que l'écran est affiché.
+        var enabled = true
+
         private weak var navigation: UINavigationController?
         private weak var previousDelegate: UIGestureRecognizerDelegate?
         private var wasEnabled = true
@@ -57,6 +74,7 @@ private struct SwipeBackEnabler: UIViewControllerRepresentable {
         /// d'une animation de `push` ou de `pop` désaccorde la pile, et l'écran
         /// ne répond plus au retour.
         func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard enabled else { return false }
             guard let navigation else { return false }
             guard navigation.transitionCoordinator == nil else { return false }
             return navigation.viewControllers.count > 1

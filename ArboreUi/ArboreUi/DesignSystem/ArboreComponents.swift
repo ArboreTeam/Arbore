@@ -355,6 +355,13 @@ struct LoadingView: View {
 struct SettingsPage<Content: View>: View {
     let title: String
     var contentSpacing: CGFloat = ArboreDesign.Spacing.xl
+    /// Interdit les deux sorties de l'écran — le balayage de bord et la flèche
+    /// — le temps d'une opération qu'on ne doit pas quitter en route.
+    ///
+    /// Porté par le gabarit et non par l'écran : il n'y a qu'un installateur de
+    /// geste, celui d'ici. Un second, posé par-dessus, prendrait le délégué au
+    /// premier et c'est le dernier affiché qui déciderait.
+    var exitLocked: Bool = false
     private let content: Content
 
     @Environment(\.dismiss) private var dismiss
@@ -362,17 +369,19 @@ struct SettingsPage<Content: View>: View {
     init(
         title: String,
         contentSpacing: CGFloat = ArboreDesign.Spacing.xl,
+        exitLocked: Bool = false,
         @ViewBuilder content: () -> Content
     ) {
         self.title = title
         self.contentSpacing = contentSpacing
+        self.exitLocked = exitLocked
         self.content = content()
     }
 
     var body: some View {
         AppBackground {
             VStack(spacing: 0) {
-                SettingsTopBar(title: title) {
+                SettingsTopBar(title: title, exitLocked: exitLocked) {
                     dismiss()
                 }
 
@@ -388,7 +397,7 @@ struct SettingsPage<Content: View>: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
-        .swipeBackEnabled()
+        .swipeBackEnabled(!exitLocked)
     }
 }
 
@@ -401,6 +410,10 @@ extension EnvironmentValues {
 
 struct SettingsTopBar: View {
     let title: String
+    /// Grise la sortie pendant une opération qu'on ne doit pas quitter en
+    /// route. Le balayage de bord est refusé en même temps, par `SettingsPage` :
+    /// laisser l'un des deux ouvert ne protégerait rien.
+    var exitLocked: Bool = false
     let dismissAction: () -> Void
 
     @Environment(\.settingsPageIsPushed) private var isPushed
@@ -416,6 +429,8 @@ struct SettingsTopBar: View {
                     .clipShape(Circle())
             }
             .buttonStyle(.plain)
+            .disabled(exitLocked)
+            .opacity(exitLocked ? 0.4 : 1)
             .accessibilityLabel(L10n.t(isPushed ? "COMMON_BACK" : "COMMON_CLOSE"))
 
             Spacer()

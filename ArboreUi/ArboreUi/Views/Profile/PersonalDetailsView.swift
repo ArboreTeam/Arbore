@@ -36,7 +36,14 @@ struct PersonalDetailsView: View {
     }
 
     var body: some View {
-        SettingsPage(title: NSLocalizedString("PERSONAL_DETAILS_TITLE", comment: "")) {
+        // Friction F5 : depuis que cet écran est poussé et non présenté par
+        // dessus, `interactiveDismissDisabled` ne le protégeait plus — ce
+        // modificateur ne gouverne que les feuilles. Le verrou passe donc par
+        // le gabarit, qui refuse le balayage et grise la flèche.
+        SettingsPage(
+            title: NSLocalizedString("PERSONAL_DETAILS_TITLE", comment: ""),
+            exitLocked: isSaving
+        ) {
             SettingsSectionCard(
                 title: NSLocalizedString("PERSONAL_DETAILS_TITLE", comment: ""),
                 systemImage: "person.crop.circle"
@@ -113,7 +120,6 @@ struct PersonalDetailsView: View {
             .disabled(!canSave)
             .opacity(canSave ? 1.0 : 0.5)
         }
-        .interactiveDismissDisabled(isSaving)
         .onAppear {
             if let user = Auth.auth().currentUser {
                 if fullName.isEmpty { fullName = user.displayName ?? "" }

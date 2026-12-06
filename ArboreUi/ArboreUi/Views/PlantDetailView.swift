@@ -653,7 +653,10 @@ struct EssentialPlantInfoCard: View {
             RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous)
                 .stroke(ArboreDesign.Colors.border, lineWidth: 1)
         )
-        .shadow(color: ArboreDesign.Colors.shadow, radius: 4, x: 0, y: 2)
+        // Friction n°12 : sans ombre portée. Ces quatre tuiles n'affichent
+        // qu'une information, elles ne mènent nulle part — mais le relief les
+        // faisait prendre pour des boutons, et les testeurs les touchaient.
+        // Le fond et le filet suffisent à les regrouper.
     }
 }
 

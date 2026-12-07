@@ -1221,6 +1221,11 @@
 "AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Browse the catalogue and plants. Your gardens won't be saved.";
 "GUEST_ACCOUNT_REQUIRED_TITLE" = "An account is required";
 "GUEST_ACCOUNT_REQUIRED_MESSAGE" = "This feature saves your data on our servers. Create a free account to find your gardens on all your devices.";
+
+// Friction n°29 / ATP F17 — reprise des jardins créés en invité.
+"GUEST_HANDOVER_TITLE" = "Your guest gardens";
+"GUEST_HANDOVER_MESSAGE" = "You have %d garden(s) created without an account. They will be added to the account used here, including one that already exists.";
+"GUEST_HANDOVER_CONFIRM" = "Continue";
 "GUEST_ACCOUNT_REQUIRED_CTA" = "Create an account";
 "DATA_EXPORT_ERROR_GENERIC" = "The export failed. Please try again in a moment.";
 "CLOSE_ACCOUNT_ERROR_GENERIC" = "Deletion failed. Please try again in a moment.";

@@ -25,6 +25,10 @@ struct SignUpView: View {
     /// valait acceptation que par l'usage : rien ne prouvait la lecture, et la
     /// version acceptée n'était pas enregistrée.
     @State private var hasAcceptedDocuments = false
+    /// Friction n°29 / ATP F17 : nombre de jardins créés en invité qui
+    /// attendent d'être rattachés au compte, et la demande de confirmation.
+    @State private var jardinsInviteEnAttente = 0
+    @State private var demanderRepriseInvite = false
 
     enum Field {
         case name, email, password
@@ -307,9 +311,36 @@ struct SignUpView: View {
                 }
             }
         }
+        // Friction n°29 / ATP F17 : on ne perd jamais les jardins d'un invité
+        // sans qu'il le sache. L'avertissement passe AVANT la création du
+        // compte, pas après, et « Annuler » laisse tout en place.
+        .alert(
+            L10n.t("GUEST_HANDOVER_TITLE"),
+            isPresented: $demanderRepriseInvite
+        ) {
+            Button(L10n.t("GUEST_HANDOVER_CONFIRM")) { lancerInscription() }
+            Button(L10n.t("COMMON_CANCEL"), role: .cancel) {}
+        } message: {
+            Text(String(format: L10n.t("GUEST_HANDOVER_MESSAGE"), jardinsInviteEnAttente))
+        }
     }
 
+    /// Point d'entrée du bouton d'inscription.
+    ///
+    /// Si des jardins créés en invité attendent, on prévient d'abord : c'est
+    /// le seul moment où l'utilisateur peut encore reculer en connaissance de
+    /// cause. Sans jardin en attente, rien ne change pour lui.
     func registerUser() {
+        let enAttente = GuestHandover.pendingCount
+        guard enAttente > 0 else {
+            lancerInscription()
+            return
+        }
+        jardinsInviteEnAttente = enAttente
+        demanderRepriseInvite = true
+    }
+
+    func lancerInscription() {
         signUpError = nil // on reset l’erreur précédente
 
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -350,6 +381,14 @@ struct SignUpView: View {
                         name: fullName,
                         createdAt: Date()
                     )
+
+                    // Friction n°29 / ATP F17 : le compte existe maintenant
+                    // côté serveur, son uid est définitif. Les jardins créés
+                    // en invité lui sont rattachés ici, et pas plus tôt : si
+                    // `POST /users` avait échoué, le compte Firebase est
+                    // supprimé juste en dessous, et on les aurait attachés à
+                    // un uid sur le point de disparaître.
+                    GuestHandover.claimPendingGardens()
 
                     // 2) Consentements RGPD (best-effort, on n'annule pas si ça loupe)
                     recordInitialConsents(uid: user.uid)
@@ -415,6 +454,16 @@ struct SignUpView: View {
                 }
                 return
             }
+
+            // Friction n°29 / ATP F17, le cas le plus coûteux : l'utilisateur
+            // croyait créer un compte, il vient d'être connecté à un compte
+            // existant. Les jardins qu'il a tracés en invité le suivent, au
+            // lieu de rester attachés à un uid anonyme que Firebase purgera.
+            //
+            // Placé avant la branche « déjà vérifié », qui redéconnecte : la
+            // table de propriété survit à la déconnexion, donc les jardins
+            // seront là à la connexion suivante.
+            GuestHandover.claimPendingGardens()
 
             if user.isEmailVerified {
                 try? Auth.auth().signOut()

@@ -101,6 +101,39 @@ enum LocalDataOwnership {
         save(table)
     }
 
+    /// Nombre d'identifiants appartenant à un uid donné.
+    ///
+    /// Sert à ne poser la question de la reprise que lorsqu'il y a quelque
+    /// chose à reprendre : un invité qui n'a rien créé ne doit pas voir
+    /// d'avertissement sur des jardins qui n'existent pas.
+    static func count(ownedBy uid: String) -> Int {
+        load().values.filter { $0 == uid }.count
+    }
+
+    /// Réattribue à `destination` tout ce qui appartenait à `source`, et rend
+    /// le nombre d'identifiants déplacés (friction n°29 / ATP F17).
+    ///
+    /// C'est une opération **purement locale**, et c'est ce qui la rend sûre :
+    /// un invité n'a aucun jardin côté serveur — `POST /gardens` lui répond
+    /// `403 ACCOUNT_REQUIRED` —, donc il n'y a rien à réconcilier à distance.
+    /// Seule la table de propriété change ; les fichiers `scene_*`,
+    /// `wizard_*` et `worldmap_*` ne sont ni déplacés ni réécrits.
+    ///
+    /// Idempotente : rappelée avec la même source, elle ne trouve plus rien et
+    /// rend 0.
+    @discardableResult
+    static func transfer(from source: String, to destination: String) -> Int {
+        guard source != destination else { return 0 }
+        var table = load()
+        let aDeplacer = table.filter { $0.value == source }.map(\.key)
+        guard !aDeplacer.isEmpty else { return 0 }
+        for identifiant in aDeplacer {
+            table[identifiant] = destination
+        }
+        save(table)
+        return aDeplacer.count
+    }
+
     /// Oublie un identifiant. À appeler quand la donnée elle-même est supprimée,
     /// pour que la table ne grossisse pas indéfiniment.
     static func forget(_ identifier: String) {

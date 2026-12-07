@@ -1,5 +1,6 @@
 import CoreLocation
 import SwiftUI
+import MapKit
 import UIKit
 
 /// Récupère une localisation fraîche après chaque scan. Même si l'autorisation
@@ -15,6 +16,8 @@ struct GardenLocationCaptureView: View {
     @State private var isRequestingLocation = false
     @State private var didComplete = false
     @FocusState private var cityFieldFocused: Bool
+    /// Friction n°21 : propositions d'adresse pendant la frappe.
+    @StateObject private var completer = AddressCompleter()
     @Environment(\.scenePhase) private var scenePhase
 
     private enum Mode: Equatable {
@@ -76,6 +79,54 @@ struct GardenLocationCaptureView: View {
                                 .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                         )
                         .padding(.top, 22)
+                        .onChange(of: manualCity) { _, nouveau in
+                            completer.update(query: nouveau)
+                        }
+
+                    // Friction n°21 : les participants tapaient leur rue
+                    // lettre par lettre en attendant une liste qui ne venait
+                    // pas. `MKLocalSearchCompleter` ne demande aucune
+                    // autorisation de localisation, et rend ses libellés dans
+                    // la langue de l'appareil : rien à traduire ici.
+                    if !completer.suggestions.isEmpty {
+                        VStack(spacing: 0) {
+                            ForEach(completer.suggestions, id: \.self) { proposition in
+                                Button {
+                                    choisir(proposition)
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(proposition.title)
+                                            .font(.system(size: 15, weight: .medium))
+                                            .foregroundColor(ArboreDesign.Colors.textPrimary)
+                                        if !proposition.subtitle.isEmpty {
+                                            Text(proposition.subtitle)
+                                                .font(.system(size: 13))
+                                                .foregroundColor(ArboreDesign.Colors.textSecondary)
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .multilineTextAlignment(.leading)
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 11)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+
+                                if proposition != completer.suggestions.last {
+                                    Divider().padding(.leading, 16)
+                                }
+                            }
+                        }
+                        .background(
+                            ArboreDesign.Colors.card,
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(ArboreDesign.Colors.border, lineWidth: 1)
+                        )
+                        .padding(.top, 8)
+                    }
                 } else {
                     Label(
                         L10n.t("GARDEN_LOCATION_PRIVACY"),
@@ -249,6 +300,17 @@ struct GardenLocationCaptureView: View {
             isRequestingLocation = true
             controller.requestFreshLocation()
         }
+    }
+
+    /// Remplit le champ avec la proposition et valide dans la foulée : s'arrêter
+    /// là obligerait à toucher « Continuer » juste après, et c'est précisément
+    /// l'appui superflu qu'on retire.
+    private func choisir(_ proposition: MKLocalSearchCompletion) {
+        let texte = AddressCompleter.texte(pour: proposition)
+        completer.retenir(choix: texte)
+        manualCity = texte
+        completer.clear()
+        saveManualCity()
     }
 
     private func saveManualCity() {

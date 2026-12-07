@@ -1205,6 +1205,11 @@
 "AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Entdecke den Katalog und die Pflanzen. Deine Gärten werden nicht gespeichert.";
 "GUEST_ACCOUNT_REQUIRED_TITLE" = "Ein Konto ist erforderlich";
 "GUEST_ACCOUNT_REQUIRED_MESSAGE" = "Diese Funktion speichert deine Daten auf unseren Servern. Erstelle ein kostenloses Konto, um deine Gärten auf allen Geräten wiederzufinden.";
+
+// Friction n°29 / ATP F17 — reprise des jardins créés en invité.
+"GUEST_HANDOVER_TITLE" = "Deine als Gast erstellten Gärten";
+"GUEST_HANDOVER_MESSAGE" = "Du hast %d Garten/Gärten ohne Konto erstellt. Sie werden dem hier verwendeten Konto hinzugefügt – auch wenn es bereits besteht.";
+"GUEST_HANDOVER_CONFIRM" = "Weiter";
 "GUEST_ACCOUNT_REQUIRED_CTA" = "Konto erstellen";
 "DATA_EXPORT_ERROR_GENERIC" = "Der Export ist fehlgeschlagen. Bitte versuche es gleich noch einmal.";
 "CLOSE_ACCOUNT_ERROR_GENERIC" = "Das Löschen ist fehlgeschlagen. Bitte versuche es gleich noch einmal.";

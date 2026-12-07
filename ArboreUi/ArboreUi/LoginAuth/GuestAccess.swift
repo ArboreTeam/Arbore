@@ -49,21 +49,106 @@ enum GuestSession {
 
     /// Quitte la session invité pour rejoindre l'écran d'authentification.
     ///
-    /// La session anonyme est **fermée**. Tant que `linkWithCredential` n'est
-    /// pas en place (#391, section 4), l'uid anonyme ne peut pas être conservé
-    /// à travers une inscription ; le laisser ouvert derrière un écran de
-    /// connexion produirait un état incohérent — utilisateur Firebase présent,
+    /// La session anonyme est **fermée**. `linkWithCredential` conserverait
+    /// l'uid, mais il exige que la session anonyme soit encore ouverte au
+    /// moment de l'inscription — or la laisser ouverte derrière un écran de
+    /// connexion produirait un état incohérent : utilisateur Firebase présent,
     /// application affichant « déconnecté ».
     ///
-    /// Les jardins déjà créés restent sur l'appareil : ce sont des fichiers
-    /// locaux (`scene_*.json`, WorldMap), indépendants de la session.
+    /// On garde donc l'**uid** plutôt que la session (friction n°29 / ATP F17).
+    /// Il suffit : les jardins d'un invité sont des fichiers locaux, et la
+    /// table de `LocalDataOwnership` les désigne par cet uid. Après la
+    /// connexion ou l'inscription suivante, `GuestHandover` les réattribue au
+    /// compte qui arrive. Le compte anonyme, lui, reste orphelin et Firebase le
+    /// purge au bout de trente jours — il ne porte rien côté serveur.
     static func exitToAuthentication() {
+        GuestHandover.remember()
         // Même raison qu'à la déconnexion ordinaire (#394) : les bascules
         // `privacy_*` sont locales et survivraient à la session, faisant
         // hériter au compte suivant des choix d'un invité.
         LocalDataOwnership.clearConsentStateOnLogout()
         try? Auth.auth().signOut()
         UserDefaults.standard.set(false, forKey: "isLoggedIn")
+    }
+}
+
+// MARK: - 1 bis. Reprise des jardins créés en invité
+
+/// Transmission des jardins d'une session invité au compte qui lui succède
+/// (friction n°29 / ATP F17).
+///
+/// En séance, un invité qui avait tracé son jardin puis créé un compte le
+/// retrouvait vide, sans un mot d'explication. Le pire cas est celui de
+/// l'adresse déjà utilisée : l'utilisateur croit se créer un compte, se
+/// retrouve connecté à l'ancien, et ses jardins ont disparu.
+///
+/// Le mécanisme tient en trois temps :
+///
+///   1. `remember()` note l'uid anonyme au moment de quitter la session
+///      invité, **et seulement s'il possède quelque chose** ;
+///   2. l'écran d'authentification lit `pendingCount` pour prévenir avant
+///      d'agir ;
+///   3. `claimPendingGardens()` réattribue les jardins une fois le nouvel uid
+///      connu, quel que soit le chemin emprunté — inscription, connexion,
+///      Apple ou Google.
+///
+/// Rien n'est jamais supprimé : au pire l'uid en attente reste noté et le
+/// transfert ne trouve rien à déplacer.
+enum GuestHandover {
+
+    private static let pendingKey = "guest_uid_en_attente"
+
+    /// Uid invité dont les jardins attendent d'être repris, s'il y en a un.
+    static var pendingUID: String? {
+        UserDefaults.standard.string(forKey: pendingKey)
+    }
+
+    /// Nombre de jardins en attente de reprise. Zéro s'il n'y a rien à dire.
+    static var pendingCount: Int {
+        guard let uid = pendingUID else { return 0 }
+        return LocalDataOwnership.count(ownedBy: uid)
+    }
+
+    /// Note l'uid de la session invité courante, si elle possède au moins un
+    /// jardin.
+    ///
+    /// La condition est importante : sans elle, tout invité qui n'a fait que
+    /// regarder le catalogue déclencherait ensuite un avertissement sur des
+    /// jardins qui n'existent pas.
+    static func remember() {
+        guard isGuestSession,
+              let uid = Auth.auth().currentUser?.uid,
+              LocalDataOwnership.count(ownedBy: uid) > 0 else { return }
+        UserDefaults.standard.set(uid, forKey: pendingKey)
+    }
+
+    /// Réattribue les jardins en attente à la session courante, et rend le
+    /// nombre repris.
+    ///
+    /// À appeler après chaque authentification réussie. Sans session
+    /// nominative, ne fait rien : réattribuer à un autre invité ne ferait que
+    /// déplacer le problème d'un uid périssable à un autre.
+    @discardableResult
+    static func claimPendingGardens() -> Int {
+        guard let source = pendingUID,
+              let destination = Auth.auth().currentUser?.uid,
+              Auth.auth().currentUser?.isAnonymous == false else { return 0 }
+        let repris = LocalDataOwnership.transfer(from: source, to: destination)
+        UserDefaults.standard.removeObject(forKey: pendingKey)
+        return repris
+    }
+
+    /// Oublie la reprise sans rien déplacer.
+    ///
+    /// Utilisé quand l'utilisateur annule après avoir été prévenu : il a vu
+    /// l'avertissement et choisi de ne pas continuer, la note n'a plus lieu
+    /// d'être.
+    static func forgetPending() {
+        UserDefaults.standard.removeObject(forKey: pendingKey)
+    }
+
+    private static var isGuestSession: Bool {
+        Auth.auth().currentUser?.isAnonymous == true
     }
 }
 

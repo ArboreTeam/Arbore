@@ -25,6 +25,88 @@ final class LocalDataOwnershipTests: XCTestCase {
         super.tearDown()
     }
 
+    // MARK: - Reprise des jardins d'un invité (friction n°29 / ATP F17)
+
+    private var tableURL: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("local_data_owners.json")
+    }
+
+    /// Pose une table de propriété connue, et rend de quoi remettre l'ancienne.
+    ///
+    /// Les tests partagent le conteneur avec le reste de la suite : laisser une
+    /// table bricolée derrière soi ferait échouer un test voisin pour une
+    /// raison invisible.
+    private func poserTable(_ table: [String: String]) throws -> Data? {
+        let sauvegarde = try? Data(contentsOf: tableURL)
+        try JSONEncoder().encode(table).write(to: tableURL, options: .atomic)
+        return sauvegarde
+    }
+
+    private func restaurerTable(_ sauvegarde: Data?) {
+        if let sauvegarde {
+            try? sauvegarde.write(to: tableURL, options: .atomic)
+        } else {
+            try? FileManager.default.removeItem(at: tableURL)
+        }
+    }
+
+    /// Le cœur de F17 : les jardins de l'invité suivent le compte, et ceux des
+    /// autres ne bougent pas.
+    func testTransferMovesOnlyTheSourceEntries() throws {
+        let sauvegarde = try poserTable([
+            "jardin-invite-1": "uid-anonyme",
+            "jardin-invite-2": "uid-anonyme",
+            "jardin-d-un-autre": "uid-tiers"
+        ])
+        defer { restaurerTable(sauvegarde) }
+
+        let deplaces = LocalDataOwnership.transfer(from: "uid-anonyme", to: "uid-compte")
+
+        XCTAssertEqual(deplaces, 2)
+        XCTAssertEqual(LocalDataOwnership.owner(of: "jardin-invite-1"), "uid-compte")
+        XCTAssertEqual(LocalDataOwnership.owner(of: "jardin-invite-2"), "uid-compte")
+        XCTAssertEqual(
+            LocalDataOwnership.owner(of: "jardin-d-un-autre"), "uid-tiers",
+            "le jardin d'un autre compte ne doit jamais changer de main"
+        )
+    }
+
+    /// Rappelée après coup, la reprise ne doit rien trouver — et surtout ne
+    /// rien casser. L'écran d'authentification peut l'appeler plusieurs fois.
+    func testTransferIsIdempotent() throws {
+        let sauvegarde = try poserTable(["jardin-invite-1": "uid-anonyme"])
+        defer { restaurerTable(sauvegarde) }
+
+        XCTAssertEqual(LocalDataOwnership.transfer(from: "uid-anonyme", to: "uid-compte"), 1)
+        XCTAssertEqual(LocalDataOwnership.transfer(from: "uid-anonyme", to: "uid-compte"), 0)
+        XCTAssertEqual(LocalDataOwnership.owner(of: "jardin-invite-1"), "uid-compte")
+    }
+
+    /// Source et destination identiques : cas réel du `linkWithCredential`, où
+    /// l'uid est conservé. Il n'y a rien à faire, et surtout rien à réécrire.
+    func testTransferToTheSameUIDDoesNothing() throws {
+        let sauvegarde = try poserTable(["jardin-invite-1": "uid-anonyme"])
+        defer { restaurerTable(sauvegarde) }
+
+        XCTAssertEqual(LocalDataOwnership.transfer(from: "uid-anonyme", to: "uid-anonyme"), 0)
+        XCTAssertEqual(LocalDataOwnership.owner(of: "jardin-invite-1"), "uid-anonyme")
+    }
+
+    /// `count` décide si l'avertissement est affiché. S'il comptait de travers,
+    /// on préviendrait pour des jardins qui n'existent pas — ou on se tairait
+    /// alors qu'il y a quelque chose à perdre.
+    func testCountOnlyCountsTheGivenUID() throws {
+        let sauvegarde = try poserTable([
+            "a": "uid-anonyme", "b": "uid-anonyme", "c": "uid-tiers"
+        ])
+        defer { restaurerTable(sauvegarde) }
+
+        XCTAssertEqual(LocalDataOwnership.count(ownedBy: "uid-anonyme"), 2)
+        XCTAssertEqual(LocalDataOwnership.count(ownedBy: "uid-tiers"), 1)
+        XCTAssertEqual(LocalDataOwnership.count(ownedBy: "uid-inconnu"), 0)
+    }
+
     // MARK: - Table de propriété
 
     func testUnknownIdentifierHasNoOwner() {

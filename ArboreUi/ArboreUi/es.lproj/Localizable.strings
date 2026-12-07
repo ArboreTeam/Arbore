@@ -1201,6 +1201,11 @@
 "AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Explora el catálogo y las plantas. Tus jardines no se guardarán.";
 "GUEST_ACCOUNT_REQUIRED_TITLE" = "Se necesita una cuenta";
 "GUEST_ACCOUNT_REQUIRED_MESSAGE" = "Esta función guarda tus datos en nuestros servidores. Crea una cuenta gratuita para encontrar tus jardines en todos tus dispositivos.";
+
+// Friction n°29 / ATP F17 — reprise des jardins créés en invité.
+"GUEST_HANDOVER_TITLE" = "Tus jardines creados como invitado";
+"GUEST_HANDOVER_MESSAGE" = "Tienes %d jardín(es) creado(s) sin cuenta. Se añadirán a la cuenta que uses aquí, incluso si ya existe.";
+"GUEST_HANDOVER_CONFIRM" = "Continuar";
 "GUEST_ACCOUNT_REQUIRED_CTA" = "Crear una cuenta";
 "DATA_EXPORT_ERROR_GENERIC" = "La exportación ha fallado. Inténtalo de nuevo en un momento.";
 "CLOSE_ACCOUNT_ERROR_GENERIC" = "La eliminación ha fallado. Inténtalo de nuevo en un momento.";

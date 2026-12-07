@@ -14,6 +14,9 @@ struct LoginView: View {
     @State private var password = ""
     @State private var isPasswordVisible = false
     @State private var errorMessage = ""
+    /// Friction n°29 / ATP F17 : jardins créés en invité en attente de reprise.
+    @State private var jardinsInviteEnAttente = 0
+    @State private var demanderRepriseInvite = false
     @AppStorage("isLoggedIn") var isLoggedIn = false
     @FocusState private var focusedField: Field?
 
@@ -264,10 +267,36 @@ struct LoginView: View {
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
             }
+            // Friction n°29 / ATP F17 : prévenir avant d'agir, et laisser
+            // reculer. « Annuler » ne touche à rien.
+            .alert(
+                L10n.t("GUEST_HANDOVER_TITLE"),
+                isPresented: $demanderRepriseInvite
+            ) {
+                Button(L10n.t("GUEST_HANDOVER_CONFIRM")) { lancerConnexion() }
+                Button(L10n.t("COMMON_CANCEL"), role: .cancel) {}
+            } message: {
+                Text(String(format: L10n.t("GUEST_HANDOVER_MESSAGE"), jardinsInviteEnAttente))
+            }
         }
     }
 
+    /// Point d'entrée du bouton de connexion.
+    ///
+    /// Friction n°29 / ATP F17 : un invité qui se connecte à un compte
+    /// existant est prévenu que ses jardins y seront ajoutés, avant que quoi
+    /// que ce soit ne bouge. Sans jardin en attente, rien ne change.
     func loginUser() {
+        let enAttente = GuestHandover.pendingCount
+        guard enAttente > 0 else {
+            lancerConnexion()
+            return
+        }
+        jardinsInviteEnAttente = enAttente
+        demanderRepriseInvite = true
+    }
+
+    func lancerConnexion() {
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -322,6 +351,10 @@ struct LoginView: View {
                 try? Auth.auth().signOut()
                 return
             }
+
+            // Friction n°29 / ATP F17 : l'uid est celui du compte, définitif.
+            // Les jardins tracés en invité le rejoignent.
+            GuestHandover.claimPendingGardens()
 
             self.isLoggedIn = true
         }

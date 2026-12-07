@@ -22,6 +22,22 @@ final class AddressCompleter: NSObject, ObservableObject {
 
     private let completer = MKLocalSearchCompleter()
 
+    /// Texte posé dans le champ par un choix de proposition.
+    ///
+    /// Remplir le champ depuis la liste modifie la valeur liée, donc relance le
+    /// `onChange` de la vue, donc rappelle `update`. Sans ce garde, la liste se
+    /// reconstruisait aussitôt sous le champ qu'on venait de valider, et le
+    /// `clear()` du choix ne servait à rien.
+    ///
+    /// Le drapeau est consommé par le tout premier `update` qui suit, quel
+    /// qu'il soit : il ne peut donc pas rester posé et avaler une frappe.
+    private var texteChoisi: String?
+
+    /// Annonce le texte qu'un choix s'apprête à écrire dans le champ.
+    func retenir(choix texte: String) {
+        texteChoisi = texte
+    }
+
     override init() {
         super.init()
         completer.delegate = self
@@ -36,6 +52,15 @@ final class AddressCompleter: NSObject, ObservableObject {
     /// du bruit, et elles feraient sauter la mise en page à chaque frappe.
     func update(query: String) {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let attendu = texteChoisi
+        texteChoisi = nil
+        if let attendu, trimmed == attendu.trimmingCharacters(in: .whitespacesAndNewlines) {
+            suggestions = []
+            completer.queryFragment = ""
+            return
+        }
+
         guard trimmed.count >= 3 else {
             suggestions = []
             completer.queryFragment = ""

@@ -306,7 +306,9 @@ struct GardenLocationCaptureView: View {
     /// là obligerait à toucher « Continuer » juste après, et c'est précisément
     /// l'appui superflu qu'on retire.
     private func choisir(_ proposition: MKLocalSearchCompletion) {
-        manualCity = AddressCompleter.texte(pour: proposition)
+        let texte = AddressCompleter.texte(pour: proposition)
+        completer.retenir(choix: texte)
+        manualCity = texte
         completer.clear()
         saveManualCity()
     }

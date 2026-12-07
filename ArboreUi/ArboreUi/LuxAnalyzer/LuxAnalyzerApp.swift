@@ -618,13 +618,18 @@ struct SunTimelineView: View {
                             .frame(width: geo.size.width * currentProgress, height: 12)
                     }
                     
-                    // Curseur "Maintenant"
+                    // Repère « Maintenant » (friction n°3).
+                    //
+                    // C'était un disque blanc de 16 pt avec une ombre portée,
+                    // posé sur une piste en capsule : la forme exacte d'une
+                    // poignée de curseur. En séance, les testeurs essayaient de
+                    // la faire glisser. Un trait vertical dit la même chose —
+                    // « on en est là » — sans promettre qu'on peut le déplacer.
                     if !isNight {
-                        Circle()
+                        Capsule()
                             .fill(Color.white)
-                            .frame(width: 16, height: 16)
-                            .shadow(radius: 2)
-                            .offset(x: (geo.size.width * currentProgress) - 8)
+                            .frame(width: 3, height: 16)
+                            .offset(x: (geo.size.width * currentProgress) - 1.5)
                     }
                 }
             }

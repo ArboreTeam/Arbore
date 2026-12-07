@@ -52,7 +52,7 @@ struct AppearanceView: View {
             buttonRow(
                 icon: "circle.lefthalf.filled",
                 title: NSLocalizedString("APPEARANCE_THEME", comment: ""),
-                subtitle: NSLocalizedString("APPEARANCE_THEME_CURRENT", comment: ""),  
+                subtitle: currentThemeLabel,
                 valueText: nil,
                 action: { showThemeSheet = true },
                 tint: ArboreDesign.Colors.accentGold
@@ -120,6 +120,49 @@ struct AppearanceView: View {
         }
     }
     
+    /// ATP F3 / friction n°31 : les trois choix de thème n'étaient branchés sur
+    /// rien — `themeOptionRow(...) {}`, une action vide. Le reste de la chaîne
+    /// existait déjà : `ThemeManager` persiste dans `UserDefaults` à chaque
+    /// `didSet`, et `ArboreUiApp` applique `preferredColorScheme`. Il ne
+    /// manquait que l'écriture.
+    private enum ThemeChoice: String, CaseIterable, Identifiable {
+        case system, light, dark
+
+        var id: String { rawValue }
+
+        var labelKey: String {
+            switch self {
+            case .system: return "APPEARANCE_THEME_SYSTEM"
+            case .light: return "APPEARANCE_THEME_LIGHT"
+            case .dark: return "APPEARANCE_THEME_DARK"
+            }
+        }
+    }
+
+    private var activeThemeChoice: ThemeChoice {
+        if themeManager.useSystemTheme { return .system }
+        return themeManager.manualDarkMode ? .dark : .light
+    }
+
+    /// Le sous-titre disait « Sombre · Glow » en dur, quel que soit le réglage.
+    private var currentThemeLabel: String {
+        NSLocalizedString(activeThemeChoice.labelKey, comment: "")
+    }
+
+    private func apply(_ choice: ThemeChoice) {
+        switch choice {
+        case .system:
+            themeManager.useSystemTheme = true
+        case .light:
+            themeManager.useSystemTheme = false
+            themeManager.manualDarkMode = false
+        case .dark:
+            themeManager.useSystemTheme = false
+            themeManager.manualDarkMode = true
+        }
+        showThemeSheet = false
+    }
+
     private var themeSheet: some View {
         AppBackground {
             sheetStack {
@@ -133,21 +176,35 @@ struct AppearanceView: View {
                     .multilineTextAlignment(.center)
 
                 VStack(spacing: ArboreDesign.Spacing.xs) {
-                    themeOptionRow(title: NSLocalizedString("APPEARANCE_THEME_SYSTEM", comment: "")) {}
-                    themeOptionRow(title: NSLocalizedString("APPEARANCE_THEME_LIGHT", comment: "")) {}
-                    themeOptionRow(title: NSLocalizedString("APPEARANCE_THEME_DARK", comment: "")) {}
+                    ForEach(ThemeChoice.allCases) { choice in
+                        themeOptionRow(
+                            title: NSLocalizedString(choice.labelKey, comment: ""),
+                            selected: choice == activeThemeChoice
+                        ) {
+                            apply(choice)
+                        }
+                    }
                 }
             }
         }
     }
     
-    private func themeOptionRow(title: String, action: @escaping () -> Void) -> some View {
+    private func themeOptionRow(
+        title: String,
+        selected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             HStack {
                 Text(title)
                     .font(ArboreDesign.Typography.body)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                 Spacer()
+                if selected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                }
             }
             .padding(ArboreDesign.Spacing.md)
             .background(ArboreDesign.Colors.card)

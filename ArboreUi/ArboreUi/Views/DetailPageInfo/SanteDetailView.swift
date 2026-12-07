@@ -41,7 +41,7 @@ struct SanteDetailView: View {
                         scanSanteCTA
                     }
                 }
-                .padding(.top, 16).padding(.horizontal, 16).padding(.bottom, 32)
+                .padding(.top, 16).padding(.horizontal, 16).padding(.bottom, 56)
             }
         }
         .fullScreenCover(isPresented: $showScanner) {
@@ -49,6 +49,12 @@ struct SanteDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(NSLocalizedString("HEALTHDETAIL_NAV_TITLE", comment: ""))
+        // Friction F11, corrigee sur la fiche plante en #878 mais pas ici :
+        // sans fond, la barre d'onglets reste transparente et la carte
+        // « Parasites et traitements » se lit a travers. Meme correctif, pour
+        // la meme raison : un fond opaque cache ce qui passe dessous.
+        .toolbarBackground(ArboreDesign.Colors.background, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 
     // --- Helpers ---
@@ -74,21 +80,28 @@ struct SanteDetailView: View {
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("HEALTHDETAIL_HEADER_TITLE", comment: "")).font(.system(size: 24, weight: .bold)).foregroundColor(.white)
-                        Text(headerSubtitle).font(.system(size: 14, weight: .medium)).foregroundColor(.white.opacity(0.85)).lineLimit(1)
+                        // Friction n°37 : `lineLimit(1)` coupait le nom du
+                        // probleme principal, seule information utile de ce
+                        // sous-titre. Deux lignes au plus, sans rognage.
+                        Text(headerSubtitle).font(.system(size: 14, weight: .medium)).foregroundColor(.white.opacity(0.85)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()
                 }
                 if let health = health, hasProblemInfo(health: health) || hasPestInfo(health: health) {
                     Divider().background(Color.white.opacity(0.15))
-                    HStack(spacing: 10) {
-                        if let count = health.commonProblems?.count, count > 0 {
-                            let txt = String(format: NSLocalizedString("HEALTHDETAIL_HEADER_PROBLEMS_COUNT_FORMAT", comment: ""), count)
-                            HealthHeaderPill(icon: "exclamationmark.triangle.fill", text: txt)
-                        }
-                        if let count = health.pests?.count, count > 0 {
-                            let txt = String(format: NSLocalizedString("HEALTHDETAIL_HEADER_PESTS_COUNT_FORMAT", comment: ""), count)
-                            HealthHeaderPill(icon: "ant.fill", text: txt)
-                        }
+                    // Friction n°37 : « 4 probleme(s) frequent(s) » ne tient
+                    // pas a cote de « 4 parasite(s) ». Le texte repliait DANS
+                    // sa pastille, qui devenait deux fois plus haute que sa
+                    // voisine : deux gelules de tailles differentes, dont une
+                    // au texte casse en plein milieu.
+                    //
+                    // `ViewThatFits` garde la rangee tant qu'elle tient — ce
+                    // qui reste le cas en anglais, en espagnol et a texte
+                    // court — et passe en colonne des qu'elle deborde, plutot
+                    // que de replier a l'interieur des pastilles.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { headerPills(health: health) }
+                        VStack(alignment: .leading, spacing: 8) { headerPills(health: health) }
                     }
                 } else {
                     Text(NSLocalizedString("HEALTHDETAIL_HEADER_FALLBACK_TEXT", comment: "")).font(.system(size: 13)).foregroundColor(.white.opacity(0.85))
@@ -97,6 +110,20 @@ struct SanteDetailView: View {
             .padding(18)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// Les deux pastilles de comptage, posees une fois pour les deux
+    /// dispositions que `ViewThatFits` compare.
+    @ViewBuilder
+    private func headerPills(health: HealthInfo) -> some View {
+        if let count = health.commonProblems?.count, count > 0 {
+            let txt = String(format: NSLocalizedString("HEALTHDETAIL_HEADER_PROBLEMS_COUNT_FORMAT", comment: ""), count)
+            HealthHeaderPill(icon: "exclamationmark.triangle.fill", text: txt)
+        }
+        if let count = health.pests?.count, count > 0 {
+            let txt = String(format: NSLocalizedString("HEALTHDETAIL_HEADER_PESTS_COUNT_FORMAT", comment: ""), count)
+            HealthHeaderPill(icon: "ant.fill", text: txt)
+        }
     }
 
     // SECTIONS

@@ -636,17 +636,31 @@ struct EssentialPlantInfoCard: View {
             Text(title)
                 .font(ArboreDesign.Typography.caption.weight(.semibold))
                 .foregroundColor(ArboreDesign.Colors.textMuted)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
 
+            // Friction n°37 : la valeur était coupée à deux lignes puis
+            // rétrécie à 80 %. « Tous les 2–3 jours en période de
+            // croissance/floraison, puis réduire » s'arrêtait sur « croissance/
+            // », et la consigne d'arrosage se perdait dans les points de
+            // suspension — sur la tuile dont c'est l'unique raison d'être.
+            //
+            // La carte grandit donc avec son texte. Le `LazyVGrid` à deux
+            // colonnes égalise déjà la hauteur des deux tuiles d'une même
+            // rangée, et le `minHeight: 104` garde leur taille actuelle quand
+            // la valeur est courte : rien ne bouge là où rien ne débordait.
             Text(value)
                 .font(ArboreDesign.Typography.bodySmall.weight(.semibold))
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(12)
-        .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
+        // `maxHeight: .infinity` : le `LazyVGrid` donne a chaque cellule la
+        // hauteur de la plus haute de sa rangee. Sans ca, la tuile courte
+        // garde ses 104 pt et flotte au centre de sa cellule — les deux cartes
+        // d'une meme rangee se retrouvent decalees l'une par rapport a
+        // l'autre. Elle remplit donc sa cellule, et les deux fonds s'alignent.
+        .frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity, alignment: .topLeading)
         .background(ArboreDesign.Colors.card)
         .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
         .overlay(

@@ -41,7 +41,7 @@ struct SanteDetailView: View {
                         scanSanteCTA
                     }
                 }
-                .padding(.top, 16).padding(.horizontal, 16).padding(.bottom, 32)
+                .padding(.top, 16).padding(.horizontal, 16).padding(.bottom, 56)
             }
         }
         .fullScreenCover(isPresented: $showScanner) {
@@ -49,6 +49,12 @@ struct SanteDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(NSLocalizedString("HEALTHDETAIL_NAV_TITLE", comment: ""))
+        // Friction F11, corrigee sur la fiche plante en #878 mais pas ici :
+        // sans fond, la barre d'onglets reste transparente et la carte
+        // « Parasites et traitements » se lit a travers. Meme correctif, pour
+        // la meme raison : un fond opaque cache ce qui passe dessous.
+        .toolbarBackground(ArboreDesign.Colors.background, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 
     // --- Helpers ---

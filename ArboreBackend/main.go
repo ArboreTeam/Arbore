@@ -2637,6 +2637,19 @@ func buildRouter() *gin.Engine {
 			"Photo not found")
 	})
 
+	// Inscriptions depuis le site vitrine (inscriptions_site.go). Publique :
+	// le site est une page statique qui ne peut garder aucune clé. Dix par
+	// heure et par IP suffisent à un foyer qui se trompe d'adresse, pas à un
+	// robot qui remplirait la base.
+	inscriptionLimiter := middleware.NewWindowLimiter(10, time.Hour)
+	corsDuSite := corsInscriptions(originesInscription())
+	router.OPTIONS("/public/inscriptions", corsDuSite)
+	router.POST("/public/inscriptions",
+		corsDuSite,
+		inscriptionLimiter.Middleware(),
+		middleware.MaxBodyBytes(tailleMaxCorpsInscription),
+		creerInscriptionSite)
+
 	// Clés d'API résolues une fois, en préférant un fichier monté à une variable
 	// d'environnement (audit #338 constat 4). Le paquet `middleware` reçoit des
 	// valeurs déjà résolues : il n'a pas à connaître cette règle.
@@ -2996,12 +3009,22 @@ func configureCORS(router *gin.Engine) {
 		return
 	}
 	log.Printf("🌐 CORS activé pour : %s", strings.Join(origins, ", "))
-	router.Use(cors.New(cors.Config{
+	global := cors.New(cors.Config{
 		AllowOrigins:     origins,
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Authorization", "Content-Type", "X-API-Key"},
 		AllowCredentials: true,
-	}))
+	})
+	// Les routes `/public/` ont leur propre CORS, sans identifiants (voir
+	// corsInscriptions). Le CORS global rejetterait le site vitrine, qui n'est
+	// pas dans CORS_ALLOWED_ORIGINS et n'a pas à y être.
+	router.Use(func(c *gin.Context) {
+		if strings.HasPrefix(c.Request.URL.Path, "/public/") {
+			c.Next()
+			return
+		}
+		global(c)
+	})
 }
 
 // healthHandler répond à GET /health. Route publique, non authentifiée : elle ne

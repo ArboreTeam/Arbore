@@ -53,6 +53,13 @@ var requiredIndexes = []indexSpec{
 		name:       "uid_1_timestamp_-1",
 		reason:     "getUserConsents / getLatestUserConsents (filtre uid + tri timestamp)",
 	},
+	{
+		collection: "inscriptions_site",
+		keys:       bson.D{{Key: "email", Value: 1}},
+		name:       "email_1",
+		unique:     true,
+		reason:     "creerInscriptionSite cherche par email à chaque inscription ; l'unicité empêche deux inscriptions simultanées de la même adresse de créer un doublon",
+	},
 }
 
 // La collection `plants` n'apparaît pas ci-dessus : plus aucun chemin ne la

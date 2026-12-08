@@ -33,9 +33,15 @@ func TestRequiredIndexesCoverUIDLookups(t *testing.T) {
 			t.Fatalf("index %s.%s doit documenter sa raison d'être", spec.collection, spec.name)
 		}
 		// Le premier champ détermine si l'index est utilisable pour un filtre `uid`.
-		if got := spec.keys[0].Key; got != wantFirstKey[spec.collection] {
+		// Les collections qui ne se lisent pas par uid (inscriptions du site)
+		// sont hors de ce test.
+		want, parUID := wantFirstKey[spec.collection]
+		if !parUID {
+			continue
+		}
+		if got := spec.keys[0].Key; got != want {
 			t.Errorf("index %s.%s: première clé %q, attendu %q",
-				spec.collection, spec.name, got, wantFirstKey[spec.collection])
+				spec.collection, spec.name, got, want)
 		}
 		seen[spec.collection] = true
 	}
@@ -69,11 +75,12 @@ func TestUsersUIDIndexIsUnique(t *testing.T) {
 	t.Fatal("index users.uid_1 introuvable dans requiredIndexes")
 }
 
-// Les autres index ne doivent PAS être uniques : un utilisateur a plusieurs
-// jardins et plusieurs consentements. Une unicité posée là casserait l'écriture.
+// Les autres index sur uid ne doivent PAS être uniques : un utilisateur a
+// plusieurs jardins et plusieurs consentements. Une unicité posée là casserait
+// l'écriture.
 func TestOnlyUsersIndexIsUnique(t *testing.T) {
 	for _, spec := range requiredIndexes {
-		if spec.collection == "users" {
+		if spec.collection == "users" || spec.collection == collectionInscriptionsSite {
 			continue
 		}
 		if spec.unique {
@@ -81,6 +88,21 @@ func TestOnlyUsersIndexIsUnique(t *testing.T) {
 				spec.collection, spec.name)
 		}
 	}
+}
+
+// Une adresse ne s'inscrit qu'une fois depuis le site : l'upsert de
+// creerInscriptionSite l'évite, l'index le garantit même pour deux requêtes
+// simultanées.
+func TestInscriptionsSiteEmailIndexIsUnique(t *testing.T) {
+	for _, spec := range requiredIndexes {
+		if spec.collection == collectionInscriptionsSite && spec.name == "email_1" {
+			if !spec.unique {
+				t.Fatal("inscriptions_site.email_1 doit être unique")
+			}
+			return
+		}
+	}
+	t.Fatal("index inscriptions_site.email_1 introuvable dans requiredIndexes")
 }
 
 // Le message d'erreur d'un conflit d'options doit contenir une commande

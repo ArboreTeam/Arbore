@@ -82,6 +82,7 @@ The `middleware/` subfolder exposes two chained middlewares, in this order for t
 |---|---|---|
 | `GET /health` | `healthHandler` | Docker healthcheck. Returns `{status, service, commit}`. `commit` is the git SHA injected at build time (`-ldflags -X main.buildCommit`), and is `unknown` for a hand-built binary. This is how you check what actually runs in production: `curl -s https://api.arbore.app/health \| jq -r .commit`. Replaces a hardcoded `version` that was never updated (see #341). |
 | `GET /models/thumbnails/:filename` | inline (**public**) | Serves catalog PNGs from `THUMBNAILS_DIR`. Rejects `..` / `/`, requires `.png`. |
+| `POST /public/inscriptions` (+ `OPTIONS`) | `creerInscriptionSite` (`inscriptions_site.go`) | Sign-up from the marketing site, a static page with no server. Body `{email, consentement, source, siteWeb}`: `consentement` must be `true`, `siteWeb` is a honeypot. Stores the normalized address, the source, the consent text version and the date in `inscriptions_site` (unique index on `email`). Returns `201 {ok:true}` whether the address is new or not, so nothing is revealed. Its own CORS, without credentials, open to `https://www.arbore.app` and `https://arbore.app`; 10 requests per hour per IP; body capped at 2 KiB. Feeds the landing conversion rate: `db.inscriptions_site.countDocuments()`. |
 
 ### API-key-only group (`APIKeyMiddleware` only)
 
@@ -261,7 +262,7 @@ The `/chat` and `/diagnose` proxies are decoupled from the concrete provider via
 | `setdefault.go` — `(*Plant).SetDefaults()` | Fills in defensive default values (name, type, image, description, guarantees all 4 languages) without ever fabricating care data. |
 | `client` / `testClient` (`*mongo.Client`, main.go) | Mongo connections (`arbore`, plus an optional `arbore_test`). `getDatabaseForRequest` chooses the database based on the selector set by the API key; fail-safe to prod. |
 | `loadDotEnv` (main.go) | Loads a local `.env` at startup (never overrides the already-defined environment). |
-| CORS (`configureCORS`, main.go) | **Disabled by default**: the middleware is only installed when `CORS_ALLOWED_ORIGINS` lists origins (comma-separated). Without it no CORS header is emitted and the browser blocks every cross-origin request — the intended behaviour, since the web app calls the API through its Next.js proxy **server-side**, where CORS does not apply. When origins are configured: methods GET/POST/PUT/PATCH/DELETE/OPTIONS, headers `Authorization` / `Content-Type` / `X-API-Key`, `AllowCredentials: true`. The former config allowed `http://localhost:3000` **hardcoded, including in production** (#338 finding 5). |
+| CORS (`configureCORS`, main.go) | **Disabled by default**: the middleware is only installed when `CORS_ALLOWED_ORIGINS` lists origins (comma-separated). Without it no CORS header is emitted and the browser blocks every cross-origin request — the intended behaviour, since the web app calls the API through its Next.js proxy **server-side**, where CORS does not apply. When origins are configured: methods GET/POST/PUT/PATCH/DELETE/OPTIONS, headers `Authorization` / `Content-Type` / `X-API-Key`, `AllowCredentials: true`. `/public/` routes are excluded: they carry their own CORS, without credentials (`corsInscriptions`). The former config allowed `http://localhost:3000` **hardcoded, including in production** (#338 finding 5). |
 
 ## Environment variables
 
@@ -286,6 +287,7 @@ The `/chat` and `/diagnose` proxies are decoupled from the concrete provider via
 | `STORAGE_PROVIDER` | `filesystem` (default) or `s3`. **`filesystem` on both stacks since 2026-10-21**: assets are served from the VPS disk. The R2 bucket remains a configured fallback — see [`../operations/asset-storage.md`](../operations/asset-storage.md). | configuration |
 | `STORAGE_S3_ENDPOINT`, `_BUCKET`, `_REGION`, `_ACCESS_KEY`, `_SECRET_KEY`, `_USE_SSL` | Object storage configuration. Both keys are secrets. | 🔒 secret / configuration |
 | `CORS_ALLOWED_ORIGINS` | Allowed browser origins. **Empty = CORS disabled** (#338 finding 5): the web app goes through its server-side Next.js proxy. | configuration |
+| `INSCRIPTIONS_ALLOWED_ORIGINS` | Origins allowed on `POST /public/inscriptions`. **Empty = the marketing site** (`https://www.arbore.app`, `https://arbore.app`). Only set it to try the form locally. | configuration |
 | `SENTRY_DSN` | Backend project DSN. Sourced from `SENTRY_DSN_BACKEND` in compose — a shared name would send the web app's errors into the backend's project (#388). Without a DSN the SDK does not start and behaviour is identical. | 🔒 secret |
 | `METEOFRANCE_API_KEY` / `_TOKEN`, `METEOFRANCE_CLIMATE_BASE_URL`, `GEOGOUV_API_BASE_URL` | Local climate profile (`/climate/profile`). | 🔒 secret / configuration |
 | `THUMBNAILS_DIR` | PNG thumbnails directory. | configuration |

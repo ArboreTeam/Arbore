@@ -1,18 +1,6 @@
 import SwiftUI
 import RoomPlan
 
-// MARK: - Theme Colors
-
-extension Color {
-    static let gardenPrimary = ArboreDesign.Colors.primaryGreen
-    static let gardenAccent = ArboreDesign.Colors.secondaryGreen
-    static let gardenCardBorder = ArboreDesign.Colors.primaryGreen.opacity(0.2)
-
-    static var gardenBackground: Color {
-        ArboreDesign.Colors.background
-    }
-}
-
 // MARK: - Answer Models
 
 enum ScanMethod: String {
@@ -702,7 +690,7 @@ struct GardenWizardView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Color.gardenBackground.ignoresSafeArea()
+            ArboreDesign.Colors.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
 
@@ -972,7 +960,7 @@ struct WizardProgressHeader: View {
                         .frame(height: 4)
                     
                     Capsule()
-                        .fill(Color.gardenPrimary)
+                        .fill(ArboreDesign.Colors.primaryGreen)
                         .frame(width: geometry.size.width * progress, height: 4)
                         .animation(.easeInOut(duration: 0.3), value: progress)
                 }
@@ -993,7 +981,7 @@ struct PrimaryWizardButtonStyle: ButtonStyle {
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
             .frame(height: 52)
-            .background(isEnabled ? Color.gardenPrimary : ArboreDesign.Colors.textSecondary.opacity(0.35))
+            .background(isEnabled ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary.opacity(0.35))
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1.0)
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
@@ -1005,7 +993,7 @@ struct SecondaryWizardButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(ArboreDesign.Typography.button)
-            .foregroundColor(Color.gardenPrimary)
+            .foregroundColor(ArboreDesign.Colors.primaryGreen)
             .frame(maxWidth: .infinity)
             .frame(height: 50)
             .background(ArboreDesign.Colors.softSurface)
@@ -1058,7 +1046,7 @@ struct ImprovedSelectableCard: View {
     
     private var iconBackground: Color {
         colorScheme == .dark
-        ? Color.gardenPrimary.opacity(0.28)
+        ? ArboreDesign.Colors.primaryGreen.opacity(0.28)
         : ArboreDesign.Colors.softGreenBackground
     }
     
@@ -1082,7 +1070,7 @@ struct ImprovedSelectableCard: View {
                     
                     Image(systemName: systemImage)
                         .font(.system(size: 22, weight: .semibold))
-                        .foregroundColor(gradient == nil ? Color.gardenPrimary : .white)
+                        .foregroundColor(gradient == nil ? ArboreDesign.Colors.primaryGreen : .white)
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
@@ -1104,12 +1092,12 @@ struct ImprovedSelectableCard: View {
                 
                 ZStack {
                     Circle()
-                        .stroke(isSelected ? Color.gardenPrimary : Color.gray.opacity(0.3), lineWidth: 2)
+                        .stroke(isSelected ? ArboreDesign.Colors.primaryGreen : Color.gray.opacity(0.3), lineWidth: 2)
                         .frame(width: 24, height: 24)
                     
                     if isSelected {
                         Circle()
-                            .fill(Color.gardenPrimary)
+                            .fill(ArboreDesign.Colors.primaryGreen)
                             .frame(width: 16, height: 16)
                         
                         Image(systemName: "checkmark")
@@ -1125,11 +1113,11 @@ struct ImprovedSelectableCard: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
-                    .stroke(isSelected ? Color.gardenPrimary : ArboreDesign.Colors.border, lineWidth: isSelected ? 2 : 1)
+                    .stroke(isSelected ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: isSelected ? 2 : 1)
             )
             .shadow(
                 color: isSelected
-                    ? Color.gardenPrimary.opacity(0.4)
+                    ? ArboreDesign.Colors.primaryGreen.opacity(0.4)
                     : Color.black.opacity(colorScheme == .dark ? 0.6 : 0.05),
                 radius: isSelected ? 10 : 4,
                 x: 0, y: 2
@@ -1169,7 +1157,7 @@ struct StyleCard: View {
 
     private var borderColor: Color {
         if isSelected {
-            return Color.gardenAccent
+            return ArboreDesign.Colors.secondaryGreen
         } else if isNoPreference {
             return Color.white.opacity(colorScheme == .dark ? 0.18 : 0.25)
         } else {
@@ -1243,7 +1231,7 @@ struct StyleCard: View {
                 if isSelected {
                     ZStack {
                         Circle()
-                            .fill(Color.gardenAccent)
+                            .fill(ArboreDesign.Colors.secondaryGreen)
                             .frame(width: 26, height: 26)
                         Image(systemName: "checkmark")
                             .foregroundColor(.white)
@@ -1254,7 +1242,7 @@ struct StyleCard: View {
             }
             .shadow(
                 color: isSelected
-                    ? Color.gardenAccent.opacity(0.4)
+                    ? ArboreDesign.Colors.secondaryGreen.opacity(0.4)
                     : Color.black.opacity(0.12),
                 radius: isSelected ? 12 : 6,
                 x: 0, y: 4
@@ -1273,12 +1261,12 @@ struct RecapRow: View {
         HStack(spacing: 12) {
             Image(systemName: systemImage)
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(Color.gardenPrimary)
+                .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 28, height: 28)
             
             Text(title)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundColor(.secondary)
+                .foregroundColor(ArboreDesign.Colors.textSecondary)
             
             Spacer()
             

@@ -50,7 +50,7 @@ struct ModernLoginView: View {
 
                     // Halo décoratif en haut
                     Ellipse()
-                        .fill(themeManager.brandPrimaryHero.opacity(0.12))
+                        .fill(ArboreDesign.Colors.primaryGreen.opacity(0.12))
                         .frame(width: geometry.size.width * 1.4, height: 340)
                         .offset(y: -geometry.size.height * 0.35)
                         .blur(radius: 60)
@@ -90,8 +90,8 @@ struct ModernLoginView: View {
         ZStack(alignment: .bottom) {
             // Carte hero verte identique à la HomeView
             RoundedRectangle(cornerRadius: CGFloat(themeManager.heroCornerRadius), style: .continuous)
-                .fill(themeManager.brandPrimaryHero)
-                .shadow(color: themeManager.brandPrimaryHero.opacity(0.22), radius: 20, x: 0, y: 12)
+                .fill(ArboreDesign.Colors.primaryGreen)
+                .shadow(color: ArboreDesign.Colors.primaryGreen.opacity(0.22), radius: 20, x: 0, y: 12)
                 .frame(height: 240)
                 .padding(.horizontal, 16)
 
@@ -166,7 +166,7 @@ struct ModernLoginView: View {
                     Spacer()
                     Button(L10n.t("AUTH_FORGOT_PASSWORD")) { showReset = true }
                         .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(themeManager.brandPrimary)
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 }
                 .padding(.top, -4)
 
@@ -190,10 +190,10 @@ struct ModernLoginView: View {
                     .background(
                         Capsule()
                             .fill(isFormValid
-                                  ? themeManager.brandPrimaryHero
+                                  ? ArboreDesign.Colors.primaryGreen
                                   : Color(.systemGray4))
                             .shadow(
-                                color: isFormValid ? themeManager.brandPrimaryHero.opacity(0.35) : .clear,
+                                color: isFormValid ? ArboreDesign.Colors.primaryGreen.opacity(0.35) : .clear,
                                 radius: isFormValid ? 12 : 0,
                                 x: 0, y: isFormValid ? 6 : 0
                             )
@@ -233,14 +233,14 @@ struct ModernLoginView: View {
             // ── Séparateur ────────────────────────────────────────────
             HStack {
                 Rectangle()
-                    .fill(themeManager.secondaryTextColor.opacity(0.2))
+                    .fill(ArboreDesign.Colors.textSecondary.opacity(0.2))
                     .frame(height: 1)
                 Text(L10n.t("AUTH_OR"))
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(themeManager.secondaryTextColor)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .padding(.horizontal, 14)
                 Rectangle()
-                    .fill(themeManager.secondaryTextColor.opacity(0.2))
+                    .fill(ArboreDesign.Colors.textSecondary.opacity(0.2))
                     .frame(height: 1)
             }
             .padding(.horizontal, 24)
@@ -254,10 +254,10 @@ struct ModernLoginView: View {
                 ArborSocialButton(
                     title: L10n.t("AUTH_CONTINUE_GOOGLE"),
                     icon: "google",
-                    backgroundColor: themeManager.cardBackgroundColor,
-                    foregroundColor: themeManager.textColor,
+                    backgroundColor: ArboreDesign.Colors.card,
+                    foregroundColor: ArboreDesign.Colors.textPrimary,
                     hasBorder: true,
-                    borderColor: themeManager.secondaryTextColor.opacity(0.25),
+                    borderColor: ArboreDesign.Colors.textSecondary.opacity(0.25),
                     action: { authViewModel.signInWithGoogle() }
                 )
             }
@@ -266,7 +266,7 @@ struct ModernLoginView: View {
         }
         .background(
             RoundedRectangle(cornerRadius: CGFloat(themeManager.heroCornerRadius), style: .continuous)
-                .fill(themeManager.cardBackgroundColor)
+                .fill(ArboreDesign.Colors.card)
                 .shadow(color: .black.opacity(0.07), radius: 18, x: 0, y: 6)
         )
         .padding(.horizontal, 16)
@@ -277,13 +277,13 @@ struct ModernLoginView: View {
         HStack(spacing: 4) {
             Text(L10n.t("AUTH_NO_ACCOUNT"))
                 .font(.system(size: 14, weight: .medium))
-                .foregroundColor(themeManager.secondaryTextColor)
+                .foregroundColor(ArboreDesign.Colors.textSecondary)
 
             Button(L10n.t("AUTH_SIGN_UP")) {
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { showSignUp = true }
             }
             .font(.system(size: 14, weight: .bold))
-            .foregroundColor(themeManager.brandPrimary)
+            .foregroundColor(ArboreDesign.Colors.primaryGreen)
         }
     }
 
@@ -387,13 +387,13 @@ struct ArborTextField: View {
     private var isFocused: Bool { focusedField == fieldType }
 
     private var iconColor: Color {
-        isFocused ? themeManager.brandPrimaryHero : themeManager.secondaryTextColor
+        isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary
     }
     private var borderColor: Color {
-        isFocused ? themeManager.brandPrimaryHero : themeManager.secondaryTextColor.opacity(0.25)
+        isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary.opacity(0.25)
     }
     private var shadowColor: Color {
-        isFocused ? themeManager.brandPrimaryHero.opacity(0.12) : .clear
+        isFocused ? ArboreDesign.Colors.primaryGreen.opacity(0.12) : .clear
     }
 
     var body: some View {
@@ -408,27 +408,27 @@ struct ArborTextField: View {
                 if text.isEmpty {
                     Text(placeholder)
                         .font(.system(size: 16))
-                        .foregroundColor(themeManager.placeholderTextColor)
+                        .foregroundColor(ArboreDesign.Colors.placeholder)
                 }
 
                 if isSecure {
                     SecureField("", text: $text)
                         .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(themeManager.textColor)
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
                         .keyboardType(keyboardType)
                         .focused($focusedField, equals: fieldType)
                         .submitLabel(fieldType == .email ? .next : .go)
                         .onSubmit { if fieldType == .email { focusedField = .password } }
-                        .tint(themeManager.brandPrimaryHero)
+                        .tint(ArboreDesign.Colors.primaryGreen)
                 } else {
                     TextField("", text: $text)
                         .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(themeManager.textColor)
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
                         .keyboardType(keyboardType)
                         .focused($focusedField, equals: fieldType)
                         .submitLabel(fieldType == .email ? .next : .go)
                         .onSubmit { if fieldType == .email { focusedField = .password } }
-                        .tint(themeManager.brandPrimaryHero)
+                        .tint(ArboreDesign.Colors.primaryGreen)
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
                 }
@@ -438,7 +438,7 @@ struct ArborTextField: View {
                 Button(action: { isPasswordVisible.toggle() }) {
                     Image(systemName: isPasswordVisible ? "eye.slash.fill" : "eye.fill")
                         .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(themeManager.secondaryTextColor)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
             }
         }
@@ -446,7 +446,7 @@ struct ArborTextField: View {
         .padding(.vertical, 16)
         .background(
             RoundedRectangle(cornerRadius: CGFloat(themeManager.cardCornerRadius), style: .continuous)
-                .fill(themeManager.backgroundColor)
+                .fill(ArboreDesign.Colors.background)
                 .overlay(
                     RoundedRectangle(cornerRadius: CGFloat(themeManager.cardCornerRadius), style: .continuous)
                         .stroke(borderColor, lineWidth: isFocused ? 1.5 : 1)

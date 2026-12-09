@@ -12,7 +12,7 @@ struct TerreDetailView: View {
 
     var body: some View {
         ZStack {
-            themeManager.backgroundColor
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {

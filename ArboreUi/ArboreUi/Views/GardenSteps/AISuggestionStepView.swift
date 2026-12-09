@@ -51,7 +51,7 @@ struct AISuggestionStepView: View {
 
     var body: some View {
         ZStack {
-            Color.gardenBackground.ignoresSafeArea()
+            ArboreDesign.Colors.background.ignoresSafeArea()
 
             if isGenerating {
                 generatingView
@@ -82,8 +82,8 @@ struct AISuggestionStepView: View {
                     .fill(
                         RadialGradient(
                             colors: [
-                                Color.gardenAccent.opacity(0.3),
-                                Color.gardenAccent.opacity(0.0)
+                                ArboreDesign.Colors.secondaryGreen.opacity(0.3),
+                                ArboreDesign.Colors.secondaryGreen.opacity(0.0)
                             ],
                             center: .center,
                             startRadius: 30,
@@ -97,7 +97,7 @@ struct AISuggestionStepView: View {
                     .trim(from: 0, to: 0.7)
                     .stroke(
                         AngularGradient(
-                            colors: [Color.gardenPrimary, Color.gardenAccent, Color.gardenPrimary],
+                            colors: [ArboreDesign.Colors.primaryGreen, ArboreDesign.Colors.secondaryGreen, ArboreDesign.Colors.primaryGreen],
                             center: .center
                         ),
                         style: StrokeStyle(lineWidth: 3, lineCap: .round)
@@ -114,7 +114,7 @@ struct AISuggestionStepView: View {
                     .font(.system(size: 36, weight: .medium))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color.gardenPrimary, Color.gardenAccent],
+                            colors: [ArboreDesign.Colors.primaryGreen, ArboreDesign.Colors.secondaryGreen],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
@@ -154,7 +154,7 @@ struct AISuggestionStepView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "sparkles")
                             .font(.system(size: 22, weight: .semibold))
-                            .foregroundColor(Color.gardenAccent)
+                            .foregroundColor(ArboreDesign.Colors.secondaryGreen)
 
                         Text(L10n.t("AI_SUGGESTION_RESULT_TITLE"))
                             .font(.system(size: 28, weight: .bold))
@@ -201,12 +201,12 @@ struct AISuggestionStepView: View {
                                 Image(systemName: "chevron.down")
                                     .font(.system(size: 12, weight: .bold))
                             }
-                            .foregroundColor(Color.gardenPrimary)
+                            .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .padding(.vertical, 14)
                             .frame(maxWidth: .infinity)
                             .background(
                                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .stroke(Color.gardenPrimary.opacity(0.3), lineWidth: 1.5)
+                                    .stroke(ArboreDesign.Colors.primaryGreen.opacity(0.3), lineWidth: 1.5)
                             )
                         }
                     }
@@ -230,7 +230,7 @@ struct AISuggestionStepView: View {
                             Text(allSelected ? "Tout désélectionner" : "Tout sélectionner")
                                 .font(.system(size: 14, weight: .medium))
                         }
-                        .foregroundColor(Color.gardenPrimary)
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     }
 
                     Spacer()
@@ -252,7 +252,7 @@ struct AISuggestionStepView: View {
     private func confidenceBadge(score: Double) -> some View {
         let percentage = Int(score * 100)
         let color: Color = score > 0.75
-            ? Color.gardenAccent
+            ? ArboreDesign.Colors.secondaryGreen
             : score > 0.5 ? .orange : .red
 
         return HStack(spacing: 10) {
@@ -322,9 +322,9 @@ struct AISuggestionStepView: View {
         .background(
             LinearGradient(
                 colors: [
-                    Color.gardenBackground.opacity(0.0),
-                    Color.gardenBackground.opacity(0.9),
-                    Color.gardenBackground
+                    ArboreDesign.Colors.background.opacity(0.0),
+                    ArboreDesign.Colors.background.opacity(0.9),
+                    ArboreDesign.Colors.background
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -429,7 +429,7 @@ struct SuggestedPlantCard: View {
     }
 
     private var scoreColor: Color {
-        if suggested.score > 0.75 { return Color.gardenAccent }
+        if suggested.score > 0.75 { return ArboreDesign.Colors.secondaryGreen }
         if suggested.score > 0.5 { return .orange }
         return .red
     }
@@ -449,14 +449,14 @@ struct SuggestedPlantCard: View {
 
                     Text(suggested.plant.type)
                         .font(.system(size: 12))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .lineLimit(1)
 
                     // Reasons (first one)
                     if let reason = suggested.reasons.first {
                         Text(reason)
                             .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(Color.gardenPrimary)
+                            .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .lineLimit(1)
                     }
                 }
@@ -486,14 +486,14 @@ struct SuggestedPlantCard: View {
                     ZStack {
                         Circle()
                             .stroke(
-                                isAccepted ? Color.gardenPrimary : Color.gray.opacity(0.3),
+                                isAccepted ? ArboreDesign.Colors.primaryGreen : Color.gray.opacity(0.3),
                                 lineWidth: 2
                             )
                             .frame(width: 22, height: 22)
 
                         if isAccepted {
                             Circle()
-                                .fill(Color.gardenPrimary)
+                                .fill(ArboreDesign.Colors.primaryGreen)
                                 .frame(width: 14, height: 14)
 
                             Image(systemName: "checkmark")
@@ -511,13 +511,13 @@ struct SuggestedPlantCard: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(
-                        isAccepted ? Color.gardenPrimary.opacity(0.4) : Color.clear,
+                        isAccepted ? ArboreDesign.Colors.primaryGreen.opacity(0.4) : Color.clear,
                         lineWidth: 1.5
                     )
             )
             .shadow(
                 color: isAccepted
-                    ? Color.gardenPrimary.opacity(0.15)
+                    ? ArboreDesign.Colors.primaryGreen.opacity(0.15)
                     : Color.black.opacity(colorScheme == .dark ? 0.4 : 0.05),
                 radius: isAccepted ? 8 : 4,
                 x: 0, y: 2
@@ -568,12 +568,12 @@ struct SuggestedPlantCard: View {
     private var plantPlaceholder: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.gardenPrimary.opacity(0.1))
+                .fill(ArboreDesign.Colors.primaryGreen.opacity(0.1))
                 .frame(width: 52, height: 52)
 
             Image(systemName: "leaf.fill")
                 .font(.system(size: 20))
-                .foregroundColor(Color.gardenPrimary.opacity(0.5))
+                .foregroundColor(ArboreDesign.Colors.primaryGreen.opacity(0.5))
         }
     }
 }
@@ -600,12 +600,12 @@ struct PlantCategoryBadge: View {
             Text(category.displayName)
                 .font(.system(size: 10, weight: .semibold))
         }
-        .foregroundColor(Color.gardenPrimary)
+        .foregroundColor(ArboreDesign.Colors.primaryGreen)
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(
             Capsule()
-                .fill(Color.gardenPrimary.opacity(0.1))
+                .fill(ArboreDesign.Colors.primaryGreen.opacity(0.1))
         )
     }
 }

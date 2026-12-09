@@ -18,11 +18,11 @@ struct AllGardensView: View {
     @State private var deleteErrorMessage: String? = nil
 
     // Style dynamique via themeManager
-    private var background: Color { themeManager.backgroundColor }
-    private var primary: Color { themeManager.accentColor }
-    private var textDark: Color { themeManager.textColor }
-    private var textSubtle: Color { themeManager.secondaryTextColor }
-    private var cardLight: Color { themeManager.cardBackgroundColor }
+    private var background: Color { ArboreDesign.Colors.background }
+    private var primary: Color { ArboreDesign.Colors.primaryGreen }
+    private var textDark: Color { ArboreDesign.Colors.textPrimary }
+    private var textSubtle: Color { ArboreDesign.Colors.textSecondary }
+    private var cardLight: Color { ArboreDesign.Colors.card }
 
     // Arrondis (aligné Home “moelleux”)
     private let cardCorner: CGFloat = 28
@@ -207,7 +207,7 @@ private extension AllGardensView {
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(textDark)
                     .frame(width: 40, height: 40)
-                    .background(themeManager.cardBackgroundColor.opacity(0.9))
+                    .background(ArboreDesign.Colors.card.opacity(0.9))
                     .clipShape(Circle())
                     .shadow(color: .black.opacity(0.04), radius: 10, x: 0, y: 6)
             }
@@ -250,7 +250,7 @@ private extension AllGardensView {
                 .strokeBorder(Color.gray.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
                 .background(
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(themeManager.cardBackgroundColor.opacity(0.7))
+                        .fill(ArboreDesign.Colors.card.opacity(0.7))
                 )
         )
     }

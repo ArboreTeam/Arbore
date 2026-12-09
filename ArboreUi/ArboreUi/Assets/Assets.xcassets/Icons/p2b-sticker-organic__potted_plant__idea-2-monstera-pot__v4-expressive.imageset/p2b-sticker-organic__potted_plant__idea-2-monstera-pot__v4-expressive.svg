@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Plante en pot / Catalogue — Monstera graphique" data-icon="potted_plant" data-style="p2b-sticker-organic" data-idea="idea-2-monstera-pot" data-variant="v4-expressive">
+  <g class="v4-art" transform="rotate(-6 32 32)">
+<g transform="translate(1.6 2.3)" fill="#234632" stroke="#234632" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"><path d="M 32.5 8 C 45 10 51.5 19.5 49 30.5 C 47.5 36 41 38 34.5 37 L 32 39.5 L 29 37 C 22 38 15.5 35.5 14.5 29.5 C 12.5 19 20 9.5 32.5 8 Z"/><path d="M 19 42.5 H 45 V 50.5 C 45 54.8 41.4 58 37 58 H 27 C 22.6 58 19 54.8 19 50.5 Z"/><path d="M 32 35 V 44" stroke-width="7" fill="none"/></g>
+  <g fill="#234632" stroke="#234632" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M 32.5 8 C 45 10 51.5 19.5 49 30.5 C 47.5 36 41 38 34.5 37 L 32 39.5 L 29 37 C 22 38 15.5 35.5 14.5 29.5 C 12.5 19 20 9.5 32.5 8 Z"/><path d="M 19 42.5 H 45 V 50.5 C 45 54.8 41.4 58 37 58 H 27 C 22.6 58 19 54.8 19 50.5 Z"/><path d="M 32 35 V 44" stroke-width="7" fill="none"/></g>
+<path d="M 32 35 V 44" stroke="#234632" stroke-width="4" stroke-linecap="round"/>
+<path d="M 32.5 8 C 45 10 51.5 19.5 49 30.5 C 47.5 36 41 38 34.5 37 L 32 39.5 L 29 37 C 22 38 15.5 35.5 14.5 29.5 C 12.5 19 20 9.5 32.5 8 Z" fill="#2F6B46"/>
+<path d="M 32.5 8 C 45 10 51.5 19.5 49 30.5 C 47.5 36 41 38 34.5 37 L 32 39.5 Z" fill="#234632" opacity="0.45"/>
+<path d="M 32.2 13 V 36" stroke="#8FAF8A" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 15.5 21 L 24 23.5 M 16 29 L 23.5 30 M 48.5 21 L 40 23.5 M 48 29 L 40.5 30" stroke="#FFF6E0" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M 19 42.5 H 45 V 50.5 C 45 54.8 41.4 58 37 58 H 27 C 22.6 58 19 54.8 19 50.5 Z" fill="#FFF6E0" stroke="#234632" stroke-width="1.8"/>
+<path d="M 24 47.5 H 32" stroke="#DFA64B" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g class="v4-expressive">
+<path d="M 52 8.8 Q 53.05 11.95 56.2 13 Q 53.05 14.05 52 17.2 Q 50.95 14.05 47.8 13 Q 50.95 11.95 52 8.8 Z" fill="#F8D87C" stroke="#234632" stroke-width="1.2"/>
+  </g>
+</svg>

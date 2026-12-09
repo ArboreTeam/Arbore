@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Sécateur / Taille — Ciseaux &amp; feuille" data-icon="scissors" data-style="p2b-sticker-organic" data-idea="idea-3-scissors-leaf" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 37 25 C 37 13 45 9 54 11 C 54 22 46 28 37 25 Z"/><circle cx="17" cy="47" r="7.5"/><circle cx="37" cy="49" r="7.5"/><path d="M 19 41 L 39 19 M 34 43 L 22 19" stroke-width="8" fill="none"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 37 25 C 37 13 45 9 54 11 C 54 22 46 28 37 25 Z"/><circle cx="17" cy="47" r="7.5"/><circle cx="37" cy="49" r="7.5"/><path d="M 19 41 L 39 19 M 34 43 L 22 19" stroke-width="8" fill="none"/>
+  </g>
+  <g class="icon-art" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 37 25 C 37 13 45 9 54 11 C 54 22 46 28 37 25 Z" fill="#F8D87C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 39 23 L 50 14" stroke="#FFF6E0" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M 19 41 L 40 19" stroke="#437DA8" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M 34 43 L 22 19" stroke="#7EB9DF" stroke-width="4.8" stroke-linecap="round"/>
+    <circle cx="17" cy="47" r="7.2" fill="#2F6B46" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="17" cy="47" r="3.2" fill="#FFF6E0"/>
+    <circle cx="37" cy="49" r="7.2" fill="#2F6B46" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="37" cy="49" r="3.2" fill="#FFF6E0"/>
+    <circle cx="29" cy="31" r="3.2" fill="#DFA64B"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <circle cx="13" cy="18" r="2.8" fill="#DFA64B"/>
+  </g>
+</svg>

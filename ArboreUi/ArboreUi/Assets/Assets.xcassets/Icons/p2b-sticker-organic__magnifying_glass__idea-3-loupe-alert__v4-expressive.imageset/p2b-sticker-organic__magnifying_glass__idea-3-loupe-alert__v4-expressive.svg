@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Loupe / Inspection — Loupe &amp; point d’alerte" data-icon="magnifying_glass" data-style="p2b-sticker-organic" data-idea="idea-3-loupe-alert" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="27" cy="27" r="17"/><path d="M 39 39 L 53 53" stroke-width="11.5" fill="none"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="27" cy="27" r="17"/><path d="M 39 39 L 53 53" stroke-width="11.5" fill="none"/>
+  </g>
+  <g class="icon-art" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 39 39 L 52.5 52.5" stroke="#234632" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="27" cy="27" r="17" fill="#437DA8" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="27" cy="27" r="12.5" fill="#FCEBD5" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="24.5" y="18.5" width="5" height="10.5" rx="2.5" fill="#D9534F" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="27" cy="33.5" r="2.7" fill="#D9534F"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 52 11.8 Q 53.05 14.95 56.2 16 Q 53.05 17.05 52 20.2 Q 50.95 17.05 47.8 16 Q 50.95 14.95 52 11.8 Z" fill="#DC8536"/>
+  </g>
+</svg>

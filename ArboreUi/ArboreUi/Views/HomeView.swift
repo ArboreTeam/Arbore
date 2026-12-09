@@ -145,10 +145,7 @@ private extension HomeView {
     }
 
     var chatButtonLabel: some View {
-        Image(systemName: "bubble.left.and.text.bubble.right.fill")
-            .font(.system(size: 17, weight: .semibold))
-            .frame(width: 28, height: 28)
-            .accessibilityLabel("Ouvrir le Chat")
+        ArboreIcon(ArboreIcons.bulleChat, size: 30)
     }
 }
 
@@ -157,7 +154,7 @@ private extension HomeView {
     var createGardenHero: some View {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.md) {
             HStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
-                SettingsIconBadge(systemImage: "leaf.fill", tint: ArboreDesign.Colors.primaryGreen, size: 44)
+                SettingsIconBadge(icon: ArboreIcons.semisGodet, size: 44)
 
                 VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                     Text(L10n.t("HOME_CREATE_GARDEN_TITLE"))

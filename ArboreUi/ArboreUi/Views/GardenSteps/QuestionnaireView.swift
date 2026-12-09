@@ -85,12 +85,13 @@ enum GardenSpaceType: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Icône de la direction artistique v2 (`ArboreIcons`).
     var iconName: String {
         switch self {
-        case .interior: return "house"
-        case .balcony: return "building.2"
-        case .terrace: return "chair.lounge"
-        case .garden: return "house.and.flag"
+        case .interior: return ArboreIcons.salon
+        case .balcony: return ArboreIcons.immeuble
+        case .terrace: return ArboreIcons.transat
+        case .garden: return ArboreIcons.maisonJardin
         }
     }
 

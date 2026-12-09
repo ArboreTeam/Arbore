@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Lumière / Soleil — Fenêtre ensoleillée" data-icon="sun" data-style="p2b-sticker-organic" data-idea="idea-4-window-rays" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_sun_p2bstickerorganic_idea4windowrays_v4expressive_win"><path d="M 15 30 A 17 17 0 0 1 49 30 V 53 C 49 54.6 47.7 56 46 56 H 18 C 16.3 56 15 54.6 15 53 Z"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 15 30 A 17 17 0 0 1 49 30 V 53 C 49 54.6 47.7 56 46 56 H 18 C 16.3 56 15 54.6 15 53 Z"/>
+      <rect x="11" y="52" width="42" height="5.5" rx="2.7"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 15 30 A 17 17 0 0 1 49 30 V 53 C 49 54.6 47.7 56 46 56 H 18 C 16.3 56 15 54.6 15 53 Z"/>
+    <rect x="11" y="52" width="42" height="5.5" rx="2.7"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 15 30 A 17 17 0 0 1 49 30 V 53 C 49 54.6 47.7 56 46 56 H 18 C 16.3 56 15 54.6 15 53 Z" fill="#DCEAF4" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#cp_sun_p2bstickerorganic_idea4windowrays_v4expressive_win)">
+      <circle cx="42" cy="21" r="8.5" fill="#F4B669"/>
+      <path d="M 38 14 L 12 44 L 18 54 L 46 22 Z" fill="#F8D87C" opacity="0.76"/>
+      <path d="M 48 25 L 22 55 H 35 L 52 35 Z" fill="#FFF6E0" opacity="0.78"/>
+      <path d="M 32 12 V 56 M 14 35 H 50" stroke="#234632" stroke-width="3.4"/>
+    </g>
+    <path d="M 15 30 A 17 17 0 0 1 49 30 V 53 C 49 54.6 47.7 56 46 56 H 18 C 16.3 56 15 54.6 15 53 Z" stroke="#234632" stroke-width="3.4"/>
+    <rect x="11" y="51.5" width="42" height="5.5" rx="2.7" fill="#CA6945" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="32" y="51.5" width="21" height="5.5" rx="2.7" fill="#9E482A" opacity="0.53"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 53 8.6 Q 54.1 11.9 57.4 13 Q 54.1 14.1 53 17.4 Q 51.9 14.1 48.6 13 Q 51.9 11.9 53 8.6 Z" fill="#DFA64B"/>
+  </g>
+</svg>

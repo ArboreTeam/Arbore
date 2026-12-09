@@ -11,12 +11,9 @@ struct SubscriptionPlanCard: View {
                     .frame(width: 52, height: 4)
 
                 HStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
-                    Image(systemName: "leaf.fill")
-                        .font(.system(size: 21, weight: .semibold))
-                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                        .frame(width: 46, height: 46)
-                        .background(ArboreDesign.Colors.primaryGreen.opacity(0.14))
-                        .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+                    // Slot `profil.arbore-gratuit` du CSV : godet de semis.
+                    // L'icône porte ses couleurs, donc plus de pastille teintée.
+                    ArboreIcon(ArboreIcons.semisGodetOrganique, size: 46)
 
                     VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                         Text(L10n.t("PLAN_TITLE_STANDARD"))
@@ -52,16 +49,15 @@ struct SubscriptionPlanCard: View {
 
 // MARK: - Setting Row Item
 struct SettingRowItem {
+    /// Nom d'icône de la direction artistique v2 (`ArboreIcons`).
     let icon: String
     let label: String
     let destination: AnyView
-    let iconColor: Color
 
-    init<V: View>(icon: String, label: String, destination: V, iconColor: Color = ArboreDesign.Colors.primaryGreen) {
+    init<V: View>(icon: String, label: String, destination: V) {
         self.icon = icon
         self.label = label
         self.destination = AnyView(destination)
-        self.iconColor = iconColor
     }
 }
 

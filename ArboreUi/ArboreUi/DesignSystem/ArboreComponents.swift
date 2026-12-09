@@ -237,15 +237,23 @@ struct SettingsRow: View {
     let title: String
     var subtitle: String?
     var tint: Color = ArboreDesign.Colors.primaryGreen
+    /// Icône de la direction artistique v2. Quand elle est fournie, elle
+    /// remplace l'ensemble « symbole SF + pastille teintée » : l'icône porte
+    /// déjà ses couleurs, la pastille ferait un fond dans un fond.
+    var icon: String?
 
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
-            Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(tint)
-                .frame(width: 42, height: 42)
-                .background(tint.opacity(0.14))
-                .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+            if let icon {
+                ArboreIcon(icon, size: 42)
+            } else {
+                Image(systemName: systemImage)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(tint)
+                    .frame(width: 42, height: 42)
+                    .background(tint.opacity(0.14))
+                    .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+            }
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -273,6 +281,13 @@ struct SettingsRow: View {
             RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
                 .stroke(ArboreDesign.Colors.border, lineWidth: 1)
         )
+    }
+}
+
+extension SettingsRow {
+    /// Ligne portant une icône de la DA v2.
+    init(icon: String, title: String, subtitle: String? = nil) {
+        self.init(systemImage: "", title: title, subtitle: subtitle, icon: icon)
     }
 }
 
@@ -530,14 +545,26 @@ struct SettingsIconBadge: View {
     let systemImage: String
     var tint: Color = ArboreDesign.Colors.primaryGreen
     var size: CGFloat = 42
+    /// Icône de la DA v2 : remplace le symbole et sa pastille.
+    var icon: String?
 
     var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: size <= 36 ? 15 : 18, weight: .semibold))
-            .foregroundColor(tint)
-            .frame(width: size, height: size)
-            .background(tint.opacity(0.14))
-            .clipShape(RoundedRectangle(cornerRadius: min(ArboreDesign.Radius.medium, size / 3), style: .continuous))
+        if let icon {
+            ArboreIcon(icon, size: size)
+        } else {
+            Image(systemName: systemImage)
+                .font(.system(size: size <= 36 ? 15 : 18, weight: .semibold))
+                .foregroundColor(tint)
+                .frame(width: size, height: size)
+                .background(tint.opacity(0.14))
+                .clipShape(RoundedRectangle(cornerRadius: min(ArboreDesign.Radius.medium, size / 3), style: .continuous))
+        }
+    }
+}
+
+extension SettingsIconBadge {
+    init(icon: String, size: CGFloat = 42) {
+        self.init(systemImage: "", tint: ArboreDesign.Colors.primaryGreen, size: size, icon: icon)
     }
 }
 

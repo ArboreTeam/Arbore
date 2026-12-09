@@ -14,7 +14,7 @@ enum ArboreDesign {
         static let cardDark = Color(hex: "#1B1A17")
         static let elevatedCardDark = Color(hex: "#24231F")
         static let textPrimaryLight = Color(hex: "#1B1F1A")
-        static let textSecondaryLight = Color(hex: "#6E746B")
+        static let textSecondaryLight = Color(hex: "#565C53")
         static let textPrimaryDark = Color(hex: "#F7F4EF")
         static let textSecondaryDark = Color(hex: "#C5CBBF")
         static let textMutedDark = Color(hex: "#9EA79D")
@@ -22,14 +22,23 @@ enum ArboreDesign {
         static let borderDark = Color(hex: "#3B3932")
         static let danger = Color(hex: "#D9534F")
         static let success = Color(hex: "#4F8F5B")
+
+        /// Rouge et vert **de texte**, assez sombres pour être lus sur le fond
+        /// de page. `danger` et `success` sont des couleurs de surface : posées
+        /// sur du texte, elles passent sous le seuil de contraste.
+        ///
+        /// Déclarés ici et branchés nulle part pour l'instant : les pages du
+        /// guide et la page santé les consommeront.
+        static let dangerText = dynamic(light: UIColor(hex: "#B4433E"), dark: UIColor(hex: "#E8807C"))
+        static let successText = dynamic(light: UIColor(hex: "#3D7749"), dark: UIColor(hex: "#7DBA88"))
         static let placeholderLight = Color(hex: "#9B9F98")
 
         static let background = dynamic(light: UIColor(hex: "#F0EEEA"), dark: UIColor(hex: "#10100E"))
         static let card = dynamic(light: UIColor(hex: "#FFFFFF"), dark: UIColor(hex: "#1B1A17"))
         static let elevatedCard = dynamic(light: UIColor(hex: "#FFFFFF"), dark: UIColor(hex: "#24231F"))
         static let textPrimary = dynamic(light: UIColor(hex: "#1B1F1A"), dark: UIColor(hex: "#F7F4EF"))
-        static let textSecondary = dynamic(light: UIColor(hex: "#6E746B"), dark: UIColor(hex: "#C5CBBF"))
-        static let textMuted = dynamic(light: UIColor(hex: "#8A8F87"), dark: UIColor(hex: "#9EA79D"))
+        static let textSecondary = dynamic(light: UIColor(hex: "#565C53"), dark: UIColor(hex: "#C5CBBF"))
+        static let textMuted = dynamic(light: UIColor(hex: "#646A61"), dark: UIColor(hex: "#9EA79D"))
         static let border = dynamic(light: UIColor(hex: "#DDD8CF"), dark: UIColor(hex: "#3B3932"))
         static let softSurface = dynamic(light: UIColor(hex: "#E3EBDF"), dark: UIColor(hex: "#2A2924"))
         static let primaryButton = dynamic(light: UIColor(hex: "#234632"), dark: UIColor(hex: "#2F6B46"))

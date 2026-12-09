@@ -34,14 +34,14 @@ struct ToxiciteDetailView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     audienceSection(
-                        icon: "pawprint.fill",
+                        icon: ArboreIcons.patteBouclier,
                         titre: NSLocalizedString("TOXICITY_SECTION_PETS_TITLE", comment: ""),
                         fait: profile?.petToxicity,
                         repli: flags?.toxicToPets,
                         conseil: NSLocalizedString("TOXICITY_UNKNOWN_ADVICE_PETS", comment: "")
                     )
                     audienceSection(
-                        icon: "figure.and.child.holdinghands",
+                        icon: ArboreIcons.enfantBouclier,
                         titre: NSLocalizedString("TOXICITY_SECTION_CHILDREN_TITLE", comment: ""),
                         fait: profile?.childToxicity,
                         repli: flags?.toxicToChildren,
@@ -138,7 +138,7 @@ struct ToxiciteDetailView: View {
             case .toxique:
                 libelle = NSLocalizedString("TOXICITY_VERDICT_TOXIC", comment: "")
                 symbole = "exclamationmark.triangle.fill"
-                couleur = Color(hex: "#DC2626")
+                couleur = ArboreDesign.Colors.danger
                 estIndetermine = false
             case .irritante:
                 libelle = NSLocalizedString("TOXICITY_VERDICT_IRRITANT", comment: "")
@@ -148,12 +148,12 @@ struct ToxiciteDetailView: View {
             case .sure:
                 libelle = NSLocalizedString("TOXICITY_VERDICT_SAFE", comment: "")
                 symbole = "checkmark.seal.fill"
-                couleur = Color(hex: "#16A34A")
+                couleur = ArboreDesign.Colors.success
                 estIndetermine = false
             case .indeterminee:
                 libelle = NSLocalizedString("TOXICITY_VERDICT_UNKNOWN", comment: "")
                 symbole = "questionmark.circle.fill"
-                couleur = Color(hex: "#CA8A04")
+                couleur = ArboreDesign.Colors.accentGold
                 estIndetermine = true
             }
         }
@@ -174,7 +174,7 @@ struct ToxiciteDetailView: View {
 
     private var avertissementGeneral: some View {
         ToxiciteCarte(
-            icon: "info.circle.fill",
+            icon: ArboreIcons.infoFeuille,
             iconColor: Color(hex: "#0EA5E9"),
             title: NSLocalizedString("TOXICITY_DISCLAIMER_TITLE", comment: "")
         ) {

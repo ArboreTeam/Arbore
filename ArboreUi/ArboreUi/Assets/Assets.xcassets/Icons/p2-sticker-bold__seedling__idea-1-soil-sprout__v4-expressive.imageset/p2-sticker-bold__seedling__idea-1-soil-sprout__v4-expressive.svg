@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Pousse / Difficulté — Pousse sur motte" data-icon="seedling" data-style="p2-sticker-bold" data-idea="idea-1-soil-sprout" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(2.2 2.8)" opacity="0.22">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.96) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 31 37 C 18 37 10 29 11 19 C 21 18 30 24 31 37 Z"/>
+      <path d="M 33 34 C 33 20 42 12 54 13 C 54 25 46 34 33 34 Z"/>
+      <path d="M 32 46 V 29" stroke-width="9" fill="none"/>
+      <path d="M 14 53 C 14 45.5 22 42 32 42 C 42 42 50 45.5 50 53 C 50 55.2 48.2 56.5 46 56.5 H 18 C 15.8 56.5 14 55.2 14 53 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.96) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 31 37 C 18 37 10 29 11 19 C 21 18 30 24 31 37 Z"/>
+    <path d="M 33 34 C 33 20 42 12 54 13 C 54 25 46 34 33 34 Z"/>
+    <path d="M 32 46 V 29" stroke-width="9" fill="none"/>
+    <path d="M 14 53 C 14 45.5 22 42 32 42 C 42 42 50 45.5 50 53 C 50 55.2 48.2 56.5 46 56.5 H 18 C 15.8 56.5 14 55.2 14 53 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.96) translate(-32 -32)">
+    <path d="M 14 53 C 14 45.5 22 42 32 42 C 42 42 50 45.5 50 53 C 50 55.2 48.2 56.5 46 56.5 H 18 C 15.8 56.5 14 55.2 14 53 Z" fill="#6E5039" stroke="#234632" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 32 42 C 42 42 50 45.5 50 53 C 50 55.2 48.2 56.5 46 56.5 H 32 Z" fill="#523927" stroke="#234632" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 21 48.5 C 24 46.5 28 46 31 46" stroke="#8E6B4F" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 32 46 V 29" stroke="#2F6B46" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M 31 37 C 18 37 10 29 11 19 C 21 18 30 24 31 37 Z" fill="#72B87E" stroke="#234632" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 11.5 19.5 C 16 27 23 33 31 37 C 21 37 13 31 11.5 19.5 Z" fill="#4F8F5B" stroke="#234632" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 16 23.5 L 27.5 33" stroke="#E3EBDF" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 33 34 C 33 20 42 12 54 13 C 54 25 46 34 33 34 Z" fill="#72B87E" stroke="#234632" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 53.5 13.5 C 48 22 41 29 33 34 C 45 34 53 26 53.5 13.5 Z" fill="#4F8F5B" stroke="#234632" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 48 18 L 36.5 30" stroke="#FFF6E0" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 22 7.6 Q 23.1 10.9 26.4 12 Q 23.1 13.1 22 16.4 Q 20.9 13.1 17.6 12 Q 20.9 10.9 22 7.6 Z" fill="#D8A85B"/>
+  </g>
+</svg>

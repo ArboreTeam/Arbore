@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Vagues / Humidité &amp; Excès — Vagues nettes" data-icon="water_wave" data-style="p2b-sticker-organic" data-idea="idea-1-clean-waves" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 10 21 C 16 14 23 14 29 21 C 35 28 42 28 48 21 L 54 17" stroke-width="9.5" fill="none"/><path d="M 10 34 C 16 27 23 27 29 34 C 35 41 42 41 48 34 L 54 30" stroke-width="9.5" fill="none"/><path d="M 10 47 C 16 40 23 40 29 47 C 35 54 42 54 48 47 L 54 43" stroke-width="9.5" fill="none"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 10 21 C 16 14 23 14 29 21 C 35 28 42 28 48 21 L 54 17" stroke-width="9.5" fill="none"/><path d="M 10 34 C 16 27 23 27 29 34 C 35 41 42 41 48 34 L 54 30" stroke-width="9.5" fill="none"/><path d="M 10 47 C 16 40 23 40 29 47 C 35 54 42 54 48 47 L 54 43" stroke-width="9.5" fill="none"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 10 21 C 16 14 23 14 29 21 C 35 28 42 28 48 21 L 54 17" stroke="#7EB9DF" stroke-width="5.6" stroke-linecap="round"/>
+    <path d="M 10 34 C 16 27 23 27 29 34 C 35 41 42 41 48 34 L 54 30" stroke="#72BC7E" stroke-width="5.6" stroke-linecap="round"/>
+    <path d="M 10 47 C 16 40 23 40 29 47 C 35 54 42 54 48 47 L 54 43" stroke="#2B577A" stroke-width="5.6" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <circle cx="51" cy="12" r="3" fill="#7EB9DF"/>
+  </g>
+</svg>

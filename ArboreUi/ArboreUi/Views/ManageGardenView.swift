@@ -2759,25 +2759,25 @@ private struct GardenStatsGrid: View {
     var body: some View {
         LazyVGrid(columns: columns, spacing: ArboreDesign.Spacing.sm) {
             GardenDarkStatCard(
-                systemImage: "square.dashed",
+                icon: ArboreIcons.reglePlate,
                 title: L10n.t("GARDEN_STAT_SURFACE"),
                 value: area > 0 ? "\(String(format: "%.2f", area)) m²" : "—"
             )
 
             GardenDarkStatCard(
-                systemImage: "arrow.triangle.turn.up.right.diamond",
+                icon: ArboreIcons.regleDeroulee,
                 title: L10n.t("GARDEN_STAT_PERIMETER"),
                 value: perimeter > 0 ? "\(String(format: "%.2f", perimeter)) m" : "—"
             )
 
             GardenDarkStatCard(
-                systemImage: "leaf.fill",
+                icon: ArboreIcons.potMonstera,
                 title: L10n.t("SHOP_CATEGORY_PLANTS"),
                 value: "\(plantCount)"
             )
 
             GardenDarkStatCard(
-                systemImage: "checklist",
+                icon: ArboreIcons.clocheCalendrier,
                 title: L10n.t("GARDEN_STAT_TODO"),
                 value: "\(taskCount)"
             )
@@ -2786,18 +2786,16 @@ private struct GardenStatsGrid: View {
 }
 
 private struct GardenDarkStatCard: View {
-    let systemImage: String
+    /// Icône de la direction artistique v2 (`ArboreIcons`).
+    let icon: String
     let title: String
     let value: String
 
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
-            Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(ArboreDesign.Colors.primaryGreenDark)
-                .frame(width: 34, height: 34)
-                .background(Color.white.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+            // Tuile de synthèse : une icône par tuile, sans pastille — elle
+            // porte déjà ses couleurs.
+            ArboreIcon(icon, size: 34)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -3205,7 +3203,7 @@ private struct CareEmptyRoutineCard: View {
         AppCard {
             VStack(alignment: .leading, spacing: ArboreDesign.Spacing.md) {
                 HStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
-                    SettingsIconBadge(systemImage: "calendar.badge.plus", tint: ArboreDesign.Colors.primaryGreen, size: 44)
+                    SettingsIconBadge(icon: ArboreIcons.agendaFeuille, size: 44)
 
                     VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                         Text(L10n.t("CARE_NO_ACTIVE_ROUTINE"))
@@ -3439,7 +3437,7 @@ private struct CareRecommendationCard: View {
     var body: some View {
         AppCard {
             HStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
-                SettingsIconBadge(systemImage: "sparkles", tint: ArboreDesign.Colors.accentGold, size: 44)
+                SettingsIconBadge(icon: ArboreIcons.ampoule, size: 44)
 
                 VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                     Text(L10n.t("CARE_TIP_OF_DAY"))

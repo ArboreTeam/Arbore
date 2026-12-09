@@ -343,31 +343,27 @@ struct PlantDetailView: View {
                 spacing: 10
             ) {
                 EssentialPlantInfoCard(
-                    icon: "sun.max.fill",
+                    icon: ArboreIcons.soleilBadge,
                     title: L10n.t("PLANTDETAIL_SUN_TITLE"),
-                    value: firstAvailable(t?.sun?.lightType, t?.sun?.durationPerDay),
-                    tint: ArboreDesign.Colors.accentGold
+                    value: firstAvailable(t?.sun?.lightType, t?.sun?.durationPerDay)
                 )
 
                 EssentialPlantInfoCard(
-                    icon: "drop.fill",
+                    icon: ArboreIcons.gouttesDuo,
                     title: L10n.t("PLANTDETAIL_WATER_TITLE"),
-                    value: firstAvailable(t?.water?.frequency, t?.water?.amount),
-                    tint: ArboreDesign.Colors.primaryGreen
+                    value: firstAvailable(t?.water?.frequency, t?.water?.amount)
                 )
 
                 EssentialPlantInfoCard(
-                    icon: "hand.raised.fill",
+                    icon: ArboreIcons.semisPousse,
                     title: L10n.t("PLANTDETAIL_CARE_TITLE"),
-                    value: firstAvailable(t?.care?.difficulty),
-                    tint: ArboreDesign.Colors.primaryGreen
+                    value: firstAvailable(t?.care?.difficulty)
                 )
 
                 EssentialPlantInfoCard(
-                    icon: "arrow.up.right",
+                    icon: ArboreIcons.semisTroisAges,
                     title: L10n.t("PLANTDETAIL_GROWTH_TITLE"),
-                    value: firstAvailable(t?.lifeCycle?.growth, t?.soilAndPot?.repotFrequency),
-                    tint: ArboreDesign.Colors.accentGold
+                    value: firstAvailable(t?.lifeCycle?.growth, t?.soilAndPot?.repotFrequency)
                 )
             }
             .padding(.horizontal)
@@ -621,17 +617,14 @@ struct EssentialPlantInfoCard: View {
     let icon: String
     let title: String
     let value: String
-    let tint: Color
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(tint)
-                .frame(width: 30, height: 30)
-                .background(tint.opacity(colorScheme == .dark ? 0.18 : 0.12))
-                .clipShape(Circle())
+            // DA icônes v2 : l'icône porte ses couleurs, la pastille teintée
+            // disparaît. La tuile reste **plate** — ni ombre, ni relief — pour
+            // ne pas se confondre avec les lignes du guide d'entretien, les
+            // seules à mener quelque part (friction n°12, #880).
+            ArboreIcon(icon, size: 30)
 
             Text(title)
                 .font(ArboreDesign.Typography.caption.weight(.semibold))
@@ -703,28 +696,32 @@ struct GeneralInfoGridView: View {
                     title: L10n.t("PLANTDETAIL_SUN_TITLE"),
                     description: L10n.t("PLANTDETAIL_SUN_SUBTITLE"),
                     color: ArboreDesign.Colors.accentGold,
-                    destination: SoleilDetailView(sun: translation?.sun)
+                    destination: SoleilDetailView(sun: translation?.sun),
+                    daIcon: ArboreIcons.soleilFenetre
                 )
                 GeneralInfoCard(
                     icon: "drop.fill",
                     title: L10n.t("PLANTDETAIL_WATER_TITLE"),
                     description: L10n.t("PLANTDETAIL_WATER_SUBTITLE"),
                     color: ArboreDesign.Colors.primaryGreen,
-                    destination: EauDetailView(water: translation?.water, plantName: plantName)
+                    destination: EauDetailView(water: translation?.water, plantName: plantName),
+                    daIcon: ArboreIcons.gouttesDuo
                 )
                 GeneralInfoCard(
                     icon: "leaf.fill",
                     title: L10n.t("PLANTDETAIL_SOIL_TITLE"),
                     description: L10n.t("PLANTDETAIL_SOIL_SUBTITLE"),
                     color: ArboreDesign.Colors.primaryGreen,
-                    destination: TerreDetailView(soil: translation?.soilAndPot, plantName: plantName)
+                    destination: TerreDetailView(soil: translation?.soilAndPot, plantName: plantName),
+                    daIcon: ArboreIcons.potMonstera
                 )
                 GeneralInfoCard(
                     icon: "cross.case.fill",
                     title: L10n.t("PLANTDETAIL_HEALTH_TITLE"),
                     description: L10n.t("PLANTDETAIL_HEALTH_SUBTITLE"),
                     color: ArboreDesign.Colors.danger,
-                    destination: SanteDetailView(health: translation?.health, plantName: plantName)
+                    destination: SanteDetailView(health: translation?.health, plantName: plantName),
+                    daIcon: ArboreIcons.trousseSoin
                 )
                 // La sûreté du foyer est une carte À PART de la santé de la
                 // plante : l'une parle de la plante, l'autre de qui vit avec.
@@ -740,21 +737,24 @@ struct GeneralInfoGridView: View {
                         profile: botanicalProfile,
                         flags: flags,
                         plantName: plantName
-                    )
+                    ),
+                    daIcon: ArboreIcons.patteBouclier
                 )
                 GeneralInfoCard(
                     icon: "calendar",
                     title: L10n.t("PLANTDETAIL_LIFECYCLE_TITLE"),
                     description: L10n.t("PLANTDETAIL_LIFECYCLE_SUBTITLE"),
                     color: ArboreDesign.Colors.accentGold,
-                    destination: CycleDeVieView(lifecycle: translation?.lifeCycle)
+                    destination: CycleDeVieView(lifecycle: translation?.lifeCycle),
+                    daIcon: ArboreIcons.calendrierSaisons
                 )
                 GeneralInfoCard(
                     icon: "brain.head.profile",
                     title: L10n.t("PLANTDETAIL_CARE_TITLE"),
                     description: L10n.t("PLANTDETAIL_CARE_SUBTITLE"),
                     color: ArboreDesign.Colors.primaryGreen,
-                    destination: EntretienView(care: translation?.care)
+                    destination: EntretienView(care: translation?.care),
+                    daIcon: ArboreIcons.cerveauFeuille
                 )
             }
             .padding(.horizontal)
@@ -768,19 +768,31 @@ struct GeneralInfoCard<Destination: View>: View {
     let description: String
     let color: Color
     let destination: Destination
+    /// Icône de la direction artistique v2. Quand elle est fournie, elle
+    /// remplace le symbole SF et sa pastille teintée.
+    ///
+    /// La ligne reste **une ligne cliquable** : elle garde son ombre et son
+    /// chevron. C'est cette forme — et non le pictogramme — qui la distingue
+    /// des tuiles Essentiels, restées plates et sans chevron depuis #880
+    /// (friction n°12).
+    var daIcon: String? = nil
     @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var themeManager: ThemeManager
 
     var body: some View {
         NavigationLink(destination: destination) {
             HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(color.opacity(colorScheme == .dark ? 0.18 : 0.12))
-                        .frame(width: 38, height: 38)
-                    Image(systemName: icon)
-                        .foregroundColor(color)
-                        .font(.system(size: 18, weight: .medium))
+                if let daIcon {
+                    ArboreIcon(daIcon, size: 38)
+                } else {
+                    ZStack {
+                        Circle()
+                            .fill(color.opacity(colorScheme == .dark ? 0.18 : 0.12))
+                            .frame(width: 38, height: 38)
+                        Image(systemName: icon)
+                            .foregroundColor(color)
+                            .font(.system(size: 18, weight: .medium))
+                    }
                 }
 
                 VStack(alignment: .leading, spacing: 1) {

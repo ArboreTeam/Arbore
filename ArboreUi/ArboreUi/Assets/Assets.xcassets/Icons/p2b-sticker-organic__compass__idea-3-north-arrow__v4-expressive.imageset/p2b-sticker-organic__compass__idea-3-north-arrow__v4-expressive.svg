@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Boussole / Orientation — Flèche Nord" data-icon="compass" data-style="p2b-sticker-organic" data-idea="idea-3-north-arrow" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 32 9 L 49 52 C 49.7 53.8 47.9 55.4 46.2 54.4 L 32 46 L 17.8 54.4 C 16.1 55.4 14.3 53.8 15 52 Z" transform="rotate(24 32 32)"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 32 9 L 49 52 C 49.7 53.8 47.9 55.4 46.2 54.4 L 32 46 L 17.8 54.4 C 16.1 55.4 14.3 53.8 15 52 Z" transform="rotate(24 32 32)"/>
+  </g>
+  <g class="icon-art" transform="rotate(-6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <g transform="rotate(24 32 32)">
+      <path d="M 32 9 L 49 52 C 49.7 53.8 47.9 55.4 46.2 54.4 L 32 46 L 17.8 54.4 C 16.1 55.4 14.3 53.8 15 52 Z" fill="#DC8536" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 32 9 L 49 52 C 49.7 53.8 47.9 55.4 46.2 54.4 L 32 46 Z" fill="#B25F1C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 27 25 L 31 16" stroke="#FFF6E0" stroke-width="2.47" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 15 11.6 Q 16.1 14.9 19.4 16 Q 16.1 17.1 15 20.4 Q 13.9 17.1 10.6 16 Q 13.9 14.9 15 11.6 Z" fill="#DFA64B"/>
+  </g>
+</svg>

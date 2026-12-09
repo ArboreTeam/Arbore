@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Animaux / Sécurité (Bonus écrans) — Bouclier animaux" data-icon="paw_print" data-style="p2b-sticker-organic" data-idea="idea-2-paw-shield" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_pawprint_p2bstickerorganic_idea2pawshield_v4expressive_sh"><path d="M 32 9 L 51 16.5 V 32.5 C 51 44.5 42.5 52.5 32 56.5 C 21.5 52.5 13 44.5 13 32.5 V 16.5 Z"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 32 9 L 51 16.5 V 32.5 C 51 44.5 42.5 52.5 32 56.5 C 21.5 52.5 13 44.5 13 32.5 V 16.5 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 32 9 L 51 16.5 V 32.5 C 51 44.5 42.5 52.5 32 56.5 C 21.5 52.5 13 44.5 13 32.5 V 16.5 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 32 9 L 51 16.5 V 32.5 C 51 44.5 42.5 52.5 32 56.5 C 21.5 52.5 13 44.5 13 32.5 V 16.5 Z" fill="#DC8536" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#cp_pawprint_p2bstickerorganic_idea2pawshield_v4expressive_sh)"><rect x="32" y="8" width="22" height="50" fill="#B25F1C" opacity="0.47"/></g>
+    <circle cx="24" cy="28" r="2.8" fill="#FFF6E0"/>
+    <circle cx="29.3" cy="23.5" r="2.8" fill="#FFF6E0"/>
+    <circle cx="34.7" cy="23.5" r="2.8" fill="#FFF6E0"/>
+    <circle cx="40" cy="28" r="2.8" fill="#FFF6E0"/>
+    <path d="M 25 36.5 C 25 32 28.2 29.5 32 29.5 C 35.8 29.5 39 32 39 36.5 C 39 40.5 36 42.5 32 41.8 C 28 42.5 25 40.5 25 36.5 Z" fill="#FFF6E0" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 53 9.8 Q 54.05 12.95 57.2 14 Q 54.05 15.05 53 18.2 Q 51.95 15.05 48.8 14 Q 51.95 12.95 53 9.8 Z" fill="#DFA64B"/>
+  </g>
+</svg>

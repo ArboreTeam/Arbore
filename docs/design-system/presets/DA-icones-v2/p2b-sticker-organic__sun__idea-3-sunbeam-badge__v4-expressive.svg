@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Lumière / Soleil — Cœur solaire à faisceaux" data-icon="sun" data-style="p2b-sticker-organic" data-idea="idea-3-sunbeam-badge" data-variant="v4-expressive">
+  <g class="v4-art" transform="rotate(10 32 32)">
+<g transform="translate(1.6 2.3)" fill="#234632" stroke="#234632" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"><path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(3 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(43 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(93 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(133 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(183 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(223 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(273 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(313 32 32)"/><circle cx="32" cy="32" r="16"/></g>
+  <g fill="#234632" stroke="#234632" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(3 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(43 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(93 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(133 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(183 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(223 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(273 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" transform="rotate(313 32 32)"/><circle cx="32" cy="32" r="16"/></g>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" fill="#DFA64B" stroke="#234632" stroke-width="1.4" stroke-linejoin="round" transform="rotate(3 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" fill="#DC8536" stroke="#234632" stroke-width="1.4" stroke-linejoin="round" transform="rotate(43 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" fill="#DFA64B" stroke="#234632" stroke-width="1.4" stroke-linejoin="round" transform="rotate(93 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" fill="#DC8536" stroke="#234632" stroke-width="1.4" stroke-linejoin="round" transform="rotate(133 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" fill="#DFA64B" stroke="#234632" stroke-width="1.4" stroke-linejoin="round" transform="rotate(183 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" fill="#DC8536" stroke="#234632" stroke-width="1.4" stroke-linejoin="round" transform="rotate(223 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" fill="#DFA64B" stroke="#234632" stroke-width="1.4" stroke-linejoin="round" transform="rotate(273 32 32)"/>
+<path d="M 32 7.5 L 36.8 18 H 27.2 Z" fill="#DC8536" stroke="#234632" stroke-width="1.4" stroke-linejoin="round" transform="rotate(313 32 32)"/>
+<circle cx="32" cy="32" r="16" fill="#FFF6E0" stroke="#234632" stroke-width="1.8"/>
+<circle cx="32" cy="32" r="12.5" fill="#F4B669" stroke="#234632" stroke-width="1.6"/>
+<circle cx="27.5" cy="27.5" r="2.8" fill="#FFF6E0"/>
+  </g>
+  <g class="v4-expressive">
+<path d="M 52 45.7 Q 53.08 48.93 56.3 50 Q 53.08 51.08 52 54.3 Q 50.93 51.08 47.7 50 Q 50.93 48.93 52 45.7 Z" fill="#72BC7E" stroke="#234632" stroke-width="1.2"/>
+  </g>
+</svg>

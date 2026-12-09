@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Pièce intérieure / Salon — Canapé de salon" data-icon="couch_and_lamp" data-style="p2b-sticker-organic" data-idea="idea-3-living-room" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="10" y="22" width="44" height="27" rx="8"/><rect x="8" y="32" width="48" height="17" rx="6"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="10" y="22" width="44" height="27" rx="8"/><rect x="8" y="32" width="48" height="17" rx="6"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 16 49 V 54 M 48 49 V 54" stroke="#6E5039" stroke-width="4" stroke-linecap="round"/>
+    <rect x="12" y="22" width="40" height="22" rx="7" fill="#DC8536" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="16" y="26" width="14.5" height="13" rx="4" fill="#FFF6E0" opacity="0.26"/>
+    <rect x="33.5" y="26" width="14.5" height="13" rx="4" fill="#FFF6E0" opacity="0.26"/>
+    <rect x="8" y="33" width="9" height="16" rx="4.5" fill="#B25F1C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="47" y="33" width="9" height="16" rx="4.5" fill="#B25F1C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="15" y="38" width="34" height="11" rx="4" fill="#DC8536" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 47 19 C 47 12 54 10 57.5 10 C 57.5 17 52 21 47 19 Z" fill="#4A9158" stroke="#234632" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M 48 18 L 53.5 13.5" stroke="#FFF6E0" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+</svg>

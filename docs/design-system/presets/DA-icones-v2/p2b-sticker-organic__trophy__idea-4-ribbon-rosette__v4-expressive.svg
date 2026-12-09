@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Trophée / Réussite — Cocarde rubanée" data-icon="trophy" data-style="p2b-sticker-organic" data-idea="idea-4-ribbon-rosette" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_trophy_p2bstickerorganic_idea4ribbonrosette_v4expressive_seal"><path d="M 32 9 L 36.17 13.16 L 41.99 12.25 L 42.92 18.06 L 48.17 20.75 L 45.5 26 L 48.17 31.25 L 42.92 33.94 L 41.99 39.75 L 36.17 38.84 L 32 43 L 27.83 38.84 L 22.01 39.75 L 21.08 33.94 L 15.83 31.25 L 18.5 26 L 15.83 20.75 L 21.08 18.06 L 22.01 12.25 L 27.83 13.16 Z"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 22 36 L 17 56 L 26 51.5 L 31 56 L 31 38 Z"/>
+      <path d="M 42 36 L 47 56 L 38 51.5 L 33 56 L 33 38 Z"/>
+      <path d="M 32 9 L 36.17 13.16 L 41.99 12.25 L 42.92 18.06 L 48.17 20.75 L 45.5 26 L 48.17 31.25 L 42.92 33.94 L 41.99 39.75 L 36.17 38.84 L 32 43 L 27.83 38.84 L 22.01 39.75 L 21.08 33.94 L 15.83 31.25 L 18.5 26 L 15.83 20.75 L 21.08 18.06 L 22.01 12.25 L 27.83 13.16 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 22 36 L 17 56 L 26 51.5 L 31 56 L 31 38 Z"/>
+    <path d="M 42 36 L 47 56 L 38 51.5 L 33 56 L 33 38 Z"/>
+    <path d="M 32 9 L 36.17 13.16 L 41.99 12.25 L 42.92 18.06 L 48.17 20.75 L 45.5 26 L 48.17 31.25 L 42.92 33.94 L 41.99 39.75 L 36.17 38.84 L 32 43 L 27.83 38.84 L 22.01 39.75 L 21.08 33.94 L 15.83 31.25 L 18.5 26 L 15.83 20.75 L 21.08 18.06 L 22.01 12.25 L 27.83 13.16 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 22 36 L 17 56 L 26 51.5 L 31 56 L 31 38 Z" fill="#2F6B46" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 42 36 L 47 56 L 38 51.5 L 33 56 L 33 38 Z" fill="#234632" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 32 9 L 36.17 13.16 L 41.99 12.25 L 42.92 18.06 L 48.17 20.75 L 45.5 26 L 48.17 31.25 L 42.92 33.94 L 41.99 39.75 L 36.17 38.84 L 32 43 L 27.83 38.84 L 22.01 39.75 L 21.08 33.94 L 15.83 31.25 L 18.5 26 L 15.83 20.75 L 21.08 18.06 L 22.01 12.25 L 27.83 13.16 Z" fill="#DC8536" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#cp_trophy_p2bstickerorganic_idea4ribbonrosette_v4expressive_seal)"><rect x="32" y="8" width="20" height="38" fill="#B87E2A" opacity="0.44"/></g>
+    <circle cx="32" cy="26" r="10.5" fill="#F8D87C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 32 20.1 L 33.7 24.15 L 38.09 24.52 L 34.76 27.4 L 35.76 31.68 L 32 29.4 L 28.24 31.68 L 29.24 27.4 L 25.91 24.52 L 30.3 24.15 Z" fill="#FFF6E0"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 52 8.6 Q 53.1 11.9 56.4 13 Q 53.1 14.1 52 17.4 Q 50.9 14.1 47.6 13 Q 50.9 11.9 52 8.6 Z" fill="#DFA64B"/>
+  </g>
+</svg>

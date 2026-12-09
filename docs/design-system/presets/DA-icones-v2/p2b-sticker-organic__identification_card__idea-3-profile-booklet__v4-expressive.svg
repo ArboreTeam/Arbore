@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Carte d’identité / Infos perso — Carnet de compte" data-icon="identification_card" data-style="p2b-sticker-organic" data-idea="idea-3-profile-booklet" data-variant="v4-expressive">
+  <g class="v4-art" transform="rotate(-6 32 32)">
+<g transform="translate(1.6 2.3)" fill="#234632" stroke="#234632" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"><rect x="14" y="10" width="36" height="44" rx="7"/><rect x="46" y="19" width="7" height="12" rx="3"/></g>
+  <g fill="#234632" stroke="#234632" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><rect x="14" y="10" width="36" height="44" rx="7"/><rect x="46" y="19" width="7" height="12" rx="3"/></g>
+<defs><clipPath id="cp_identificationcard_p2bstickerorganic_idea3profilebooklet_v4expressive_bk"><rect x="14" y="10" width="36" height="44" rx="7"/></clipPath></defs>
+<rect x="46" y="19" width="7" height="12" rx="3" fill="#DFA64B" stroke="#234632" stroke-width="1.5"/>
+<rect x="14" y="10" width="36" height="44" rx="7" fill="#CA6945"/>
+<g clip-path="url(#cp_identificationcard_p2bstickerorganic_idea3profilebooklet_v4expressive_bk)"><rect x="14" y="10" width="8.5" height="44" fill="#9E482A"/></g>
+<circle cx="34.5" cy="26" r="5" fill="#FFF6E0"/>
+<path d="M 26.5 39 C 27 34.5 30.3 32.5 34.5 32.5 C 38.7 32.5 42 34.5 42.5 39 Z" fill="#FFF6E0"/>
+<rect x="27.5" y="43.5" width="14" height="3.2" rx="1.6" fill="#F8D87C"/>
+  </g>
+  <g class="v4-expressive">
+<path d="M 53 7.8 Q 54.05 10.95 57.2 12 Q 54.05 13.05 53 16.2 Q 51.95 13.05 48.8 12 Q 51.95 10.95 53 7.8 Z" fill="#F8D87C" stroke="#234632" stroke-width="1.2"/>
+  </g>
+</svg>

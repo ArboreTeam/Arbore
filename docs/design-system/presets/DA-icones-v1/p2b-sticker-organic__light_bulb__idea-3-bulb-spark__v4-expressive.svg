@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Ampoule / Astuce — Ampoule rayonnante" data-icon="light_bulb" data-style="p2b-sticker-organic" data-idea="idea-3-bulb-spark" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 32 16 C 23 16 18 22 18 29.5 C 18 35 21.5 39 24.5 43 H 39.5 C 42.5 39 46 35 46 29.5 C 46 22 41 16 32 16 Z"/><rect x="24" y="43" width="16" height="11" rx="4.5"/><path d="M 32 7 V 11 M 10 26 H 14 M 50 26 H 54 M 15 13 L 18 16 M 49 13 L 46 16" stroke-width="7.5" fill="none"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 32 16 C 23 16 18 22 18 29.5 C 18 35 21.5 39 24.5 43 H 39.5 C 42.5 39 46 35 46 29.5 C 46 22 41 16 32 16 Z"/><rect x="24" y="43" width="16" height="11" rx="4.5"/><path d="M 32 7 V 11 M 10 26 H 14 M 50 26 H 54 M 15 13 L 18 16 M 49 13 L 46 16" stroke-width="7.5" fill="none"/>
+  </g>
+  <g class="icon-art" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 32 7 V 11 M 10 26 H 14 M 50 26 H 54 M 15 13 L 18 16 M 49 13 L 46 16" stroke="#DC8536" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 32 16 C 23 16 18 22 18 29.5 C 18 35 21.5 39 24.5 43 H 39.5 C 42.5 39 46 35 46 29.5 C 46 22 41 16 32 16 Z" fill="#F8D87C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 23 27 A 8 8 0 0 1 29 21" stroke="#FFF6E0" stroke-width="2.47" stroke-linecap="round"/>
+    <rect x="24" y="43" width="16" height="11" rx="4.5" fill="#565C53" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <circle cx="51" cy="48" r="2.8" fill="#72BC7E"/>
+  </g>
+</svg>

@@ -30,8 +30,8 @@ struct CycleDeVieView: View {
                         planifierCycleCTA
                     } else {
                         LifecycleSectionCard(
-                            icon: "calendar",
-                            iconColor: Color(hex: "#F97316"),
+                            icon: ArboreIcons.calendrierSaisons,
+                            iconColor: ArboreDesign.Colors.accentGold,
                             title: NSLocalizedString("LIFECYCLEDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("LIFECYCLEDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
@@ -102,21 +102,21 @@ struct CycleDeVieView: View {
                 HStack(alignment: .center, spacing: 14) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(Color.white.opacity(0.10))
+                            .fill(ArboreDesign.Colors.softSurface)
                             .frame(width: 64, height: 64)
                         Image(systemName: "calendar")
                             .font(.system(size: 30))
-                            .foregroundColor(Color(hex: "#FACC15"))
+                            .foregroundColor(ArboreDesign.Colors.accentGold)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("LIFECYCLEDETAIL_HEADER_TITLE", comment: ""))
                             .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         Text(headerSubtitle)
                             .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.white.opacity(0.85))
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .lineLimit(1)
                     }
 
@@ -127,7 +127,7 @@ struct CycleDeVieView: View {
                    hasPhaseInfo(lifecycle: lifecycle) {
 
                     Divider()
-                        .background(Color.white.opacity(0.15))
+                        .background(ArboreDesign.Colors.border)
 
                     HStack(spacing: 10) {
                         if let growth = lifecycle.growth, !growth.isEmpty {
@@ -140,7 +140,7 @@ struct CycleDeVieView: View {
                 } else {
                     Text(NSLocalizedString("LIFECYCLEDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
                         .font(.system(size: 13))
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -160,8 +160,8 @@ struct CycleDeVieView: View {
 
     private func phasesSection(lifecycle: LifeCycleInfo) -> some View {
         LifecycleSectionCard(
-            icon: "clock.arrow.circlepath",
-            iconColor: Color(hex: "#FACC15"),
+            icon: ArboreIcons.sablierSoleil,
+            iconColor: ArboreDesign.Colors.accentGold,
             title: NSLocalizedString("LIFECYCLEDETAIL_SECTION_PHASES_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
@@ -225,8 +225,8 @@ struct CycleDeVieView: View {
 
     private func careSection(lifecycle: LifeCycleInfo) -> some View {
         LifecycleSectionCard(
-            icon: "leaf.circle.fill",
-            iconColor: Color(hex: "#22C55E"),
+            icon: ArboreIcons.semisGodetOrganique,
+            iconColor: ArboreDesign.Colors.success,
             title: NSLocalizedString("LIFECYCLEDETAIL_SECTION_CARE_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
@@ -250,8 +250,8 @@ struct CycleDeVieView: View {
 
     private var outilsUtilesSection: some View {
         LifecycleSectionCard(
-            icon: "wrench.and.screwdriver.fill",
-            iconColor: Color(hex: "#38BDF8"),
+            icon: ArboreIcons.pulverisateur,
+            iconColor: ArboreDesign.Colors.accentGold,
             title: NSLocalizedString("LIFECYCLEDETAIL_TOOLS_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
@@ -279,23 +279,8 @@ struct CycleDeVieView: View {
                 Image(systemName: "calendar.badge.plus")
                 Text(NSLocalizedString("LIFECYCLEDETAIL_CTA_PLAN_TITLE", comment: ""))
             }
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundColor(.black)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity)
-            .background(
-                LinearGradient(
-                    colors: [
-                        Color(hex: "#E9D5FF"),
-                        Color(hex: "#C4B5FD")
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-            .cornerRadius(22)
-            .shadow(color: Color.black.opacity(0.25), radius: 10, x: 0, y: 6)
         }
+        .buttonStyle(.arborePrimary)
         .padding(.horizontal, 20)
     }
 }
@@ -330,14 +315,7 @@ private struct LifecycleSectionCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(iconColor.opacity(0.18))
-                        .frame(width: 40, height: 40)
-                    Image(systemName: icon)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(iconColor)
-                }
+                ArboreIcon(icon, size: 40)
 
                 Text(title)
                     .font(.system(size: 18, weight: .semibold))
@@ -354,7 +332,7 @@ private struct LifecycleSectionCard<Content: View>: View {
                 .fill(cardBackgroundColor)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
         )
     }
@@ -386,7 +364,7 @@ private struct LifecycleBulletRow: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "circle.fill")
                 .font(.system(size: 6))
-                .foregroundColor(Color(hex: "#FACC15"))
+                .foregroundColor(ArboreDesign.Colors.accentGold)
                 .padding(.top, 5)
 
             Text(text)
@@ -409,7 +387,7 @@ private struct LifecycleToolRow: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemIcon)
                 .font(.system(size: 18))
-                .foregroundColor(Color(hex: "#38BDF8"))
+                .foregroundColor(ArboreDesign.Colors.accentGold)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -436,10 +414,10 @@ private struct LifecycleHeaderPill: View {
             Text(text)
                 .font(.system(size: 13, weight: .medium))
         }
-        .foregroundColor(.white)
+        .foregroundColor(ArboreDesign.Colors.textPrimary)
         .padding(.vertical, 5)
         .padding(.horizontal, 10)
-        .background(Color.white.opacity(0.12))
+        .background(ArboreDesign.Colors.softSurface)
         .clipShape(Capsule())
     }
 }

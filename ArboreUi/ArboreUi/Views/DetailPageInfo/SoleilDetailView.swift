@@ -33,8 +33,8 @@ struct SoleilDetailView: View {
                         testerLumiereCTA
                     } else {
                         SectionCard(
-                            icon: "sun.max.fill",
-                            iconColor: Color(hex: "#FACC15"),
+                            icon: ArboreIcons.soleilFenetre,
+                            iconColor: ArboreDesign.Colors.accentGold,
                             title: NSLocalizedString("SUNDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("SUNDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
@@ -60,40 +60,35 @@ struct SoleilDetailView: View {
 
     private var headerHero: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color(hex: "#263826"),
-                            Color(hex: "#1F2B20")
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+            RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
+                .fill(ArboreDesign.Colors.card)
+                .overlay(
+                    RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(0.35), radius: 18, x: 0, y: 10)
+                .shadow(color: ArboreDesign.Colors.shadow, radius: 10, x: 0, y: 4)
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 14) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(Color.white.opacity(0.10))
+                            .fill(ArboreDesign.Colors.softSurface)
                             .frame(width: 64, height: 64)
                         Image(systemName: "sun.max.fill")
                             .font(.system(size: 32))
-                            .foregroundColor(Color(hex: "#FACC15"))
+                            .foregroundColor(ArboreDesign.Colors.accentGold)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("SUNDETAIL_HEADER_TITLE", comment: ""))
                             .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         let defaultSubtitle = NSLocalizedString("SUNDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
                         let subtitle = sun?.lightType ?? defaultSubtitle
                         Text(subtitle)
                             .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.white.opacity(0.85))
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .lineLimit(1)
                     }
 
@@ -102,7 +97,7 @@ struct SoleilDetailView: View {
 
                 if let sun = sun {
                     Divider()
-                        .background(Color.white.opacity(0.15))
+                        .background(ArboreDesign.Colors.border)
 
                     HStack(spacing: 10) {
                         if let duration = sun.durationPerDay, !duration.isEmpty {
@@ -117,13 +112,13 @@ struct SoleilDetailView: View {
                         let format = NSLocalizedString("SUNDETAIL_HEADER_DISTANCE_FORMAT", comment: "")
                         Text(String(format: format, distance.lowercased()))
                             .font(.system(size: 13))
-                            .foregroundColor(.white.opacity(0.85))
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     Text(NSLocalizedString("SUNDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
                         .font(.system(size: 13))
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -136,8 +131,8 @@ struct SoleilDetailView: View {
 
     private func lightSection(sun: SunInfo) -> some View {
         SectionCard(
-            icon: "sun.max.fill",
-            iconColor: Color(hex: "#FACC15"),
+            icon: ArboreIcons.soleilHorizon,
+            iconColor: ArboreDesign.Colors.accentGold,
             title: NSLocalizedString("SUNDETAIL_LIGHT_SECTION_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
@@ -193,8 +188,8 @@ struct SoleilDetailView: View {
 
     private func placementSection(sun: SunInfo) -> some View {
         SectionCard(
-            icon: "house.fill",
-            iconColor: Color(hex: "#22C55E"),
+            icon: ArboreIcons.boussoleNord,
+            iconColor: ArboreDesign.Colors.accentGold,
             title: NSLocalizedString("SUNDETAIL_PLACEMENT_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 14) {
@@ -220,7 +215,7 @@ struct SoleilDetailView: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: "circle.fill")
                                         .font(.system(size: 6))
-                                        .foregroundColor(Color(hex: "#22C55E"))
+                                        .foregroundColor(ArboreDesign.Colors.success)
                                     Text(room)
                                         .font(.system(size: 13))
                                         .foregroundColor(.secondaryText(for: colorScheme))
@@ -247,8 +242,8 @@ struct SoleilDetailView: View {
 
     private func tipsSection(tips: [String]) -> some View {
         SectionCard(
-            icon: "lightbulb.max.fill",
-            iconColor: Color(hex: "#FDE68A"),
+            icon: ArboreIcons.ampoule,
+            iconColor: ArboreDesign.Colors.accentGold,
             title: NSLocalizedString("SUNDETAIL_TIPS_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 8) {
@@ -263,8 +258,8 @@ struct SoleilDetailView: View {
 
     private var outilsUtilesSection: some View {
         SectionCard(
-            icon: "wrench.and.screwdriver.fill",
-            iconColor: Color(hex: "#38BDF8"),
+            icon: ArboreIcons.pulverisateur,
+            iconColor: ArboreDesign.Colors.accentGold,
             title: NSLocalizedString("SUNDETAIL_TOOLS_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
@@ -292,23 +287,8 @@ struct SoleilDetailView: View {
                 Image(systemName: "sun.max.trianglebadge.exclamationmark.fill")
                 Text(NSLocalizedString("SUNDETAIL_CTA_TEST_LIGHT", comment: ""))
             }
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundColor(.black)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity)
-            .background(
-                LinearGradient(
-                    colors: [
-                        Color(hex: "#BBF7D0"),
-                        Color(hex: "#6EE7B7")
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-            .cornerRadius(22)
-            .shadow(color: Color.black.opacity(0.25), radius: 10, x: 0, y: 6)
         }
+        .buttonStyle(.arborePrimary)
         .fullScreenCover(isPresented: $showLightAnalysis) {
             LightDiagnosticScreen()
         }
@@ -335,14 +315,7 @@ private struct SectionCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(iconColor.opacity(0.18))
-                        .frame(width: 40, height: 40)
-                    Image(systemName: icon)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(iconColor)
-                }
+                ArboreIcon(icon, size: 40)
 
                 Text(title)
                     .font(.system(size: 18, weight: .semibold))
@@ -359,7 +332,7 @@ private struct SectionCard<Content: View>: View {
                 .fill(Color.cardBackground(for: colorScheme))
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
         )
     }
@@ -376,10 +349,10 @@ private struct HeaderMeta: View {
             Text(text)
                 .font(.system(size: 13, weight: .medium))
         }
-        .foregroundColor(.white)
+        .foregroundColor(ArboreDesign.Colors.textPrimary)
         .padding(.vertical, 5)
         .padding(.horizontal, 10)
-        .background(Color.white.opacity(0.12))
+        .background(ArboreDesign.Colors.softSurface)
         .clipShape(Capsule())
     }
 }
@@ -422,7 +395,7 @@ private struct PlacementInfoRow: View {
                     .padding(.horizontal, 8)
                     .background(
                         Capsule()
-                            .fill(Color(hex: "#BBF7D0"))
+                            .fill(ArboreDesign.Colors.success)
                     )
             }
             Text(subtitle)
@@ -440,7 +413,7 @@ private struct TipRow: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "sparkles")
                 .font(.system(size: 12))
-                .foregroundColor(Color(hex: "#FACC15"))
+                .foregroundColor(ArboreDesign.Colors.accentGold)
                 .padding(.top, 4)
             Text(text)
                 .font(.system(size: 13))
@@ -461,7 +434,7 @@ private struct ToolRow: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemIcon)
                 .font(.system(size: 18))
-                .foregroundColor(Color(hex: "#38BDF8"))
+                .foregroundColor(ArboreDesign.Colors.accentGold)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)

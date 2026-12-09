@@ -36,8 +36,8 @@ struct EauDetailView: View {
                     } else {
                         // Aucune donnée → message neutre + outils génériques
                         WaterSectionCard(
-                            icon: "drop.fill",
-                            iconColor: Color(hex: "#38BDF8"),
+                            icon: ArboreIcons.gouttesDuo,
+                            iconColor: ArboreDesign.Colors.primaryGreen,
                             title: NSLocalizedString("WATERDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("WATERDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
@@ -79,39 +79,34 @@ struct EauDetailView: View {
 
     private var headerHero: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color(hex: "#1F2937"),
-                            Color(hex: "#0F172A")
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+            RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
+                .fill(ArboreDesign.Colors.card)
+                .overlay(
+                    RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(0.35), radius: 18, x: 0, y: 10)
+                .shadow(color: ArboreDesign.Colors.shadow, radius: 10, x: 0, y: 4)
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 14) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(Color.white.opacity(0.10))
+                            .fill(ArboreDesign.Colors.softSurface)
                             .frame(width: 64, height: 64)
                         Image(systemName: "drop.fill")
                             .font(.system(size: 32))
-                            .foregroundColor(Color(hex: "#38BDF8"))
+                            .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("WATERDETAIL_HEADER_TITLE", comment: ""))
                             .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         let subtitle = water?.frequency ?? NSLocalizedString("WATERDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
                         Text(subtitle)
                             .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.white.opacity(0.85))
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .lineLimit(1)
                     }
 
@@ -120,7 +115,7 @@ struct EauDetailView: View {
 
                 if let water = water {
                     Divider()
-                        .background(Color.white.opacity(0.15))
+                        .background(ArboreDesign.Colors.border)
 
                     HStack(spacing: 10) {
                         if let method = water.method, !method.isEmpty {
@@ -135,13 +130,13 @@ struct EauDetailView: View {
                         let format = NSLocalizedString("WATERDETAIL_HEADER_RECOMMENDED_WATER_FORMAT", comment: "")
                         Text(String(format: format, recommended))
                             .font(.system(size: 13))
-                            .foregroundColor(.white.opacity(0.85))
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     Text(NSLocalizedString("WATERDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
                         .font(.system(size: 13))
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -154,8 +149,8 @@ struct EauDetailView: View {
 
     private func arrosageSection(water: WaterInfo) -> some View {
         WaterSectionCard(
-            icon: "drop.fill",
-            iconColor: Color(hex: "#38BDF8"),
+            icon: ArboreIcons.arrosoir,
+            iconColor: ArboreDesign.Colors.primaryGreen,
             title: NSLocalizedString("WATERDETAIL_WATERING_SECTION_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
@@ -229,8 +224,8 @@ struct EauDetailView: View {
 
     private func humiditySection(water: WaterInfo) -> some View {
         WaterSectionCard(
-            icon: "humidity.fill",
-            iconColor: Color(hex: "#22C55E"),
+            icon: ArboreIcons.gouttesVagues,
+            iconColor: ArboreDesign.Colors.primaryGreen,
             title: NSLocalizedString("WATERDETAIL_HUMIDITY_SECTION_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 10) {
@@ -261,16 +256,16 @@ struct EauDetailView: View {
 
     private func signsSection(water: WaterInfo) -> some View {
         WaterSectionCard(
-            icon: "exclamationmark.triangle.fill",
-            iconColor: Color(hex: "#F97316"),
+            icon: ArboreIcons.fleurFanee,
+            iconColor: ArboreDesign.Colors.danger,
             title: NSLocalizedString("WATERDETAIL_SIGNS_SECTION_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 if let lack = water.signsLack, !lack.isEmpty {
                     WarningBlock(
                         title: NSLocalizedString("WATERDETAIL_SIGNS_LACK_TITLE", comment: ""),
-                        icon: "drop.triangle",
-                        iconColor: Color(hex: "#FACC15"),
+                        icon: ArboreIcons.alerteOctogone,
+                        iconColor: ArboreDesign.Colors.danger,
                         text: lack
                     )
                 }
@@ -278,8 +273,8 @@ struct EauDetailView: View {
                 if let excess = water.signsExcess, !excess.isEmpty {
                     WarningBlock(
                         title: NSLocalizedString("WATERDETAIL_SIGNS_EXCESS_TITLE", comment: ""),
-                        icon: "drop.triangle.fill",
-                        iconColor: Color(hex: "#FB923C"),
+                        icon: ArboreIcons.potDeborde,
+                        iconColor: ArboreDesign.Colors.danger,
                         text: excess
                     )
                 }
@@ -291,8 +286,8 @@ struct EauDetailView: View {
 
     private var outilsUtilesSection: some View {
         WaterSectionCard(
-            icon: "wrench.and.screwdriver.fill",
-            iconColor: Color(hex: "#38BDF8"),
+            icon: ArboreIcons.pulverisateur,
+            iconColor: ArboreDesign.Colors.accentGold,
             title: NSLocalizedString("WATERDETAIL_TOOLS_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
@@ -320,23 +315,8 @@ struct EauDetailView: View {
                 Image(systemName: "drop.circle.fill")
                 Text(NSLocalizedString("WATERDETAIL_CTA_CREATE_ROUTINE", comment: ""))
             }
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundColor(.black)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity)
-            .background(
-                LinearGradient(
-                    colors: [
-                        Color(hex: "#BFDBFE"),
-                        Color(hex: "#7DD3FC")
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-            .cornerRadius(22)
-            .shadow(color: Color.black.opacity(0.25), radius: 10, x: 0, y: 6)
         }
+        .buttonStyle(.arborePrimary)
         .padding(.horizontal, 20)
         .sheet(isPresented: $showingRoutineCreation) {
             CreateWateringRoutineView(
@@ -378,14 +358,7 @@ private struct WaterSectionCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(iconColor.opacity(0.18))
-                        .frame(width: 40, height: 40)
-                    Image(systemName: icon)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(iconColor)
-                }
+                ArboreIcon(icon, size: 40)
 
                 Text(title)
                     .font(.system(size: 18, weight: .semibold))
@@ -402,7 +375,7 @@ private struct WaterSectionCard<Content: View>: View {
                 .fill(cardBackgroundColor)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
         )
     }
@@ -419,10 +392,10 @@ private struct HeaderMeta: View {
             Text(text)
                 .font(.system(size: 13, weight: .medium))
         }
-        .foregroundColor(.white)
+        .foregroundColor(ArboreDesign.Colors.textPrimary)
         .padding(.vertical, 5)
         .padding(.horizontal, 10)
-        .background(Color.white.opacity(0.12))
+        .background(ArboreDesign.Colors.softSurface)
         .clipShape(Capsule())
     }
 }
@@ -488,7 +461,7 @@ private struct WaterToolRow: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemIcon)
                 .font(.system(size: 18))
-                .foregroundColor(Color(hex: "#38BDF8"))
+                .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)

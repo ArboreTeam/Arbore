@@ -317,3 +317,8 @@ gitleaks-report.json
 # Colab. Les maillages sont déjà hors dépôt par ailleurs — ils sont lourds,
 # et déployés hors bande.
 /data/generator/
+
+# Sélecteur d'icônes du UI Kit : la banque complète de jeux d'icônes, ~15 Mo,
+# ne sert qu'à naviguer dans `docs/design-system/index.html`. Les SVG retenus
+# pour l'app sont versionnés, eux, dans `presets/DA-icones-v2/`.
+docs/design-system/icons/sets/

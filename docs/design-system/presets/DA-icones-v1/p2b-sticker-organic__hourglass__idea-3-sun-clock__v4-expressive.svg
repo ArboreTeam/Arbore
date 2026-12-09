@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Sablier / Durée &amp; Repos — Horloge de durée" data-icon="hourglass" data-style="p2b-sticker-organic" data-idea="idea-3-sun-clock" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="32" cy="32" r="22"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="32" cy="32" r="22"/>
+  </g>
+  <g class="icon-art" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <circle cx="32" cy="32" r="22" fill="#2F6B46" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="17" fill="#FFF6E0" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 32 32 L 32 15 A 17 17 0 0 1 49 32 Z" fill="#F4B669" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 32 21 V 32 L 41 37" stroke="#234632" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="32" cy="32" r="3.2" fill="#234632"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 53 7.8 Q 54.05 10.95 57.2 12 Q 54.05 13.05 53 16.2 Q 51.95 13.05 48.8 12 Q 51.95 10.95 53 7.8 Z" fill="#DFA64B"/>
+  </g>
+</svg>

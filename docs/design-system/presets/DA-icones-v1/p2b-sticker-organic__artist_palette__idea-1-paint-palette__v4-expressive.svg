@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Palette / Apparence — Palette d’artiste" data-icon="artist_palette" data-style="p2b-sticker-organic" data-idea="idea-1-paint-palette" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 33 11 C 19 11 9 20.5 9 33 C 9 45 18 53 30 53 C 35 53 38 49.8 38 46.5 C 38 44 36.5 42.5 36.5 41 C 36.5 39 38.5 38 41 38 H 46 C 51.5 38 55 34 55 28.5 C 55 18.5 45.5 11 33 11 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 33 11 C 19 11 9 20.5 9 33 C 9 45 18 53 30 53 C 35 53 38 49.8 38 46.5 C 38 44 36.5 42.5 36.5 41 C 36.5 39 38.5 38 41 38 H 46 C 51.5 38 55 34 55 28.5 C 55 18.5 45.5 11 33 11 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(-6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 33 11 C 19 11 9 20.5 9 33 C 9 45 18 53 30 53 C 35 53 38 49.8 38 46.5 C 38 44 36.5 42.5 36.5 41 C 36.5 39 38.5 38 41 38 H 46 C 51.5 38 55 34 55 28.5 C 55 18.5 45.5 11 33 11 Z" fill="#F8D87C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 33 11 C 45.5 11 55 18.5 55 28.5 C 55 34 51.5 38 46 38 H 41 C 38.5 38 36.5 39 36.5 41 C 36.5 42.5 38 44 38 46.5 C 38 49.8 35 53 30 53 V 11 Z" fill="#DFA64B" opacity="0.29"/>
+    <circle cx="21" cy="26" r="4.5" fill="#4A9158" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="32" cy="20" r="4.5" fill="#DFA64B" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="44" cy="25" r="4.5" fill="#D9534F" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="19" cy="39" r="4.5" fill="#437DA8" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="29" cy="45.5" r="3.4" fill="#234632"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 53 42.6 Q 54.1 45.9 57.4 47 Q 54.1 48.1 53 51.4 Q 51.9 48.1 48.6 47 Q 51.9 45.9 53 42.6 Z" fill="#DFA64B"/>
+  </g>
+</svg>

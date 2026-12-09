@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Pousse / Difficulté — Godet de semis" data-icon="seedling" data-style="p2b-sticker-organic" data-idea="idea-4-nursery-cup" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 19 36 H 45 L 41.5 54.5 C 41 56.5 39.4 57.5 37.5 57.5 H 26.5 C 24.6 57.5 23 56.5 22.5 54.5 Z"/>
+      <rect x="16" y="32" width="32" height="6" rx="3"/>
+      <path d="M 31 31 C 21 30 15 23 16 15 C 24 15 30 21 31 31 Z"/>
+      <path d="M 33 29 C 34 18 41 11 50 12 C 49 21 42 29 33 29 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 19 36 H 45 L 41.5 54.5 C 41 56.5 39.4 57.5 37.5 57.5 H 26.5 C 24.6 57.5 23 56.5 22.5 54.5 Z"/>
+    <rect x="16" y="32" width="32" height="6" rx="3"/>
+    <path d="M 31 31 C 21 30 15 23 16 15 C 24 15 30 21 31 31 Z"/>
+    <path d="M 33 29 C 34 18 41 11 50 12 C 49 21 42 29 33 29 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 32 34 V 25" stroke="#2F6B46" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 31 31 C 21 30 15 23 16 15 C 24 15 30 21 31 31 Z" fill="#72BC7E" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 33 29 C 34 18 41 11 50 12 C 49 21 42 29 33 29 Z" fill="#4A9158" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 19 36 H 45 L 41.5 54.5 C 41 56.5 39.4 57.5 37.5 57.5 H 26.5 C 24.6 57.5 23 56.5 22.5 54.5 Z" fill="#DFA64B" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 33 36 H 45 L 41.5 54.5 C 41 56.5 39.4 57.5 37.5 57.5 H 33 Z" fill="#B87E2A" opacity="0.58"/>
+    <rect x="16" y="32" width="32" height="6" rx="3" fill="#F8D87C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 21 35 H 29" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" opacity="0.79"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 52 8.8 Q 53.3 12.7 57.2 14 Q 53.3 15.3 52 19.2 Q 50.7 15.3 46.8 14 Q 50.7 12.7 52 8.8 Z" fill="#DFA64B"/>
+    <circle cx="13" cy="47" r="2.5" fill="#6EB079"/>
+  </g>
+</svg>

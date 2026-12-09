@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Règle / Surface m² — Carré mesuré" data-icon="straight_ruler" data-style="p2b-sticker-organic" data-idea="idea-3-measured-square" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_straightruler_p2bstickerorganic_idea3measuredsquare_v4expressive_sq"><rect x="21" y="21" width="32" height="32" rx="7"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="21" y="21" width="32" height="32" rx="7"/>
+      <path d="M 22 10.5 H 52 M 10.5 22 V 52" stroke-width="6.5" fill="none"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="21" y="21" width="32" height="32" rx="7"/>
+    <path d="M 22 10.5 H 52 M 10.5 22 V 52" stroke-width="6.5" fill="none"/>
+  </g>
+  <g class="icon-art" transform="rotate(4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 22 10.5 H 52 M 10.5 22 V 52" stroke="#DC8536" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 25 7.5 L 21 10.5 L 25 13.5 M 49 7.5 L 53 10.5 L 49 13.5 M 7.5 25 L 10.5 21 L 13.5 25 M 7.5 49 L 10.5 53 L 13.5 49" stroke="#DC8536" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="21" y="21" width="32" height="32" rx="7" fill="#4A9158" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#cp_straightruler_p2bstickerorganic_idea3measuredsquare_v4expressive_sq)">
+      <path d="M 53 21 L 21 53 H 54 V 21 Z" fill="#2F6B46" opacity="0.58"/>
+    </g>
+    <path d="M 29 38 C 29 31 35 27 43 28 C 43 36 37 41 29 38 Z" fill="#FFF6E0"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 54 7.8 Q 55.05 10.95 58.2 12 Q 55.05 13.05 54 16.2 Q 52.95 13.05 49.8 12 Q 52.95 10.95 54 7.8 Z" fill="#DFA64B"/>
+  </g>
+</svg>

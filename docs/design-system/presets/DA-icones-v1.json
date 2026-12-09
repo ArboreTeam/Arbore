@@ -1,0 +1,464 @@
+{
+  "format": "arbore-icon-preset",
+  "version": 2,
+  "exportedFrom": "UI Kit",
+  "name": "DA icônes v1",
+  "preset": {
+    "a": "p2b-sticker-organic",
+    "ai": 4,
+    "av": "v4-expressive",
+    "keep": false,
+    "ov": {
+      "name": {
+        "speech_balloon": {
+          "set": "p2b-sticker-organic",
+          "c": "speech_balloon",
+          "i": "idea-2-chat-duo",
+          "v": "v4-expressive"
+        },
+        "stethoscope": {
+          "set": "p2b-sticker-organic",
+          "c": "stethoscope",
+          "i": "idea-2-care-kit",
+          "v": "v4-expressive"
+        },
+        "lady_beetle": {
+          "set": "p2b-sticker-organic",
+          "c": "lady_beetle",
+          "i": "idea-1-classic-ladybug",
+          "v": "v4-expressive"
+        },
+        "warning": {
+          "set": "p2b-sticker-organic",
+          "c": "warning",
+          "i": "idea-2-wilted-leaf",
+          "v": "v4-expressive"
+        },
+        "shield": {
+          "set": "p2b-sticker-organic",
+          "c": "shield",
+          "i": "idea-2-shield-check",
+          "v": "v4-expressive"
+        },
+        "camera": {
+          "set": "p2b-sticker-organic",
+          "c": "camera",
+          "i": "idea-3-viewfinder-leaf",
+          "v": "v4-expressive"
+        },
+        "rock": {
+          "set": "p2b-sticker-organic",
+          "c": "rock",
+          "i": "idea-1-clay-pebbles",
+          "v": "v4-expressive"
+        },
+        "paw_prints": {
+          "set": "p2b-sticker-organic",
+          "c": "paw_print",
+          "i": "idea-2-paw-shield",
+          "v": "v4-expressive"
+        },
+        "artist_palette": {
+          "set": "p2b-sticker-organic",
+          "c": "artist_palette",
+          "i": "idea-1-paint-palette",
+          "v": "v4-expressive"
+        },
+        "party_popper": {
+          "set": "p2b-sticker-organic",
+          "c": "party_popper",
+          "i": "idea-3-star-burst",
+          "v": "v4-expressive"
+        }
+      },
+      "inst": {
+        "accueil.creer-un-nouveau-jardin": {
+          "set": "p2-sticker-bold",
+          "c": "seedling",
+          "i": "idea-4-nursery-cup",
+          "v": "v4-expressive"
+        },
+        "fiche.difficulte": {
+          "set": "p2-sticker-bold",
+          "c": "seedling",
+          "i": "idea-1-soil-sprout",
+          "v": "v4-expressive"
+        },
+        "fiche.temperature": {
+          "set": "p2b-sticker-organic",
+          "c": "thermometer",
+          "i": "idea-2-sun-gauge",
+          "v": "v4-expressive"
+        },
+        "fiche.lumiere.sun": {
+          "set": "p2b-sticker-organic",
+          "c": "sun",
+          "i": "idea-4-window-rays",
+          "v": "v4-expressive"
+        },
+        "fiche.lumiere": {
+          "set": "p2b-sticker-organic",
+          "c": "sun",
+          "i": "idea-3-sunbeam-badge",
+          "v": "v4-expressive"
+        },
+        "g-lumiere.lumiere-quotidienne": {
+          "set": "p2b-sticker-organic",
+          "c": "sun",
+          "i": "idea-2-horizon-glow",
+          "v": "v4-expressive"
+        },
+        "g-lumiere.luxmetre": {
+          "set": "p2b-sticker-organic",
+          "c": "thermometer",
+          "i": "idea-3-comfort-dial",
+          "v": "v4-expressive"
+        },
+        "g-lumiere.boussole": {
+          "set": "p2b-sticker-organic",
+          "c": "compass",
+          "i": "idea-1-classic-compass",
+          "v": "v4-expressive"
+        },
+        "g-eau.methode": {
+          "set": "p2b-sticker-organic",
+          "c": "droplet",
+          "i": "idea-3-dew-leaf",
+          "v": "v4-expressive"
+        },
+        "g-eau.arrosage": {
+          "set": "p2b-sticker-organic",
+          "c": "droplet",
+          "i": "idea-2-watering-can",
+          "v": "v4-expressive"
+        },
+        "g-eau.humidite-et-environnement": {
+          "set": "p2b-sticker-organic",
+          "c": "water_wave",
+          "i": "idea-2-drops-and-waves",
+          "v": "v4-expressive"
+        },
+        "g-eau.arrosoir-a-bec-fin": {
+          "set": "p2b-sticker-organic",
+          "c": "droplet",
+          "i": "idea-2-watering-can",
+          "v": "v4-expressive"
+        },
+        "g-sol.sol-et-pot": {
+          "set": "p2b-sticker-organic",
+          "c": "potted_plant",
+          "i": "idea-2-monstera-pot",
+          "v": "v4-expressive"
+        },
+        "g-sol.substrat": {
+          "set": "p2b-sticker-organic",
+          "c": "seedling",
+          "i": "idea-1-soil-sprout",
+          "v": "v4-expressive"
+        },
+        "g-sol.pot-et-drainage": {
+          "set": "p2b-sticker-organic",
+          "c": "water_wave",
+          "i": "idea-1-clean-waves",
+          "v": "v4-expressive"
+        },
+        "g-cycle.periode-de-croissance": {
+          "set": "p2b-sticker-organic",
+          "c": "seedling",
+          "i": "idea-3-three-stage",
+          "v": "v4-expressive"
+        },
+        "g-cycle.phases-du-cycle": {
+          "set": "p2b-sticker-organic",
+          "c": "hourglass",
+          "i": "idea-3-sun-clock",
+          "v": "v4-expressive"
+        },
+        "g-entretien.entretien": {
+          "set": "p2b-sticker-organic",
+          "c": "brain",
+          "i": "idea-1-head-leaf",
+          "v": "v4-expressive"
+        },
+        "g-entretien.routines-hebdomadaires": {
+          "set": "p2b-sticker-organic",
+          "c": "calendar",
+          "i": "idea-2-checked-page",
+          "v": "v4-expressive"
+        },
+        "g-entretien.routines-mensuelles": {
+          "set": "p2b-sticker-organic",
+          "c": "spiral_calendar",
+          "i": "idea-2-month-sheet",
+          "v": "v4-expressive"
+        },
+        "profil.notifications": {
+          "set": "p2b-sticker-organic",
+          "c": "bell",
+          "i": "idea-2-ringing-bell",
+          "v": "v4-expressive"
+        },
+        "questionnaire.jardin": {
+          "set": "p2b-sticker-organic",
+          "c": "house_with_garden",
+          "i": "idea-2-balcony-garden",
+          "v": "v4-expressive"
+        },
+        "questionnaire.terrasse": {
+          "set": "p2b-sticker-organic",
+          "c": "house_with_garden",
+          "i": "idea-1-cottage-tree",
+          "v": "v4-expressive"
+        },
+        "plan.plantes": {
+          "set": "p2b-sticker-organic",
+          "c": "potted_plant",
+          "i": "idea-2-monstera-pot",
+          "v": "v4-expressive"
+        },
+        "plan.type-de-sol": {
+          "set": "p2b-sticker-organic",
+          "c": "seedling",
+          "i": "idea-1-soil-sprout",
+          "v": "v4-expressive"
+        },
+        "ra-fin.ton-jardin-est-replace": {
+          "set": "p2b-sticker-organic",
+          "c": "straight_ruler",
+          "i": "idea-3-measured-square",
+          "v": "v4-expressive"
+        }
+      }
+    }
+  },
+  "presets": {
+    "DA icônes v1": {
+      "a": "p2b-sticker-organic",
+      "ai": 4,
+      "av": "v4-expressive",
+      "keep": false,
+      "ov": {
+        "name": {
+          "speech_balloon": {
+            "set": "p2b-sticker-organic",
+            "c": "speech_balloon",
+            "i": "idea-2-chat-duo",
+            "v": "v4-expressive"
+          },
+          "stethoscope": {
+            "set": "p2b-sticker-organic",
+            "c": "stethoscope",
+            "i": "idea-2-care-kit",
+            "v": "v4-expressive"
+          },
+          "lady_beetle": {
+            "set": "p2b-sticker-organic",
+            "c": "lady_beetle",
+            "i": "idea-1-classic-ladybug",
+            "v": "v4-expressive"
+          },
+          "warning": {
+            "set": "p2b-sticker-organic",
+            "c": "warning",
+            "i": "idea-2-wilted-leaf",
+            "v": "v4-expressive"
+          },
+          "shield": {
+            "set": "p2b-sticker-organic",
+            "c": "shield",
+            "i": "idea-2-shield-check",
+            "v": "v4-expressive"
+          },
+          "camera": {
+            "set": "p2b-sticker-organic",
+            "c": "camera",
+            "i": "idea-3-viewfinder-leaf",
+            "v": "v4-expressive"
+          },
+          "rock": {
+            "set": "p2b-sticker-organic",
+            "c": "rock",
+            "i": "idea-1-clay-pebbles",
+            "v": "v4-expressive"
+          },
+          "paw_prints": {
+            "set": "p2b-sticker-organic",
+            "c": "paw_print",
+            "i": "idea-2-paw-shield",
+            "v": "v4-expressive"
+          },
+          "artist_palette": {
+            "set": "p2b-sticker-organic",
+            "c": "artist_palette",
+            "i": "idea-1-paint-palette",
+            "v": "v4-expressive"
+          },
+          "party_popper": {
+            "set": "p2b-sticker-organic",
+            "c": "party_popper",
+            "i": "idea-3-star-burst",
+            "v": "v4-expressive"
+          }
+        },
+        "inst": {
+          "accueil.creer-un-nouveau-jardin": {
+            "set": "p2-sticker-bold",
+            "c": "seedling",
+            "i": "idea-4-nursery-cup",
+            "v": "v4-expressive"
+          },
+          "fiche.difficulte": {
+            "set": "p2-sticker-bold",
+            "c": "seedling",
+            "i": "idea-1-soil-sprout",
+            "v": "v4-expressive"
+          },
+          "fiche.temperature": {
+            "set": "p2b-sticker-organic",
+            "c": "thermometer",
+            "i": "idea-2-sun-gauge",
+            "v": "v4-expressive"
+          },
+          "fiche.lumiere.sun": {
+            "set": "p2b-sticker-organic",
+            "c": "sun",
+            "i": "idea-4-window-rays",
+            "v": "v4-expressive"
+          },
+          "fiche.lumiere": {
+            "set": "p2b-sticker-organic",
+            "c": "sun",
+            "i": "idea-3-sunbeam-badge",
+            "v": "v4-expressive"
+          },
+          "g-lumiere.lumiere-quotidienne": {
+            "set": "p2b-sticker-organic",
+            "c": "sun",
+            "i": "idea-2-horizon-glow",
+            "v": "v4-expressive"
+          },
+          "g-lumiere.luxmetre": {
+            "set": "p2b-sticker-organic",
+            "c": "thermometer",
+            "i": "idea-3-comfort-dial",
+            "v": "v4-expressive"
+          },
+          "g-lumiere.boussole": {
+            "set": "p2b-sticker-organic",
+            "c": "compass",
+            "i": "idea-1-classic-compass",
+            "v": "v4-expressive"
+          },
+          "g-eau.methode": {
+            "set": "p2b-sticker-organic",
+            "c": "droplet",
+            "i": "idea-3-dew-leaf",
+            "v": "v4-expressive"
+          },
+          "g-eau.arrosage": {
+            "set": "p2b-sticker-organic",
+            "c": "droplet",
+            "i": "idea-2-watering-can",
+            "v": "v4-expressive"
+          },
+          "g-eau.humidite-et-environnement": {
+            "set": "p2b-sticker-organic",
+            "c": "water_wave",
+            "i": "idea-2-drops-and-waves",
+            "v": "v4-expressive"
+          },
+          "g-eau.arrosoir-a-bec-fin": {
+            "set": "p2b-sticker-organic",
+            "c": "droplet",
+            "i": "idea-2-watering-can",
+            "v": "v4-expressive"
+          },
+          "g-sol.sol-et-pot": {
+            "set": "p2b-sticker-organic",
+            "c": "potted_plant",
+            "i": "idea-2-monstera-pot",
+            "v": "v4-expressive"
+          },
+          "g-sol.substrat": {
+            "set": "p2b-sticker-organic",
+            "c": "seedling",
+            "i": "idea-1-soil-sprout",
+            "v": "v4-expressive"
+          },
+          "g-sol.pot-et-drainage": {
+            "set": "p2b-sticker-organic",
+            "c": "water_wave",
+            "i": "idea-1-clean-waves",
+            "v": "v4-expressive"
+          },
+          "g-cycle.periode-de-croissance": {
+            "set": "p2b-sticker-organic",
+            "c": "seedling",
+            "i": "idea-3-three-stage",
+            "v": "v4-expressive"
+          },
+          "g-cycle.phases-du-cycle": {
+            "set": "p2b-sticker-organic",
+            "c": "hourglass",
+            "i": "idea-3-sun-clock",
+            "v": "v4-expressive"
+          },
+          "g-entretien.entretien": {
+            "set": "p2b-sticker-organic",
+            "c": "brain",
+            "i": "idea-1-head-leaf",
+            "v": "v4-expressive"
+          },
+          "g-entretien.routines-hebdomadaires": {
+            "set": "p2b-sticker-organic",
+            "c": "calendar",
+            "i": "idea-2-checked-page",
+            "v": "v4-expressive"
+          },
+          "g-entretien.routines-mensuelles": {
+            "set": "p2b-sticker-organic",
+            "c": "spiral_calendar",
+            "i": "idea-2-month-sheet",
+            "v": "v4-expressive"
+          },
+          "profil.notifications": {
+            "set": "p2b-sticker-organic",
+            "c": "bell",
+            "i": "idea-2-ringing-bell",
+            "v": "v4-expressive"
+          },
+          "questionnaire.jardin": {
+            "set": "p2b-sticker-organic",
+            "c": "house_with_garden",
+            "i": "idea-2-balcony-garden",
+            "v": "v4-expressive"
+          },
+          "questionnaire.terrasse": {
+            "set": "p2b-sticker-organic",
+            "c": "house_with_garden",
+            "i": "idea-1-cottage-tree",
+            "v": "v4-expressive"
+          },
+          "plan.plantes": {
+            "set": "p2b-sticker-organic",
+            "c": "potted_plant",
+            "i": "idea-2-monstera-pot",
+            "v": "v4-expressive"
+          },
+          "plan.type-de-sol": {
+            "set": "p2b-sticker-organic",
+            "c": "seedling",
+            "i": "idea-1-soil-sprout",
+            "v": "v4-expressive"
+          },
+          "ra-fin.ton-jardin-est-replace": {
+            "set": "p2b-sticker-organic",
+            "c": "straight_ruler",
+            "i": "idea-3-measured-square",
+            "v": "v4-expressive"
+          }
+        }
+      }
+    }
+  }
+}

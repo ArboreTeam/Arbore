@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Coccinelle / Parasites — Coccinelle de dessus" data-icon="lady_beetle" data-style="p2b-sticker-organic" data-idea="idea-1-classic-ladybug" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_ladybeetle_p2bstickerorganic_idea1classicladybug_v4expressive_shell"><ellipse cx="32" cy="36.5" rx="16.5" ry="18.5"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-10 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="32" cy="18.5" r="9.5"/>
+      <ellipse cx="32" cy="36.5" rx="16.5" ry="18.5"/>
+      <path d="M 18 28 L 11 25 M 16 37 H 9.5 M 18 46 L 12 49 M 46 28 L 53 25 M 48 37 H 54.5 M 46 46 L 52 49" stroke-width="7.4" fill="none"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-10 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="32" cy="18.5" r="9.5"/>
+    <ellipse cx="32" cy="36.5" rx="16.5" ry="18.5"/>
+    <path d="M 18 28 L 11 25 M 16 37 H 9.5 M 18 46 L 12 49 M 46 28 L 53 25 M 48 37 H 54.5 M 46 46 L 52 49" stroke-width="7.4" fill="none"/>
+  </g>
+  <g class="icon-art" transform="rotate(-10 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 18 28 L 11 25 M 16 37 H 9.5 M 18 46 L 12 49 M 46 28 L 53 25 M 48 37 H 54.5 M 46 46 L 52 49" stroke="#234632" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 27 12 C 25 8.5 22 7.5 20 8.5 M 37 12 C 39 8.5 42 7.5 44 8.5" stroke="#234632" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="32" cy="18.5" r="9.5" fill="#234632" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="28.5" cy="16.5" r="1.8" fill="#FFF6E0"/>
+    <circle cx="35.5" cy="16.5" r="1.8" fill="#FFF6E0"/>
+    <ellipse cx="32" cy="36.5" rx="16.5" ry="18.5" fill="#F27E79" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#cp_ladybeetle_p2bstickerorganic_idea1classicladybug_v4expressive_shell)"><path d="M 32 18 H 52 V 58 H 32 Z" fill="#AD3B37" opacity="0.47"/></g>
+    <path d="M 32 21 V 54.5" stroke="#234632" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="23.5" cy="31" r="3.1" fill="#234632"/>
+    <circle cx="22.5" cy="42.5" r="2.8" fill="#234632"/>
+    <circle cx="40.5" cy="31" r="3.1" fill="#234632"/>
+    <circle cx="41.5" cy="42.5" r="2.8" fill="#234632"/>
+    <path d="M 21 25.5 A 12 12 0 0 1 27.5 21.5" stroke="#FFF6E0" stroke-width="2.28" stroke-linecap="round" opacity="0.85"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 47 18 C 47 11 54 9 57.5 9 C 57.5 16 52 20 47 18 Z" fill="#4A9158" stroke="#234632" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M 48 17 L 53.5 12.5" stroke="#FFF6E0" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+</svg>

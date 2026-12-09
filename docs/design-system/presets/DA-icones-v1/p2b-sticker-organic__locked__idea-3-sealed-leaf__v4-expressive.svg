@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Cadenas / Confidentialité — Cadenas &amp; feuille" data-icon="locked" data-style="p2b-sticker-organic" data-idea="idea-3-sealed-leaf" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_locked_p2bstickerorganic_idea3sealedleaf_v4expressive_leaf"><path d="M 11 49 C 11 25 25 11 53 11 C 53 37 39 53 16 53 C 12.5 53 11 51.2 11 49 Z"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 11 49 C 11 25 25 11 53 11 C 53 37 39 53 16 53 C 12.5 53 11 51.2 11 49 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 11 49 C 11 25 25 11 53 11 C 53 37 39 53 16 53 C 12.5 53 11 51.2 11 49 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 11 49 C 11 25 25 11 53 11 C 53 37 39 53 16 53 C 12.5 53 11 51.2 11 49 Z" fill="#4A9158" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#cp_locked_p2bstickerorganic_idea3sealedleaf_v4expressive_leaf)"><path d="M 53 11 C 39 27 25 41 11 50 L 56 56 Z" fill="#2F6B46"/></g>
+    <path d="M 26.5 31 V 26 A 6.5 6.5 0 0 1 39.5 26 V 31" stroke="#FFF6E0" stroke-width="3.42" stroke-linecap="round"/>
+    <rect x="22" y="30" width="22" height="17" rx="5.5" fill="#F8D87C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="33" cy="38.5" r="2.4" fill="#234632"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 14 10.8 Q 15.05 13.95 18.2 15 Q 15.05 16.05 14 19.2 Q 12.95 16.05 9.8 15 Q 12.95 13.95 14 10.8 Z" fill="#DFA64B"/>
+  </g>
+</svg>

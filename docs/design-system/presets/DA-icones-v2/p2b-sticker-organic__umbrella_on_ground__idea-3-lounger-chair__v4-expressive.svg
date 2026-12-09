@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Terrasse / Parasol — Transat de terrasse" data-icon="umbrella_on_ground" data-style="p2b-sticker-organic" data-idea="idea-3-lounger-chair" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 11 22 L 26 42 H 53" stroke-width="10" fill="none"/><path d="M 18 53 L 28 41 M 46 53 L 38 41" stroke-width="8" fill="none"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 11 22 L 26 42 H 53" stroke-width="10" fill="none"/><path d="M 18 53 L 28 41 M 46 53 L 38 41" stroke-width="8" fill="none"/>
+  </g>
+  <g class="icon-art" transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 18 53 L 28 41 M 46 53 L 38 41" stroke="#6E5039" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M 12 22 L 26.5 41 H 52" stroke="#DC8536" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 14 22 L 26.5 39 H 50" stroke="#F8D87C" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="47" cy="18" r="6.5" fill="#F8D87C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 53 8 Q 54 11 57 12 Q 54 13 53 16 Q 52 13 49 12 Q 52 11 53 8 Z" fill="#DFA64B"/>
+  </g>
+</svg>

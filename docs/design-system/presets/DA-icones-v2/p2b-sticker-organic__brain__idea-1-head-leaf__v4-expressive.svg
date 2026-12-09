@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Conseils d’entretien — Profil &amp; feuille" data-icon="brain" data-style="p2b-sticker-organic" data-idea="idea-1-head-leaf" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 21 55 V 46 C 14.5 42.5 11.5 36.5 11.5 29 C 11.5 17 20.5 10 31.5 10 C 41.5 10 47.5 16 48.2 24.5 L 54.5 34 C 55.2 35.3 54.3 37 52.8 37 H 49 V 44 C 49 47.5 46.2 49.5 42.5 49.5 H 37 V 55 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 21 55 V 46 C 14.5 42.5 11.5 36.5 11.5 29 C 11.5 17 20.5 10 31.5 10 C 41.5 10 47.5 16 48.2 24.5 L 54.5 34 C 55.2 35.3 54.3 37 52.8 37 H 49 V 44 C 49 47.5 46.2 49.5 42.5 49.5 H 37 V 55 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 21 55 V 46 C 14.5 42.5 11.5 36.5 11.5 29 C 11.5 17 20.5 10 31.5 10 C 41.5 10 47.5 16 48.2 24.5 L 54.5 34 C 55.2 35.3 54.3 37 52.8 37 H 49 V 44 C 49 47.5 46.2 49.5 42.5 49.5 H 37 V 55 Z" fill="#DFA64B" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 21 37 C 21 25 28 19 39 20 C 39 31 32 38 21 37 Z" fill="#FFF6E0"/>
+    <path d="M 23.5 35 L 35 23.5" stroke="#4A9158" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 53 8.6 Q 54.1 11.9 57.4 13 Q 54.1 14.1 53 17.4 Q 51.9 14.1 48.6 13 Q 51.9 11.9 53 8.6 Z" fill="#DFA64B"/>
+  </g>
+</svg>

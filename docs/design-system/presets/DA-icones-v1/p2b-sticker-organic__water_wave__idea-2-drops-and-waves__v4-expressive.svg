@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Vagues / Humidité &amp; Excès — Gouttes &amp; vague" data-icon="water_wave" data-style="p2b-sticker-organic" data-idea="idea-2-drops-and-waves" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 22 10 C 22 10 14 19 14 24.5 C 14 29 17.6 32 22 32 C 26.4 32 30 29 30 24.5 C 30 19 22 10 22 10 Z"/><path d="M 43 13 C 43 13 36.5 21 36.5 25.5 C 36.5 29.2 39.4 32 43 32 C 46.6 32 49.5 29.2 49.5 25.5 C 49.5 21 43 13 43 13 Z"/><path d="M 10 43 C 17 37 25 37 32 43 C 39 49 47 49 54 43 V 52 C 47 56 39 56 32 52 C 25 48 17 48 10 52 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 22 10 C 22 10 14 19 14 24.5 C 14 29 17.6 32 22 32 C 26.4 32 30 29 30 24.5 C 30 19 22 10 22 10 Z"/><path d="M 43 13 C 43 13 36.5 21 36.5 25.5 C 36.5 29.2 39.4 32 43 32 C 46.6 32 49.5 29.2 49.5 25.5 C 49.5 21 43 13 43 13 Z"/><path d="M 10 43 C 17 37 25 37 32 43 C 39 49 47 49 54 43 V 52 C 47 56 39 56 32 52 C 25 48 17 48 10 52 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 22 10 C 22 10 14 19 14 24.5 C 14 29 17.6 32 22 32 C 26.4 32 30 29 30 24.5 C 30 19 22 10 22 10 Z" fill="#437DA8" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 43 13 C 43 13 36.5 21 36.5 25.5 C 36.5 29.2 39.4 32 43 32 C 46.6 32 49.5 29.2 49.5 25.5 C 49.5 21 43 13 43 13 Z" fill="#7EB9DF" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 10 43 C 17 37 25 37 32 43 C 39 49 47 49 54 43 V 52 C 47 56 39 56 32 52 C 25 48 17 48 10 52 Z" fill="#7EB9DF" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 15 44 C 20 41 25 41 30 44" stroke="#FFFFFF" stroke-width="2.28" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 53 8 Q 54 11 57 12 Q 54 13 53 16 Q 52 13 49 12 Q 52 11 53 8 Z" fill="#7EB9DF"/>
+  </g>
+</svg>

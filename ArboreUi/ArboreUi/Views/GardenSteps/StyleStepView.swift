@@ -14,7 +14,7 @@ struct StyleStepView: View {
     
     var body: some View {
         ZStack {
-            Color.gardenBackground
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
             
             VStack(spacing: 0) {
@@ -25,7 +25,7 @@ struct StyleStepView: View {
                     
                     Text(L10n.t("WIZARD_STYLE_SUBTITLE"))
                         .font(.system(size: 15))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
@@ -87,9 +87,9 @@ struct StyleStepView: View {
             .background(
                 LinearGradient(
                     colors: [
-                        Color.gardenBackground.opacity(0),   // <--- remonte avec plus d’opacité
-                        Color.gardenBackground.opacity(0.99),
-                        Color.gardenBackground
+                        ArboreDesign.Colors.background.opacity(0),   // <--- remonte avec plus d’opacité
+                        ArboreDesign.Colors.background.opacity(0.99),
+                        ArboreDesign.Colors.background
                     ],
                     startPoint: .top,
                     endPoint: .bottom

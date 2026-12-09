@@ -14,7 +14,7 @@ struct ScanMethodStepView: View {
 
     var body: some View {
         ZStack {
-            Color.gardenBackground.ignoresSafeArea()
+            ArboreDesign.Colors.background.ignoresSafeArea()
 
             VStack(spacing: 24) {
                 // Titre
@@ -25,7 +25,7 @@ struct ScanMethodStepView: View {
 
                     Text(L10n.t("WIZARD_SCAN_SUBTITLE"))
                         .font(.system(size: 15))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)

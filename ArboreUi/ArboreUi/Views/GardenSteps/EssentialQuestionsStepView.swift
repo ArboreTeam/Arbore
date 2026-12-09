@@ -75,7 +75,7 @@ struct EssentialQuestionsStepView: View {
 
     var body: some View {
         ZStack {
-            Color.gardenBackground
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
 
             if let currentQuestion {
@@ -88,7 +88,7 @@ struct EssentialQuestionsStepView: View {
 
                         Text(L10n.t("ESSENTIAL_QUESTIONS_SUBTITLE"))
                             .font(.system(size: 15))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
 
                         if let climateAnalysisStatus {
@@ -142,9 +142,9 @@ struct EssentialQuestionsStepView: View {
             .background(
                 LinearGradient(
                     colors: [
-                        Color.gardenBackground.opacity(0),
-                        Color.gardenBackground.opacity(0.99),
-                        Color.gardenBackground
+                        ArboreDesign.Colors.background.opacity(0),
+                        ArboreDesign.Colors.background.opacity(0.99),
+                        ArboreDesign.Colors.background
                     ],
                     startPoint: .top,
                     endPoint: .bottom
@@ -451,7 +451,7 @@ private struct EssentialAnswerCard: View {
                 LinearGradient(
                     colors: [
                         ArboreDesign.Colors.primaryGreen.opacity(0.72),
-                        Color.gardenAccent.opacity(0.32),
+                        ArboreDesign.Colors.secondaryGreen.opacity(0.32),
                         ArboreDesign.Colors.card
                     ],
                     startPoint: .topLeading,
@@ -483,7 +483,7 @@ private struct EssentialAnswerCard: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .stroke(
-                        isSelected ? Color.gardenAccent : .clear,
+                        isSelected ? ArboreDesign.Colors.secondaryGreen : .clear,
                         lineWidth: isSelected ? 3 : 0
                     )
             )
@@ -491,7 +491,7 @@ private struct EssentialAnswerCard: View {
                 if isSelected {
                     ZStack {
                         Circle()
-                            .fill(Color.gardenAccent)
+                            .fill(ArboreDesign.Colors.secondaryGreen)
                             .frame(width: 26, height: 26)
                         Image(systemName: "checkmark")
                             .font(.system(size: 12, weight: .bold))
@@ -502,7 +502,7 @@ private struct EssentialAnswerCard: View {
             }
             .shadow(
                 color: isSelected
-                    ? Color.gardenAccent.opacity(0.4)
+                    ? ArboreDesign.Colors.secondaryGreen.opacity(0.4)
                     : Color.black.opacity(0.12),
                 radius: isSelected ? 12 : 6,
                 x: 0,

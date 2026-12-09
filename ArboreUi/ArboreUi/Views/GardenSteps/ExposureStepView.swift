@@ -11,7 +11,7 @@ struct ExposureStepView: View {
     
     var body: some View {
         ZStack {
-            Color.gardenBackground
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
             
             VStack(spacing: 24) {
@@ -22,7 +22,7 @@ struct ExposureStepView: View {
                     
                     Text(L10n.t("WIZARD_EXPOSURE_SUBTITLE"))
                         .font(.system(size: 15))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)

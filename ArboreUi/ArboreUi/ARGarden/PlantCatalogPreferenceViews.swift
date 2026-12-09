@@ -35,16 +35,16 @@ struct PlantCatalogQuickChip: View {
         Button(action: action) {
             Label(L10n.t(preference.titleKey), systemImage: preference.icon)
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundColor(isSelected ? .white : themeManager.secondaryTextColor)
+                .foregroundColor(isSelected ? .white : ArboreDesign.Colors.textSecondary)
                 .lineLimit(1)
                 .padding(.horizontal, 13)
                 .frame(height: 36)
-                .background(isSelected ? themeManager.brandPrimary : themeManager.cardBackgroundColor)
+                .background(isSelected ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.card)
                 .clipShape(Capsule())
                 .overlay(
                     Capsule()
                         .stroke(
-                            isSelected ? themeManager.brandPrimary : themeManager.separatorColor.opacity(0.8),
+                            isSelected ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border.opacity(0.8),
                             lineWidth: 1
                         )
                 )
@@ -138,7 +138,7 @@ struct PlantCatalogPreferenceSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                themeManager.backgroundColor.ignoresSafeArea()
+                ArboreDesign.Colors.background.ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 20) {
@@ -146,7 +146,7 @@ struct PlantCatalogPreferenceSheet: View {
 
                         Text(L10n.t("AR_CATALOG_PREFERENCES_TITLE"))
                             .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundColor(themeManager.secondaryTextColor)
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .tracking(0.7)
 
                         VStack(spacing: 10) {
@@ -175,7 +175,7 @@ struct PlantCatalogPreferenceSheet: View {
                         Image(systemName: "xmark")
                             .font(.system(size: 14, weight: .bold))
                     }
-                    .foregroundColor(themeManager.textColor)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
                     .accessibilityLabel(L10n.t("COMMON_CANCEL"))
                 }
 
@@ -187,7 +187,7 @@ struct PlantCatalogPreferenceSheet: View {
                             }
                         }
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(themeManager.brandPrimary)
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     }
                 }
             }
@@ -215,32 +215,32 @@ struct PlantCatalogPreferenceSheet: View {
                 .font(.system(size: 17, weight: .bold))
                 .foregroundColor(.white)
                 .frame(width: 38, height: 38)
-                .background(themeManager.brandPrimary)
+                .background(ArboreDesign.Colors.primaryGreen)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(L10n.t("AR_CATALOG_AUTO_ADAPTATION_TITLE"))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(themeManager.textColor)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 Text(L10n.f("AR_CATALOG_AUTO_ADAPTATION_FORMAT", automaticCriteriaCount))
                     .font(.system(size: 13, design: .rounded))
-                    .foregroundColor(themeManager.secondaryTextColor)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(L10n.t("AR_CATALOG_AUTO_ADAPTATION_NOTE"))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundColor(themeManager.brandPrimary)
+                    .foregroundColor(ArboreDesign.Colors.primaryGreen)
             }
 
             Spacer(minLength: 0)
         }
         .padding(16)
-        .background(themeManager.brandPrimary.opacity(0.09))
+        .background(ArboreDesign.Colors.primaryGreen.opacity(0.09))
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(themeManager.brandPrimary.opacity(0.20), lineWidth: 1)
+                .stroke(ArboreDesign.Colors.primaryGreen.opacity(0.20), lineWidth: 1)
         )
     }
 
@@ -268,14 +268,14 @@ struct PlantCatalogPreferenceSheet: View {
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 54)
-                .background(themeManager.brandPrimary)
+                .background(ArboreDesign.Colors.primaryGreen)
                 .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 20)
         .padding(.top, 12)
         .padding(.bottom, 10)
-        .background(themeManager.backgroundColor.opacity(0.97))
+        .background(ArboreDesign.Colors.background.opacity(0.97))
     }
 
     private var applyButtonTitle: String {
@@ -368,19 +368,19 @@ private struct PlantPreferenceCategoryRow: View {
         HStack(spacing: 14) {
             Image(systemName: section.icon)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundColor(selectionCount > 0 ? .white : themeManager.brandPrimary)
+                .foregroundColor(selectionCount > 0 ? .white : ArboreDesign.Colors.primaryGreen)
                 .frame(width: 42, height: 42)
-                .background(selectionCount > 0 ? themeManager.brandPrimary : themeManager.brandPrimary.opacity(0.10))
+                .background(selectionCount > 0 ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.primaryGreen.opacity(0.10))
                 .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.t(section.titleKey))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(themeManager.textColor)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 Text(summary)
                     .font(.system(size: 13, design: .rounded))
-                    .foregroundColor(selectionCount > 0 ? themeManager.brandPrimary : themeManager.secondaryTextColor)
+                    .foregroundColor(selectionCount > 0 ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary)
                     .lineLimit(1)
             }
 
@@ -389,22 +389,22 @@ private struct PlantPreferenceCategoryRow: View {
             if selectionCount > 0 {
                 Text("\(selectionCount)")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(themeManager.brandPrimary)
+                    .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     .frame(width: 26, height: 26)
-                    .background(themeManager.brandPrimary.opacity(0.10))
+                    .background(ArboreDesign.Colors.primaryGreen.opacity(0.10))
                     .clipShape(Circle())
             }
 
             Image(systemName: "chevron.right")
                 .font(.system(size: 12, weight: .bold))
-                .foregroundColor(themeManager.secondaryTextColor.opacity(0.65))
+                .foregroundColor(ArboreDesign.Colors.textSecondary.opacity(0.65))
         }
         .padding(15)
-        .background(themeManager.cardBackgroundColor)
+        .background(ArboreDesign.Colors.card)
         .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 19, style: .continuous)
-                .stroke(themeManager.separatorColor.opacity(0.65), lineWidth: 1)
+                .stroke(ArboreDesign.Colors.border.opacity(0.65), lineWidth: 1)
         )
     }
 }
@@ -421,13 +421,13 @@ private struct PlantPreferenceSectionView: View {
 
     var body: some View {
         ZStack {
-            themeManager.backgroundColor.ignoresSafeArea()
+            ArboreDesign.Colors.background.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 22) {
                     Text(L10n.t(section.subtitleKey))
                         .font(.system(size: 14, design: .rounded))
-                        .foregroundColor(themeManager.secondaryTextColor)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
 
                     sectionContent
@@ -444,7 +444,7 @@ private struct PlantPreferenceSectionView: View {
                 if sectionSelectionCount > 0 {
                     Button(L10n.t("AR_CATALOG_CLEAR_SECTION")) { clearSection() }
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(themeManager.brandPrimary)
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 }
             }
         }
@@ -610,7 +610,7 @@ private struct PlantPreferenceSectionView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.t(titleKey))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(themeManager.textColor)
+                .foregroundColor(ArboreDesign.Colors.textPrimary)
             content()
         }
     }
@@ -631,34 +631,34 @@ private struct PlantPreferenceOptionCard: View {
                 HStack {
                     Image(systemName: icon)
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(isSelected ? .white : themeManager.brandPrimary)
+                        .foregroundColor(isSelected ? .white : ArboreDesign.Colors.primaryGreen)
                     Spacer()
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundColor(isSelected ? .white : themeManager.secondaryTextColor.opacity(0.55))
+                        .foregroundColor(isSelected ? .white : ArboreDesign.Colors.textSecondary.opacity(0.55))
                 }
 
                 Text(title)
                     .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(isSelected ? .white : themeManager.textColor)
+                    .foregroundColor(isSelected ? .white : ArboreDesign.Colors.textPrimary)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if let subtitle {
                     Text(subtitle)
                         .font(.system(size: 11, design: .rounded))
-                        .foregroundColor(isSelected ? .white.opacity(0.82) : themeManager.secondaryTextColor)
+                        .foregroundColor(isSelected ? .white.opacity(0.82) : ArboreDesign.Colors.textSecondary)
                         .lineLimit(2)
                 }
             }
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-            .background(isSelected ? themeManager.brandPrimary : themeManager.cardBackgroundColor)
+            .background(isSelected ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.card)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(
-                        isSelected ? themeManager.brandPrimary : themeManager.separatorColor.opacity(0.65),
+                        isSelected ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border.opacity(0.65),
                         lineWidth: 1
                     )
             )
@@ -681,32 +681,32 @@ private struct PlantPreferenceChoiceRow: View {
             HStack(spacing: 14) {
                 Image(systemName: icon)
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(isSelected ? .white : themeManager.brandPrimary)
+                    .foregroundColor(isSelected ? .white : ArboreDesign.Colors.primaryGreen)
                     .frame(width: 40, height: 40)
-                    .background(isSelected ? themeManager.brandPrimary : themeManager.brandPrimary.opacity(0.10))
+                    .background(isSelected ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.primaryGreen.opacity(0.10))
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundColor(themeManager.textColor)
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
                     Text(subtitle)
                         .font(.system(size: 12, design: .rounded))
-                        .foregroundColor(themeManager.secondaryTextColor)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
 
                 Spacer()
 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20, weight: .semibold))
-                    .foregroundColor(isSelected ? themeManager.brandPrimary : themeManager.secondaryTextColor.opacity(0.45))
+                    .foregroundColor(isSelected ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary.opacity(0.45))
             }
             .padding(14)
-            .background(themeManager.cardBackgroundColor)
+            .background(ArboreDesign.Colors.card)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(isSelected ? themeManager.brandPrimary.opacity(0.55) : themeManager.separatorColor.opacity(0.65), lineWidth: 1)
+                    .stroke(isSelected ? ArboreDesign.Colors.primaryGreen.opacity(0.55) : ArboreDesign.Colors.border.opacity(0.65), lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -731,20 +731,20 @@ private struct PlantColorPreferenceCard: View {
 
                 Text(L10n.t(color.titleKey))
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(themeManager.textColor)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 Spacer(minLength: 4)
 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(isSelected ? themeManager.brandPrimary : themeManager.secondaryTextColor.opacity(0.4))
+                    .foregroundColor(isSelected ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary.opacity(0.4))
             }
             .padding(.horizontal, 13)
             .frame(height: 48)
-            .background(themeManager.cardBackgroundColor)
+            .background(ArboreDesign.Colors.card)
             .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .stroke(isSelected ? themeManager.brandPrimary.opacity(0.55) : themeManager.separatorColor.opacity(0.65), lineWidth: 1)
+                    .stroke(isSelected ? ArboreDesign.Colors.primaryGreen.opacity(0.55) : ArboreDesign.Colors.border.opacity(0.65), lineWidth: 1)
             )
         }
         .buttonStyle(.plain)

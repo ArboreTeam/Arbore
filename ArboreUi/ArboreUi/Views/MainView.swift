@@ -37,7 +37,7 @@ struct MainView: View {
                 }
                 .tag(TabSelection.profile)
         }
-        .tint(themeManager.accentColor)
+        .tint(ArboreDesign.Colors.primaryGreen)
         .environmentObject(tabRouter)
         .onAppear {
             applyNotificationRoute(notificationRouter.pendingRoute)

@@ -16,7 +16,7 @@ struct SanteDetailView: View {
 
     var body: some View {
         ZStack {
-            themeManager.backgroundColor.ignoresSafeArea()
+            ArboreDesign.Colors.background.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 24) {

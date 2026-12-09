@@ -20,7 +20,7 @@ struct MeasurePotView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                themeManager.backgroundColor
+                ArboreDesign.Colors.background
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0) {

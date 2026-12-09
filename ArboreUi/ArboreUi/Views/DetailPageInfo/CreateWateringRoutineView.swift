@@ -238,7 +238,7 @@ struct CreateWateringRoutineView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                themeManager.backgroundColor
+                ArboreDesign.Colors.background
                     .ignoresSafeArea()
 
                 ScrollView {

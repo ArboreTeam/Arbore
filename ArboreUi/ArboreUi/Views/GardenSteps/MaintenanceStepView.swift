@@ -11,7 +11,7 @@ struct MaintenanceStepView: View {
     
     var body: some View {
         ZStack {
-            Color.gardenBackground
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
             
             VStack(spacing: 24) {
@@ -22,7 +22,7 @@ struct MaintenanceStepView: View {
                     
                     Text(L10n.t("WIZARD_MAINTENANCE_SUBTITLE"))
                         .font(.system(size: 15))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

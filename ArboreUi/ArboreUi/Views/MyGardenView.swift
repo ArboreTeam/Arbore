@@ -36,7 +36,7 @@ struct MyGardenView: View {
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .automatic))
             }
-            .background(themeManager.backgroundColor)
+            .background(ArboreDesign.Colors.background)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(true)
@@ -53,11 +53,11 @@ struct MyGardenView: View {
                     Text(L10n.t("MY_GARDEN_TITLE"))
                         .font(.largeTitle)
                         .bold()
-                        .foregroundColor(themeManager.textColor)
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
                     
                     Text(L10n.t("MY_GARDEN_SUBTITLE"))
                         .font(.subheadline)
-                        .foregroundColor(themeManager.secondaryTextColor)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 
                 Spacer()
@@ -68,7 +68,7 @@ struct MyGardenView: View {
                 }) {
                     Image(systemName: "plus.circle.fill")
                         .font(.title2)
-                        .foregroundColor(themeManager.accentColor)
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 }
             }
             .padding(.horizontal)
@@ -79,27 +79,27 @@ struct MyGardenView: View {
                     title: L10n.t("MY_GARDEN_STAT_PLANTS"),
                     value: "\(myPlants.count)",
                     icon: "leaf.fill",
-                    color: themeManager.systemGreen
+                    color: ArboreDesign.Colors.success
                 )
                 
                 StatCard(
                     title: L10n.t("MY_GARDEN_STAT_TO_WATER"),
                     value: "3",
                     icon: "drop.fill",
-                    color: themeManager.systemBlue
+                    color: Color.blue
                 )
                 
                 StatCard(
                     title: L10n.t("MY_GARDEN_STAT_HEALTHY"),
                     value: "95%",
                     icon: "heart.fill",
-                    color: themeManager.systemRed
+                    color: ArboreDesign.Colors.danger
                 )
             }
             .padding(.horizontal)
         }
         .padding(.vertical)
-        .background(themeManager.backgroundColor)
+        .background(ArboreDesign.Colors.background)
     }
     
     // MARK: - My Plants Section
@@ -154,12 +154,12 @@ struct MyGardenView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(L10n.t("MY_GARDEN_HEALTH_TITLE"))
                         .font(.headline)
-                        .foregroundColor(themeManager.textColor)
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
                     
                     HStack {
                         VStack {
                             Circle()
-                                .fill(themeManager.systemGreen)
+                                .fill(ArboreDesign.Colors.success)
                                 .frame(width: 60, height: 60)
                                 .overlay(
                                     Text("95%")
@@ -169,51 +169,51 @@ struct MyGardenView: View {
                                 )
                             Text(L10n.t("MY_GARDEN_HEALTH_EXCELLENT"))
                                 .font(.caption2)
-                                .foregroundColor(themeManager.secondaryTextColor)
+                                .foregroundColor(ArboreDesign.Colors.textSecondary)
                         }
                         
                         Spacer()
                         
                         VStack(alignment: .leading, spacing: 8) {
-                            HealthBarItem(label: L10n.t("MY_GARDEN_HEALTH_HYDRATED"), percentage: 0.9, color: themeManager.systemBlue)
-                            HealthBarItem(label: L10n.t("MY_GARDEN_HEALTH_EXPOSED"), percentage: 0.85, color: themeManager.adjust(.orange))
-                            HealthBarItem(label: L10n.t("MY_GARDEN_HEALTH_FED"), percentage: 0.95, color: themeManager.systemGreen)
+                            HealthBarItem(label: L10n.t("MY_GARDEN_HEALTH_HYDRATED"), percentage: 0.9, color: Color.blue)
+                            HealthBarItem(label: L10n.t("MY_GARDEN_HEALTH_EXPOSED"), percentage: 0.85, color: Color.orange)
+                            HealthBarItem(label: L10n.t("MY_GARDEN_HEALTH_FED"), percentage: 0.95, color: ArboreDesign.Colors.success)
                         }
                     }
                 }
                 .padding()
-                .background(themeManager.cardBackgroundColor)
+                .background(ArboreDesign.Colors.card)
                 .cornerRadius(16)
                 
                 // Activité récente
                 VStack(alignment: .leading, spacing: 12) {
                     Text(L10n.t("MY_GARDEN_RECENT_ACTIVITY"))
                         .font(.headline)
-                        .foregroundColor(themeManager.textColor)
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
                     
                     VStack(spacing: 8) {
                         ActivityItem(
                             icon: "drop.fill",
                             text: L10n.t("MY_GARDEN_ACTIVITY_WATERED"),
                             time: L10n.t("MY_GARDEN_TIME_2H_AGO"),
-                            color: themeManager.systemBlue
+                            color: Color.blue
                         )
                         ActivityItem(
                             icon: "leaf.fill",
                             text: L10n.t("MY_GARDEN_ACTIVITY_NEW_GROWTH"),
                             time: L10n.t("MY_GARDEN_TIME_YESTERDAY"),
-                            color: themeManager.systemGreen
+                            color: ArboreDesign.Colors.success
                         )
                         ActivityItem(
                             icon: "plus.circle.fill",
                             text: L10n.t("MY_GARDEN_ACTIVITY_ADDED"),
                             time: L10n.t("MY_GARDEN_TIME_3_DAYS_AGO"),
-                            color: themeManager.adjust(.purple)
+                            color: Color.purple
                         )
                     }
                 }
                 .padding()
-                .background(themeManager.cardBackgroundColor)
+                .background(ArboreDesign.Colors.card)
                 .cornerRadius(16)
             }
             .padding(.horizontal)
@@ -225,16 +225,16 @@ struct MyGardenView: View {
         VStack(spacing: 20) {
             Image(systemName: "leaf.circle")
                 .font(.system(size: 60))
-                .foregroundColor(themeManager.accentColor.opacity(0.6))
+                .foregroundColor(ArboreDesign.Colors.primaryGreen.opacity(0.6))
             
             VStack(spacing: 8) {
                 Text(title)
                     .font(.headline)
-                    .foregroundColor(themeManager.textColor)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
                 
                 Text(description)
                     .font(.subheadline)
-                    .foregroundColor(themeManager.secondaryTextColor)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .multilineTextAlignment(.center)
             }
             
@@ -243,7 +243,7 @@ struct MyGardenView: View {
                     .font(.headline)
                     .foregroundColor(.white)
                     .padding()
-                    .background(themeManager.accentColor)
+                    .background(ArboreDesign.Colors.primaryGreen)
                     .cornerRadius(12)
             }
         }
@@ -277,15 +277,15 @@ struct StatCard: View {
             Text(value)
                 .font(.title2)
                 .bold()
-                .foregroundColor(themeManager.textColor)
+                .foregroundColor(ArboreDesign.Colors.textPrimary)
             
             Text(title)
                 .font(.caption)
-                .foregroundColor(themeManager.secondaryTextColor)
+                .foregroundColor(ArboreDesign.Colors.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding()
-        .background(themeManager.cardBackgroundColor)
+        .background(ArboreDesign.Colors.card)
         .cornerRadius(12)
     }
 }
@@ -303,10 +303,10 @@ struct PlantGardenCard: View {
                     .aspectRatio(contentMode: .fill)
             } placeholder: {
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(themeManager.cardBackgroundColor)
+                    .fill(ArboreDesign.Colors.card)
                     .overlay(
                         Image(systemName: "leaf.fill")
-                            .foregroundColor(themeManager.secondaryTextColor)
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                     )
             }
             .frame(width: 60, height: 60)
@@ -315,11 +315,11 @@ struct PlantGardenCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(plant.name)
                     .font(.headline)
-                    .foregroundColor(themeManager.textColor)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
                 
                 Text(L10n.t("MY_GARDEN_LAST_ACTIVITY_WATERING"))
                     .font(.caption)
-                    .foregroundColor(themeManager.secondaryTextColor)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
             }
             
             Spacer()
@@ -327,16 +327,16 @@ struct PlantGardenCard: View {
             VStack {
                 // Indicateur de santé
                 Circle()
-                    .fill(themeManager.systemGreen)
+                    .fill(ArboreDesign.Colors.success)
                     .frame(width: 12, height: 12)
                 
                 Text(L10n.t("MY_GARDEN_HEALTH_GOOD"))
                     .font(.caption2)
-                    .foregroundColor(themeManager.secondaryTextColor)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
             }
         }
         .padding()
-        .background(themeManager.cardBackgroundColor)
+        .background(ArboreDesign.Colors.card)
         .cornerRadius(16)
     }
 }
@@ -354,10 +354,10 @@ struct WishlistPlantCard: View {
                     .aspectRatio(contentMode: .fill)
             } placeholder: {
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(themeManager.cardBackgroundColor)
+                    .fill(ArboreDesign.Colors.card)
                     .overlay(
                         Image(systemName: "heart.fill")
-                            .foregroundColor(themeManager.systemRed)
+                            .foregroundColor(ArboreDesign.Colors.danger)
                     )
             }
             .frame(width: 60, height: 60)
@@ -366,11 +366,11 @@ struct WishlistPlantCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(plant.name)
                     .font(.headline)
-                    .foregroundColor(themeManager.textColor)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
                 
                 Text(L10n.t("MY_GARDEN_ADDED_TO_LIST"))
                     .font(.caption)
-                    .foregroundColor(themeManager.secondaryTextColor)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
             }
             
             Spacer()
@@ -380,11 +380,11 @@ struct WishlistPlantCard: View {
             }) {
                 Image(systemName: "plus.circle.fill")
                     .font(.title2)
-                    .foregroundColor(themeManager.accentColor)
+                    .foregroundColor(ArboreDesign.Colors.primaryGreen)
             }
         }
         .padding()
-        .background(themeManager.cardBackgroundColor)
+        .background(ArboreDesign.Colors.card)
         .cornerRadius(16)
     }
 }
@@ -400,12 +400,12 @@ struct HealthBarItem: View {
             HStack {
                 Text(label)
                     .font(.caption)
-                    .foregroundColor(themeManager.secondaryTextColor)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                 Spacer()
                 Text("\(Int(percentage * 100))%")
                     .font(.caption)
                     .bold()
-                    .foregroundColor(themeManager.textColor)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
             }
             
             GeometryReader { geometry in
@@ -443,11 +443,11 @@ struct ActivityItem: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(text)
                     .font(.caption)
-                    .foregroundColor(themeManager.textColor)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
                 
                 Text(time)
                     .font(.caption2)
-                    .foregroundColor(themeManager.secondaryTextColor)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
             }
             
             Spacer()

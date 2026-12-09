@@ -7,7 +7,7 @@ struct IntroStepView: View {
     
     var body: some View {
         ZStack {
-            Color.gardenBackground
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
             
             VStack(spacing: 0) {
@@ -16,7 +16,7 @@ struct IntroStepView: View {
                 VStack(spacing: 24) {
                     Image(systemName: "leaf.circle.fill")
                         .font(.system(size: 92, weight: .semibold))
-                        .foregroundColor(Color.gardenPrimary)
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
                         .padding(.bottom, 8)
                     
                     Text(L10n.t("WIZARD_INTRO_TITLE"))
@@ -26,7 +26,7 @@ struct IntroStepView: View {
                     
                     Text(L10n.t("WIZARD_INTRO_SUBTITLE"))
                         .font(.system(size: 16))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .multilineTextAlignment(.center)
                         .lineSpacing(4)
                         .padding(.horizontal, 32)

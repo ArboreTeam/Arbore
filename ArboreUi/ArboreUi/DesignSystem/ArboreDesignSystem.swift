@@ -50,6 +50,58 @@ enum ArboreDesign {
                 trait.userInterfaceStyle == .dark ? dark : light
             })
         }
+
+        // MARK: - Daltonisme — INACTIF, en attente d'une décision
+
+        /// Ajustement des couleurs pour les trois dichromatismes.
+        ///
+        /// ⚠️ **Ce code ne s'exécute jamais.** `selectedColorScheme` vaut
+        /// toujours `"Default"` : aucune interface de l'application ne l'écrit,
+        /// il n'existe ni réglage dans `AccessibilityView`, ni clé de
+        /// traduction. `adjust(_:)` sort donc immédiatement par son `guard` et
+        /// se comporte comme la fonction identité, pour tout le monde.
+        ///
+        /// Déplacé ici depuis `ThemeManager` pour qu'il n'y ait qu'un seul
+        /// vocabulaire de couleurs, **sans être branché** : le rattacher à
+        /// `dynamic(light:dark:)` rendrait tous les jetons sensibles au
+        /// réglage, ce qui est sans doute souhaitable mais dépasse ce lot.
+        ///
+        /// Deux issues possibles, à trancher :
+        ///   - le **brancher**, avec un réglage dans `AccessibilityView` et une
+        ///     propagation du changement aux vues ;
+        ///   - le **retirer**, avec `ColorBlindnessFilterManager.swift`, qui
+        ///     n'est lui non plus appelé par personne.
+        ///
+        /// En l'état c'est une dette, pas une fonctionnalité.
+        static var selectedColorScheme: String {
+            UserDefaults.standard.string(forKey: "selectedColorScheme") ?? "Default"
+        }
+
+        private static func adjustForColorBlindness(r: CGFloat, g: CGFloat, b: CGFloat) -> (CGFloat, CGFloat, CGFloat) {
+            switch selectedColorScheme {
+            case "Protanopia":
+                // Perte de sensibilité au rouge
+                return (0.567*r + 0.433*g, 0.558*r + 0.442*g, b)
+            case "Deuteranopia":
+                // Perte de sensibilité au vert
+                return (0.625*r + 0.375*g, 0.7*r + 0.3*g, b)
+            case "Tritanopia":
+                // Perte de sensibilité au bleu
+                return (r, 0.95*g + 0.05*b, 0.43*g + 0.57*b)
+            default:
+                return (r, g, b)
+            }
+        }
+
+        private static func adjustedUIColor(_ uiColor: UIColor) -> UIColor {
+            guard selectedColorScheme != "Default" else { return uiColor }
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            uiColor.getRed(&r, green: &g, blue: &b, alpha: &a)
+            let (nr, ng, nb) = adjustForColorBlindness(r: r, g: g, b: b)
+            return UIColor(red: min(max(nr, 0), 1), green: min(max(ng, 0), 1), blue: min(max(nb, 0), 1), alpha: a)
+        }
+
+        static func adjust(_ color: Color) -> Color { Color(adjustedUIColor(UIColor(color))) }
     }
 
     enum Typography {

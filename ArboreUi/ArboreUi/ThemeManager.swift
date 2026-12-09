@@ -43,64 +43,12 @@ class ThemeManager: ObservableObject {
         }
     }
     
-    // MARK: - Daltonisme: ajustement des couleurs via matrices simples
-    private func adjustForColorBlindness(r: CGFloat, g: CGFloat, b: CGFloat) -> (CGFloat, CGFloat, CGFloat) {
-        switch selectedColorScheme {
-        case "Protanopia":
-            // Perte de sensibilité au rouge
-            let r2 = 0.567*r + 0.433*g
-            let g2 = 0.558*r + 0.442*g
-            let b2 = b
-            return (r2, g2, b2)
-        case "Deuteranopia":
-            // Perte de sensibilité au vert
-            let r2 = 0.625*r + 0.375*g
-            let g2 = 0.7*r + 0.3*g
-            let b2 = b
-            return (r2, g2, b2)
-        case "Tritanopia":
-            // Perte de sensibilité au bleu
-            let r2 = r
-            let g2 = 0.95*g + 0.05*b
-            let b2 = 0.43*g + 0.57*b
-            return (r2, g2, b2)
-        default:
-            return (r, g, b)
-        }
-    }
-    
-    private func adjustedUIColor(_ uiColor: UIColor) -> UIColor {
-        guard selectedColorScheme != "Default" else { return uiColor }
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        uiColor.getRed(&r, green: &g, blue: &b, alpha: &a)
-        let (nr, ng, nb) = adjustForColorBlindness(r: r, g: g, b: b)
-        return UIColor(red: min(max(nr,0),1), green: min(max(ng,0),1), blue: min(max(nb,0),1), alpha: a)
-    }
-    
-    func adjust(_ color: Color) -> Color { Color(adjustedUIColor(UIColor(color))) }
-    
-    // MARK: - Arbore Organic Premium Color System
-    var backgroundColor: Color { adjust(ArboreDesign.Colors.background) }
-    var cardBackgroundColor: Color { adjust(ArboreDesign.Colors.card) }
-    var tertiaryBackgroundColor: Color { adjust(ArboreDesign.Colors.softSurface) }
-    var textColor: Color { adjust(ArboreDesign.Colors.textPrimary) }
-    var secondaryTextColor: Color { adjust(ArboreDesign.Colors.textSecondary) }
-    var tertiaryTextColor: Color { adjust(ArboreDesign.Colors.textSecondary.opacity(0.78)) }
-    var placeholderTextColor: Color { adjust(ArboreDesign.Colors.placeholder) }
-    var accentColor: Color { brandPrimary }
-
-    // MARK: - Brand Design Tokens
-    var brandPrimary: Color {
-        adjust(ArboreDesign.Colors.primaryGreen)
-    }
-
-    var brandPrimaryLight: Color {
-        adjust(ArboreDesign.Colors.softSurface)
-    }
-
-    var brandPrimaryHero: Color {
-        adjust(ArboreDesign.Colors.primaryGreen)
-    }
+    // MARK: - Couleurs
+    //
+    // Les accesseurs couleur ont été retirés : il n'y a plus qu'un vocabulaire,
+    // `ArboreDesign.Colors`, et les vues le lisent directement. `adjust()` et
+    // ses matrices de daltonisme ont migré dans `ArboreDesign.Colors`, où elles
+    // restent inactives — voir le commentaire qui les accompagne.
 
     // MARK: - Design Tokens — Spacing & Shape
     var cardCornerRadius: CGFloat { ArboreDesign.Radius.large }
@@ -121,28 +69,4 @@ class ThemeManager: ObservableObject {
     func bodyText(size: CGFloat = 15) -> Font {
         .system(size: size, weight: .regular)
     }
-    // System colors adjusted for color blindness
-    var systemBlue: Color { adjust(.blue) }
-    var systemGreen: Color { adjust(ArboreDesign.Colors.success) }
-    var systemRed: Color { adjust(ArboreDesign.Colors.danger) }
-    var systemOrange: Color { adjust(.orange) }
-    var systemYellow: Color { adjust(.yellow) }
-    var systemPurple: Color { adjust(.purple) }
-    var systemPink: Color { adjust(.pink) }
-    var systemIndigo: Color { adjust(.indigo) }
-    var systemTeal: Color { adjust(.teal) }
-    var systemMint: Color { adjust(.mint) }
-    var systemCyan: Color { adjust(.cyan) }
-    
-    // UI Element colors
-    var separatorColor: Color { adjust(ArboreDesign.Colors.border) }
-    var linkColor: Color { adjust(Color(.link)) }
-    var fillColor: Color { adjust(ArboreDesign.Colors.softSurface) }
-    var secondaryFillColor: Color { adjust(ArboreDesign.Colors.softSurface.opacity(0.75)) }
-    var tertiaryFillColor: Color { adjust(ArboreDesign.Colors.softSurface.opacity(0.55)) }
-    var quaternaryFillColor: Color { adjust(ArboreDesign.Colors.softSurface.opacity(0.35)) }
-    
-    // Navigation and Tab Bar colors
-    var navigationBackgroundColor: Color { adjust(ArboreDesign.Colors.background) }
-    var tabBarBackgroundColor: Color { adjust(ArboreDesign.Colors.card) }
 }

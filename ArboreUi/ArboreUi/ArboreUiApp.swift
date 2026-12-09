@@ -34,7 +34,7 @@ struct YourApp: App {
                 .environment(\.themeManager, themeManager)
                 .preferredColorScheme(themeManager.colorScheme)
                 .environment(\.dynamicTypeSize, themeManager.mappedDynamicTypeSize)
-                .accentColor(themeManager.accentColor)
+                .accentColor(ArboreDesign.Colors.primaryGreen)
                 .environment(roomCaptureController)
                 // Charge la config distante (wizard + règles de soin, #236) au
                 // lancement. Échec silencieux → repli sur le cache / les défauts.

@@ -20,7 +20,7 @@ struct SafetyStepView: View {
     
     var body: some View {
         ZStack {
-            Color.gardenBackground
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
             
             VStack(spacing: 24) {
@@ -32,7 +32,7 @@ struct SafetyStepView: View {
                     
                     Text(L10n.t("WIZARD_SAFETY_SUBTITLE"))
                         .font(.system(size: 15))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)

@@ -28,7 +28,7 @@ struct GardenLocationCaptureView: View {
 
     var body: some View {
         ZStack {
-            Color.gardenBackground.ignoresSafeArea()
+            ArboreDesign.Colors.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 Spacer()
@@ -56,7 +56,7 @@ struct GardenLocationCaptureView: View {
 
                 Text(description)
                     .font(.system(size: 16))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
@@ -133,7 +133,7 @@ struct GardenLocationCaptureView: View {
                         systemImage: "circle.dashed"
                     )
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
@@ -177,7 +177,7 @@ struct GardenLocationCaptureView: View {
 
                     Button(L10n.t("GARDEN_LOCATION_SKIP"), action: skip)
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .frame(height: 34)
                         .buttonStyle(.plain)
                 } else if mode == .manualCity {
@@ -187,7 +187,7 @@ struct GardenLocationCaptureView: View {
                     } label: {
                         Text(L10n.t("COMMON_BACK"))
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 42)
                     }

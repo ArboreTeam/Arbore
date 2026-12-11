@@ -151,7 +151,7 @@ final class ArboreNotificationPlannerTests: XCTestCase {
         XCTAssertEqual(notif.id, "care.c1")
         XCTAssertEqual(notif.category, .careReminder)
         // detail et notes vides → body de repli.
-        XCTAssertTrue(notif.body.contains("Ouvrez Arbore"))
+        XCTAssertTrue(notif.body.contains("Ouvre Arbore"))
     }
 
     func testProjectCompletionReminder_idAndCategory() {

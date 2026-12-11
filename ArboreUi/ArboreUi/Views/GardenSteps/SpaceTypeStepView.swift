@@ -17,7 +17,7 @@ struct SpaceTypeStepView: View {
             VStack(spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_SPACE_TITLE"))
-                        .font(.system(size: 26, weight: .bold))
+                        .font(ArboreFont.scaled(size: 26, weight: .bold))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

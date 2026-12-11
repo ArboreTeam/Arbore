@@ -348,7 +348,7 @@ struct FilterSection<Option: Hashable>: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 10) {
                 Image(systemName: icon)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 20, weight: .semibold))
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 
                 Text(title)
@@ -395,7 +395,7 @@ struct FilterOptionButton: View {
 
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 20, weight: .semibold))
                         .foregroundColor(.white)
                 }
             }

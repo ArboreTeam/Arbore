@@ -17,11 +17,11 @@ struct ExposureStepView: View {
             VStack(spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_EXPOSURE_TITLE"))
-                        .font(.system(size: 26, weight: .bold))
+                        .font(ArboreFont.scaled(size: 26, weight: .bold))
                         .fixedSize(horizontal: false, vertical: true)
                     
                     Text(L10n.t("WIZARD_EXPOSURE_SUBTITLE"))
-                        .font(.system(size: 15))
+                        .font(ArboreFont.scaled(size: 15))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

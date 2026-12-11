@@ -41,7 +41,7 @@ struct EauDetailView: View {
                             title: NSLocalizedString("WATERDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("WATERDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
-                                .font(.system(size: 14))
+                                .font(ArboreFont.scaled(size: 14))
                                 .foregroundColor(secondaryTextColor)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -94,18 +94,18 @@ struct EauDetailView: View {
                             .fill(ArboreDesign.Colors.softSurface)
                             .frame(width: 64, height: 64)
                         Image(systemName: "drop.fill")
-                            .font(.system(size: 32))
+                            .font(ArboreFont.scaled(size: 32))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("WATERDETAIL_HEADER_TITLE", comment: ""))
-                            .font(.system(size: 24, weight: .bold))
+                            .font(ArboreFont.scaled(size: 24, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         let subtitle = water?.frequency ?? NSLocalizedString("WATERDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
                         Text(subtitle)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .lineLimit(1)
                     }
@@ -129,13 +129,13 @@ struct EauDetailView: View {
                     if let recommended = water.recommendedWater, !recommended.isEmpty {
                         let format = NSLocalizedString("WATERDETAIL_HEADER_RECOMMENDED_WATER_FORMAT", comment: "")
                         Text(String(format: format, recommended))
-                            .font(.system(size: 13))
+                            .font(ArboreFont.scaled(size: 13))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     Text(NSLocalizedString("WATERDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
-                        .font(.system(size: 13))
+                        .font(ArboreFont.scaled(size: 13))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -186,7 +186,7 @@ struct EauDetailView: View {
                 let text = buildWaterDescription(water: water)
                 if !text.isEmpty {
                     Text(text)
-                        .font(.system(size: 14))
+                        .font(ArboreFont.scaled(size: 14))
                         .foregroundColor(secondaryTextColor)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 4)
@@ -239,7 +239,7 @@ struct EauDetailView: View {
                 if let recommended = water.recommendedWater, !recommended.isEmpty {
                     let format = NSLocalizedString("WATERDETAIL_HUMIDITY_RECOMMENDED_WATER_FORMAT", comment: "")
                     Text(String(format: format, recommended))
-                        .font(.system(size: 13))
+                        .font(ArboreFont.scaled(size: 13))
                         .foregroundColor(secondaryTextColor)
                 }
             }
@@ -361,7 +361,7 @@ private struct WaterSectionCard<Content: View>: View {
                 ArboreIcon(icon, size: 40)
 
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(titleColor)
 
                 Spacer()
@@ -388,9 +388,9 @@ private struct HeaderMeta: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
             Text(text)
-                .font(.system(size: 13, weight: .medium))
+                .font(ArboreFont.scaled(size: 13, weight: .medium))
         }
         .foregroundColor(ArboreDesign.Colors.textPrimary)
         .padding(.vertical, 5)
@@ -408,11 +408,11 @@ private struct WaterFieldRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
                 .foregroundColor(colorScheme == .dark ? .white : .black)
 
             Text(value)
-                .font(.system(size: 14))
+                .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.8) : .black.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -438,10 +438,10 @@ private struct WarningBlock: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 14, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                 Text(text)
-                    .font(.system(size: 13))
+                    .font(ArboreFont.scaled(size: 13))
                     .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .black.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -460,15 +460,15 @@ private struct WaterToolRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemIcon)
-                .font(.system(size: 18))
+                .font(ArboreFont.scaled(size: 18))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 15, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                 Text(subtitle)
-                    .font(.system(size: 13))
+                    .font(ArboreFont.scaled(size: 13))
                     .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .black.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }

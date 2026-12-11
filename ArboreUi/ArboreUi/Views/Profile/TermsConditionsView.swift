@@ -183,7 +183,7 @@ struct TermsConditionsView: View {
                     AppConfig.termsVersion
                 )
             )
-            .font(.system(size: 12, weight: .semibold))
+            .font(ArboreFont.scaled(size: 12, weight: .semibold))
             .foregroundColor(ArboreDesign.Colors.textMuted)
             .padding(.top, 2)
             }
@@ -218,7 +218,7 @@ struct TermsConditionsView: View {
         AppCard {
             VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
             Text(NSLocalizedString("TERMS_FOOTER_TITLE", comment: ""))
-                .font(.system(size: 14, weight: .semibold))
+                .font(ArboreFont.scaled(size: 14, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
 
             Text(NSLocalizedString("TERMS_FOOTER_TEXT", comment: ""))

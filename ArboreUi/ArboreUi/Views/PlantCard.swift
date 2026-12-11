@@ -77,7 +77,7 @@ struct PlantCard: View {
 
     private var botanicBadge: some View {
         Text("BOTANIC")
-            .font(.system(size: 10, weight: .semibold))
+            .font(ArboreFont.scaled(size: 10, weight: .semibold))
             .tracking(0.8)
             .foregroundStyle(.white)
             .padding(.horizontal, 8)
@@ -209,7 +209,7 @@ struct PlantCard: View {
 
             VStack(spacing: ArboreDesign.Spacing.xs) {
                 Image(systemName: "leaf")
-                    .font(.system(size: 34, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 34, weight: .semibold))
                     .foregroundColor(ArboreDesign.Colors.primaryGreen.opacity(0.6))
 
                 Text("Arbore")

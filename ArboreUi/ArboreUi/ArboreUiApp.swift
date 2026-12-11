@@ -33,7 +33,6 @@ struct YourApp: App {
                 .environmentObject(RemoteConfigService.shared)
                 .environment(\.themeManager, themeManager)
                 .preferredColorScheme(themeManager.colorScheme)
-                .environment(\.dynamicTypeSize, themeManager.mappedDynamicTypeSize)
                 .accentColor(ArboreDesign.Colors.primaryGreen)
                 .environment(roomCaptureController)
                 // Charge la config distante (wizard + règles de soin, #236) au

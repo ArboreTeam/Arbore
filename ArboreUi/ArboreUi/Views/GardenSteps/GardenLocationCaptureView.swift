@@ -39,23 +39,23 @@ struct GardenLocationCaptureView: View {
                         .frame(width: 112, height: 112)
 
                     Image(systemName: "location.fill")
-                        .font(.system(size: 43, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 43, weight: .semibold))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 }
 
                 Text(L10n.t("GARDEN_LOCATION_EYEBROW").uppercased())
-                    .font(.system(size: 12, weight: .bold))
+                    .font(ArboreFont.scaled(size: 12, weight: .bold))
                     .tracking(1.1)
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     .padding(.top, 26)
 
                 Text(title)
-                    .font(.system(size: 29, weight: .bold))
+                    .font(ArboreFont.scaled(size: 29, weight: .bold))
                     .multilineTextAlignment(.center)
                     .padding(.top, 8)
 
                 Text(description)
-                    .font(.system(size: 16))
+                    .font(ArboreFont.scaled(size: 16))
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -96,11 +96,11 @@ struct GardenLocationCaptureView: View {
                                 } label: {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(proposition.title)
-                                            .font(.system(size: 15, weight: .medium))
+                                            .font(ArboreFont.scaled(size: 15, weight: .medium))
                                             .foregroundColor(ArboreDesign.Colors.textPrimary)
                                         if !proposition.subtitle.isEmpty {
                                             Text(proposition.subtitle)
-                                                .font(.system(size: 13))
+                                                .font(ArboreFont.scaled(size: 13))
                                                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                                         }
                                     }
@@ -132,7 +132,7 @@ struct GardenLocationCaptureView: View {
                         L10n.t("GARDEN_LOCATION_PRIVACY"),
                         systemImage: "circle.dashed"
                     )
-                    .font(.system(size: 13, weight: .medium))
+                    .font(ArboreFont.scaled(size: 13, weight: .medium))
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -145,7 +145,7 @@ struct GardenLocationCaptureView: View {
 
                 if let error = controller.errorMessage, mode == .choice {
                     Text(error)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(ArboreFont.scaled(size: 13, weight: .medium))
                         .foregroundColor(ArboreDesign.Colors.danger)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -168,7 +168,7 @@ struct GardenLocationCaptureView: View {
                             L10n.t("GARDEN_LOCATION_MANUAL_CITY"),
                             systemImage: "keyboard"
                         )
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 15, weight: .semibold))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
@@ -176,7 +176,7 @@ struct GardenLocationCaptureView: View {
                     .buttonStyle(.plain)
 
                     Button(L10n.t("GARDEN_LOCATION_SKIP"), action: skip)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(ArboreFont.scaled(size: 13, weight: .medium))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .frame(height: 34)
                         .buttonStyle(.plain)
@@ -186,7 +186,7 @@ struct GardenLocationCaptureView: View {
                         mode = .choice
                     } label: {
                         Text(L10n.t("COMMON_BACK"))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 14, weight: .semibold))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 42)
@@ -261,7 +261,7 @@ struct GardenLocationCaptureView: View {
                     Image(systemName: primaryIcon)
                 }
             }
-            .font(.system(size: 16, weight: .bold))
+            .font(ArboreFont.scaled(size: 16, weight: .bold))
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
             .frame(height: 54)

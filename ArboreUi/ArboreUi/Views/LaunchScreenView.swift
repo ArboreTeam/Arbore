@@ -18,7 +18,7 @@ struct LaunchScreenView: View {
                     .animation(.easeOut(duration: 0.6), value: isVisible)
 
                 Text(L10n.t("LAUNCH_TAGLINE"))
-                    .font(.system(size: 20, weight: .medium, design: .serif))
+                    .font(ArboreFont.scaled(size: 20, weight: .medium, design: .serif))
                     .foregroundColor(.white)
                     .opacity(isVisible ? 1 : 0)
                     .animation(.easeOut(duration: 0.8).delay(0.2), value: isVisible)

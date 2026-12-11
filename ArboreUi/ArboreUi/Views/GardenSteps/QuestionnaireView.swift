@@ -727,7 +727,7 @@ struct GardenWizardView: View {
             // bouton close
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 16, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                     .padding(10)
                     .background(
@@ -950,7 +950,7 @@ struct WizardProgressHeader: View {
     var body: some View {
         VStack(spacing: 10) {
             Text(L10n.f("WIZARD_STEP_PROGRESS_FORMAT", currentIndex + 1, total))
-                .font(.system(size: 12, weight: .semibold))
+                .font(ArboreFont.scaled(size: 12, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                 .tracking(1.2)
             
@@ -1077,20 +1077,20 @@ struct ImprovedSelectableCard: View {
                         ArboreIcon(systemImage, size: 34)
                     } else {
                         Image(systemName: systemImage)
-                            .font(.system(size: 22, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 22, weight: .semibold))
                             .foregroundColor(gradient == nil ? ArboreDesign.Colors.primaryGreen : .white)
                     }
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 16, weight: .semibold))
                         .foregroundColor(titleColor)
                         .multilineTextAlignment(.leading)
                     
                     if let subtitle = subtitle {
                         Text(subtitle)
-                            .font(.system(size: 13))
+                            .font(ArboreFont.scaled(size: 13))
                             .foregroundColor(subtitleColor)
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
@@ -1110,7 +1110,7 @@ struct ImprovedSelectableCard: View {
                             .frame(width: 16, height: 16)
                         
                         Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(ArboreFont.scaled(size: 10, weight: .bold))
                             .foregroundColor(.white)
                     }
                 }
@@ -1214,7 +1214,7 @@ struct StyleCard: View {
 
                     if isNoPreference {
                         Image(systemName: "sparkles")
-                            .font(.system(size: 18, weight: .medium))
+                            .font(ArboreFont.scaled(size: 18, weight: .medium))
                             .foregroundColor(
                                 colorScheme == .dark
                                 ? Color.white.opacity(0.65)
@@ -1223,7 +1223,7 @@ struct StyleCard: View {
                     }
 
                     Text(style.title)
-                        .font(.system(size: 18, weight: .bold))
+                        .font(ArboreFont.scaled(size: 18, weight: .bold))
                         .foregroundColor(isNoPreference ? (colorScheme == .dark ? ArboreDesign.Colors.textPrimaryDark : ArboreDesign.Colors.textPrimaryLight) : .white)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
@@ -1245,7 +1245,7 @@ struct StyleCard: View {
                             .frame(width: 26, height: 26)
                         Image(systemName: "checkmark")
                             .foregroundColor(.white)
-                            .font(.system(size: 12, weight: .bold))
+                            .font(ArboreFont.scaled(size: 12, weight: .bold))
                     }
                     .padding(10)
                 }
@@ -1270,18 +1270,18 @@ struct RecapRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .semibold))
+                .font(ArboreFont.scaled(size: 18, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 28, height: 28)
             
             Text(title)
-                .font(.system(size: 14, weight: .medium))
+                .font(ArboreFont.scaled(size: 14, weight: .medium))
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
             
             Spacer()
             
             Text(value)
-                .font(.system(size: 14, weight: .semibold))
+                .font(ArboreFont.scaled(size: 14, weight: .semibold))
                 .foregroundColor(.primary)
                 .multilineTextAlignment(.trailing)
         }

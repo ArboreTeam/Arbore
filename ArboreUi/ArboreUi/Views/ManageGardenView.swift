@@ -503,7 +503,7 @@ struct GardenDetailsPage: View {
                     handleFloatingAction()
                 } label: {
                     Image(systemName: floatingActionIcon)
-                        .font(.system(size: 18, weight: .bold))
+                        .font(ArboreFont.scaled(size: 18, weight: .bold))
                         .foregroundStyle(Color.white)
                         .frame(width: 56, height: 56)
                         .background(ArboreDesign.Colors.primaryButton)
@@ -638,7 +638,7 @@ struct GardenDetailsPage: View {
             }
 
             Text(L10n.displayGardenName(currentGardenName))
-                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .font(ArboreFont.scaled(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                 .lineLimit(1)
                 .multilineTextAlignment(.center)
@@ -793,9 +793,9 @@ struct GardenDetailsPage: View {
                         Button(action: { openRoutineCreation() }) {
                             HStack(spacing: 6) {
                                 Image(systemName: "plus")
-                                    .font(.system(size: 11, weight: .bold))
+                                    .font(ArboreFont.scaled(size: 11, weight: .bold))
                                 Text(L10n.t("CARE_PLAN"))
-                                    .font(.system(size: 12, weight: .bold))
+                                    .font(ArboreFont.scaled(size: 12, weight: .bold))
                             }
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
@@ -1389,9 +1389,9 @@ struct GardenDetailsPage: View {
                         Button(action: addAllGardenPlantsToCart) {
                             HStack(spacing: 5) {
                                 Image(systemName: "cart.badge.plus")
-                                    .font(.system(size: 11, weight: .bold))
+                                    .font(ArboreFont.scaled(size: 11, weight: .bold))
                                 Text(L10n.t("SHOP_ADD_ALL"))
-                                    .font(.system(size: 12, weight: .bold))
+                                    .font(ArboreFont.scaled(size: 12, weight: .bold))
                             }
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
@@ -2040,7 +2040,7 @@ struct GardenDetailsPage: View {
 
     private func headerIcon(_ systemName: String) -> some View {
         Image(systemName: systemName)
-            .font(.system(size: 16, weight: .bold))
+            .font(ArboreFont.scaled(size: 16, weight: .bold))
             .foregroundColor(ArboreDesign.Colors.textPrimary)
             .frame(width: 42, height: 42)
             .background(ArboreDesign.Colors.card)
@@ -2058,7 +2058,7 @@ struct GardenDetailsPage: View {
             }
         } label: {
             Text(tab.title)
-                .font(.system(size: 13, weight: tab == selectedTab ? .bold : .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: tab == selectedTab ? .bold : .semibold))
                 .foregroundStyle(tab == selectedTab ? Color.white : ArboreDesign.Colors.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.82)
@@ -2094,13 +2094,13 @@ private struct PartnerHeroCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                     Text(L10n.t("SHOP_PARTNER_MARKETPLACE"))
-                        .font(.system(size: 12, weight: .bold))
+                        .font(ArboreFont.scaled(size: 12, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.accentGold)
                         .textCase(.uppercase)
                         .tracking(0.8)
 
                     Text(L10n.t("SHOP_PARTNER_TITLE"))
-                        .font(.system(size: 23, weight: .bold, design: .rounded))
+                        .font(ArboreFont.scaled(size: 23, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -2108,7 +2108,7 @@ private struct PartnerHeroCard: View {
                 Spacer(minLength: ArboreDesign.Spacing.md)
 
                 Image(systemName: "bag.fill")
-                    .font(.system(size: 19, weight: .bold))
+                    .font(ArboreFont.scaled(size: 19, weight: .bold))
                     .foregroundColor(Color(hex: "#162016"))
                     .frame(width: 44, height: 44)
                     .background(ArboreDesign.Colors.accentGold)
@@ -2125,9 +2125,9 @@ private struct PartnerHeroCard: View {
                 HStack(spacing: ArboreDesign.Spacing.xs) {
                     Text(L10n.t("SHOP_PARTNER_CTA"))
                     Image(systemName: "arrow.up.right")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(ArboreFont.scaled(size: 13, weight: .bold))
                 }
-                .font(.system(size: 15, weight: .bold))
+                .font(ArboreFont.scaled(size: 15, weight: .bold))
                 .foregroundColor(Color(hex: "#162016"))
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
@@ -2167,13 +2167,13 @@ private struct GardenShopHeroCard: View {
             HStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
                 VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                     Text(L10n.t("SHOP_GARDEN_SHOP_TITLE"))
-                        .font(.system(size: 12, weight: .bold))
+                        .font(ArboreFont.scaled(size: 12, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.accentGold)
                         .textCase(.uppercase)
                         .tracking(0.8)
 
                     Text(L10n.displayGardenName(gardenName))
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .font(ArboreFont.scaled(size: 24, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -2186,7 +2186,7 @@ private struct GardenShopHeroCard: View {
                 Spacer(minLength: 0)
 
                 Image(systemName: "cart.fill")
-                    .font(.system(size: 19, weight: .bold))
+                    .font(ArboreFont.scaled(size: 19, weight: .bold))
                     .foregroundColor(Color(hex: "#162016"))
                     .frame(width: 44, height: 44)
                     .background(ArboreDesign.Colors.accentGold)
@@ -2227,16 +2227,16 @@ private struct GardenShopMetricPill: View {
     var body: some View {
         HStack(spacing: 7) {
             Image(systemName: systemImage)
-                .font(.system(size: 11, weight: .bold))
+                .font(ArboreFont.scaled(size: 11, weight: .bold))
                 .foregroundColor(ArboreDesign.Colors.accentGold)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 10, weight: .semibold))
                     .foregroundColor(.white.opacity(0.56))
 
                 Text(value)
-                    .font(.system(size: 12, weight: .bold))
+                    .font(ArboreFont.scaled(size: 12, weight: .bold))
                     .foregroundColor(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.72)
@@ -2272,7 +2272,7 @@ private struct GardenMeasurementPromptCard: View {
 
                 VStack(spacing: ArboreDesign.Spacing.xs) {
                     Text(L10n.t("GARDEN_MEASURE_SPACE_TITLE"))
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .font(ArboreFont.scaled(size: 24, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
 
@@ -2322,7 +2322,7 @@ private struct GardenCartSummaryCard: View {
 
                 Button(action: onClear) {
                     Text(L10n.t("COMMON_CLEAR"))
-                        .font(.system(size: 12, weight: .bold))
+                        .font(ArboreFont.scaled(size: 12, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .padding(.horizontal, ArboreDesign.Spacing.sm)
                         .frame(height: 30)
@@ -2354,7 +2354,7 @@ private struct GardenCartSummaryCard: View {
                         Spacer()
 
                         Text(total)
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .font(ArboreFont.scaled(size: 18, weight: .bold, design: .rounded))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     }
 
@@ -2386,7 +2386,7 @@ private struct GardenCartEntryRow: View {
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: entry.item.systemIcon)
-                .font(.system(size: 13, weight: .bold))
+                .font(ArboreFont.scaled(size: 13, weight: .bold))
                 .foregroundColor(entry.item.category.tint)
                 .frame(width: 30, height: 30)
                 .background(entry.item.category.tint.opacity(0.12))
@@ -2394,7 +2394,7 @@ private struct GardenCartEntryRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.item.name)
-                    .font(.system(size: 14, weight: .bold))
+                    .font(ArboreFont.scaled(size: 14, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                     .lineLimit(1)
 
@@ -2409,17 +2409,17 @@ private struct GardenCartEntryRow: View {
             HStack(spacing: 7) {
                 Button(action: onDecrement) {
                     Image(systemName: "minus")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(ArboreFont.scaled(size: 10, weight: .bold))
                         .frame(width: 26, height: 26)
                 }
 
                 Text("\(entry.quantity)")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(ArboreFont.scaled(size: 13, weight: .bold))
                     .frame(minWidth: 18)
 
                 Button(action: onIncrement) {
                     Image(systemName: "plus")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(ArboreFont.scaled(size: 10, weight: .bold))
                         .frame(width: 26, height: 26)
                 }
             }
@@ -2429,7 +2429,7 @@ private struct GardenCartEntryRow: View {
 
             Button(action: onRemove) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(ArboreFont.scaled(size: 10, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .frame(width: 26, height: 26)
             }
@@ -2449,7 +2449,7 @@ private struct GardenShopItemRow: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: item.systemIcon)
-                .font(.system(size: 20, weight: .semibold))
+                .font(ArboreFont.scaled(size: 20, weight: .semibold))
                 .foregroundStyle(item.category.tint)
                 .frame(width: 56, height: 56)
                 .background(item.category.tint.opacity(0.12))
@@ -2464,7 +2464,7 @@ private struct GardenShopItemRow: View {
 
                     if cartQuantity > 0 {
                         Text("x\(cartQuantity)")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(ArboreFont.scaled(size: 10, weight: .bold))
                             .foregroundColor(Color.white)
                             .padding(.horizontal, 6)
                             .frame(height: 18)
@@ -2480,11 +2480,11 @@ private struct GardenShopItemRow: View {
 
                 HStack(spacing: 6) {
                     Text(item.priceRange)
-                        .font(.system(size: 13, weight: .bold))
+                        .font(ArboreFont.scaled(size: 13, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
 
                     Text(quantityText)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 11, weight: .semibold))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .lineLimit(1)
                 }
@@ -2494,7 +2494,7 @@ private struct GardenShopItemRow: View {
 
             Button(action: onAdd) {
                 Image(systemName: "cart.badge.plus")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(ArboreFont.scaled(size: 13, weight: .bold))
                     .foregroundStyle(Color.white)
                     .frame(width: 40, height: 40)
                     .background(ArboreDesign.Colors.primaryButton)
@@ -2531,7 +2531,7 @@ private struct PurchaseSearchBar: View {
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 15, weight: .semibold))
+                .font(ArboreFont.scaled(size: 15, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
 
             TextField(L10n.t("SHOP_SEARCH_PLACEHOLDER"), text: $text)
@@ -2575,7 +2575,7 @@ private struct PurchaseCatalogErrorCard: View {
 
                 Button(action: onRetry) {
                     Text(L10n.t("COMMON_RETRY"))
-                        .font(.system(size: 12, weight: .bold))
+                        .font(ArboreFont.scaled(size: 12, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 }
                 .buttonStyle(.plain)
@@ -2632,7 +2632,7 @@ private struct PartnerCategoryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .bold))
+                .font(ArboreFont.scaled(size: 17, weight: .bold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 38, height: 38)
                 .background(ArboreDesign.Colors.softSurface)
@@ -2640,7 +2640,7 @@ private struct PartnerCategoryCard: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 15, weight: .bold))
+                    .font(ArboreFont.scaled(size: 15, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 Text(subtitle)
@@ -2700,9 +2700,9 @@ private struct PartnerTrustPill: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: systemImage)
-                .font(.system(size: 11, weight: .bold))
+                .font(ArboreFont.scaled(size: 11, weight: .bold))
             Text(text)
-                .font(.system(size: 11, weight: .semibold))
+                .font(ArboreFont.scaled(size: 11, weight: .semibold))
                 .lineLimit(1)
         }
         .foregroundColor(ArboreDesign.Colors.textSecondary)
@@ -2728,7 +2728,7 @@ private struct GardenStatBadge: View {
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
 
                 Text(value)
-                    .font(.system(size: 16, weight: .bold))
+                    .font(ArboreFont.scaled(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
             }
 
@@ -2799,12 +2799,12 @@ private struct GardenDarkStatCard: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 11, weight: .semibold))
                     .foregroundColor(Color.white.opacity(0.62))
                     .lineLimit(1)
 
                 Text(value)
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(ArboreFont.scaled(size: 17, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -2840,7 +2840,7 @@ private struct GardenInlineMessage: View {
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: systemImage)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 28, height: 28)
                 .background(ArboreDesign.Colors.softSurface)
@@ -2906,7 +2906,7 @@ private struct CareMonthCalendar: View {
                     HStack(spacing: ArboreDesign.Spacing.sm) {
                         Button(action: previousMonth) {
                             Image(systemName: "chevron.left")
-                                .font(.system(size: 13, weight: .bold))
+                                .font(ArboreFont.scaled(size: 13, weight: .bold))
                                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                                 .frame(width: 34, height: 34)
                                 .background(ArboreDesign.Colors.softSurface)
@@ -2916,13 +2916,13 @@ private struct CareMonthCalendar: View {
                         .accessibilityLabel(L10n.t("CARE_PREVIOUS_MONTH"))
 
                         Text(monthTitle)
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
+                            .font(ArboreFont.scaled(size: 17, weight: .bold, design: .rounded))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
                             .frame(maxWidth: .infinity)
 
                         Button(action: nextMonth) {
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 13, weight: .bold))
+                                .font(ArboreFont.scaled(size: 13, weight: .bold))
                                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                                 .frame(width: 34, height: 34)
                                 .background(ArboreDesign.Colors.softSurface)
@@ -2935,9 +2935,9 @@ private struct CareMonthCalendar: View {
                     Button(action: jumpToToday) {
                         HStack(spacing: 6) {
                             Image(systemName: "calendar")
-                                .font(.system(size: 11, weight: .bold))
+                                .font(ArboreFont.scaled(size: 11, weight: .bold))
                             Text(L10n.t("CARE_STATUS_TODAY"))
-                                .font(.system(size: 12, weight: .bold))
+                                .font(ArboreFont.scaled(size: 12, weight: .bold))
                         }
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                         .padding(.horizontal, ArboreDesign.Spacing.sm)
@@ -2950,7 +2950,7 @@ private struct CareMonthCalendar: View {
                     LazyVGrid(columns: columns, spacing: 8) {
                         ForEach(weekdaySymbols, id: \.self) { day in
                             Text(day)
-                                .font(.system(size: 11, weight: .bold))
+                                .font(ArboreFont.scaled(size: 11, weight: .bold))
                                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                                 .frame(maxWidth: .infinity)
                         }
@@ -2977,7 +2977,7 @@ private struct CareMonthCalendar: View {
         } label: {
             VStack(spacing: 4) {
                 Text("\(calendar.component(.day, from: date))")
-                    .font(.system(size: 13, weight: isSelected || isToday ? .bold : .semibold))
+                    .font(ArboreFont.scaled(size: 13, weight: isSelected || isToday ? .bold : .semibold))
                     .foregroundColor(isSelected ? .white : (isCurrentMonth ? ArboreDesign.Colors.textPrimary : ArboreDesign.Colors.textSecondary.opacity(0.55)))
                     .frame(width: 30, height: 30)
                     .background(isSelected ? ArboreDesign.Colors.primaryGreen : (isToday ? ArboreDesign.Colors.softSurface : Color.clear))
@@ -3062,7 +3062,7 @@ private struct CareCalendarAgendaRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: item.icon)
-                .font(.system(size: 13, weight: .bold))
+                .font(ArboreFont.scaled(size: 13, weight: .bold))
                 .foregroundColor(item.tint)
                 .frame(width: 32, height: 32)
                 .background(item.tint.opacity(0.12))
@@ -3071,14 +3071,14 @@ private struct CareCalendarAgendaRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: ArboreDesign.Spacing.xs) {
                     Text(item.title)
-                        .font(.system(size: 14, weight: .bold))
+                        .font(ArboreFont.scaled(size: 14, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
                         .lineLimit(1)
 
                     Spacer(minLength: 0)
 
                     Text(status.text)
-                        .font(.system(size: 11, weight: .bold))
+                        .font(ArboreFont.scaled(size: 11, weight: .bold))
                         .foregroundColor(status.color)
                         .padding(.horizontal, 7)
                         .frame(height: 24)
@@ -3095,7 +3095,7 @@ private struct CareCalendarAgendaRow: View {
                 HStack(spacing: ArboreDesign.Spacing.sm) {
                     Button(action: onComplete) {
                         Label(item.completionTitle, systemImage: "checkmark")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(ArboreFont.scaled(size: 12, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
                             .frame(height: 30)
@@ -3106,7 +3106,7 @@ private struct CareCalendarAgendaRow: View {
 
                     Button(action: onSkip) {
                         Text(L10n.t("CARE_DEFER"))
-                            .font(.system(size: 12, weight: .bold))
+                            .font(ArboreFont.scaled(size: 12, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
                             .frame(height: 30)
@@ -3146,7 +3146,7 @@ private struct CareTaskCard: View {
                         Spacer(minLength: 0)
 
                         Text(detail)
-                            .font(.system(size: 12, weight: .bold))
+                            .font(ArboreFont.scaled(size: 12, weight: .bold))
                             .foregroundColor(tint)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
                             .frame(height: 26)
@@ -3164,9 +3164,9 @@ private struct CareTaskCard: View {
                         Button(action: onComplete) {
                             HStack(spacing: 6) {
                                 Image(systemName: "checkmark")
-                                    .font(.system(size: 11, weight: .bold))
+                                    .font(ArboreFont.scaled(size: 11, weight: .bold))
                                 Text(completionTitle)
-                                    .font(.system(size: 13, weight: .bold))
+                                    .font(ArboreFont.scaled(size: 13, weight: .bold))
                             }
                             .foregroundColor(Color.white)
                             .padding(.horizontal, ArboreDesign.Spacing.md)
@@ -3178,7 +3178,7 @@ private struct CareTaskCard: View {
 
                         Button(action: onSkip) {
                             Text(L10n.t("CARE_DEFER"))
-                                .font(.system(size: 13, weight: .bold))
+                                .font(ArboreFont.scaled(size: 13, weight: .bold))
                                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                                 .padding(.horizontal, ArboreDesign.Spacing.md)
                                 .frame(height: 34)
@@ -3256,7 +3256,7 @@ private struct CareWeekTimeline: View {
 
                         VStack(spacing: ArboreDesign.Spacing.xs) {
                             Text(dayLabel(for: date))
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(ArboreFont.scaled(size: 11, weight: .semibold))
                                 .foregroundColor(ArboreDesign.Colors.textSecondary)
 
                             ZStack {
@@ -3266,13 +3266,13 @@ private struct CareWeekTimeline: View {
 
                                 if count > 0 {
                                     Image(systemName: "drop.fill")
-                                        .font(.system(size: 13, weight: .bold))
+                                        .font(ArboreFont.scaled(size: 13, weight: .bold))
                                         .foregroundColor(Color(hex: "#3A93B8"))
                                 }
                             }
 
                             Text(count > 1 ? "\(count)" : " ")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(ArboreFont.scaled(size: 10, weight: .bold))
                                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                                 .frame(height: 10)
                         }
@@ -3316,7 +3316,7 @@ private struct CareUpcomingRow: View {
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: systemImage)
-                .font(.system(size: 14, weight: .semibold))
+                .font(ArboreFont.scaled(size: 14, weight: .semibold))
                 .foregroundColor(tint)
                 .frame(width: 34, height: 34)
                 .background(tint.opacity(0.12))
@@ -3338,7 +3338,7 @@ private struct CareUpcomingRow: View {
             Spacer(minLength: ArboreDesign.Spacing.sm)
 
             Text(status)
-                .font(.system(size: 12, weight: .semibold))
+                .font(ArboreFont.scaled(size: 12, weight: .semibold))
                 .foregroundColor(tint)
                 .padding(.horizontal, ArboreDesign.Spacing.sm)
                 .frame(height: 28)
@@ -3363,7 +3363,7 @@ private struct CareRoutineSetupRow: View {
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: "leaf")
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 30, height: 30)
                 .background(ArboreDesign.Colors.softSurface)
@@ -3379,9 +3379,9 @@ private struct CareRoutineSetupRow: View {
             Button(action: onCreate) {
                 HStack(spacing: 5) {
                     Image(systemName: "plus")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(ArboreFont.scaled(size: 10, weight: .bold))
                     Text(L10n.t("CARE_PLAN"))
-                        .font(.system(size: 12, weight: .bold))
+                        .font(ArboreFont.scaled(size: 12, weight: .bold))
                 }
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .padding(.horizontal, ArboreDesign.Spacing.sm)
@@ -3413,7 +3413,7 @@ private struct CarePlantStatusRow: View {
             Spacer(minLength: ArboreDesign.Spacing.sm)
 
             Text(status)
-                .font(.system(size: 12, weight: .semibold))
+                .font(ArboreFont.scaled(size: 12, weight: .semibold))
                 .foregroundColor(tint)
                 .padding(.horizontal, ArboreDesign.Spacing.sm)
                 .frame(height: 28)
@@ -3828,7 +3828,7 @@ struct GardenPlanInteractiveMap: View {
                                 )
                                 if scale > 60 || isSelected {
                                     Text(p.plantName)
-                                        .font(.system(size: isSelected ? 11 : 9, weight: .bold, design: .rounded))
+                                        .font(ArboreFont.scaled(size: isSelected ? 11 : 9, weight: .bold, design: .rounded))
                                         .foregroundColor(.white)
                                         .lineLimit(1)
                                         .padding(.horizontal, 7)
@@ -3967,7 +3967,7 @@ struct IconBtn: View {
     let icon: String
     var body: some View {
         Image(systemName: icon)
-            .font(.system(size: 15, weight: .semibold))
+            .font(ArboreFont.scaled(size: 15, weight: .semibold))
             .foregroundColor(.white)
             .frame(width: 42, height: 42)
             .background(Color.black.opacity(0.34))
@@ -4554,7 +4554,7 @@ struct PlantMinimapDetailPanel: View {
                         default:
                             ZStack {
                                 Color.white.opacity(0.08)
-                                Image(systemName: "leaf.fill").font(.system(size: 22)).foregroundColor(accent)
+                                Image(systemName: "leaf.fill").font(ArboreFont.scaled(size: 22)).foregroundColor(accent)
                             }
                         }
                     }
@@ -4565,12 +4565,12 @@ struct PlantMinimapDetailPanel: View {
                     VStack(alignment: .leading, spacing: 8) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(plant.name)
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .font(ArboreFont.scaled(size: 16, weight: .bold, design: .rounded))
                                 .foregroundColor(.white)
                                 .lineLimit(1)
 
                             Text(compactDescription(for: plant, translation: translation))
-                                .font(.system(size: 12, weight: .medium))
+                                .font(ArboreFont.scaled(size: 12, weight: .medium))
                                 .foregroundColor(.white.opacity(0.68))
                                 .lineLimit(2)
                         }
@@ -4590,9 +4590,9 @@ struct PlantMinimapDetailPanel: View {
                             HStack(spacing: 6) {
                                 Text(L10n.t("COMMON_SEE_DETAILS"))
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 9, weight: .bold))
+                                    .font(ArboreFont.scaled(size: 9, weight: .bold))
                             }
-                            .font(.system(size: 12, weight: .bold))
+                            .font(ArboreFont.scaled(size: 12, weight: .bold))
                             .foregroundColor(accent)
                             .padding(.top, 2)
                         }
@@ -4607,14 +4607,14 @@ struct PlantMinimapDetailPanel: View {
                 HStack(spacing: 14) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 16).fill(accent.opacity(0.16)).frame(width: 60, height: 60)
-                        Image(systemName: "leaf.fill").font(.system(size: 22)).foregroundColor(accent)
+                        Image(systemName: "leaf.fill").font(ArboreFont.scaled(size: 22)).foregroundColor(accent)
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(selected.data.plantName)
-                            .font(.system(size: 15, weight: .bold))
+                            .font(ArboreFont.scaled(size: 15, weight: .bold))
                             .foregroundColor(.white)
                         Text("x: \(String(format: "%.1f", selected.data.position[0]))m  z: \(String(format: "%.1f", selected.data.position[2]))m")
-                            .font(.system(size: 11))
+                            .font(ArboreFont.scaled(size: 11))
                             .foregroundColor(.white.opacity(0.55))
                     }
                     Spacer()
@@ -4625,7 +4625,7 @@ struct PlantMinimapDetailPanel: View {
             // Close button
             Button { viewModel.deselectPlant() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(ArboreFont.scaled(size: 11, weight: .bold))
                     .foregroundColor(.white.opacity(0.7))
                     .frame(width: 24, height: 24)
                     .background(Color.white.opacity(0.15))
@@ -4661,15 +4661,15 @@ private struct PlantInfoRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: icon)
-                .font(.system(size: 11))
+                .font(ArboreFont.scaled(size: 11))
                 .foregroundColor(.white.opacity(0.5))
                 .frame(width: 16)
             Text(label)
-                .font(.system(size: 11, weight: .medium))
+                .font(ArboreFont.scaled(size: 11, weight: .medium))
                 .foregroundColor(.white.opacity(0.5))
                 .frame(width: 90, alignment: .leading)
             Text(value)
-                .font(.system(size: 11))
+                .font(ArboreFont.scaled(size: 11))
                 .foregroundColor(.white.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
@@ -4685,10 +4685,10 @@ struct MiniPill: View {
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: icon)
-                .font(.system(size: 9, weight: .semibold))
+                .font(ArboreFont.scaled(size: 9, weight: .semibold))
                 .foregroundColor(color)
             Text(text)
-                .font(.system(size: 9, weight: .medium))
+                .font(ArboreFont.scaled(size: 9, weight: .medium))
                 .foregroundColor(.white.opacity(0.85))
                 .lineLimit(1)
         }

@@ -111,7 +111,7 @@ struct AISuggestionStepView: View {
 
                 // Center icon
                 Image(systemName: "leaf.fill")
-                    .font(.system(size: 36, weight: .medium))
+                    .font(ArboreFont.scaled(size: 36, weight: .medium))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [ArboreDesign.Colors.primaryGreen, ArboreDesign.Colors.secondaryGreen],
@@ -128,11 +128,11 @@ struct AISuggestionStepView: View {
 
             VStack(spacing: 10) {
                 Text(L10n.t("AI_SUGGESTION_LOADING_TITLE"))
-                    .font(.system(size: 24, weight: .bold))
+                    .font(ArboreFont.scaled(size: 24, weight: .bold))
                     .foregroundColor(colorScheme == .dark ? .white : .primary)
 
                 Text(L10n.t("AI_SUGGESTION_LOADING_SUBTITLE"))
-                    .font(.system(size: 15))
+                    .font(ArboreFont.scaled(size: 15))
                     .foregroundColor(subtitleColor)
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
@@ -153,16 +153,16 @@ struct AISuggestionStepView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 10) {
                         Image(systemName: "sparkles")
-                            .font(.system(size: 22, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 22, weight: .semibold))
                             .foregroundColor(ArboreDesign.Colors.secondaryGreen)
 
                         Text(L10n.t("AI_SUGGESTION_RESULT_TITLE"))
-                            .font(.system(size: 28, weight: .bold))
+                            .font(ArboreFont.scaled(size: 28, weight: .bold))
                             .foregroundColor(colorScheme == .dark ? .white : .primary)
                     }
 
                     Text(suggestion.summary.components(separatedBy: "\n").first ?? "")
-                        .font(.system(size: 15))
+                        .font(ArboreFont.scaled(size: 15))
                         .foregroundColor(subtitleColor)
                         .lineSpacing(3)
                 }
@@ -197,9 +197,9 @@ struct AISuggestionStepView: View {
                         } label: {
                             HStack(spacing: 8) {
                             Text(L10n.f("AI_SUGGESTION_SEE_OTHERS_FORMAT", suggestion.plants.count - 5))
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(ArboreFont.scaled(size: 15, weight: .semibold))
                                 Image(systemName: "chevron.down")
-                                    .font(.system(size: 12, weight: .bold))
+                                    .font(ArboreFont.scaled(size: 12, weight: .bold))
                             }
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .padding(.vertical, 14)
@@ -226,9 +226,9 @@ struct AISuggestionStepView: View {
                         let allSelected = acceptedPlantIds.count == suggestion.plants.count
                         HStack(spacing: 6) {
                             Image(systemName: allSelected ? "checkmark.circle.fill" : "circle")
-                                .font(.system(size: 16))
+                                .font(ArboreFont.scaled(size: 16))
                             Text(allSelected ? "Tout désélectionner" : "Tout sélectionner")
-                                .font(.system(size: 14, weight: .medium))
+                                .font(ArboreFont.scaled(size: 14, weight: .medium))
                         }
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     }
@@ -236,7 +236,7 @@ struct AISuggestionStepView: View {
                     Spacer()
 
                     Text(L10n.f("AI_SUGGESTION_SELECTED_COUNT_FORMAT", acceptedPlantIds.count))
-                        .font(.system(size: 13, weight: .medium))
+                        .font(ArboreFont.scaled(size: 13, weight: .medium))
                         .foregroundColor(subtitleColor)
                 }
                 .padding(.horizontal, 4)
@@ -268,19 +268,19 @@ struct AISuggestionStepView: View {
                     .rotationEffect(.degrees(-90))
 
                 Text("\(percentage)")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .font(ArboreFont.scaled(size: 11, weight: .bold, design: .rounded))
                     .foregroundColor(color)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.t("AI_SUGGESTION_COMPATIBILITY_TITLE"))
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 13, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .primary)
 
                 Text(score > 0.75 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_EXCELLENT")
                      : score > 0.5 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_GOOD")
                      : L10n.t("AI_SUGGESTION_COMPATIBILITY_MODERATE"))
-                    .font(.system(size: 12))
+                    .font(ArboreFont.scaled(size: 12))
                     .foregroundColor(subtitleColor)
             }
         }
@@ -443,19 +443,19 @@ struct SuggestedPlantCard: View {
                 // Info
                 VStack(alignment: .leading, spacing: 4) {
                     Text(suggested.plant.name)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 16, weight: .semibold))
                         .foregroundColor(colorScheme == .dark ? .white : .primary)
                         .lineLimit(1)
 
                     Text(suggested.plant.type)
-                        .font(.system(size: 12))
+                        .font(ArboreFont.scaled(size: 12))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .lineLimit(1)
 
                     // Reasons (first one)
                     if let reason = suggested.reasons.first {
                         Text(reason)
-                            .font(.system(size: 11, weight: .medium))
+                            .font(ArboreFont.scaled(size: 11, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .lineLimit(1)
                     }
@@ -478,7 +478,7 @@ struct SuggestedPlantCard: View {
                             .rotationEffect(.degrees(-90))
 
                         Text("\(Int(suggested.score * 100))")
-                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                            .font(ArboreFont.scaled(size: 9, weight: .bold, design: .rounded))
                             .foregroundColor(scoreColor)
                     }
 
@@ -497,7 +497,7 @@ struct SuggestedPlantCard: View {
                                 .frame(width: 14, height: 14)
 
                             Image(systemName: "checkmark")
-                                .font(.system(size: 8, weight: .bold))
+                                .font(ArboreFont.scaled(size: 8, weight: .bold))
                                 .foregroundColor(.white)
                         }
                     }
@@ -572,7 +572,7 @@ struct SuggestedPlantCard: View {
                 .frame(width: 52, height: 52)
 
             Image(systemName: "leaf.fill")
-                .font(.system(size: 20))
+                .font(ArboreFont.scaled(size: 20))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen.opacity(0.5))
         }
     }
@@ -596,9 +596,9 @@ struct PlantCategoryBadge: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.system(size: 9, weight: .bold))
+                .font(ArboreFont.scaled(size: 9, weight: .bold))
             Text(category.displayName)
-                .font(.system(size: 10, weight: .semibold))
+                .font(ArboreFont.scaled(size: 10, weight: .semibold))
         }
         .foregroundColor(ArboreDesign.Colors.primaryGreen)
         .padding(.horizontal, 8)

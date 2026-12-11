@@ -224,7 +224,7 @@ struct MyGardenView: View {
     private func emptyStateView(title: String, description: String, buttonText: String, action: @escaping () -> Void) -> some View {
         VStack(spacing: 20) {
             Image(systemName: "leaf.circle")
-                .font(.system(size: 60))
+                .font(ArboreFont.scaled(size: 60))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen.opacity(0.6))
             
             VStack(spacing: 8) {

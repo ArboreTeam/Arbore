@@ -26,7 +26,7 @@ struct AboutUsView: View {
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         Text(String(format: NSLocalizedString("PROFILE_VERSION", comment: ""), appVersion))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 14, weight: .semibold))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     }
 

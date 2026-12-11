@@ -384,7 +384,7 @@ struct PlantHealthScannerView: View {
                 VStack {
                     Spacer()
                     Text(scanner.brightnessOK
-                         ? NSLocalizedString("SCAN_GUIDE_TEXT", value: "Cadrez le feuillage", comment: "")
+                         ? NSLocalizedString("SCAN_GUIDE_TEXT", value: "Cadre le feuillage", comment: "")
                          : NSLocalizedString("SCAN_GUIDE_LIGHT", value: "Plus de lumière requise", comment: ""))
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(.white.opacity(0.9))
@@ -438,7 +438,7 @@ struct PlantHealthScannerView: View {
             .scaleEffect(scanner.phase == .capturing ? 0.9 : 1.0)
             .animation(.spring(response: 0.3), value: scanner.phase)
 
-            Text(NSLocalizedString("SCAN_CAPTURE_HINT", value: "Appuyez pour scanner la plante", comment: ""))
+            Text(NSLocalizedString("SCAN_CAPTURE_HINT", value: "Appuie pour scanner la plante", comment: ""))
                 .font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.7))
         }
         .padding(.vertical, 24).padding(.horizontal, 40)

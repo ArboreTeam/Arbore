@@ -85,15 +85,15 @@ enum PlantScanError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .lowBrightness:
-            return NSLocalizedString("SCAN_ERROR_LOW_BRIGHTNESS", value: "Éclairage insuffisant. Rapprochez-vous d'une source de lumière.", comment: "")
+            return NSLocalizedString("SCAN_ERROR_LOW_BRIGHTNESS", value: "Éclairage insuffisant. Rapproche-toi d'une source de lumière.", comment: "")
         case .blurryImage:
-            return NSLocalizedString("SCAN_ERROR_BLURRY", value: "Image trop floue. Stabilisez l'appareil et réessayez.", comment: "")
+            return NSLocalizedString("SCAN_ERROR_BLURRY", value: "Image trop floue. Stabilise l'appareil et réessaie.", comment: "")
         case .noPlantDetected:
-            return NSLocalizedString("SCAN_ERROR_NO_PLANT", value: "Aucune plante détectée. Cadrez bien le feuillage.", comment: "")
+            return NSLocalizedString("SCAN_ERROR_NO_PLANT", value: "Aucune plante détectée. Cadre bien le feuillage.", comment: "")
         case .cameraUnavailable:
             return NSLocalizedString("SCAN_ERROR_CAMERA", value: "Caméra indisponible.", comment: "")
         case .analysisTimeout:
-            return NSLocalizedString("SCAN_ERROR_TIMEOUT", value: "L'analyse a pris trop de temps. Réessayez.", comment: "")
+            return NSLocalizedString("SCAN_ERROR_TIMEOUT", value: "L'analyse a pris trop de temps. Réessaie.", comment: "")
         case .llmError(let msg):
             return String(format: NSLocalizedString("SCAN_ERROR_AI_FORMAT", value: "Erreur d'analyse IA : %@", comment: ""), msg)
         }
@@ -766,10 +766,10 @@ final class PlantHealthScanner: ObservableObject {
         if recommendations.isEmpty {
             if colorimetry.healthScore > 0.75 {
                 recommendations.append(NSLocalizedString("SCAN_ADVICE_HEALTHY",
-                    value: "Votre plante semble en bonne santé. Continuez vos soins.", comment: ""))
+                    value: "Ta plante semble en bonne santé. Continue tes soins.", comment: ""))
             } else {
                 recommendations.append(NSLocalizedString("SCAN_ADVICE_GENERAL",
-                    value: "Ajustez les soins : lumière, arrosage, engrais.", comment: ""))
+                    value: "Ajuste les soins : lumière, arrosage, engrais.", comment: ""))
             }
         }
 

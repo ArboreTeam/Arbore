@@ -1069,9 +1069,17 @@ struct ImprovedSelectableCard: View {
                             .cornerRadius(12)
                     }
                     
-                    Image(systemName: systemImage)
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundColor(gradient == nil ? ArboreDesign.Colors.primaryGreen : .white)
+                    // Les noms de la direction artistique v2 commencent par
+                    // leur patte (`p2-…`, `p2b-…`) ; un symbole SF, jamais.
+                    // On distingue là-dessus plutôt que d'ajouter un paramètre
+                    // à la dizaine d'appelants de cette carte.
+                    if systemImage.hasPrefix("p2") {
+                        ArboreIcon(systemImage, size: 34)
+                    } else {
+                        Image(systemName: systemImage)
+                            .font(.system(size: 22, weight: .semibold))
+                            .foregroundColor(gradient == nil ? ArboreDesign.Colors.primaryGreen : .white)
+                    }
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
@@ -1158,7 +1166,9 @@ struct StyleCard: View {
 
     private var borderColor: Color {
         if isSelected {
-            return ArboreDesign.Colors.secondaryGreen
+            // Aligné sur `ImprovedSelectableCard` : un seul état sélectionné
+            // dans tout le questionnaire.
+            return ArboreDesign.Colors.primaryGreen
         } else if isNoPreference {
             return Color.white.opacity(colorScheme == .dark ? 0.18 : 0.25)
         } else {
@@ -1167,7 +1177,7 @@ struct StyleCard: View {
     }
 
     private var borderWidth: CGFloat {
-        if isSelected { return 3 }
+        if isSelected { return 2 }
         if isNoPreference { return 1 }
         return 0
     }
@@ -1215,7 +1225,6 @@ struct StyleCard: View {
                     Text(style.title)
                         .font(.system(size: 18, weight: .bold))
                         .foregroundColor(isNoPreference ? (colorScheme == .dark ? ArboreDesign.Colors.textPrimaryDark : ArboreDesign.Colors.textPrimaryLight) : .white)
-                        .shadow(color: isNoPreference ? .clear : .black.opacity(0.8), radius: 4)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
                 }
@@ -1232,7 +1241,7 @@ struct StyleCard: View {
                 if isSelected {
                     ZStack {
                         Circle()
-                            .fill(ArboreDesign.Colors.secondaryGreen)
+                            .fill(ArboreDesign.Colors.primaryGreen)
                             .frame(width: 26, height: 26)
                         Image(systemName: "checkmark")
                             .foregroundColor(.white)
@@ -1243,7 +1252,7 @@ struct StyleCard: View {
             }
             .shadow(
                 color: isSelected
-                    ? ArboreDesign.Colors.secondaryGreen.opacity(0.4)
+                    ? ArboreDesign.Colors.primaryGreen.opacity(0.4)
                     : Color.black.opacity(0.12),
                 radius: isSelected ? 12 : 6,
                 x: 0, y: 4

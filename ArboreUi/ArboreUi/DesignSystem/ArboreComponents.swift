@@ -40,13 +40,18 @@ struct AppHeader: View {
             Spacer(minLength: ArboreDesign.Spacing.sm)
 
             if let actionSystemImage, let action {
+                // Un seul bouton rond d'en-tête dans l'app : 42 pt, fond
+                // `card`, filet `border` de 1 pt. Il y en avait deux formes —
+                // celle-ci sur fond `softSurface` et sans filet, celle de la
+                // page Jardin avec filet — pour le même rôle.
                 Button(action: action) {
                     Image(systemName: actionSystemImage)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
                         .frame(width: 42, height: 42)
-                        .background(ArboreDesign.Colors.softSurface)
+                        .background(ArboreDesign.Colors.card)
                         .clipShape(Circle())
+                        .overlay(Circle().stroke(ArboreDesign.Colors.border, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -437,11 +442,12 @@ struct SettingsTopBar: View {
         HStack {
             Button(action: dismissAction) {
                 Image(systemName: isPushed ? "chevron.left" : "xmark")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .frame(width: 38, height: 38)
-                    .background(ArboreDesign.Colors.softSurface)
+                    .frame(width: 42, height: 42)
+                    .background(ArboreDesign.Colors.card)
                     .clipShape(Circle())
+                    .overlay(Circle().stroke(ArboreDesign.Colors.border, lineWidth: 1))
             }
             .buttonStyle(.plain)
             .disabled(exitLocked)

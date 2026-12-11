@@ -107,9 +107,14 @@ struct EssentialQuestionsStepView: View {
                             spacing: 16
                         ) {
                             ForEach(currentQuestion.options) { option in
-                                EssentialAnswerCard(
-                                    option: option,
-                                    isSelected: isSelected(option, for: currentQuestion.id)
+                                // Une seule carte de choix dans tout le
+                                // questionnaire : `ImprovedSelectableCard`.
+                                // `EssentialAnswerCard` faisait la même chose
+                                // avec un filet de 3 pt et un autre vert.
+                                ImprovedSelectableCard(
+                                    isSelected: isSelected(option, for: currentQuestion.id),
+                                    systemImage: option.icon,
+                                    title: L10n.t(option.titleKey)
                                 ) {
                                     select(option, for: currentQuestion.id)
                                 }
@@ -440,76 +445,3 @@ private struct EssentialQuestion: Identifiable {
     )
 }
 
-private struct EssentialAnswerCard: View {
-    let option: EssentialOption
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            ZStack(alignment: .bottomLeading) {
-                LinearGradient(
-                    colors: [
-                        ArboreDesign.Colors.primaryGreen.opacity(0.72),
-                        ArboreDesign.Colors.secondaryGreen.opacity(0.32),
-                        ArboreDesign.Colors.card
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-
-                Image(systemName: option.icon)
-                    .font(.system(size: 72, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.20))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(18)
-
-                LinearGradient(
-                    colors: [.clear, Color.black.opacity(0.58)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-
-                Text(L10n.t(option.titleKey))
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundColor(.white)
-                    .shadow(color: .black.opacity(0.8), radius: 4)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(3)
-                    .padding(14)
-            }
-            .frame(width: 160, height: 200)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .stroke(
-                        isSelected ? ArboreDesign.Colors.secondaryGreen : .clear,
-                        lineWidth: isSelected ? 3 : 0
-                    )
-            )
-            .overlay(alignment: .topTrailing) {
-                if isSelected {
-                    ZStack {
-                        Circle()
-                            .fill(ArboreDesign.Colors.secondaryGreen)
-                            .frame(width: 26, height: 26)
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(.white)
-                    }
-                    .padding(10)
-                }
-            }
-            .shadow(
-                color: isSelected
-                    ? ArboreDesign.Colors.secondaryGreen.opacity(0.4)
-                    : Color.black.opacity(0.12),
-                radius: isSelected ? 12 : 6,
-                x: 0,
-                y: 4
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}

@@ -15,17 +15,17 @@ struct IntroStepView: View {
                 
                 VStack(spacing: 24) {
                     Image(systemName: "leaf.circle.fill")
-                        .font(.system(size: 92, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 92, weight: .semibold))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                         .padding(.bottom, 8)
                     
                     Text(L10n.t("WIZARD_INTRO_TITLE"))
-                        .font(.system(size: 32, weight: .bold))
+                        .font(ArboreFont.scaled(size: 32, weight: .bold))
                         .multilineTextAlignment(.center)
                         .lineSpacing(4)
                     
                     Text(L10n.t("WIZARD_INTRO_SUBTITLE"))
-                        .font(.system(size: 16))
+                        .font(ArboreFont.scaled(size: 16))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .multilineTextAlignment(.center)
                         .lineSpacing(4)

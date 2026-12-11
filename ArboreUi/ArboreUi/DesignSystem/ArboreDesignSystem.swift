@@ -105,14 +105,18 @@ enum ArboreDesign {
     }
 
     enum Typography {
-        static let largeTitle = Font.system(size: 32, weight: .bold)
-        static let pageTitle = Font.system(size: 26, weight: .bold)
-        static let sectionTitle = Font.system(size: 20, weight: .semibold)
-        static let cardTitle = Font.system(size: 17, weight: .semibold)
-        static let body = Font.system(size: 16, weight: .regular)
-        static let bodySmall = Font.system(size: 14, weight: .regular)
-        static let caption = Font.system(size: 12, weight: .regular)
-        static let button = Font.system(size: 16, weight: .semibold)
+        // `var` et non `let` : une constante serait évaluée une seule fois, au
+        // premier accès, et figerait la taille obtenue ce jour-là. Calculées,
+        // elles relisent la taille du texte à chaque évaluation de `body`.
+        // Voir `ArboreFont` pour le détail.
+        static var largeTitle: Font { ArboreFont.scaled(size: 32, weight: .bold) }
+        static var pageTitle: Font { ArboreFont.scaled(size: 26, weight: .bold) }
+        static var sectionTitle: Font { ArboreFont.scaled(size: 20, weight: .semibold) }
+        static var cardTitle: Font { ArboreFont.scaled(size: 17, weight: .semibold) }
+        static var body: Font { ArboreFont.scaled(size: 16, weight: .regular) }
+        static var bodySmall: Font { ArboreFont.scaled(size: 14, weight: .regular) }
+        static var caption: Font { ArboreFont.scaled(size: 12, weight: .regular) }
+        static var button: Font { ArboreFont.scaled(size: 16, weight: .semibold) }
     }
 
     enum Spacing {

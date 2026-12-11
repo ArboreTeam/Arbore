@@ -21,10 +21,10 @@ struct StyleStepView: View {
                 // Header
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_STYLE_TITLE"))
-                        .font(.system(size: 28, weight: .bold))
+                        .font(ArboreFont.scaled(size: 28, weight: .bold))
                     
                     Text(L10n.t("WIZARD_STYLE_SUBTITLE"))
-                        .font(.system(size: 15))
+                        .font(ArboreFont.scaled(size: 15))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -50,7 +50,7 @@ struct StyleStepView: View {
                             .overlay(alignment: .topTrailing) {
                                 if isLocked {
                                     Image(systemName: "lock.fill")
-                                        .font(.system(size: 12, weight: .bold))
+                                        .font(ArboreFont.scaled(size: 12, weight: .bold))
                                         .foregroundColor(.white)
                                         .padding(7)
                                         .background(Color.black.opacity(0.45), in: Circle())

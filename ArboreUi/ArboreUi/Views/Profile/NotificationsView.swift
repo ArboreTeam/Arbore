@@ -154,7 +154,7 @@ struct NotificationsView: View {
                                 : "NOTIF_WATERING_FREQUENCY_FORMAT_SINGULAR"
 
                             Text(String(format: NSLocalizedString(key, comment: ""), days))
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(ArboreFont.scaled(size: 14, weight: .semibold))
                                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                         }
 

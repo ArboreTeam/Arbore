@@ -20,7 +20,7 @@ struct TutorialOverlay: View {
                     Spacer()
                     Button(action: { isPresented = false }) {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 32))
+                            .font(ArboreFont.scaled(size: 32))
                             .foregroundColor(.white)
                             .symbolRenderingMode(.hierarchical)
                     }
@@ -77,7 +77,7 @@ struct TutorialOverlay: View {
                              ? NSLocalizedString("TUTORIAL_START_BUTTON", comment: "")
                              : NSLocalizedString("TUTORIAL_NEXT_BUTTON", comment: ""))
                     }
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(.white)
                     .padding(.vertical, 18)
                     .frame(maxWidth: .infinity)
@@ -118,18 +118,18 @@ struct TutorialPage: View {
                     .shadow(color: gradientColors[1].opacity(0.5), radius: 30, x: 0, y: 15)
                 
                 Image(systemName: icon)
-                    .font(.system(size: 60))
+                    .font(ArboreFont.scaled(size: 60))
                     .foregroundColor(.white)
             }
             
             VStack(spacing: 16) {
                 Text(title)
-                    .font(.system(size: 28, weight: .bold))
+                    .font(ArboreFont.scaled(size: 28, weight: .bold))
                     .foregroundColor(.white)
                     .multilineTextAlignment(.center)
                 
                 Text(description)
-                    .font(.system(size: 16))
+                    .font(ArboreFont.scaled(size: 16))
                     .foregroundColor(.white.opacity(0.9))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)

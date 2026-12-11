@@ -274,7 +274,7 @@ struct CreateWateringRoutineView: View {
                                 .tint(.white)
 
                             Text(NSLocalizedString("ROUTINE_CREATING", comment: ""))
-                                .font(.system(size: 15, weight: .medium))
+                                .font(ArboreFont.scaled(size: 15, weight: .medium))
                                 .foregroundColor(.white)
                         }
                         .padding(32)
@@ -373,17 +373,17 @@ struct CreateWateringRoutineView: View {
                     .shadow(color: actionTint.opacity(0.35), radius: 12, x: 0, y: 6)
 
                 Image(systemName: selectedAction.icon)
-                    .font(.system(size: 32, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 32, weight: .semibold))
                     .foregroundColor(.white)
             }
 
             Text(actionTitle)
-                .font(.system(size: 24, weight: .bold))
+                .font(ArboreFont.scaled(size: 24, weight: .bold))
                 .foregroundColor(primaryTextColor)
                 .multilineTextAlignment(.center)
 
             Text("\(selectedPlantName) • \(selectedAction.subtitle)")
-                .font(.system(size: 15))
+                .font(ArboreFont.scaled(size: 15))
                 .foregroundColor(secondaryTextColor)
                 .multilineTextAlignment(.center)
         }
@@ -427,7 +427,7 @@ struct CreateWateringRoutineView: View {
                     .background(cardBackgroundColor)
                     .cornerRadius(12)
                     .foregroundColor(primaryTextColor)
-                    .font(.system(size: 16))
+                    .font(ArboreFont.scaled(size: 16))
             }
         }
     }
@@ -519,7 +519,7 @@ struct CreateWateringRoutineView: View {
                     }
                 }) {
                     Image(systemName: "minus.circle.fill")
-                        .font(.system(size: 32))
+                        .font(ArboreFont.scaled(size: 32))
                         .foregroundColor(actionTint)
                 }
 
@@ -527,11 +527,11 @@ struct CreateWateringRoutineView: View {
 
                 VStack(spacing: 4) {
                     Text("\(customDays)")
-                        .font(.system(size: 48, weight: .bold))
+                        .font(ArboreFont.scaled(size: 48, weight: .bold))
                         .foregroundColor(primaryTextColor)
 
                     Text(NSLocalizedString("ROUTINE_DAYS_UNIT", comment: ""))
-                        .font(.system(size: 14))
+                        .font(ArboreFont.scaled(size: 14))
                         .foregroundColor(secondaryTextColor)
                 }
 
@@ -543,7 +543,7 @@ struct CreateWateringRoutineView: View {
                     }
                 }) {
                     Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 32))
+                        .font(ArboreFont.scaled(size: 32))
                         .foregroundColor(actionTint)
                 }
             }
@@ -574,7 +574,7 @@ struct CreateWateringRoutineView: View {
             .background(cardBackgroundColor)
             .cornerRadius(16)
             .foregroundColor(primaryTextColor)
-            .font(.system(size: 16, weight: .semibold))
+            .font(ArboreFont.scaled(size: 16, weight: .semibold))
         }
     }
 
@@ -621,7 +621,7 @@ struct CreateWateringRoutineView: View {
             .background(cardBackgroundColor)
             .cornerRadius(12)
             .foregroundColor(primaryTextColor)
-            .font(.system(size: 16))
+            .font(ArboreFont.scaled(size: 16))
         }
     }
 
@@ -641,13 +641,13 @@ struct CreateWateringRoutineView: View {
                 .background(cardBackgroundColor)
                 .cornerRadius(12)
                 .foregroundColor(primaryTextColor)
-                .font(.system(size: 15))
+                .font(ArboreFont.scaled(size: 15))
                 .overlay(
                     Group {
                         if notes.isEmpty {
                             Text(NSLocalizedString("ROUTINE_NOTES_PLACEHOLDER", comment: ""))
                                 .foregroundColor(secondaryTextColor.opacity(0.5))
-                                .font(.system(size: 15))
+                                .font(ArboreFont.scaled(size: 15))
                                 .padding(.top, 20)
                                 .padding(.leading, 16)
                                 .allowsHitTesting(false)
@@ -675,17 +675,17 @@ struct CreateWateringRoutineView: View {
                         .frame(width: 44, height: 44)
 
                     Image(systemName: "calendar.badge.plus")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 20, weight: .semibold))
                         .foregroundColor(actionTint)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(NSLocalizedString("ROUTINE_CALENDAR_TOGGLE", comment: ""))
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 15, weight: .semibold))
                         .foregroundColor(primaryTextColor)
 
                     Text(NSLocalizedString("ROUTINE_CALENDAR_TOGGLE_SUBTITLE", comment: ""))
-                        .font(.system(size: 12))
+                        .font(ArboreFont.scaled(size: 12))
                         .foregroundColor(secondaryTextColor)
                 }
 
@@ -714,9 +714,9 @@ struct CreateWateringRoutineView: View {
         Button(action: createRoutine) {
             HStack(spacing: 10) {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 20))
+                    .font(ArboreFont.scaled(size: 20))
                 Text(NSLocalizedString("ROUTINE_CREATE_BUTTON", comment: ""))
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 17, weight: .semibold))
             }
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
@@ -787,7 +787,7 @@ struct CreateWateringRoutineView: View {
     ) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .semibold))
+                .font(ArboreFont.scaled(size: 18, weight: .semibold))
                 .foregroundColor(tint)
                 .frame(width: 44, height: 44)
                 .background(tint.opacity(0.14))
@@ -795,11 +795,11 @@ struct CreateWateringRoutineView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 12, weight: .semibold))
                     .foregroundColor(secondaryTextColor)
 
                 Text(value)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 16, weight: .semibold))
                     .foregroundColor(primaryTextColor)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -809,7 +809,7 @@ struct CreateWateringRoutineView: View {
 
             if showsChevron {
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(ArboreFont.scaled(size: 12, weight: .bold))
                     .foregroundColor(secondaryTextColor)
             }
         }
@@ -979,11 +979,11 @@ private struct SectionHeaderLabel: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
+                .font(ArboreFont.scaled(size: 16, weight: .semibold))
                 .foregroundColor(tint)
 
             Text(title)
-                .font(.system(size: 16, weight: .semibold))
+                .font(ArboreFont.scaled(size: 16, weight: .semibold))
                 .foregroundColor(titleColor)
         }
     }
@@ -1022,12 +1022,12 @@ private struct FrequencyCard: View {
                         .frame(width: 48, height: 48)
 
                     Image(systemName: frequency.icon)
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 20, weight: .semibold))
                         .foregroundColor(isSelected ? .white : tint)
                 }
 
                 Text(frequency.displayName)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 13, weight: .semibold))
                     .foregroundColor(textColor)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)

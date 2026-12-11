@@ -53,20 +53,4 @@ class ThemeManager: ObservableObject {
     // MARK: - Design Tokens — Spacing & Shape
     var cardCornerRadius: CGFloat { ArboreDesign.Radius.large }
     var heroCornerRadius: CGFloat { ArboreDesign.Radius.image }
-
-    func pageTitle(size: CGFloat = 34) -> Font {
-        .system(size: size, weight: .bold)
-    }
-
-    func sectionTitle(size: CGFloat = 22) -> Font {
-        .system(size: size, weight: .semibold)
-    }
-
-    func cardTitle(size: CGFloat = 17) -> Font {
-        .system(size: size, weight: .semibold)
-    }
-
-    func bodyText(size: CGFloat = 15) -> Font {
-        .system(size: size, weight: .regular)
-    }
 }

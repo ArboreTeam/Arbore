@@ -17,7 +17,7 @@ struct SoilStepView: View {
             VStack(spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_SOIL_TITLE"))
-                        .font(.system(size: 26, weight: .bold))
+                        .font(ArboreFont.scaled(size: 26, weight: .bold))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)

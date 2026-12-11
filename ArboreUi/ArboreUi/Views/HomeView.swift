@@ -100,7 +100,7 @@ private extension HomeView {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
             HStack(alignment: .center, spacing: ArboreDesign.Spacing.md) {
                 Text("Arbore")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .font(ArboreFont.scaled(size: 34, weight: .bold, design: .rounded))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 Spacer(minLength: ArboreDesign.Spacing.sm)
@@ -186,7 +186,7 @@ private extension HomeView {
                     Text(L10n.t("COMMON_START"))
                         .font(ArboreDesign.Typography.button)
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(ArboreFont.scaled(size: 14, weight: .bold))
                 }
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
@@ -232,7 +232,7 @@ private extension HomeView {
                 Button(L10n.t("COMMON_SEE_ALL")) {
                     goToAllGardens = true
                 }
-                .font(.system(size: 13, weight: .bold))
+                .font(ArboreFont.scaled(size: 13, weight: .bold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
             }
         }
@@ -317,7 +317,7 @@ private extension HomeView {
                     Spacer()
 
                     Text(L10n.t("COMMON_OPEN"))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 12, weight: .semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 12)
                         .frame(height: 30)

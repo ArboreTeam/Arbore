@@ -98,7 +98,7 @@ struct ProfileView: View {
                                 )
                                 .overlay(
                                     Text(initials.isEmpty ? NSLocalizedString("PROFILE_USER_DEFAULT", comment: "Default user display name") : initials)
-                                        .font(.system(size: 32, weight: .bold))
+                                        .font(ArboreFont.scaled(size: 32, weight: .bold))
                                         .foregroundColor(.white)
                                 )
                         }
@@ -113,7 +113,7 @@ struct ProfileView: View {
 
                     Button(action: { showImagePicker = true }) {
                         Image(systemName: "camera.fill")
-                            .font(.system(size: 15, weight: .bold))
+                            .font(ArboreFont.scaled(size: 15, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .frame(width: 36, height: 36)
                             .background(ArboreDesign.Colors.softSurface)

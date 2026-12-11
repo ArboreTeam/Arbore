@@ -46,7 +46,7 @@ struct AppHeader: View {
                 // page Jardin avec filet — pour le même rôle.
                 Button(action: action) {
                     Image(systemName: actionSystemImage)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(ArboreFont.scaled(size: 16, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
                         .frame(width: 42, height: 42)
                         .background(ArboreDesign.Colors.card)
@@ -143,7 +143,7 @@ struct AppTextField: View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 17, weight: .semibold))
                     .foregroundColor(isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary)
                     .frame(width: 22)
             }
@@ -168,7 +168,7 @@ struct AppTextField: View {
                     isPasswordVisible.toggle()
                 } label: {
                     Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 17, weight: .semibold))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 .buttonStyle(.plain)
@@ -223,11 +223,11 @@ struct FilterChip: View {
         HStack(spacing: ArboreDesign.Spacing.xs) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 12, weight: .semibold))
             }
 
             Text(title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
         }
         .foregroundColor(isSelected ? .white : ArboreDesign.Colors.primaryGreen)
         .padding(.horizontal, ArboreDesign.Spacing.sm)
@@ -253,7 +253,7 @@ struct SettingsRow: View {
                 ArboreIcon(icon, size: 42)
             } else {
                 Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(tint)
                     .frame(width: 42, height: 42)
                     .background(tint.opacity(0.14))
@@ -276,7 +276,7 @@ struct SettingsRow: View {
             Spacer()
 
             Image(systemName: ArboreDesign.Icons.chevron)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
         }
         .padding(ArboreDesign.Spacing.md)
@@ -311,7 +311,7 @@ struct SectionTitle: View {
 
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 13, weight: .semibold))
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
             }
         }
@@ -328,7 +328,7 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: ArboreDesign.Spacing.md) {
             Image(systemName: systemImage)
-                .font(.system(size: 34, weight: .semibold))
+                .font(ArboreFont.scaled(size: 34, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 64, height: 64)
                 .background(ArboreDesign.Colors.softSurface)
@@ -442,7 +442,7 @@ struct SettingsTopBar: View {
         HStack {
             Button(action: dismissAction) {
                 Image(systemName: isPushed ? "chevron.left" : "xmark")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(ArboreFont.scaled(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                     .frame(width: 42, height: 42)
                     .background(ArboreDesign.Colors.card)
@@ -559,7 +559,7 @@ struct SettingsIconBadge: View {
             ArboreIcon(icon, size: size)
         } else {
             Image(systemName: systemImage)
-                .font(.system(size: size <= 36 ? 15 : 18, weight: .semibold))
+                .font(ArboreFont.scaled(size: size <= 36 ? 15 : 18, weight: .semibold))
                 .foregroundColor(tint)
                 .frame(width: size, height: size)
                 .background(tint.opacity(0.14))

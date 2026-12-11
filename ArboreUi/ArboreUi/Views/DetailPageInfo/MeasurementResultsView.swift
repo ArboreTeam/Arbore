@@ -93,13 +93,13 @@ struct MeasurementResultsView: View {
                     .shadow(color: Color(hex: "#FDBA74").opacity(0.3), radius: 20, x: 0, y: 10)
                 
                 Image(systemName: "checkmark")
-                    .font(.system(size: 50, weight: .bold))
+                    .font(ArboreFont.scaled(size: 50, weight: .bold))
                     .foregroundColor(.white)
             }
             
             VStack(spacing: 8) {
                 Text(NSLocalizedString("MEASURE_RESULTS_SUCCESS_TITLE", comment: ""))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(ArboreFont.scaled(size: 28, weight: .bold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                 
                 if let plantName = plantName {
@@ -144,7 +144,7 @@ struct MeasurementResultsView: View {
                     Image(systemName: measurement.shape.icon)
                         .foregroundColor(Color(hex: "#FDBA74"))
                     Text(measurement.shape.displayName)
-                        .font(.system(size: 15))
+                        .font(ArboreFont.scaled(size: 15))
                         .foregroundColor(colorScheme == .dark ? .white : .black)
                     Spacer()
                 }
@@ -164,18 +164,18 @@ struct MeasurementResultsView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("MEASURE_RESULTS_CAPACITY", comment: ""))
-                            .font(.system(size: 13, weight: .medium))
+                            .font(ArboreFont.scaled(size: 13, weight: .medium))
                             .foregroundColor(.secondary)
                         
                         Text(measurement.volumeInLiters)
-                            .font(.system(size: 32, weight: .bold))
+                            .font(ArboreFont.scaled(size: 32, weight: .bold))
                             .foregroundColor(colorScheme == .dark ? .white : .black)
                     }
                     
                     Spacer()
                     
                     Image(systemName: "drop.fill")
-                        .font(.system(size: 50))
+                        .font(ArboreFont.scaled(size: 50))
                         .foregroundColor(Color(hex: "#38BDF8").opacity(0.3))
                 }
                 
@@ -184,7 +184,7 @@ struct MeasurementResultsView: View {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundColor(.green)
                         Text(NSLocalizedString("MEASURE_RESULTS_HAS_DRAINAGE", comment: ""))
-                            .font(.system(size: 14))
+                            .font(ArboreFont.scaled(size: 14))
                             .foregroundColor(colorScheme == .dark ? .white : .black)
                         Spacer()
                     }
@@ -204,11 +204,11 @@ struct MeasurementResultsView: View {
         ) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(material.displayName)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                 
                 Text(material.characteristics)
-                    .font(.system(size: 14))
+                    .font(ArboreFont.scaled(size: 14))
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -230,7 +230,7 @@ struct MeasurementResultsView: View {
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(recommendation.message)
-                    .font(.system(size: 15))
+                    .font(ArboreFont.scaled(size: 15))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                     .fixedSize(horizontal: false, vertical: true)
                 
@@ -239,7 +239,7 @@ struct MeasurementResultsView: View {
                     
                     VStack(alignment: .leading, spacing: 8) {
                         Text(NSLocalizedString("MEASURE_RESULTS_RECOMMENDED_SIZE", comment: ""))
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 13, weight: .semibold))
                             .foregroundColor(.secondary)
                         
                         HStack(spacing: 16) {
@@ -268,7 +268,7 @@ struct MeasurementResultsView: View {
             title: NSLocalizedString("MEASURE_NOTES", comment: "")
         ) {
             Text(measurement.notes)
-                .font(.system(size: 14))
+                .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(colorScheme == .dark ? .white : .black)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -283,7 +283,7 @@ struct MeasurementResultsView: View {
                     Image(systemName: "square.and.arrow.down")
                     Text(NSLocalizedString("MEASURE_SAVE_BUTTON", comment: ""))
                 }
-                .font(.system(size: 17, weight: .semibold))
+                .font(ArboreFont.scaled(size: 17, weight: .semibold))
                 .foregroundColor(.white)
                 .padding(.vertical, 16)
                 .frame(maxWidth: .infinity)
@@ -300,7 +300,7 @@ struct MeasurementResultsView: View {
             
             Button(action: { dismiss() }) {
                 Text(NSLocalizedString("MEASURE_DONE_BUTTON", comment: ""))
-                    .font(.system(size: 16, weight: .medium))
+                    .font(ArboreFont.scaled(size: 16, weight: .medium))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
             }
         }
@@ -329,12 +329,12 @@ struct MeasurementResultsView: View {
                                 .frame(width: 80, height: 80)
                             
                             Image(systemName: "checkmark")
-                                .font(.system(size: 40, weight: .bold))
+                                .font(ArboreFont.scaled(size: 40, weight: .bold))
                                 .foregroundColor(.white)
                         }
                         
                         Text(NSLocalizedString("MEASURE_SAVED_TITLE", comment: ""))
-                            .font(.system(size: 22, weight: .bold))
+                            .font(ArboreFont.scaled(size: 22, weight: .bold))
                             .foregroundColor(.white)
                         
                         Text(NSLocalizedString("MEASURE_SAVED_MESSAGE", comment: ""))
@@ -403,12 +403,12 @@ struct ResultCard<Content: View>: View {
                         .fill(iconColor.opacity(0.15))
                         .frame(width: 44, height: 44)
                     Image(systemName: icon)
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 20, weight: .semibold))
                         .foregroundColor(iconColor)
                 }
                 
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                 
                 Spacer()
@@ -435,16 +435,16 @@ struct ResultMetric: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.system(size: 24))
+                .font(ArboreFont.scaled(size: 24))
                 .foregroundColor(color)
             
             VStack(spacing: 4) {
                 Text(value)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(ArboreFont.scaled(size: 22, weight: .bold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                 
                 Text(label)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(ArboreFont.scaled(size: 12, weight: .medium))
                     .foregroundColor(.secondary)
             }
         }
@@ -459,11 +459,11 @@ struct RecommendationMetric: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.system(size: 11, weight: .medium))
+                .font(ArboreFont.scaled(size: 11, weight: .medium))
                 .foregroundColor(.secondary)
             
             Text(value)
-                .font(.system(size: 16, weight: .bold))
+                .font(ArboreFont.scaled(size: 16, weight: .bold))
                 .foregroundColor(colorScheme == .dark ? .white : .black)
         }
     }

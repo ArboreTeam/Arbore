@@ -934,7 +934,7 @@
 
 // Garden AR Relocalization
 "GARDEN_LOADING_TITLE" = "Garten wird geladen";
-"GARDEN_LOADING_SUBTITLE" = "Scannen Sie langsam Ihre Umgebung,\num Ihre Pflanzen neu zu positionieren";
+"GARDEN_LOADING_SUBTITLE" = "Scanne langsam deine Umgebung,\num deine Pflanzen neu zu positionieren";
 
 // Thermal banner
 "THERMAL_BANNER_TITLE" = "AR reduziert";
@@ -1440,7 +1440,7 @@
 "AR_CATALOG_COMPATIBILITY_TITLE" = "Eignung";
 "AR_CATALOG_PLACE_ANYWAY" = "Trotzdem platzieren";
 "AR_CATALOG_REASON_NOT_ENOUGH_DATA" = "Die verfügbaren Daten reichen nicht aus, um die Eignung zu bestätigen.";
-"AR_CATALOG_REASON_SPACE_MATCH" = "Ihre vorgesehene Nutzung passt zu diesem Raumtyp.";
+"AR_CATALOG_REASON_SPACE_MATCH" = "Deine vorgesehene Nutzung passt zu diesem Raumtyp.";
 "AR_CATALOG_REASON_SPACE_CONFLICT" = "Diese Pflanze ist eher für einen anderen Raumtyp bestimmt.";
 "AR_CATALOG_REASON_LIGHT_MATCH" = "Ihr Lichtbedarf entspricht der geschätzten Sonneneinstrahlung.";
 "AR_CATALOG_REASON_SHADE_CONFLICT" = "Sie könnte in diesem Raum zu wenig Licht erhalten.";
@@ -1906,12 +1906,12 @@
 
 /* Bedingte Fragen nach dem Standort */
 "ESSENTIAL_QUESTIONS_TITLE" = "Ein paar nützliche Details";
-"ESSENTIAL_QUESTIONS_SUBTITLE" = "Wählen Sie, was am besten zu Ihrem Bereich passt.";
+"ESSENTIAL_QUESTIONS_SUBTITLE" = "Wähle, was am besten zu deinem Bereich passt.";
 "ESSENTIAL_QUESTIONS_CONTINUE" = "Passende Pflanzen ansehen";
 "ESSENTIAL_QUESTIONS_SKIP" = "Später beantworten";
 "ESSENTIAL_OPTION_UNKNOWN" = "Ich weiß es nicht";
 "ESSENTIAL_OPTION_BOTH" = "Beides";
-"ESSENTIAL_GARDEN_PLANTING_QUESTION" = "Wo möchten Sie pflanzen?";
+"ESSENTIAL_GARDEN_PLANTING_QUESTION" = "Wo möchtest du pflanzen?";
 "ESSENTIAL_PLANTING_IN_GROUND" = "Im Boden";
 "ESSENTIAL_PLANTING_CONTAINERS" = "In Kübeln";
 "ESSENTIAL_GARDEN_DRAINAGE_QUESTION" = "Nach starkem Regen verschwindet das Wasser…";
@@ -1922,7 +1922,7 @@
 "ESSENTIAL_WIND_SHELTERED" = "Geschützt";
 "ESSENTIAL_WIND_SOMETIMES" = "Manchmal windig";
 "ESSENTIAL_WIND_EXPOSED" = "Sehr exponiert";
-"ESSENTIAL_BALCONY_POTS_QUESTION" = "Möchten Sie vorhandene Töpfe behalten?";
+"ESSENTIAL_BALCONY_POTS_QUESTION" = "Möchtest du vorhandene Töpfe behalten?";
 "ESSENTIAL_POTS_EXISTING" = "Ja, bereits vorhanden";
 "ESSENTIAL_POTS_NEW" = "Neue Gestaltung";
 "ESSENTIAL_INTERIOR_HUMIDITY_QUESTION" = "Die Raumluft ist meistens…";
@@ -2120,10 +2120,10 @@
 "TOXICITY_VERDICT_IRRITANT" = "Reizend";
 "TOXICITY_VERDICT_SAFE" = "Keine bekannte Gefahr";
 "TOXICITY_VERDICT_UNKNOWN" = "Giftigkeit nicht geklärt";
-"TOXICITY_UNKNOWN_ADVICE_PETS" = "Keine der geprüften veterinärmedizinischen Datenbanken führt diese Pflanze. Das ist keine Unbedenklichkeitsgarantie: Fragen Sie Ihre Tierärztin oder Ihren Tierarzt, bevor Sie sie in Reichweite eines Tieres stellen.";
-"TOXICITY_UNKNOWN_ADVICE_CHILDREN" = "Keine der geprüften Datenbanken führt diese Pflanze. Das ist keine Unbedenklichkeitsgarantie: Prüfen Sie selbst nach, und rufen Sie bei Verschlucken sofort eine Giftnotrufzentrale an.";
+"TOXICITY_UNKNOWN_ADVICE_PETS" = "Keine der geprüften veterinärmedizinischen Datenbanken führt diese Pflanze. Das ist keine Unbedenklichkeitsgarantie: Frag deine Tierärztin oder deinen Tierarzt, bevor du sie in Reichweite eines Tieres stellst.";
+"TOXICITY_UNKNOWN_ADVICE_CHILDREN" = "Keine der geprüften Datenbanken führt diese Pflanze. Das ist keine Unbedenklichkeitsgarantie: Prüfe selbst nach, und ruf bei Verschlucken sofort eine Giftnotrufzentrale an.";
 "TOXICITY_SOURCE_AND_DATE" = "Quelle: %@ — geprüft am %@";
 "TOXICITY_SOURCE_ONLY" = "Quelle: %@";
 "TOXICITY_REVIEWED_ONLY" = "Geprüft am %@";
 "TOXICITY_DISCLAIMER_TITLE" = "Was diese Angabe wert ist";
-"TOXICITY_DISCLAIMER_BODY" = "Jedes Urteil stammt aus einer benannten, datierten Quelle und wird nie abgeleitet. Widersprechen sich die Quellen, behalten wir die vorsichtigere und nennen die andere. Das ersetzt weder Tierarzt noch Arzt: Rufen Sie bei Verschlucken eine Giftnotrufzentrale an.";
+"TOXICITY_DISCLAIMER_BODY" = "Jedes Urteil stammt aus einer benannten, datierten Quelle und wird nie abgeleitet. Widersprechen sich die Quellen, behalten wir die vorsichtigere und nennen die andere. Das ersetzt weder Tierarzt noch Arzt: Ruf bei Verschlucken eine Giftnotrufzentrale an.";

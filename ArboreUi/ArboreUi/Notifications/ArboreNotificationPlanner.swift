@@ -113,8 +113,8 @@ struct ArboreNotificationPlanner {
     func projectCompletionReminder(projectId: String, projectName: String) -> ArboreNotification {
         ArboreNotification(
             id: Self.projectCompletionIdentifier(projectId: projectId),
-            title: "Votre jardin \(projectName) attend ses plantes",
-            body: "Reprenez le projet et placez vos premieres plantes en realite augmentee.",
+            title: "Ton jardin \(projectName) attend ses plantes",
+            body: "Reprends le projet et place tes premieres plantes en realite augmentee.",
             category: .projectCompletion,
             schedule: .timeInterval(72 * 60 * 60, repeats: false),
             route: .garden(gardenId: projectId, tab: .plan, plantId: nil, routineId: nil),
@@ -224,13 +224,13 @@ struct ArboreNotificationPlanner {
         }
 
         if let maximum = weather?.maximumTemperatureCelsius, maximum >= 30 {
-            parts.append("Chaleur prevue: controlez l'humidite du substrat.")
+            parts.append("Chaleur prevue: controle l'humidite du substrat.")
         } else if let humidity = weather?.humidityPercent, humidity < 35 {
-            parts.append("Air sec detecte: surveillez les feuilles.")
+            parts.append("Air sec detecte: surveille les feuilles.")
         } else if careProfile?.waterNeed == .high {
             parts.append("Cette espece aime garder un substrat legerement humide.")
         } else {
-            parts.append("Verifiez le substrat avant d'arroser.")
+            parts.append("Verifie le substrat avant d'arroser.")
         }
 
         if !routine.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -253,6 +253,6 @@ struct ArboreNotificationPlanner {
         if !notes.isEmpty {
             return notes
         }
-        return "Ouvrez Arbore pour valider ou reporter ce soin."
+        return "Ouvre Arbore pour valider ou reporter ce soin."
     }
 }

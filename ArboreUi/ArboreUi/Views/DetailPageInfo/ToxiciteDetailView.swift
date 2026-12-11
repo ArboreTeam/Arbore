@@ -76,14 +76,14 @@ struct ToxiciteDetailView: View {
                     Image(systemName: etat.symbole)
                         .foregroundColor(etat.couleur)
                     Text(etat.libelle)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 16, weight: .semibold))
                         .foregroundColor(etat.couleur)
                 }
 
                 // La prose sourcée, quand la recherche en a produit une.
                 if let detail = fait?.detail, !detail.isEmpty {
                     Text(detail)
-                        .font(.system(size: 14))
+                        .font(ArboreFont.scaled(size: 14))
                         .foregroundColor(secondaryTextColor)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -91,7 +91,7 @@ struct ToxiciteDetailView: View {
                 // Le conseil de vérification, pour un verdict non établi.
                 if etat.estIndetermine {
                     Text(conseil)
-                        .font(.system(size: 14, weight: .medium))
+                        .font(ArboreFont.scaled(size: 14, weight: .medium))
                         .foregroundColor(primaryTextColor)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(12)
@@ -102,7 +102,7 @@ struct ToxiciteDetailView: View {
 
                 if let provenance = provenanceTexte(fait?.evidence) {
                     Text(provenance)
-                        .font(.system(size: 12))
+                        .font(ArboreFont.scaled(size: 12))
                         .foregroundColor(secondaryTextColor)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -179,7 +179,7 @@ struct ToxiciteDetailView: View {
             title: NSLocalizedString("TOXICITY_DISCLAIMER_TITLE", comment: "")
         ) {
             Text(NSLocalizedString("TOXICITY_DISCLAIMER_BODY", comment: ""))
-                .font(.system(size: 14))
+                .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(secondaryTextColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -205,10 +205,10 @@ private struct ToxiciteCarte<Content: View>: View {
             HStack(spacing: 10) {
                 ZStack {
                     Circle().fill(iconColor.opacity(0.15)).frame(width: 34, height: 34)
-                    Image(systemName: icon).foregroundColor(iconColor).font(.system(size: 15, weight: .semibold))
+                    Image(systemName: icon).foregroundColor(iconColor).font(ArboreFont.scaled(size: 15, weight: .semibold))
                 }
                 Text(title)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(ArboreFont.scaled(size: 17, weight: .bold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
             }
             content

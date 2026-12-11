@@ -346,7 +346,7 @@ struct PlantHealthScannerView: View {
         HStack(spacing: 12) {
             Button(action: { dismiss() }) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(ArboreFont.scaled(size: 15, weight: .bold))
                     .foregroundColor(.white)
                     .frame(width: 44, height: 44)
                     .background(.ultraThinMaterial, in: Circle())
@@ -355,8 +355,8 @@ struct PlantHealthScannerView: View {
             Spacer()
             if let name = plantName, !name.isEmpty {
                 HStack(spacing: 6) {
-                    Image(systemName: "leaf.fill").font(.system(size: 12)).foregroundStyle(.green)
-                    Text(name).font(.system(size: 14, weight: .semibold)).foregroundColor(.white)
+                    Image(systemName: "leaf.fill").font(ArboreFont.scaled(size: 12)).foregroundStyle(.green)
+                    Text(name).font(ArboreFont.scaled(size: 14, weight: .semibold)).foregroundColor(.white)
                 }
                 .padding(.vertical, 10).padding(.horizontal, 16)
                 .background(.ultraThinMaterial, in: Capsule())
@@ -364,7 +364,7 @@ struct PlantHealthScannerView: View {
             }
             Spacer()
             Image(systemName: scanner.brightnessOK ? "sun.max.fill" : "sun.min.fill")
-                .font(.system(size: 15, weight: .semibold))
+                .font(ArboreFont.scaled(size: 15, weight: .semibold))
                 .foregroundColor(scanner.brightnessOK ? .green : .orange)
                 .frame(width: 44, height: 44)
                 .background(.ultraThinMaterial, in: Circle())
@@ -379,14 +379,14 @@ struct PlantHealthScannerView: View {
             ZStack {
                 cornerBrackets(size: size).opacity(pulseCorners ? 1.0 : 0.4)
                 Image(systemName: "plus")
-                    .font(.system(size: 24, weight: .ultraLight))
+                    .font(ArboreFont.scaled(size: 24, weight: .ultraLight))
                     .foregroundColor(.white.opacity(0.4))
                 VStack {
                     Spacer()
                     Text(scanner.brightnessOK
                          ? NSLocalizedString("SCAN_GUIDE_TEXT", value: "Cadre le feuillage", comment: "")
                          : NSLocalizedString("SCAN_GUIDE_LIGHT", value: "Plus de lumière requise", comment: ""))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 13, weight: .semibold))
                         .foregroundColor(.white.opacity(0.9))
                         .padding(.vertical, 8).padding(.horizontal, 16)
                         .background(.ultraThinMaterial, in: Capsule())
@@ -431,7 +431,7 @@ struct PlantHealthScannerView: View {
                     Circle().fill(Color.white.opacity(0.2)).frame(width: 80, height: 80)
                     Circle().stroke(Color.white.opacity(0.8), lineWidth: 4).frame(width: 80, height: 80)
                     Circle().fill(Color.white).frame(width: 64, height: 64)
-                    Image(systemName: "camera.macro").font(.system(size: 26, weight: .semibold)).foregroundColor(.black.opacity(0.8))
+                    Image(systemName: "camera.macro").font(ArboreFont.scaled(size: 26, weight: .semibold)).foregroundColor(.black.opacity(0.8))
                 }
             }
             .disabled(scanner.phase == .capturing)
@@ -439,7 +439,7 @@ struct PlantHealthScannerView: View {
             .animation(.spring(response: 0.3), value: scanner.phase)
 
             Text(NSLocalizedString("SCAN_CAPTURE_HINT", value: "Appuie pour scanner la plante", comment: ""))
-                .font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.7))
+                .font(ArboreFont.scaled(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.7))
         }
         .padding(.vertical, 24).padding(.horizontal, 40)
         .liquidGlass()
@@ -447,8 +447,8 @@ struct PlantHealthScannerView: View {
 
     private var permissionDeniedView: some View {
         VStack(spacing: 16) {
-            Image(systemName: "camera.fill").font(.system(size: 44)).foregroundColor(.white.opacity(0.3))
-            Text(NSLocalizedString("SCAN_CAMERA_REQUIRED", comment: "")).font(.system(size: 18, weight: .semibold)).foregroundColor(.white)
+            Image(systemName: "camera.fill").font(ArboreFont.scaled(size: 44)).foregroundColor(.white.opacity(0.3))
+            Text(NSLocalizedString("SCAN_CAMERA_REQUIRED", comment: "")).font(ArboreFont.scaled(size: 18, weight: .semibold)).foregroundColor(.white)
             Button(NSLocalizedString("SCAN_OPEN_SETTINGS", comment: "")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }.padding().background(Color.white, in: Capsule()).foregroundColor(.black)
@@ -481,8 +481,8 @@ struct PlantHealthScannerView: View {
                 }
 
                 VStack(spacing: 8) {
-                    Text(NSLocalizedString("SCAN_ANALYSING", comment: "")).font(.system(size: 24, weight: .bold)).foregroundColor(.white)
-                    Text(NSLocalizedString("SCAN_ANALYSING_SUBTITLE", comment: "")).font(.system(size: 15)).foregroundColor(.white.opacity(0.7))
+                    Text(NSLocalizedString("SCAN_ANALYSING", comment: "")).font(ArboreFont.scaled(size: 24, weight: .bold)).foregroundColor(.white)
+                    Text(NSLocalizedString("SCAN_ANALYSING_SUBTITLE", comment: "")).font(ArboreFont.scaled(size: 15)).foregroundColor(.white.opacity(0.7))
                 }
 
                 VStack(alignment: .leading, spacing: 16) {
@@ -508,9 +508,9 @@ struct PlantHealthScannerView: View {
 
     private func stepRow(icon: String, text: String, done: Bool) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon).font(.system(size: 18, weight: .medium))
+            Image(systemName: icon).font(ArboreFont.scaled(size: 18, weight: .medium))
                 .foregroundColor(done ? .green : .white.opacity(0.3)).frame(width: 24)
-            Text(text).font(.system(size: 15, weight: done ? .semibold : .regular))
+            Text(text).font(ArboreFont.scaled(size: 15, weight: done ? .semibold : .regular))
                 .foregroundColor(done ? .white : .white.opacity(0.4))
         }
     }
@@ -544,7 +544,7 @@ struct PlantHealthScannerView: View {
                         // est restée locale, la colorimétrie étant elle aussi
                         // une estimation.
                         Text(NSLocalizedString("AI_DISCLAIMER_SCAN", comment: ""))
-                            .font(.system(size: 12))
+                            .font(ArboreFont.scaled(size: 12))
                             .foregroundColor(.white.opacity(0.55))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
@@ -573,18 +573,18 @@ struct PlantHealthScannerView: View {
     private func resultTopBar(_ result: PlantHealthScanResult) -> some View {
         HStack {
             Button(action: { dismiss() }) {
-                Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundColor(.white).frame(width: 40, height: 40)
+                Image(systemName: "xmark").font(ArboreFont.scaled(size: 15, weight: .bold)).foregroundColor(.white).frame(width: 40, height: 40)
                     .background(.ultraThinMaterial, in: Circle()).overlay(Circle().stroke(Color.white.opacity(0.2), lineWidth: 1))
             }
             Spacer()
             HStack(spacing: 6) {
-                Image(systemName: result.isUncertain ? "questionmark.circle.fill" : "checkmark.seal.fill").font(.system(size: 12))
-                Text(result.isUncertain ? "Incertain" : "Fiable").font(.system(size: 13, weight: .semibold))
+                Image(systemName: result.isUncertain ? "questionmark.circle.fill" : "checkmark.seal.fill").font(ArboreFont.scaled(size: 12))
+                Text(result.isUncertain ? "Incertain" : "Fiable").font(ArboreFont.scaled(size: 13, weight: .semibold))
             }
             .foregroundColor(result.isUncertain ? .orange : .green).padding(.vertical, 8).padding(.horizontal, 14)
             .background(.ultraThinMaterial, in: Capsule()).overlay(Capsule().stroke(Color.white.opacity(0.2), lineWidth: 1))
             Spacer()
-            Image(systemName: result.source == .remote ? "sparkles" : "eyedropper").font(.system(size: 14)).foregroundColor(.white.opacity(0.7))
+            Image(systemName: result.source == .remote ? "sparkles" : "eyedropper").font(ArboreFont.scaled(size: 14)).foregroundColor(.white.opacity(0.7))
                 .frame(width: 40, height: 40).background(.ultraThinMaterial, in: Circle()).overlay(Circle().stroke(Color.white.opacity(0.2), lineWidth: 1))
         }
     }
@@ -597,20 +597,20 @@ struct PlantHealthScannerView: View {
                     .stroke(AngularGradient(colors: [healthColor(result.overallHealth).opacity(0.3), healthColor(result.overallHealth)], center: .center), style: StrokeStyle(lineWidth: 14, lineCap: .round))
                     .frame(width: 150, height: 150).rotationEffect(.degrees(-90)).animation(.easeOut(duration: 1.2), value: showResultAnimation)
                 VStack(spacing: 0) {
-                    Text("\(Int(result.overallHealth.isNaN ? 0 : result.overallHealth * 100))").font(.system(size: 48, weight: .bold, design: .rounded)).foregroundColor(.white)
-                    Text("/ 100").font(.system(size: 14, weight: .semibold)).foregroundColor(.white.opacity(0.5))
+                    Text("\(Int(result.overallHealth.isNaN ? 0 : result.overallHealth * 100))").font(ArboreFont.scaled(size: 48, weight: .bold, design: .rounded)).foregroundColor(.white)
+                    Text("/ 100").font(ArboreFont.scaled(size: 14, weight: .semibold)).foregroundColor(.white.opacity(0.5))
                 }
             }
-            Text(diagnosisText(for: result.overallHealth)).font(.system(size: 20, weight: .bold)).foregroundColor(healthColor(result.overallHealth))
+            Text(diagnosisText(for: result.overallHealth)).font(ArboreFont.scaled(size: 20, weight: .bold)).foregroundColor(healthColor(result.overallHealth))
             HStack(spacing: 8) {
-                Text(NSLocalizedString("SCAN_CONFIDENCE_LABEL", comment: "")).font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.5))
+                Text(NSLocalizedString("SCAN_CONFIDENCE_LABEL", comment: "")).font(ArboreFont.scaled(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.5))
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.white.opacity(0.1)).frame(height: 6)
                         Capsule().fill(Color.white.opacity(0.7)).frame(width: max(6, geo.size.width * result.confidence), height: 6)
                     }
                 }.frame(height: 6)
-                Text("\(Int(result.confidence.isNaN ? 0 : result.confidence * 100))%").font(.system(size: 13, weight: .bold)).foregroundColor(.white.opacity(0.7))
+                Text("\(Int(result.confidence.isNaN ? 0 : result.confidence * 100))%").font(ArboreFont.scaled(size: 13, weight: .bold)).foregroundColor(.white.opacity(0.7))
             }
         }
         .padding(24).liquidGlass()
@@ -622,7 +622,7 @@ struct PlantHealthScannerView: View {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.orange).padding(.top, 2)
                     Text(warning)
-                        .font(.system(size: 14, weight: .medium))
+                        .font(ArboreFont.scaled(size: 14, weight: .medium))
                         .foregroundColor(.orange.opacity(0.9))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -634,10 +634,10 @@ struct PlantHealthScannerView: View {
 
     private func speciesGlass(_ species: String) -> some View {
         HStack(spacing: 16) {
-            Image(systemName: "leaf.fill").font(.system(size: 18)).foregroundColor(.green).frame(width: 44, height: 44).background(Color.green.opacity(0.15), in: Circle())
+            Image(systemName: "leaf.fill").font(ArboreFont.scaled(size: 18)).foregroundColor(.green).frame(width: 44, height: 44).background(Color.green.opacity(0.15), in: Circle())
             VStack(alignment: .leading, spacing: 4) {
-                Text(NSLocalizedString("SCAN_SPECIES_LABEL", comment: "")).font(.system(size: 12, weight: .medium)).foregroundColor(.white.opacity(0.5))
-                Text(species).font(.system(size: 17, weight: .semibold)).foregroundColor(.white)
+                Text(NSLocalizedString("SCAN_SPECIES_LABEL", comment: "")).font(ArboreFont.scaled(size: 12, weight: .medium)).foregroundColor(.white.opacity(0.5))
+                Text(species).font(ArboreFont.scaled(size: 17, weight: .semibold)).foregroundColor(.white)
             }
             Spacer()
         }.padding(20).liquidGlass()
@@ -646,18 +646,18 @@ struct PlantHealthScannerView: View {
     private func diseasesGlass(_ diseases: [DetectedDisease]) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 8) {
-                Image(systemName: "microbe.fill").font(.system(size: 16)).foregroundColor(.orange)
-                Text(NSLocalizedString("SCAN_ISSUES_TITLE", comment: "")).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
+                Image(systemName: "microbe.fill").font(ArboreFont.scaled(size: 16)).foregroundColor(.orange)
+                Text(NSLocalizedString("SCAN_ISSUES_TITLE", comment: "")).font(ArboreFont.scaled(size: 16, weight: .semibold)).foregroundColor(.white)
                 Spacer()
-                Text("\(diseases.count)").font(.system(size: 13, weight: .bold)).foregroundColor(.white)
+                Text("\(diseases.count)").font(ArboreFont.scaled(size: 13, weight: .bold)).foregroundColor(.white)
                     .frame(width: 28, height: 28).background(Color.orange, in: Circle())
             }
             ForEach(diseases) { disease in
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(disease.name).font(.system(size: 15, weight: .bold)).foregroundColor(.white)
+                        Text(disease.name).font(ArboreFont.scaled(size: 15, weight: .bold)).foregroundColor(.white)
                         Spacer()
-                        Text("\(Int(disease.confidence.isNaN ? 0 : disease.confidence * 100))%").font(.system(size: 12, weight: .bold)).foregroundColor(.white.opacity(0.5))
+                        Text("\(Int(disease.confidence.isNaN ? 0 : disease.confidence * 100))%").font(ArboreFont.scaled(size: 12, weight: .bold)).foregroundColor(.white.opacity(0.5))
                     }
                     HStack(spacing: 10) {
                         GeometryReader { geo in
@@ -666,7 +666,7 @@ struct PlantHealthScannerView: View {
                                 Capsule().fill(severityGradient(disease.severity)).frame(width: max(6, geo.size.width * disease.severity), height: 6)
                             }
                         }.frame(height: 6)
-                        Text("\(Int(disease.severity.isNaN ? 0 : disease.severity * 100))%").font(.system(size: 12, weight: .semibold)).foregroundColor(.white.opacity(0.5)).frame(width: 38, alignment: .trailing)
+                        Text("\(Int(disease.severity.isNaN ? 0 : disease.severity * 100))%").font(ArboreFont.scaled(size: 12, weight: .semibold)).foregroundColor(.white.opacity(0.5)).frame(width: 38, alignment: .trailing)
                     }
                 }.padding(14).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.06)))
             }
@@ -676,8 +676,8 @@ struct PlantHealthScannerView: View {
     private func colorimetryGlass(_ metrics: ColorimetricResult) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 8) {
-                Image(systemName: "paintpalette.fill").font(.system(size: 16)).foregroundColor(.cyan)
-                Text(NSLocalizedString("SCAN_LOCAL_ANALYSIS_TITLE", comment: "")).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
+                Image(systemName: "paintpalette.fill").font(ArboreFont.scaled(size: 16)).foregroundColor(.cyan)
+                Text(NSLocalizedString("SCAN_LOCAL_ANALYSIS_TITLE", comment: "")).font(ArboreFont.scaled(size: 16, weight: .semibold)).foregroundColor(.white)
             }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 metricPill(icon: "leaf.fill", label: NSLocalizedString("SCAN_METRIC_HEALTHY", comment: ""), value: metrics.greenRatio, color: .green)
@@ -690,10 +690,10 @@ struct PlantHealthScannerView: View {
 
     private func metricPill(icon: String, label: String, value: Double, color: Color) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: icon).font(.system(size: 14)).foregroundColor(color).frame(width: 32, height: 32).background(color.opacity(0.15), in: Circle())
+            Image(systemName: icon).font(ArboreFont.scaled(size: 14)).foregroundColor(color).frame(width: 32, height: 32).background(color.opacity(0.15), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(.system(size: 12, weight: .medium)).foregroundColor(.white.opacity(0.6))
-                Text("\(Int(value.isNaN ? 0 : value * 100))%").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundColor(.white)
+                Text(label).font(ArboreFont.scaled(size: 12, weight: .medium)).foregroundColor(.white.opacity(0.6))
+                Text("\(Int(value.isNaN ? 0 : value * 100))%").font(ArboreFont.scaled(size: 15, weight: .bold, design: .rounded)).foregroundColor(.white)
             }
             Spacer()
         }.padding(12).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.06)))
@@ -702,14 +702,14 @@ struct PlantHealthScannerView: View {
     private func recommendationsGlass(_ recs: [String]) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 8) {
-                Image(systemName: "lightbulb.fill").font(.system(size: 16)).foregroundColor(.yellow)
-                Text(NSLocalizedString("SCAN_RECOMMENDATIONS_TITLE", comment: "")).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
+                Image(systemName: "lightbulb.fill").font(ArboreFont.scaled(size: 16)).foregroundColor(.yellow)
+                Text(NSLocalizedString("SCAN_RECOMMENDATIONS_TITLE", comment: "")).font(ArboreFont.scaled(size: 16, weight: .semibold)).foregroundColor(.white)
             }
             ForEach(Array(recs.enumerated()), id: \.offset) { _, rec in
                 HStack(alignment: .top, spacing: 12) {
                     Circle().fill(Color.green).frame(width: 8, height: 8).padding(.top, 6)
                 Text(rec)
-                        .font(.system(size: 14))
+                        .font(ArboreFont.scaled(size: 14))
                         .foregroundColor(.white.opacity(0.85))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -726,11 +726,11 @@ struct PlantHealthScannerView: View {
                 scanner.reset()
                 camera.capturedImage = nil
             }) {
-                Image(systemName: "arrow.counterclockwise").font(.system(size: 20, weight: .semibold)).foregroundColor(.white)
+                Image(systemName: "arrow.counterclockwise").font(ArboreFont.scaled(size: 20, weight: .semibold)).foregroundColor(.white)
                     .frame(width: 60, height: 60).liquidGlass()
             }
             Button(action: { dismiss() }) {
-                Text(NSLocalizedString("SCAN_DONE", comment: "")).font(.system(size: 17, weight: .bold)).foregroundColor(.black)
+                Text(NSLocalizedString("SCAN_DONE", comment: "")).font(ArboreFont.scaled(size: 17, weight: .bold)).foregroundColor(.black)
                     .frame(maxWidth: .infinity).frame(height: 60)
                     .background(LinearGradient(colors: [Color(hex: "#BBF7D0"), Color(hex: "#4ADE80")], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                     .shadow(color: Color(hex: "#4ADE80").opacity(0.3), radius: 15, y: 8)
@@ -747,19 +747,19 @@ struct PlantHealthScannerView: View {
             }
             VStack(spacing: 32) {
                 Spacer()
-                Image(systemName: error.systemImage).font(.system(size: 48)).foregroundColor(.orange).frame(width: 100, height: 100).background(.ultraThinMaterial, in: Circle()).overlay(Circle().stroke(Color.white.opacity(0.2), lineWidth: 1))
+                Image(systemName: error.systemImage).font(ArboreFont.scaled(size: 48)).foregroundColor(.orange).frame(width: 100, height: 100).background(.ultraThinMaterial, in: Circle()).overlay(Circle().stroke(Color.white.opacity(0.2), lineWidth: 1))
                 VStack(spacing: 12) {
-                    Text(NSLocalizedString("SCAN_FAILED_TITLE", comment: "")).font(.system(size: 24, weight: .bold)).foregroundColor(.white)
-                    Text(error.localizedDescription).font(.system(size: 16)).foregroundColor(.white.opacity(0.7)).multilineTextAlignment(.center).padding(.horizontal, 40)
+                    Text(NSLocalizedString("SCAN_FAILED_TITLE", comment: "")).font(ArboreFont.scaled(size: 24, weight: .bold)).foregroundColor(.white)
+                    Text(error.localizedDescription).font(ArboreFont.scaled(size: 16)).foregroundColor(.white.opacity(0.7)).multilineTextAlignment(.center).padding(.horizontal, 40)
                 }
                 VStack(spacing: 16) {
                     Button(action: { scanner.reset(); camera.capturedImage = nil }) {
                         HStack(spacing: 10) { Image(systemName: "arrow.counterclockwise"); Text(NSLocalizedString("SCAN_RETRY", comment: "")) }
-                            .font(.system(size: 17, weight: .semibold)).foregroundColor(.black).frame(maxWidth: .infinity).frame(height: 56)
+                            .font(ArboreFont.scaled(size: 17, weight: .semibold)).foregroundColor(.black).frame(maxWidth: .infinity).frame(height: 56)
                             .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     }
                     Button(action: { dismiss() }) {
-                        Text(NSLocalizedString("SCAN_CLOSE", comment: "")).font(.system(size: 17, weight: .semibold)).foregroundColor(.white).frame(maxWidth: .infinity).frame(height: 56).liquidGlass()
+                        Text(NSLocalizedString("SCAN_CLOSE", comment: "")).font(ArboreFont.scaled(size: 17, weight: .semibold)).foregroundColor(.white).frame(maxWidth: .infinity).frame(height: 56).liquidGlass()
                     }
                 }.padding(.horizontal, 40)
                 Spacer()

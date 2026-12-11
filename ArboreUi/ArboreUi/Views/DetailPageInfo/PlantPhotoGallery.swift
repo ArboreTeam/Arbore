@@ -65,7 +65,7 @@ struct PlantPhotoGallery: View {
                                     .frame(width: 40, height: 40)
                                 Image(systemName: "xmark")
                                     .foregroundColor(.white)
-                                    .font(.system(size: 18, weight: .bold))
+                                    .font(ArboreFont.scaled(size: 18, weight: .bold))
                             }
                         }
                         .padding()

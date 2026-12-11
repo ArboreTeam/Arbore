@@ -82,12 +82,12 @@ struct EssentialQuestionsStepView: View {
                 VStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(L10n.t(currentQuestion.titleKey))
-                            .font(.system(size: 28, weight: .bold))
+                            .font(ArboreFont.scaled(size: 28, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
 
                         Text(L10n.t("ESSENTIAL_QUESTIONS_SUBTITLE"))
-                            .font(.system(size: 15))
+                            .font(ArboreFont.scaled(size: 15))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -283,19 +283,19 @@ private struct EssentialClimateAnalysisStatusView: View {
                         .scaleEffect(0.75)
                 } else {
                     Image(systemName: status.icon)
-                        .font(.system(size: 15, weight: .bold))
+                        .font(ArboreFont.scaled(size: 15, weight: .bold))
                         .foregroundColor(status.tint)
                 }
             }
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(status.title)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(ArboreFont.scaled(size: 14, weight: .bold, design: .rounded))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 if let detail = status.detail {
                     Text(detail)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 12, weight: .semibold))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)

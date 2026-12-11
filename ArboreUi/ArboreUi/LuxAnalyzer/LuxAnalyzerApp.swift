@@ -466,7 +466,7 @@ struct LightHUDView: View {
                                 .frame(width: 32, height: 32)
                             
                             Image(systemName: "xmark")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(ArboreFont.scaled(size: 12, weight: .semibold))
                                 .foregroundColor(.white)
                         }
                     }
@@ -493,14 +493,14 @@ struct LightHUDView: View {
                     // LUX (Gauche)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("\(vm.luxValue)")
-                            .font(.system(size: 38, weight: .heavy, design: .rounded))
+                            .font(ArboreFont.scaled(size: 38, weight: .heavy, design: .rounded))
                             .contentTransition(.numericText(value: Double(vm.luxValue)))
                             .foregroundColor(.primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                         
                         Text(L10n.t("LUX_INSTANT"))
-                            .font(.system(size: 9, weight: .bold))
+                            .font(ArboreFont.scaled(size: 9, weight: .bold))
                             .tracking(1)
                             .foregroundColor(.secondary)
                     }
@@ -753,7 +753,7 @@ struct DiagnosticResultView: View {
             // Score Global avec Couleur Dynamique
             VStack(spacing: 8) {
                 Text("\(result.score)")
-                    .font(.system(size: 80, weight: .heavy, design: .rounded))
+                    .font(ArboreFont.scaled(size: 80, weight: .heavy, design: .rounded))
                     .foregroundStyle(
                         // Dégradé subtil basé sur la couleur du score
                         LinearGradient(

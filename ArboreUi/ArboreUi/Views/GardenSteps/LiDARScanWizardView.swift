@@ -116,7 +116,7 @@ struct LiDARScanWizardView: View {
                         dismiss()
                     }) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 20, weight: .bold))
+                            .font(ArboreFont.scaled(size: 20, weight: .bold))
                             .foregroundColor(.white)
                             .padding(12)
                             .background(.ultraThinMaterial, in: Circle())
@@ -141,9 +141,9 @@ struct LiDARScanWizardView: View {
                         Button(action: beginFinishFlow) {
                             HStack(spacing: 6) {
                                 Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(ArboreFont.scaled(size: 15, weight: .semibold))
                                 Text(L10n.t("COMMON_FINISH"))
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(ArboreFont.scaled(size: 14, weight: .semibold))
                             }
                             .foregroundColor(.white)
                             .padding(.horizontal, 14)
@@ -176,7 +176,7 @@ struct LiDARScanWizardView: View {
                             L10n.t("WIZARD_SCAN_CHANGE_METHOD"),
                             systemImage: "arrow.triangle.2.circlepath"
                         )
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 12, weight: .semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 13)
                         .frame(height: 34)
@@ -193,7 +193,7 @@ struct LiDARScanWizardView: View {
 
                 if let err = createGardenError {
                     Text(err)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 13, weight: .semibold))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 24)

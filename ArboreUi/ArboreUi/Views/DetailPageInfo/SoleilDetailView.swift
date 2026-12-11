@@ -38,7 +38,7 @@ struct SoleilDetailView: View {
                             title: NSLocalizedString("SUNDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("SUNDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
-                                .font(.system(size: 14))
+                                .font(ArboreFont.scaled(size: 14))
                                 .foregroundColor(.secondaryText(for: colorScheme))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -75,19 +75,19 @@ struct SoleilDetailView: View {
                             .fill(ArboreDesign.Colors.softSurface)
                             .frame(width: 64, height: 64)
                         Image(systemName: "sun.max.fill")
-                            .font(.system(size: 32))
+                            .font(ArboreFont.scaled(size: 32))
                             .foregroundColor(ArboreDesign.Colors.accentGold)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("SUNDETAIL_HEADER_TITLE", comment: ""))
-                            .font(.system(size: 24, weight: .bold))
+                            .font(ArboreFont.scaled(size: 24, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         let defaultSubtitle = NSLocalizedString("SUNDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
                         let subtitle = sun?.lightType ?? defaultSubtitle
                         Text(subtitle)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .lineLimit(1)
                     }
@@ -111,13 +111,13 @@ struct SoleilDetailView: View {
                     if let distance = sun.windowDistance, !distance.isEmpty {
                         let format = NSLocalizedString("SUNDETAIL_HEADER_DISTANCE_FORMAT", comment: "")
                         Text(String(format: format, distance.lowercased()))
-                            .font(.system(size: 13))
+                            .font(ArboreFont.scaled(size: 13))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     Text(NSLocalizedString("SUNDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
-                        .font(.system(size: 13))
+                        .font(ArboreFont.scaled(size: 13))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -153,7 +153,7 @@ struct SoleilDetailView: View {
                 let text = buildLightDescription(sun: sun)
                 if !text.isEmpty {
                     Text(text)
-                        .font(.system(size: 14))
+                        .font(ArboreFont.scaled(size: 14))
                         .foregroundColor(.secondaryText(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 4)
@@ -207,17 +207,17 @@ struct SoleilDetailView: View {
                 if let rooms = sun.recommendedRooms, !rooms.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(NSLocalizedString("SUNDETAIL_PLACEMENT_ROOMS_TITLE", comment: ""))
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 15, weight: .semibold))
                             .foregroundColor(.primaryText(for: colorScheme))
 
                         VStack(alignment: .leading, spacing: 4) {
                             ForEach(rooms, id: \.self) { room in
                                 HStack(spacing: 6) {
                                     Image(systemName: "circle.fill")
-                                        .font(.system(size: 6))
+                                        .font(ArboreFont.scaled(size: 6))
                                         .foregroundColor(ArboreDesign.Colors.success)
                                     Text(room)
-                                        .font(.system(size: 13))
+                                        .font(ArboreFont.scaled(size: 13))
                                         .foregroundColor(.secondaryText(for: colorScheme))
                                 }
                             }
@@ -318,7 +318,7 @@ private struct SectionCard<Content: View>: View {
                 ArboreIcon(icon, size: 40)
 
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(.primaryText(for: colorScheme))
 
                 Spacer()
@@ -345,9 +345,9 @@ private struct HeaderMeta: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
             Text(text)
-                .font(.system(size: 13, weight: .medium))
+                .font(ArboreFont.scaled(size: 13, weight: .medium))
         }
         .foregroundColor(ArboreDesign.Colors.textPrimary)
         .padding(.vertical, 5)
@@ -365,11 +365,11 @@ private struct KeyValueRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(label)
-                .font(.system(size: 14, weight: .semibold))
+                .font(ArboreFont.scaled(size: 14, weight: .semibold))
                 .foregroundColor(.primaryText(for: colorScheme))
             Spacer()
             Text(value)
-                .font(.system(size: 14))
+                .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(.secondaryText(for: colorScheme))
         }
     }
@@ -385,11 +385,11 @@ private struct PlacementInfoRow: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 15, weight: .semibold))
                     .foregroundColor(.primaryText(for: colorScheme))
                 Spacer()
                 Text(badge)
-                    .font(.system(size: 11, weight: .bold))
+                    .font(ArboreFont.scaled(size: 11, weight: .bold))
                     .foregroundColor(.black)
                     .padding(.vertical, 4)
                     .padding(.horizontal, 8)
@@ -399,7 +399,7 @@ private struct PlacementInfoRow: View {
                     )
             }
             Text(subtitle)
-                .font(.system(size: 13))
+                .font(ArboreFont.scaled(size: 13))
                 .foregroundColor(.secondaryText(for: colorScheme))
         }
     }
@@ -412,11 +412,11 @@ private struct TipRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "sparkles")
-                .font(.system(size: 12))
+                .font(ArboreFont.scaled(size: 12))
                 .foregroundColor(ArboreDesign.Colors.accentGold)
                 .padding(.top, 4)
             Text(text)
-                .font(.system(size: 13))
+                .font(ArboreFont.scaled(size: 13))
                 .foregroundColor(.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -433,15 +433,15 @@ private struct ToolRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemIcon)
-                .font(.system(size: 18))
+                .font(ArboreFont.scaled(size: 18))
                 .foregroundColor(ArboreDesign.Colors.accentGold)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 15, weight: .semibold))
                     .foregroundColor(.primaryText(for: colorScheme))
                 Text(subtitle)
-                    .font(.system(size: 13))
+                    .font(ArboreFont.scaled(size: 13))
                     .foregroundColor(.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -456,7 +456,7 @@ private struct PillTag: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 12, weight: .medium))
+            .font(ArboreFont.scaled(size: 12, weight: .medium))
             .foregroundColor(.secondaryText(for: colorScheme))
             .padding(.vertical, 5)
             .padding(.horizontal, 10)

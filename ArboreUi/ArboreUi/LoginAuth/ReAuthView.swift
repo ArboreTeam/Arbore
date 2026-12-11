@@ -59,11 +59,11 @@ struct ReAuthView: View {
 
                             VStack(spacing: 8) {
                                 Text(L10n.t("AUTH_REAUTH_TITLE"))
-                                    .font(.system(size: 42, weight: .bold, design: .serif))
+                                    .font(ArboreFont.scaled(size: 42, weight: .bold, design: .serif))
                                     .foregroundColor(Color(hex: "#2D3E30"))
 
                                 Text(L10n.t("AUTH_REAUTH_SUBTITLE"))
-                                    .font(.system(size: 16))
+                                    .font(ArboreFont.scaled(size: 16))
                                     .foregroundColor(.gray)
                                     .multilineTextAlignment(.center)
                                     .padding(.horizontal)

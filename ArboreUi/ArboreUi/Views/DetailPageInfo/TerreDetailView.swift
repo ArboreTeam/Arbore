@@ -42,7 +42,7 @@ struct TerreDetailView: View {
                             title: NSLocalizedString("SOILDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("SOILDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
-                                .font(.system(size: 14))
+                                .font(ArboreFont.scaled(size: 14))
                                 .foregroundColor(secondaryTextColor)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -99,18 +99,18 @@ struct TerreDetailView: View {
                             .fill(ArboreDesign.Colors.softSurface)
                             .frame(width: 64, height: 64)
                         Image(systemName: "leaf.fill")
-                            .font(.system(size: 32))
+                            .font(ArboreFont.scaled(size: 32))
                             .foregroundColor(ArboreDesign.Colors.accentGold)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("SOILDETAIL_HEADER_TITLE", comment: ""))
-                            .font(.system(size: 24, weight: .bold))
+                            .font(ArboreFont.scaled(size: 24, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         let subtitle = soil?.substrate ?? NSLocalizedString("SOILDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
                         Text(subtitle)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .lineLimit(1)
                     }
@@ -133,13 +133,13 @@ struct TerreDetailView: View {
 
                     if let drainage = soil.drainage, !drainage.isEmpty {
                         Text(drainage)
-                            .font(.system(size: 13))
+                            .font(ArboreFont.scaled(size: 13))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     Text(NSLocalizedString("SOILDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
-                        .font(.system(size: 13))
+                        .font(ArboreFont.scaled(size: 13))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -237,11 +237,11 @@ struct TerreDetailView: View {
                 if let signs = soil.repotSigns, !signs.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(NSLocalizedString("SOILDETAIL_REPOT_SIGNS_TITLE", comment: ""))
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 15, weight: .semibold))
                             .foregroundColor(primaryTextColor)
 
                         Text(signs)
-                            .font(.system(size: 13))
+                            .font(ArboreFont.scaled(size: 13))
                             .foregroundColor(secondaryTextColor)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -322,7 +322,7 @@ private struct SoilSectionCard<Content: View>: View {
                 ArboreIcon(icon, size: 40)
 
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(titleColor)
 
                 Spacer()
@@ -350,11 +350,11 @@ private struct SoilFieldRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
                 .foregroundColor(colorScheme == .dark ? .white : .black)
 
             Text(value)
-                .font(.system(size: 14))
+                .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.8) : .black.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -370,15 +370,15 @@ private struct SoilToolRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemIcon)
-                .font(.system(size: 18))
+                .font(ArboreFont.scaled(size: 18))
                 .foregroundColor(ArboreDesign.Colors.accentGold)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 15, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                 Text(subtitle)
-                    .font(.system(size: 13))
+                    .font(ArboreFont.scaled(size: 13))
                     .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .black.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -395,9 +395,9 @@ private struct HeaderMeta: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
             Text(text)
-                .font(.system(size: 13, weight: .medium))
+                .font(ArboreFont.scaled(size: 13, weight: .medium))
         }
         .foregroundColor(ArboreDesign.Colors.textPrimary)
         .padding(.vertical, 5)

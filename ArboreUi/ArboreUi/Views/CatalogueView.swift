@@ -54,7 +54,7 @@ struct CatalogueView: View {
             
             // Titre de la page
             Text(L10n.t("CATALOG_TITLE"))
-                .font(.system(size: 34, weight: .bold, design: .rounded))
+                .font(ArboreFont.scaled(size: 34, weight: .bold, design: .rounded))
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
@@ -64,7 +64,7 @@ struct CatalogueView: View {
                 // Loupe
                 Image(systemName: "magnifyingglass")
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                 
                 // Champ de texte
                 TextField(
@@ -94,7 +94,7 @@ struct CatalogueView: View {
                     ZStack {
                         Image(systemName: "slider.horizontal.3")
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                            .font(.system(size: 20))
+                            .font(ArboreFont.scaled(size: 20))
                         
                         if filters.isActive {
                             Circle()

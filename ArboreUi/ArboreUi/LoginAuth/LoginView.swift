@@ -45,12 +45,12 @@ struct LoginView: View {
                         VStack(spacing: 25) {
                             VStack(spacing: 8) {
                                 Text("Arbore")
-                                    .font(.system(size: 42, weight: .bold, design: .rounded))
+                                    .font(ArboreFont.scaled(size: 42, weight: .bold, design: .rounded))
                                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                                     .transition(.opacity.combined(with: .move(edge: .top)))
 
                                 Text(L10n.t("AUTH_TAGLINE"))
-                                    .font(.system(size: 18, weight: .medium, design: .rounded))
+                                    .font(ArboreFont.scaled(size: 18, weight: .medium, design: .rounded))
                                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                                     .transition(.opacity)
                             }

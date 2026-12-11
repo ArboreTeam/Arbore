@@ -104,7 +104,7 @@ struct ModernLoginView: View {
                         .frame(width: 64, height: 64)
 
                     Image(systemName: "leaf.fill")
-                        .font(.system(size: 28, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 28, weight: .semibold))
                         .foregroundColor(.white)
                 }
                 .scaleEffect(focusedField != nil ? 0.85 : 1.0)
@@ -112,12 +112,12 @@ struct ModernLoginView: View {
 
                 VStack(spacing: 6) {
                     Text(L10n.t("AUTH_WELCOME_TITLE"))
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .font(ArboreFont.scaled(size: 24, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
 
                     Text(L10n.t("AUTH_WELCOME_SUBTITLE"))
-                        .font(.system(size: 14, weight: .medium))
+                        .font(ArboreFont.scaled(size: 14, weight: .medium))
                         .foregroundColor(.white.opacity(0.80))
                         .multilineTextAlignment(.center)
                 }
@@ -165,7 +165,7 @@ struct ModernLoginView: View {
                 HStack {
                     Spacer()
                     Button(L10n.t("AUTH_FORGOT_PASSWORD")) { showReset = true }
-                        .font(.system(size: 14, weight: .medium))
+                        .font(ArboreFont.scaled(size: 14, weight: .medium))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 }
                 .padding(.top, -4)
@@ -179,9 +179,9 @@ struct ModernLoginView: View {
                                 .scaleEffect(0.85)
                         } else {
                             Text(L10n.t("AUTH_SIGN_IN"))
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .font(ArboreFont.scaled(size: 16, weight: .bold, design: .rounded))
                             Image(systemName: "arrow.right")
-                                .font(.system(size: 14, weight: .bold))
+                                .font(ArboreFont.scaled(size: 14, weight: .bold))
                         }
                     }
                     .foregroundColor(.white)
@@ -208,9 +208,9 @@ struct ModernLoginView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundColor(.red)
-                            .font(.system(size: 14))
+                            .font(ArboreFont.scaled(size: 14))
                         Text(errorMessage)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(.red)
                             .multilineTextAlignment(.leading)
                         Spacer()
@@ -236,7 +236,7 @@ struct ModernLoginView: View {
                     .fill(ArboreDesign.Colors.textSecondary.opacity(0.2))
                     .frame(height: 1)
                 Text(L10n.t("AUTH_OR"))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(ArboreFont.scaled(size: 13, weight: .medium))
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .padding(.horizontal, 14)
                 Rectangle()
@@ -276,13 +276,13 @@ struct ModernLoginView: View {
     private var signUpFooter: some View {
         HStack(spacing: 4) {
             Text(L10n.t("AUTH_NO_ACCOUNT"))
-                .font(.system(size: 14, weight: .medium))
+                .font(ArboreFont.scaled(size: 14, weight: .medium))
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
 
             Button(L10n.t("AUTH_SIGN_UP")) {
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { showSignUp = true }
             }
-            .font(.system(size: 14, weight: .bold))
+            .font(ArboreFont.scaled(size: 14, weight: .bold))
             .foregroundColor(ArboreDesign.Colors.primaryGreen)
         }
     }
@@ -399,7 +399,7 @@ struct ArborTextField: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .medium))
+                .font(ArboreFont.scaled(size: 17, weight: .medium))
                 .foregroundColor(iconColor)
                 .frame(width: 20)
                 .animation(.easeInOut(duration: 0.2), value: isFocused)
@@ -407,13 +407,13 @@ struct ArborTextField: View {
             ZStack(alignment: .leading) {
                 if text.isEmpty {
                     Text(placeholder)
-                        .font(.system(size: 16))
+                        .font(ArboreFont.scaled(size: 16))
                         .foregroundColor(ArboreDesign.Colors.placeholder)
                 }
 
                 if isSecure {
                     SecureField("", text: $text)
-                        .font(.system(size: 16, weight: .medium))
+                        .font(ArboreFont.scaled(size: 16, weight: .medium))
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
                         .keyboardType(keyboardType)
                         .focused($focusedField, equals: fieldType)
@@ -422,7 +422,7 @@ struct ArborTextField: View {
                         .tint(ArboreDesign.Colors.primaryGreen)
                 } else {
                     TextField("", text: $text)
-                        .font(.system(size: 16, weight: .medium))
+                        .font(ArboreFont.scaled(size: 16, weight: .medium))
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
                         .keyboardType(keyboardType)
                         .focused($focusedField, equals: fieldType)
@@ -437,7 +437,7 @@ struct ArborTextField: View {
             if showPasswordToggle {
                 Button(action: { isPasswordVisible.toggle() }) {
                     Image(systemName: isPasswordVisible ? "eye.slash.fill" : "eye.fill")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(ArboreFont.scaled(size: 16, weight: .medium))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
             }
@@ -476,11 +476,11 @@ struct ArborSocialButton: View {
                         .frame(width: 20, height: 20)
                 } else {
                     Image(systemName: icon)
-                        .font(.system(size: 18, weight: .medium))
+                        .font(ArboreFont.scaled(size: 18, weight: .medium))
                 }
 
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(ArboreFont.scaled(size: 15, weight: .semibold, design: .rounded))
             }
             .foregroundColor(foregroundColor)
             .frame(maxWidth: .infinity)

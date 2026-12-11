@@ -39,7 +39,7 @@ struct MeasurePotView: View {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(action: { dismiss() }) {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 28))
+                            .font(ArboreFont.scaled(size: 28))
                             .foregroundColor(colorScheme == .dark ? .white : .black)
                             .symbolRenderingMode(.hierarchical)
                     }
@@ -129,16 +129,16 @@ struct MeasurePotView: View {
     private var instructionsCard: some View {
         HStack(spacing: 12) {
             Image(systemName: arViewModel.currentInstruction.icon)
-                .font(.system(size: 24))
+                .font(ArboreFont.scaled(size: 24))
                 .foregroundColor(Color(hex: "#FDBA74"))
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(arViewModel.currentInstruction.title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 15, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                 
                 Text(arViewModel.currentInstruction.description)
-                    .font(.system(size: 13))
+                    .font(ArboreFont.scaled(size: 13))
                     .foregroundColor(.secondary)
             }
             
@@ -189,7 +189,7 @@ struct MeasurePotView: View {
             if arViewModel.canReset {
                 Button(action: { arViewModel.reset() }) {
                     Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 20, weight: .semibold))
                         .foregroundColor(.white)
                         .frame(width: 56, height: 56)
                         .background(Color.red.opacity(0.8))
@@ -211,7 +211,7 @@ struct MeasurePotView: View {
                          ? NSLocalizedString("MEASURE_VIEW_RESULTS", comment: "")
                          : NSLocalizedString("MEASURE_PLACE_POINT", comment: ""))
                 }
-                .font(.system(size: 17, weight: .semibold))
+                .font(ArboreFont.scaled(size: 17, weight: .semibold))
                 .foregroundColor(.white)
                 .padding(.vertical, 16)
                 .frame(maxWidth: .infinity)
@@ -268,12 +268,12 @@ struct MeasurePotView: View {
                     .shadow(color: Color(hex: "#FDBA74").opacity(0.3), radius: 15, x: 0, y: 8)
                 
                 Image(systemName: "ruler")
-                    .font(.system(size: 36))
+                    .font(ArboreFont.scaled(size: 36))
                     .foregroundColor(.white)
             }
             
             Text(NSLocalizedString("MEASURE_MANUAL_TITLE", comment: ""))
-                .font(.system(size: 24, weight: .bold))
+                .font(ArboreFont.scaled(size: 24, weight: .bold))
                 .foregroundColor(colorScheme == .dark ? .white : .black)
             
             Text(NSLocalizedString("MEASURE_MANUAL_SUBTITLE", comment: ""))
@@ -397,7 +397,7 @@ struct MeasurePotView: View {
                 Image(systemName: "function")
                 Text(NSLocalizedString("MEASURE_CALCULATE", comment: ""))
             }
-            .font(.system(size: 17, weight: .semibold))
+            .font(ArboreFont.scaled(size: 17, weight: .semibold))
             .foregroundColor(.white)
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity)
@@ -439,9 +439,9 @@ struct TabButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 16, weight: .semibold))
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 15, weight: .semibold))
             }
             .foregroundColor(isSelected ? .white : (colorScheme == .dark ? .white : .black))
             .padding(.vertical, 12)
@@ -473,16 +473,16 @@ struct MeasurementBadge: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 20))
+                .font(ArboreFont.scaled(size: 20))
                 .foregroundColor(Color(hex: "#FDBA74"))
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(ArboreFont.scaled(size: 12, weight: .medium))
                     .foregroundColor(.secondary)
                 
                 Text(value)
-                    .font(.system(size: 18, weight: .bold))
+                    .font(ArboreFont.scaled(size: 18, weight: .bold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
             }
             
@@ -507,23 +507,23 @@ struct DimensionInputField: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 20))
+                .font(ArboreFont.scaled(size: 20))
                 .foregroundColor(Color(hex: "#FDBA74"))
                 .frame(width: 30)
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(label)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(ArboreFont.scaled(size: 12, weight: .medium))
                     .foregroundColor(.secondary)
                 
                 HStack(spacing: 8) {
                     TextField("0.0", text: $value)
                         .keyboardType(.decimalPad)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 18, weight: .semibold))
                         .foregroundColor(colorScheme == .dark ? .white : .black)
                     
                     Text(unit)
-                        .font(.system(size: 14, weight: .medium))
+                        .font(ArboreFont.scaled(size: 14, weight: .medium))
                         .foregroundColor(.secondary)
                 }
             }
@@ -548,11 +548,11 @@ struct ShapeButton: View {
         Button(action: action) {
             VStack(spacing: 8) {
                 Image(systemName: shape.icon)
-                    .font(.system(size: 28))
+                    .font(ArboreFont.scaled(size: 28))
                     .foregroundColor(isSelected ? .white : Color(hex: "#FDBA74"))
                 
                 Text(shape.displayName)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(ArboreFont.scaled(size: 13, weight: .medium))
                     .foregroundColor(isSelected ? .white : (colorScheme == .dark ? .white : .black))
             }
             .frame(maxWidth: .infinity)
@@ -595,17 +595,17 @@ struct MaterialButton: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: material.icon)
-                    .font(.system(size: 20))
+                    .font(ArboreFont.scaled(size: 20))
                     .foregroundColor(isSelected ? .white : Color(hex: "#FDBA74"))
                     .frame(width: 30)
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(material.displayName)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 15, weight: .semibold))
                         .foregroundColor(isSelected ? .white : (colorScheme == .dark ? .white : .black))
                     
                     Text(material.characteristics)
-                        .font(.system(size: 12))
+                        .font(ArboreFont.scaled(size: 12))
                         .foregroundColor(isSelected ? .white.opacity(0.9) : .secondary)
                         .lineLimit(1)
                 }

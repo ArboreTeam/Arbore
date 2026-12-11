@@ -142,7 +142,7 @@ struct PlantDetailView: View {
                 VStack(spacing: 2) {
                     if let name = displayPlant?.name, !name.isEmpty {
                         Text(name)
-                            .font(.system(size: 19, weight: .bold))
+                            .font(ArboreFont.scaled(size: 19, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
                             .lineLimit(1)
                     } else {
@@ -791,7 +791,7 @@ struct GeneralInfoCard<Destination: View>: View {
                             .frame(width: 38, height: 38)
                         Image(systemName: icon)
                             .foregroundColor(color)
-                            .font(.system(size: 18, weight: .medium))
+                            .font(ArboreFont.scaled(size: 18, weight: .medium))
                     }
                 }
 

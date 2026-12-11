@@ -63,7 +63,7 @@ struct EntretienView: View {
                             title: NSLocalizedString("ENTDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("ENTDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
-                                .font(.system(size: 14))
+                                .font(ArboreFont.scaled(size: 14))
                                 .foregroundColor(secondaryTextColor)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -118,17 +118,17 @@ struct EntretienView: View {
                             .fill(ArboreDesign.Colors.softSurface)
                             .frame(width: 64, height: 64)
                         Image(systemName: "brain.head.profile")
-                            .font(.system(size: 32))
+                            .font(ArboreFont.scaled(size: 32))
                             .foregroundColor(Color(hex: "#A855F7"))
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("ENTDETAIL_HEADER_TITLE", comment: ""))
-                            .font(.system(size: 24, weight: .bold))
+                            .font(ArboreFont.scaled(size: 24, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         Text(subtitleText)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .lineLimit(1)
                     }
@@ -137,7 +137,7 @@ struct EntretienView: View {
                 }
 
                 Text(NSLocalizedString("ENTDETAIL_HEADER_DESCRIPTION", comment: ""))
-                    .font(.system(size: 13))
+                    .font(ArboreFont.scaled(size: 13))
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -224,7 +224,7 @@ private struct CareSectionCard<Content: View>: View {
                 ArboreIcon(icon, size: 40)
 
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(titleColor)
 
                 Spacer()
@@ -251,12 +251,12 @@ private struct CareChecklistRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 16))
+                .font(ArboreFont.scaled(size: 16))
                 .foregroundColor(ArboreDesign.Colors.success)
                 .padding(.top, 2)
 
             Text(text)
-                .font(.system(size: 14))
+                .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.9) : .black.opacity(0.9))
                 .fixedSize(horizontal: false, vertical: true)
 

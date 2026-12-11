@@ -22,7 +22,7 @@ struct GardenExposureCaptureOverlay: View {
 
             VStack(spacing: 0) {
                 Text(L10n.t("GARDEN_EXPOSURE_EYEBROW").uppercased())
-                    .font(.system(size: 12, weight: .bold))
+                    .font(ArboreFont.scaled(size: 12, weight: .bold))
                     .tracking(1.1)
                     .foregroundColor(ArboreDesign.Colors.secondaryGreen)
                     .padding(.horizontal, 16)
@@ -42,7 +42,7 @@ struct GardenExposureCaptureOverlay: View {
                         .frame(width: 86, height: 86)
 
                     Image(systemName: "sun.max.fill")
-                        .font(.system(size: 31, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 31, weight: .semibold))
                         .foregroundColor(.white)
                 }
                 .shadow(color: .black.opacity(0.28), radius: 12)
@@ -52,18 +52,18 @@ struct GardenExposureCaptureOverlay: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 12) {
                         Image(systemName: "location.north.fill")
-                            .font(.system(size: 20, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 20, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(width: 46, height: 46)
                             .background(ArboreDesign.Colors.primaryGreen, in: Circle())
 
                         Text(title)
-                            .font(.system(size: 23, weight: .bold))
+                            .font(ArboreFont.scaled(size: 23, weight: .bold))
                             .foregroundColor(.white)
                     }
 
                     Text(L10n.t("GARDEN_EXPOSURE_DESCRIPTION"))
-                        .font(.system(size: 15))
+                        .font(ArboreFont.scaled(size: 15))
                         .foregroundColor(.white.opacity(0.74))
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -81,7 +81,7 @@ struct GardenExposureCaptureOverlay: View {
                                 Image(systemName: "checkmark")
                             }
                         }
-                        .font(.system(size: 16, weight: .bold))
+                        .font(ArboreFont.scaled(size: 16, weight: .bold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 54)

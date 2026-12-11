@@ -34,7 +34,7 @@ struct SanteDetailView: View {
                             title: NSLocalizedString("HEALTHDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("HEALTHDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
-                                .font(.system(size: 14)).foregroundColor(secondaryTextColor)
+                                .font(ArboreFont.scaled(size: 14)).foregroundColor(secondaryTextColor)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         outilsUtilesSection
@@ -103,7 +103,7 @@ struct SanteDetailView: View {
                         VStack(alignment: .leading, spacing: 8) { headerPills(health: health) }
                     }
                 } else {
-                    Text(NSLocalizedString("HEALTHDETAIL_HEADER_FALLBACK_TEXT", comment: "")).font(.system(size: 13)).foregroundColor(.white.opacity(0.85))
+                    Text(NSLocalizedString("HEALTHDETAIL_HEADER_FALLBACK_TEXT", comment: "")).font(ArboreFont.scaled(size: 13)).foregroundColor(.white.opacity(0.85))
                 }
             }
         }
@@ -131,13 +131,13 @@ struct SanteDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if let problems = health.commonProblems {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(NSLocalizedString("HEALTHDETAIL_SECTION_PROBLEMS_COMMON_TITLE", comment: "")).font(.system(size: 15, weight: .semibold)).foregroundColor(primaryTextColor)
+                        Text(NSLocalizedString("HEALTHDETAIL_SECTION_PROBLEMS_COMMON_TITLE", comment: "")).font(ArboreFont.scaled(size: 15, weight: .semibold)).foregroundColor(primaryTextColor)
                         ForEach(problems, id: \.self) { HealthBulletRow(text: $0) }
                     }
                 }
                 if let symptoms = health.symptomsAndCauses {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(NSLocalizedString("HEALTHDETAIL_SECTION_PROBLEMS_SYMPTOMS_TITLE", comment: "")).font(.system(size: 15, weight: .semibold)).foregroundColor(primaryTextColor)
+                        Text(NSLocalizedString("HEALTHDETAIL_SECTION_PROBLEMS_SYMPTOMS_TITLE", comment: "")).font(ArboreFont.scaled(size: 15, weight: .semibold)).foregroundColor(primaryTextColor)
                         ForEach(symptoms, id: \.self) { HealthBulletRow(text: $0) }
                     }.padding(.top, 6)
                 }
@@ -151,13 +151,13 @@ struct SanteDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if let pests = health.pests {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(NSLocalizedString("HEALTHDETAIL_SECTION_PESTS_COMMON_TITLE", comment: "")).font(.system(size: 15, weight: .semibold)).foregroundColor(primaryTextColor)
+                        Text(NSLocalizedString("HEALTHDETAIL_SECTION_PESTS_COMMON_TITLE", comment: "")).font(ArboreFont.scaled(size: 15, weight: .semibold)).foregroundColor(primaryTextColor)
                         WrapTagCloud(items: pests)
                     }
                 }
                 if let treatments = health.treatments {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(NSLocalizedString("HEALTHDETAIL_SECTION_PESTS_TREATMENTS_TITLE", comment: "")).font(.system(size: 15, weight: .semibold)).foregroundColor(primaryTextColor)
+                        Text(NSLocalizedString("HEALTHDETAIL_SECTION_PESTS_TREATMENTS_TITLE", comment: "")).font(ArboreFont.scaled(size: 15, weight: .semibold)).foregroundColor(primaryTextColor)
                         ForEach(treatments, id: \.self) { HealthBulletRow(text: $0) }
                     }.padding(.top, 8)
                 }
@@ -220,14 +220,14 @@ private struct HealthSectionCard<Content: View>: View {
 }
 private struct HealthBulletRow: View {
     @Environment(\.colorScheme) private var cs; let text: String
-    var body: some View { HStack(alignment: .top, spacing: 8) { Image(systemName: "circle.fill").font(.system(size: 6)).foregroundColor(ArboreDesign.Colors.dangerText).padding(.top, 5); Text(text).font(.system(size: 13)).foregroundColor(ArboreDesign.Colors.textSecondary).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 0) } }
+    var body: some View { HStack(alignment: .top, spacing: 8) { Image(systemName: "circle.fill").font(ArboreFont.scaled(size: 6)).foregroundColor(ArboreDesign.Colors.dangerText).padding(.top, 5); Text(text).font(ArboreFont.scaled(size: 13)).foregroundColor(ArboreDesign.Colors.textSecondary).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 0) } }
 }
 private struct HealthToolRow: View {
     @Environment(\.colorScheme) private var cs; let systemIcon: String; let title: String; let subtitle: String
-    var body: some View { HStack(alignment: .top, spacing: 12) { Image(systemName: systemIcon).font(.system(size: 18)).foregroundColor(ArboreDesign.Colors.accentGold).frame(width: 24); VStack(alignment: .leading, spacing: 3) { Text(title).font(.system(size: 15, weight: .semibold)).foregroundColor(ArboreDesign.Colors.textPrimary); Text(subtitle).font(.system(size: 13)).foregroundColor(ArboreDesign.Colors.textSecondary).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 0) } }
+    var body: some View { HStack(alignment: .top, spacing: 12) { Image(systemName: systemIcon).font(ArboreFont.scaled(size: 18)).foregroundColor(ArboreDesign.Colors.accentGold).frame(width: 24); VStack(alignment: .leading, spacing: 3) { Text(title).font(ArboreFont.scaled(size: 15, weight: .semibold)).foregroundColor(ArboreDesign.Colors.textPrimary); Text(subtitle).font(ArboreFont.scaled(size: 13)).foregroundColor(ArboreDesign.Colors.textSecondary).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 0) } }
 }
-private struct HealthHeaderPill: View { let icon: String; let text: String; var body: some View { HStack(spacing: 6) { ArboreIcon(icon, size: 18); Text(text).font(.system(size: 13, weight: .medium)) }.foregroundColor(ArboreDesign.Colors.textSecondary).padding(.vertical, 5).padding(.horizontal, 10).background(ArboreDesign.Colors.softSurface).clipShape(Capsule()) } }
+private struct HealthHeaderPill: View { let icon: String; let text: String; var body: some View { HStack(spacing: 6) { ArboreIcon(icon, size: 18); Text(text).font(ArboreFont.scaled(size: 13, weight: .medium)) }.foregroundColor(ArboreDesign.Colors.textSecondary).padding(.vertical, 5).padding(.horizontal, 10).background(ArboreDesign.Colors.softSurface).clipShape(Capsule()) } }
 private struct WrapTagCloud: View {
     @Environment(\.colorScheme) private var cs; let items: [String]
-    var body: some View { LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 8, alignment: .leading)], alignment: .leading, spacing: 8) { ForEach(items, id: \.self) { item in Text(item).font(.system(size: 12, weight: .medium)).foregroundColor(ArboreDesign.Colors.textSecondary).padding(.vertical, 5).padding(.horizontal, 10).background(Capsule().fill(ArboreDesign.Colors.softSurface)) } } }
+    var body: some View { LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 8, alignment: .leading)], alignment: .leading, spacing: 8) { ForEach(items, id: \.self) { item in Text(item).font(ArboreFont.scaled(size: 12, weight: .medium)).foregroundColor(ArboreDesign.Colors.textSecondary).padding(.vertical, 5).padding(.horizontal, 10).background(Capsule().fill(ArboreDesign.Colors.softSurface)) } } }
 }

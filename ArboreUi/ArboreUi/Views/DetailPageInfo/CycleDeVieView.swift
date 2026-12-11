@@ -35,7 +35,7 @@ struct CycleDeVieView: View {
                             title: NSLocalizedString("LIFECYCLEDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("LIFECYCLEDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
-                                .font(.system(size: 14))
+                                .font(ArboreFont.scaled(size: 14))
                                 .foregroundColor(secondaryTextColor)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -105,17 +105,17 @@ struct CycleDeVieView: View {
                             .fill(ArboreDesign.Colors.softSurface)
                             .frame(width: 64, height: 64)
                         Image(systemName: "calendar")
-                            .font(.system(size: 30))
+                            .font(ArboreFont.scaled(size: 30))
                             .foregroundColor(ArboreDesign.Colors.accentGold)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("LIFECYCLEDETAIL_HEADER_TITLE", comment: ""))
-                            .font(.system(size: 24, weight: .bold))
+                            .font(ArboreFont.scaled(size: 24, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         Text(headerSubtitle)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .lineLimit(1)
                     }
@@ -139,7 +139,7 @@ struct CycleDeVieView: View {
                     }
                 } else {
                     Text(NSLocalizedString("LIFECYCLEDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
-                        .font(.system(size: 13))
+                        .font(ArboreFont.scaled(size: 13))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -187,7 +187,7 @@ struct CycleDeVieView: View {
                 let text = buildPhasesDescription(lifecycle: lifecycle)
                 if !text.isEmpty {
                     Text(text)
-                        .font(.system(size: 14))
+                        .font(ArboreFont.scaled(size: 14))
                         .foregroundColor(secondaryTextColor)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 4)
@@ -318,7 +318,7 @@ private struct LifecycleSectionCard<Content: View>: View {
                 ArboreIcon(icon, size: 40)
 
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(titleColor)
 
                 Spacer()
@@ -346,11 +346,11 @@ private struct LifecycleKeyValueRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(label)
-                .font(.system(size: 14, weight: .semibold))
+                .font(ArboreFont.scaled(size: 14, weight: .semibold))
                 .foregroundColor(colorScheme == .dark ? .white : .black)
             Spacer()
             Text(value)
-                .font(.system(size: 14))
+                .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.8) : .black.opacity(0.8))
         }
     }
@@ -363,12 +363,12 @@ private struct LifecycleBulletRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "circle.fill")
-                .font(.system(size: 6))
+                .font(ArboreFont.scaled(size: 6))
                 .foregroundColor(ArboreDesign.Colors.accentGold)
                 .padding(.top, 5)
 
             Text(text)
-                .font(.system(size: 13))
+                .font(ArboreFont.scaled(size: 13))
                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.8) : .black.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -386,15 +386,15 @@ private struct LifecycleToolRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemIcon)
-                .font(.system(size: 18))
+                .font(ArboreFont.scaled(size: 18))
                 .foregroundColor(ArboreDesign.Colors.accentGold)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 15, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                 Text(subtitle)
-                    .font(.system(size: 13))
+                    .font(ArboreFont.scaled(size: 13))
                     .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .black.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -410,9 +410,9 @@ private struct LifecycleHeaderPill: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
             Text(text)
-                .font(.system(size: 13, weight: .medium))
+                .font(ArboreFont.scaled(size: 13, weight: .medium))
         }
         .foregroundColor(ArboreDesign.Colors.textPrimary)
         .padding(.vertical, 5)

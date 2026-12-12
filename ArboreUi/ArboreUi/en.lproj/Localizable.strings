@@ -560,7 +560,7 @@
 "PLANTDETAIL_WATER_TITLE" = "Water";
 "PLANTDETAIL_WATER_SUBTITLE" = "Frequency, amount";
 
-"PLANTDETAIL_SOIL_TITLE" = "Soil & pot";
+"PLANTDETAIL_SOIL_TITLE" = "Substrate & pot";
 "PLANTDETAIL_SOIL_SUBTITLE" = "Soil, drainage, pot";
 
 "PLANTDETAIL_HEALTH_TITLE" = "Health";
@@ -659,12 +659,12 @@
 "WATERDETAIL_CTA_CREATE_ROUTINE" = "Create my watering routine";
 
 // SOIL
-"SOILDETAIL_NAV_TITLE" = "Soil & pot";
+"SOILDETAIL_NAV_TITLE" = "Substrate & pot";
 
 "SOILDETAIL_INFO_UNAVAILABLE_TITLE" = "Information unavailable";
 "SOILDETAIL_INFO_UNAVAILABLE_BODY" = "No soil information available for this plant.";
 
-"SOILDETAIL_HEADER_TITLE" = "Soil & pot";
+"SOILDETAIL_HEADER_TITLE" = "Substrate & pot";
 "SOILDETAIL_HEADER_DEFAULT_SUBTITLE" = "Soil, drainage, repotting";
 "SOILDETAIL_HEADER_FALLBACK_TEXT" = "Learn which soil to use and when to repot your plant.";
 

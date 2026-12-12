@@ -631,12 +631,12 @@
 /* CTA */
 "WATERDETAIL_CTA_CREATE_ROUTINE" = "Crear mi rutina de riego";
 
-"SOILDETAIL_NAV_TITLE" = "Suelo y maceta";
+"SOILDETAIL_NAV_TITLE" = "Sustrato y maceta";
 
 "SOILDETAIL_INFO_UNAVAILABLE_TITLE" = "Información no disponible";
 "SOILDETAIL_INFO_UNAVAILABLE_BODY" = "No hay información específica sobre el sustrato y la maceta disponible para esta planta.";
 
-"SOILDETAIL_HEADER_TITLE" = "Suelo y maceta";
+"SOILDETAIL_HEADER_TITLE" = "Sustrato y maceta";
 "SOILDETAIL_HEADER_DEFAULT_SUBTITLE" = "Sustrato, drenaje, trasplante";
 "SOILDETAIL_HEADER_FALLBACK_TEXT" = "Descubre qué tipo de sustrato usar y cuándo trasplantar tu planta.";
 

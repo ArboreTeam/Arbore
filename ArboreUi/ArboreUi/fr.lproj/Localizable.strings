@@ -659,12 +659,12 @@
 "WATERDETAIL_CTA_CREATE_ROUTINE" = "Créer ma routine d’arrosage";
 
 // SOIL DETAIL
-"SOILDETAIL_NAV_TITLE" = "Sol et pot";
+"SOILDETAIL_NAV_TITLE" = "Substrat et pot";
 
 "SOILDETAIL_INFO_UNAVAILABLE_TITLE" = "Information indisponible";
 "SOILDETAIL_INFO_UNAVAILABLE_BODY" = "Aucune information sur le sol et le pot n’est disponible pour cette plante.";
 
-"SOILDETAIL_HEADER_TITLE" = "Sol et pot";
+"SOILDETAIL_HEADER_TITLE" = "Substrat et pot";
 "SOILDETAIL_HEADER_DEFAULT_SUBTITLE" = "Substrat, drainage, rempotage";
 "SOILDETAIL_HEADER_FALLBACK_TEXT" = "Découvre quel substrat utiliser et quand rempoter ta plante.";
 

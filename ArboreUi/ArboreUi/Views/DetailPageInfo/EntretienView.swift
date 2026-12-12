@@ -50,7 +50,8 @@ struct EntretienView: View {
                                 icon: ArboreIcons.ampoule,
                                 iconColor: ArboreDesign.Colors.accentGold,
                                 title: NSLocalizedString("ENTDETAIL_SECTION_EXTRA_TITLE", comment: ""),
-                                tips: extra
+                                tips: extra,
+                                asTasks: false
                             )
                         }
 
@@ -163,7 +164,10 @@ struct EntretienView: View {
         icon: String,
         iconColor: Color,
         title: String,
-        tips: [String]
+        tips: [String],
+        /// Une routine est une tâche : elle garde sa coche. Une astuce n'en
+        /// est pas une : elle prend la puce commune, comme sur le kit.
+        asTasks: Bool = true
     ) -> some View {
         CareSectionCard(
             icon: icon,
@@ -172,7 +176,11 @@ struct EntretienView: View {
         ) {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(tips, id: \.self) { tip in
-                    CareChecklistRow(text: tip)
+                    if asTasks {
+                        CareChecklistRow(text: tip)
+                    } else {
+                        GuideBulletRow(text: tip)
+                    }
                 }
             }
         }
@@ -234,6 +242,7 @@ private struct CareSectionCard<Content: View>: View {
             }
 
             content
+                .environment(\.guideSectionColor, iconColor)
         }
         .padding(16)
         .background(

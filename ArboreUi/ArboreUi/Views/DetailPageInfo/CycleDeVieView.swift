@@ -311,6 +311,7 @@ private struct LifecycleSectionCard<Content: View>: View {
             }
 
             content
+                .environment(\.guideSectionColor, iconColor)
         }
         .padding(16)
         .background(
@@ -338,27 +339,6 @@ private struct LifecycleKeyValueRow: View {
             Text(value)
                 .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.8) : .black.opacity(0.8))
-        }
-    }
-}
-
-private struct LifecycleBulletRow: View {
-    @Environment(\.colorScheme) private var colorScheme
-    let text: String
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "circle.fill")
-                .font(ArboreFont.scaled(size: 6))
-                .foregroundColor(ArboreDesign.Colors.accentGold)
-                .padding(.top, 5)
-
-            Text(text)
-                .font(ArboreFont.scaled(size: 13))
-                .foregroundColor(colorScheme == .dark ? .white.opacity(0.8) : .black.opacity(0.8))
-                .fixedSize(horizontal: false, vertical: true)
-
-            Spacer(minLength: 0)
         }
     }
 }

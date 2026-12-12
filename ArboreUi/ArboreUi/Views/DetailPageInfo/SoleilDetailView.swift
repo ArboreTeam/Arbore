@@ -203,28 +203,19 @@ struct SoleilDetailView: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             ForEach(rooms, id: \.self) { room in
-                                HStack(spacing: 6) {
-                                    Image(systemName: "circle.fill")
-                                        .font(ArboreFont.scaled(size: 6))
-                                        .foregroundColor(ArboreDesign.Colors.success)
-                                    Text(room)
-                                        .font(ArboreFont.scaled(size: 13))
-                                        .foregroundColor(.secondaryText(for: colorScheme))
-                                }
+                                GuideBulletRow(text: room)
                             }
                         }
                     }
                 }
 
-                HStack(spacing: 8) {
-                    if let orientation = sun.orientation, !orientation.isEmpty {
-                        PillTag(text: orientation)
-                    }
-                    if let distance = sun.windowDistance, !distance.isEmpty {
-                        PillTag(text: distance)
-                    }
+                // L'orientation et la distance étaient redites ici en
+                // capsules, sous la ligne « Fenêtres recommandées » qui les
+                // donne déjà. Seule la distance sans orientation n'avait pas
+                // d'autre place : elle devient une ligne de texte.
+                if (sun.orientation ?? "").isEmpty, let distance = sun.windowDistance, !distance.isEmpty {
+                    GuideBulletRow(text: distance)
                 }
-                .padding(.top, 2)
             }
         }
     }
@@ -239,7 +230,7 @@ struct SoleilDetailView: View {
         ) {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(tips, id: \.self) { tip in
-                    TipRow(text: tip)
+                    GuideBulletRow(text: tip)
                 }
             }
         }
@@ -316,6 +307,7 @@ private struct SectionCard<Content: View>: View {
             }
 
             content
+                .environment(\.guideSectionColor, iconColor)
         }
         .padding(16)
         .background(
@@ -377,25 +369,6 @@ private struct PlacementInfoRow: View {
     }
 }
 
-private struct TipRow: View {
-    @Environment(\.colorScheme) private var colorScheme
-    let text: String
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "sparkles")
-                .font(ArboreFont.scaled(size: 12))
-                .foregroundColor(ArboreDesign.Colors.accentGold)
-                .padding(.top, 4)
-            Text(text)
-                .font(ArboreFont.scaled(size: 13))
-                .foregroundColor(.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-    }
-}
-
 private struct ToolRow: View {
     @Environment(\.colorScheme) private var colorScheme
     /// Icône de la DA v2 (`ArboreIcons`), celle que le CSV donne à la ligne.
@@ -417,23 +390,6 @@ private struct ToolRow: View {
             }
             Spacer(minLength: 0)
         }
-    }
-}
-
-private struct PillTag: View {
-    @Environment(\.colorScheme) private var colorScheme
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(ArboreFont.scaled(size: 12, weight: .medium))
-            .foregroundColor(.secondaryText(for: colorScheme))
-            .padding(.vertical, 5)
-            .padding(.horizontal, 10)
-            .background(
-                Capsule()
-                    .fill(Color.white.opacity(0.04))
-            )
     }
 }
 

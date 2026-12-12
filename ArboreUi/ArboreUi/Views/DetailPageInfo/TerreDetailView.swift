@@ -344,6 +344,7 @@ private struct SoilSectionCard<Content: View>: View {
             }
 
             content
+                .environment(\.guideSectionColor, iconColor)
         }
         .padding(16)
         .background(

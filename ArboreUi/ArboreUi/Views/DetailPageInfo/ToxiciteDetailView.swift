@@ -181,7 +181,7 @@ struct ToxiciteDetailView: View {
     private var avertissementGeneral: some View {
         ToxiciteCarte(
             icon: ArboreIcons.infoFeuille,
-            iconColor: Color(hex: "#0EA5E9"),
+            iconColor: ArboreDesign.Colors.primaryGreen,
             title: NSLocalizedString("TOXICITY_DISCLAIMER_TITLE", comment: "")
         ) {
             Text(NSLocalizedString("TOXICITY_DISCLAIMER_BODY", comment: ""))

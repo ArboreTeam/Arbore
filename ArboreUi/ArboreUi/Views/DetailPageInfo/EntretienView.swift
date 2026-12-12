@@ -125,7 +125,7 @@ struct EntretienView: View {
                             .frame(width: 64, height: 64)
                         Image(systemName: "brain.head.profile")
                             .font(ArboreFont.scaled(size: 32))
-                            .foregroundColor(Color(hex: "#A855F7"))
+                            .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {

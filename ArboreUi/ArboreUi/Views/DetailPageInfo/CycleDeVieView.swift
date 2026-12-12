@@ -91,18 +91,13 @@ struct CycleDeVieView: View {
 
     private var headerHero: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color(hex: "#1E293B"), // bleu nuit
-                            Color(hex: "#4C1D95")  // violet profond
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+            RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
+                .fill(ArboreDesign.Colors.card)
+                .overlay(
+                    RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(0.35), radius: 18, x: 0, y: 10)
+                .shadow(color: ArboreDesign.Colors.shadow, radius: 10, x: 0, y: 4)
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 14) {

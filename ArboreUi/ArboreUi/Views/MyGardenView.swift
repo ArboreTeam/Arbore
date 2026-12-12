@@ -176,7 +176,7 @@ struct MyGardenView: View {
                         
                         VStack(alignment: .leading, spacing: 8) {
                             HealthBarItem(label: L10n.t("MY_GARDEN_HEALTH_HYDRATED"), percentage: 0.9, color: Color.blue)
-                            HealthBarItem(label: L10n.t("MY_GARDEN_HEALTH_EXPOSED"), percentage: 0.85, color: Color.orange)
+                            HealthBarItem(label: L10n.t("MY_GARDEN_HEALTH_EXPOSED"), percentage: 0.85, color: ArboreDesign.Colors.accentGold)
                             HealthBarItem(label: L10n.t("MY_GARDEN_HEALTH_FED"), percentage: 0.95, color: ArboreDesign.Colors.success)
                         }
                     }
@@ -208,7 +208,7 @@ struct MyGardenView: View {
                             icon: "plus.circle.fill",
                             text: L10n.t("MY_GARDEN_ACTIVITY_ADDED"),
                             time: L10n.t("MY_GARDEN_TIME_3_DAYS_AGO"),
-                            color: Color.purple
+                            color: ArboreDesign.Colors.primaryGreen
                         )
                     }
                 }

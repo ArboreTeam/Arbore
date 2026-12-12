@@ -66,6 +66,17 @@ ECRANS = [
 
 COTES = ["haut", "droite", "bas", "gauche"]
 
+# Le CSV nomme l'endroit comme la maquette ; l'app l'écrit parfois autrement.
+# Identifiant du CSV → libellé réellement affiché, pour retrouver la ligne.
+LIBELLES_DANS_L_APP = {
+    "accueil.creer-un-nouveau-jardin": "Créer un futur jardin",
+    "g-sol.sol-et-pot": "Substrat et pot",
+    "profil.infos-personnelles": "Informations personnelles",
+    "profil.mot-de-passe": "Changer le mot de passe",
+    "profil.confidentialite": "Politique de confidentialité",
+    "plan.orientation": "Orientation principale",
+}
+
 
 def norme(texte):
     texte = unicodedata.normalize("NFD", texte or "")
@@ -105,7 +116,7 @@ def aplatir(arbre):
     """Liste à plat des nœuds, chacun avec ses ancêtres (types) et son parent."""
     noeuds = []
 
-    def descendre(n, chemin, ancetres, parent):
+    def descendre(n, chemin, ancetres, parent, zone=None):
         if n.get("identifiant") in CALQUES_SYSTEME:
             return
         entree = {
@@ -116,10 +127,15 @@ def aplatir(arbre):
             "chemin": chemin,
             "ancetres": ancetres,
             "parent": parent,
+            # Cadre de la zone de défilement la plus proche qui contient ce
+            # nœud : ce qui en sort est rogné par elle, donc pas affiché.
+            "zone": zone,
         }
         noeuds.append(entree)
+        if entree["type"] == "defilement" and aire(entree["cadre"]) > 0:
+            zone = entree["cadre"]
         for rang, enfant in enumerate(n.get("enfants", [])):
-            descendre(enfant, f"{chemin}/{rang}", ancetres + [entree["type"]], entree)
+            descendre(enfant, f"{chemin}/{rang}", ancetres + [entree["type"]], entree, zone)
 
     descendre(arbre, "", [], None)
     return noeuds
@@ -173,6 +189,12 @@ class Page:
         if not self.visible(c):
             return False
         if "defilement" in noeud["ancetres"]:
+            # Sous un titre fixe plus haut que le tiers de l'écran (grands
+            # textes), `haut` ne suffit pas : la zone de défilement elle-même
+            # dit où le contenu est rogné.
+            z = noeud.get("zone")
+            if z and (c[1] < z[1] - 0.5 or c[1] + c[3] > z[1] + z[3] + 0.5):
+                return False
             return c[1] >= self.haut - 0.5 and c[1] + c[3] <= self.bas + 0.5
         return True
 
@@ -340,6 +362,10 @@ def icones_debordantes(page, variante, s):
         # À moins de 6 pt d'une barre fixe, l'anneau de mesure mord sur la barre.
         if cadre[1] < page.haut + 6 or cadre[1] + cadre[3] > page.bas - 6:
             continue
+        # Même marge contre le bord de la zone de défilement, qui rogne net.
+        zone = n.get("zone")
+        if zone and (cadre[1] < zone[1] + 6 or cadre[1] + cadre[3] > zone[1] + zone[3] - 6):
+            continue
         for t in textes:
             # Un titre fixe et une icône qui défile dessous : l'un cache l'autre.
             if ("defilement" in t["ancetres"]) != ("defilement" in n["ancetres"]):
@@ -455,6 +481,7 @@ def icones_du_csv(captures, chemin_csv, s):
     for ligne in lignes:
         identifiant = ligne.get("identifiant", "")
         endroit = ligne.get("endroit", "")
+        cherche = LIBELLES_DANS_L_APP.get(identifiant, endroit)
         attendu = (ligne.get("fichier") or "").removesuffix(".svg")
         ecrans = par_ecran_csv.get(norme(ligne.get("écran", "")), [])
         resultat = {"identifiant": identifiant, "ecranCsv": ligne.get("écran", ""), "endroit": endroit,
@@ -473,7 +500,7 @@ def icones_du_csv(captures, chemin_csv, s):
                         continue
                     libelle = norme(t["libelle"])
                     # Un bouton peut réunir titre et sous-titre : « Lumière, Durée, exposition… ».
-                    if libelle != norme(endroit) and not (t["type"] != "texte" and libelle.startswith(norme(endroit) + ",")):
+                    if libelle != norme(cherche) and not (t["type"] != "texte" and libelle.startswith(norme(cherche) + ",")):
                         continue
                     if not page.visible(t["cadre"], entier=False):
                         continue

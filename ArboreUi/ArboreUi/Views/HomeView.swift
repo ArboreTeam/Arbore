@@ -41,6 +41,12 @@ struct HomeView: View {
                     .navigationDestination(isPresented: $goToAllGardens) {
                         AllGardensView()
                     }
+                    // Ouvrir la liste des jardins, c'est passer à autre chose :
+                    // une célébration encore en attente de confirmation ne
+                    // doit plus venir se poser par-dessus.
+                    .onChange(of: goToAllGardens) { _, isOpen in
+                        if isOpen { GardenCelebrationCoordinator.shared.userStartedSomethingElse() }
+                    }
             }
             .navigationBarHidden(true)
             .onAppear {
@@ -198,6 +204,12 @@ private extension HomeView {
 
             Color.clear
                 .frame(width: 0, height: 0)
+                // Même raison que pour la liste des jardins : un nouveau
+                // parcours lancé avant la confirmation annule la célébration
+                // du précédent.
+                .onChange(of: goToQuestionnaire) { _, isOpen in
+                    if isOpen { GardenCelebrationCoordinator.shared.userStartedSomethingElse() }
+                }
                 .navigationDestination(isPresented: $goToQuestionnaire) {
                     GardenWizardView(
                         uid: currentUID,

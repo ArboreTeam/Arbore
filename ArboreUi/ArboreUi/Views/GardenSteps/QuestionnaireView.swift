@@ -365,14 +365,10 @@ struct GardenWizardView: View {
     }
     @State private var finalPlacementData: FinalPlacementData? = nil
 
-    // Écran « Ton jardin est prêt ! », posé par-dessus le questionnaire une
-    // fois le placement enregistré. Il se découvre quand la RA se ferme.
-    struct CelebrationData {
-        let gardenId: String
-        let plantCount: Int
-        let spaceType: GardenSpaceType?
-    }
-    @State private var celebration: CelebrationData? = nil
+    /// Date de modification du jardin sur le serveur, relevée avant le
+    /// placement. Elle sert à confirmer l'enregistrement d'un jardin sans
+    /// plante, où il n'y a rien d'autre à comparer (`GardenSaveConfirmation`).
+    @State private var placementBaselineUpdatedAt: Date? = nil
 
     // 🤖 AI Suggestion: all catalogue plants + user's selection
     @State private var allCataloguePlants: [Plant] = []
@@ -668,6 +664,16 @@ struct GardenWizardView: View {
         finalPlacementPlants = plants
         aiSelectedPlants = plants
         let pendingPersistence = pendingWizardPersistence
+        // Relevé de l'état du serveur avant le placement, à part, pour ne pas
+        // retarder l'ouverture de la RA.
+        placementBaselineUpdatedAt = nil
+        if GardenSaveConfirmation.isCelebrationEnabled {
+            Task {
+                await pendingPersistence?.value
+                let baseline = try? await GardenSaveConfirmation.fetchFromAPI(gardenId: gardenId).updatedAt
+                await MainActor.run { placementBaselineUpdatedAt = baseline }
+            }
+        }
         Task {
             await pendingPersistence?.value
             await prewarmSelectedPlantModels(plants)
@@ -865,38 +871,53 @@ struct GardenWizardView: View {
                 measurementWorldMapId: data.gardenId,
                 onValidated: {
                     // Le placement vient d'enregistrer la scène sur disque :
-                    // on y lit le nombre de plantes réellement posées, la
-                    // sélection des suggestions n'étant qu'une intention.
-                    celebration = CelebrationData(
-                        gardenId: data.gardenId,
+                    // on y lit les plantes réellement posées, la sélection
+                    // des suggestions n'étant qu'une intention.
+                    let gardenId = data.gardenId
+                    let sceneData = try? Data(contentsOf: GardenLocalStore.sceneURL(for: gardenId))
+                    let candidate = GardenCelebrationCoordinator.Celebration(
+                        gardenId: gardenId,
                         plantCount: GardenCelebrationSummary.placedPlantCount(
-                            sceneData: try? Data(contentsOf: GardenLocalStore.sceneURL(for: data.gardenId)),
+                            sceneData: sceneData,
                             fallback: data.plants.count
                         ),
                         spaceType: state.spaceType
                     )
+                    let baseline = placementBaselineUpdatedAt
+
+                    // La fin du parcours n'attend rien : retour à l'accueil.
                     finalPlacementData = nil
+                    onFinish(state)
+                    tabRouter.selectedTab = .home
+                    dismiss()
+
+                    // `onValidated` arrive aussi quand l'envoi final a échoué
+                    // et que la scène n'est gardée que sur l'appareil. « Ton
+                    // jardin est prêt ! » ne s'affichera donc que si le
+                    // serveur confirme l'enregistrement, en arrière-plan, et
+                    // seulement si la personne est encore sur l'accueil.
+                    guard GardenSaveConfirmation.isCelebrationEnabled else { return }
+                    let router = tabRouter
+                    let probe = GardenCelebrationPresentationProbe(
+                        endTab: .home,
+                        currentTab: { router.selectedTab }
+                    )
+                    GardenCelebrationCoordinator.shared.verify(
+                        candidate,
+                        context: { probe.context() },
+                        confirm: {
+                            await GardenSaveConfirmation.confirm(
+                                gardenId: gardenId,
+                                sceneData: sceneData,
+                                baselineUpdatedAt: baseline,
+                                timeout: GardenCelebrationCoordinator.defaultTimeout,
+                                fetch: { try await GardenSaveConfirmation.fetchFromAPI(gardenId: $0) }
+                            )
+                        }
+                    )
                 }
             )
             .id(data.id)
-        }
-        // Une superposition plutôt qu'une seconde présentation modale : deux
-        // `fullScreenCover` qui se relaient sur la même vue se marchent dessus
-        // pendant la fermeture du premier.
-        .overlay {
-            if let celebration {
-                GardenCelebrationView(
-                    plantCount: celebration.plantCount,
-                    spaceType: celebration.spaceType,
-                    onViewGarden: {
-                        onFinish(state)
-                        tabRouter.targetGardenId = celebration.gardenId
-                        tabRouter.selectedTab = .garden
-                        dismiss()
-                    }
-                )
-                .accessibilityAddTraits(.isModal)
-            }
         }
         // ✅ super important: quand tu ré-ouvres un wizard, on repart de 0
         .onAppear {

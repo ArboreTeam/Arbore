@@ -49,8 +49,8 @@ flowchart TB
     ai -->|tap Placer mes plantes en AR| placement
     placement --> auto_place
     auto_place -->|tap Valider et sauvegarder| put_garden
-    put_garden --> celebration
-    celebration -->|tap Voir mon jardin| home
+    put_garden --> home
+    home -.->|enregistrement confirmé par le serveur| celebration
 
     classDef step  fill:#1168BD,stroke:#0B4884,color:#fff
     classDef cond  fill:#2E7D32,stroke:#1B5E20,color:#fff
@@ -164,21 +164,28 @@ Le CTA primaire **« Placer X plantes en AR »** :
 2. Appelle `startFinalPlacement()` qui ouvre `GardenARPlacementView` en mode `.create` avec `existingGardenId = state.createdGardenId`, `measurementWorldMapId = state.createdGardenId`, et la boundary mesurée.
 3. La vue AR charge la WorldMap depuis disque, démarre une session, et auto-place les plantes au moment où le tracking devient stable.
 4. À la validation finale, **`PUT /gardens/:id`** met à jour le jardin existant avec les positions des plantes (`POST` est évité parce que le jardin existe déjà).
-5. Une fois l'enregistrement terminé, la vue AR appelle `onValidated` : le wizard ferme la caméra et affiche l'écran de célébration décrit ci-dessous.
+5. Une fois l'enregistrement terminé, la vue AR appelle `onValidated` : le wizard ferme la caméra et revient aussitôt à l'accueil. L'écran de célébration décrit ci-dessous ne vient s'y poser que si le serveur confirme l'enregistrement.
 
 ### Écran « Ton jardin est prêt ! »
 
-Composant `GardenCelebrationView` (`Views/GardenCelebrationView.swift`), écran « Jardin créé · célébration » du kit. Ce n'est pas une étape du wizard : `QuestionnaireView` le pose en superposition dans le callback `onValidated` du placement final, et il se découvre quand la caméra se ferme. Le placement AR et sa logique d'enregistrement ne le connaissent pas.
+Composant `GardenCelebrationView` (`Views/GardenCelebrationView.swift`), écran « Jardin créé · célébration » du kit. Ce n'est pas une étape du wizard, et la fin du parcours ne l'attend pas : `MainView` le pose en superposition au-dessus des onglets quand `GardenCelebrationCoordinator` le lui demande. Le placement AR et sa logique d'enregistrement ne le connaissent pas.
 
 - **Contenu** : la cocarde `ArboreIcons.cocarde` en 96 pt, le titre, une ligne de résumé et un seul bouton primaire « Voir mon jardin ».
 - **Ligne de résumé** : `GardenCelebrationSummary` choisit une phrase entière par type d'espace et par nombre (« 2 plantes posées sur ta terrasse. »), dans les quatre langues. Le singulier ne vaut que pour une plante ; zéro plante a sa propre phrase, sans nombre ; un type d'espace absent donne une phrase sans lieu.
 - **Nombre de plantes** : lu dans `scene_{id}.json`, que le placement vient d'écrire, et non dans la sélection de l'étape des suggestions, qui n'est qu'une intention. La sélection sert de repli si la scène est illisible.
-- **Sortie** : « Voir mon jardin » pose `tabRouter.targetGardenId`, bascule sur l'onglet Jardin et ferme le wizard. `ManageGardenView` ouvre alors le jardin qui vient d'être créé.
+- **Sortie** : « Voir mon jardin » pose `tabRouter.targetGardenId`, bascule sur l'onglet Jardin et ferme la célébration. `ManageGardenView` s'ouvre alors sur le jardin qui vient d'être créé.
 - **Accessibilité** : le contenu est centré tant qu'il tient et défile au-delà (grandes tailles de texte), le bouton reste dans la zone sûre. L'apparition de la cocarde n'est pas animée quand « Réduire les animations » est activé. Aucun son.
 - **Retour haptique** : un retour de succès (`.sensoryFeedback(.success)`), une seule fois, à l'apparition. Comme à l'étape des suggestions, il passe par les générateurs de retour du système (`sensoryFeedback`, jamais `AudioServices` ni Core Haptics en direct), qui ne jouent rien quand les retours haptiques sont coupés dans Réglages > Sons et vibrations. Ce respect du réglage est le comportement du système et non une vérification faite par l'app : il se contrôle sur un appareil, le simulateur n'ayant pas de moteur haptique.
 - **Identifiants de test** : `celebration.title`, `celebration.summary`, `celebration.viewGarden`.
 
-L'écran s'affiche à chaque fois que le placement rend la main par `onValidated`. Ce callback est aussi appelé quand le `PUT` final a échoué pour une raison autre que l'absence de compte, la scène étant alors conservée en local (cf. « Cas d'erreur ») : l'écran de célébration hérite de ce comportement, il ne le change pas.
+**Quand il s'affiche.** `onValidated` est aussi appelé quand le `PUT` final a échoué pour une raison autre que l'absence de compte, la scène étant alors conservée en local (cf. « Cas d'erreur »). « Ton jardin est prêt ! » ne doit jamais s'afficher dans ce cas. Le wizard ne s'y fie donc pas :
+
+- dans `onValidated`, il termine le parcours comme il l'a toujours fait (retour à l'accueil), puis lance `GardenCelebrationCoordinator.verify` en arrière-plan ;
+- `GardenSaveConfirmation` relit le jardin par `GET /gardens/:id` et le compare à `scene_{id}.json`. Le jardin est créé sans plantes au tracé : retrouver sur le serveur les plantes de la scène prouve que l'envoi final est passé. Sans aucune plante posée, il faut que `updatedAt` ait avancé depuis un relevé fait avant le placement ;
+- la célébration s'affiche si cette confirmation arrive dans les **10 secondes** qui suivent la fermeture de la caméra. Au-delà, ou si le serveur est injoignable, ou si le jardin n'est gardé qu'en local, rien ne s'affiche et la vérification s'arrête ;
+- si la personne a déjà lancé autre chose (autre onglet, autre écran modal), rien ne s'affiche non plus, même si elle revient avant la confirmation. Les deux navigations que l'accueil pousse lui-même (un nouveau parcours, la liste des jardins) comptent aussi : `HomeView` les signale au coordinateur. Limite connue : une autre navigation poussée sans écran modal ne serait pas vue comme « autre chose ».
+
+`GardenSaveConfirmation.isCelebrationEnabled` est le coupe-circuit : à `false`, aucune relecture n'est lancée. Les règles sont couvertes par `GardenSaveConfirmationTests` et `GardenCelebrationCoordinatorTests`.
 
 ### Fiche de l'espace dans le plan 2D
 

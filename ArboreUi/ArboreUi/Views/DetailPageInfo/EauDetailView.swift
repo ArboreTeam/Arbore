@@ -434,13 +434,9 @@ private struct WarningBlock: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            ZStack {
-                Circle()
-                    .fill(iconColor.opacity(0.15))
-                    .frame(width: 32, height: 32)
-                Image(systemName: icon)
-                    .foregroundColor(iconColor)
-            }
+            // `icon` est un nom du catalogue DA (`ArboreIcons`), pas un
+            // symbole SF.
+            ArboreIcon(icon, size: 32)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)

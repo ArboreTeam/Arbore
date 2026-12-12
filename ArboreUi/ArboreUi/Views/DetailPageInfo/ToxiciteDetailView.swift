@@ -209,10 +209,10 @@ private struct ToxiciteCarte<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                ZStack {
-                    Circle().fill(iconColor.opacity(0.15)).frame(width: 34, height: 34)
-                    Image(systemName: icon).foregroundColor(iconColor).font(ArboreFont.scaled(size: 15, weight: .semibold))
-                }
+                // `icon` est un nom du catalogue DA (`ArboreIcons`), pas un
+                // symbole SF : l'icône porte ses couleurs et remplace la
+                // pastille teintée, comme sur les autres pages du guide.
+                ArboreIcon(icon, size: 34)
                 Text(title)
                     .font(ArboreFont.scaled(size: 17, weight: .bold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)

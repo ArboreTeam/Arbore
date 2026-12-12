@@ -32,7 +32,8 @@ flowchart TB
     auto_place["Auto-placement IA<br/>+ ajustement manuel"]
     put_garden["PUT /gardens/:id<br/>plants positions"]
 
-    home([Retour Home])
+    celebration["Écran Ton jardin est prêt<br/>GardenCelebrationView"]
+    home([Onglet Jardin<br/>sur le jardin créé])
 
     start_node --> spaceType --> style_step --> exposure
     exposure --> maintenance --> safety
@@ -48,7 +49,8 @@ flowchart TB
     ai -->|tap Placer mes plantes en AR| placement
     placement --> auto_place
     auto_place -->|tap Valider et sauvegarder| put_garden
-    put_garden --> home
+    put_garden --> celebration
+    celebration -->|tap Voir mon jardin| home
 
     classDef step  fill:#1168BD,stroke:#0B4884,color:#fff
     classDef cond  fill:#2E7D32,stroke:#1B5E20,color:#fff
@@ -58,6 +60,7 @@ flowchart TB
     class post_garden,climate,update_garden,put_garden cond
     class trace_ar,placement,auto_place ar
     class start_node,home io
+    class celebration step
 ```
 
 ## Règles de skip et conditions
@@ -159,6 +162,20 @@ Le CTA primaire **« Placer X plantes en AR »** :
 2. Appelle `startFinalPlacement()` qui ouvre `GardenARPlacementView` en mode `.create` avec `existingGardenId = state.createdGardenId`, `measurementWorldMapId = state.createdGardenId`, et la boundary mesurée.
 3. La vue AR charge la WorldMap depuis disque, démarre une session, et auto-place les plantes au moment où le tracking devient stable.
 4. À la validation finale, **`PUT /gardens/:id`** met à jour le jardin existant avec les positions des plantes (`POST` est évité parce que le jardin existe déjà).
+5. Une fois l'enregistrement terminé, la vue AR appelle `onValidated` : le wizard ferme la caméra et affiche l'écran de célébration décrit ci-dessous.
+
+### Écran « Ton jardin est prêt ! »
+
+Composant `GardenCelebrationView` (`Views/GardenCelebrationView.swift`), écran « Jardin créé · célébration » du kit. Ce n'est pas une étape du wizard : `QuestionnaireView` le pose en superposition dans le callback `onValidated` du placement final, et il se découvre quand la caméra se ferme. Le placement AR et sa logique d'enregistrement ne le connaissent pas.
+
+- **Contenu** : la cocarde `ArboreIcons.cocarde` en 96 pt, le titre, une ligne de résumé et un seul bouton primaire « Voir mon jardin ».
+- **Ligne de résumé** : `GardenCelebrationSummary` choisit une phrase entière par type d'espace et par nombre (« 2 plantes posées sur ta terrasse. »), dans les quatre langues. Le singulier ne vaut que pour une plante ; zéro plante a sa propre phrase, sans nombre ; un type d'espace absent donne une phrase sans lieu.
+- **Nombre de plantes** : lu dans `scene_{id}.json`, que le placement vient d'écrire, et non dans la sélection de l'étape des suggestions, qui n'est qu'une intention. La sélection sert de repli si la scène est illisible.
+- **Sortie** : « Voir mon jardin » pose `tabRouter.targetGardenId`, bascule sur l'onglet Jardin et ferme le wizard. `ManageGardenView` ouvre alors le jardin qui vient d'être créé.
+- **Accessibilité** : le contenu est centré tant qu'il tient et défile au-delà (grandes tailles de texte), le bouton reste dans la zone sûre. L'apparition de la cocarde n'est pas animée quand « Réduire les animations » est activé. Aucun son.
+- **Identifiants de test** : `celebration.title`, `celebration.summary`, `celebration.viewGarden`.
+
+L'écran s'affiche à chaque fois que le placement rend la main par `onValidated`. Ce callback est aussi appelé quand le `PUT` final a échoué pour une raison autre que l'absence de compte, la scène étant alors conservée en local (cf. « Cas d'erreur ») : l'écran de célébration hérite de ce comportement, il ne le change pas.
 
 ### Fiche de l'espace dans le plan 2D
 

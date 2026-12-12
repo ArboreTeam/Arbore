@@ -101,14 +101,8 @@ struct CycleDeVieView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(ArboreDesign.Colors.softSurface)
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "calendar")
-                            .font(ArboreFont.scaled(size: 30))
-                            .foregroundColor(ArboreDesign.Colors.accentGold)
-                    }
+                    // Icône du CSV de la DA v2, comme sur la page Santé.
+                    ArboreIcon(ArboreIcons.calendrierSaisons, size: 64)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("LIFECYCLEDETAIL_HEADER_TITLE", comment: ""))
@@ -118,7 +112,10 @@ struct CycleDeVieView: View {
                         Text(headerSubtitle)
                             .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
-                            .lineLimit(1)
+                            // Deux lignes au plus, comme sur le kit : une
+                            // seule coupait la valeur en plein milieu.
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Spacer()
@@ -130,14 +127,7 @@ struct CycleDeVieView: View {
                     Divider()
                         .background(ArboreDesign.Colors.border)
 
-                    HStack(spacing: 10) {
-                        if let growth = lifecycle.growth, !growth.isEmpty {
-                            LifecycleHeaderPill(icon: "leaf.fill", text: growth)
-                        }
-                        if let dormancy = lifecycle.dormancy, !dormancy.isEmpty {
-                            LifecycleHeaderPill(icon: "moon.zzz.fill", text: dormancy)
-                        }
-                    }
+                    GuideHeaderTiles(tiles: headerTiles(lifecycle: lifecycle))
                 } else {
                     Text(NSLocalizedString("LIFECYCLEDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
                         .font(ArboreFont.scaled(size: 13))
@@ -148,6 +138,25 @@ struct CycleDeVieView: View {
             .padding(18)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func headerTiles(lifecycle: LifeCycleInfo) -> [GuideHeaderTile] {
+        var tiles: [GuideHeaderTile] = []
+        if let growth = lifecycle.growth, !growth.isEmpty {
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.semisTroisAges,
+                title: NSLocalizedString("LIFECYCLEDETAIL_SECTION_PHASES_GROWTH_LABEL", comment: ""),
+                value: growth
+            ))
+        }
+        if let dormancy = lifecycle.dormancy, !dormancy.isEmpty {
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.sablierSoleil,
+                title: NSLocalizedString("LIFECYCLEDETAIL_SECTION_PHASES_DORMANCY_LABEL", comment: ""),
+                value: dormancy
+            ))
+        }
+        return tiles
     }
 
     // MARK: - Section 1 : Phases du cycle
@@ -377,24 +386,5 @@ private struct LifecycleToolRow: View {
             }
             Spacer(minLength: 0)
         }
-    }
-}
-
-private struct LifecycleHeaderPill: View {
-    let icon: String
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(ArboreFont.scaled(size: 13, weight: .semibold))
-            Text(text)
-                .font(ArboreFont.scaled(size: 13, weight: .medium))
-        }
-        .foregroundColor(ArboreDesign.Colors.textPrimary)
-        .padding(.vertical, 5)
-        .padding(.horizontal, 10)
-        .background(ArboreDesign.Colors.softSurface)
-        .clipShape(Capsule())
     }
 }

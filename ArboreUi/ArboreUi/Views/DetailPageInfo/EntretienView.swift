@@ -119,14 +119,8 @@ struct EntretienView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(ArboreDesign.Colors.softSurface)
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "brain.head.profile")
-                            .font(ArboreFont.scaled(size: 32))
-                            .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                    }
+                    // Icône du CSV de la DA v2, comme sur la page Santé.
+                    ArboreIcon(ArboreIcons.cerveauFeuille, size: 64)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("ENTDETAIL_HEADER_TITLE", comment: ""))
@@ -136,7 +130,10 @@ struct EntretienView: View {
                         Text(subtitleText)
                             .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
-                            .lineLimit(1)
+                            // Deux lignes au plus, comme sur le kit : une
+                            // seule coupait la valeur en plein milieu.
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Spacer()

@@ -588,6 +588,7 @@
 "SUNDETAIL_LIGHT_SECTION_TITLE" = "Lumière quotidienne";
 "SUNDETAIL_LIGHT_TYPE_LABEL" = "Type";
 "SUNDETAIL_LIGHT_DURATION_LABEL" = "Durée idéale";
+"SUNDETAIL_HEADER_EXPOSURE_LABEL" = "Exposition";
 
 "SUNDETAIL_LIGHT_DESC_LIGHT_FORMAT" = "Cette plante préfère une lumière %@.";
 "SUNDETAIL_LIGHT_DESC_DURATION_FORMAT" = "Essaie de lui offrir environ %@ par jour.";
@@ -705,8 +706,7 @@
 "HEALTHDETAIL_HEADER_DEFAULT_SUBTITLE" = "Problèmes, parasites et prévention";
 "HEALTHDETAIL_HEADER_FALLBACK_TEXT" = "Identifie rapidement les problèmes, parasites et gestes de prévention.";
 
-"HEALTHDETAIL_HEADER_PROBLEMS_COUNT_FORMAT" = "%d problème(s) fréquent(s)";
-"HEALTHDETAIL_HEADER_PESTS_COUNT_FORMAT" = "%d parasite(s)";
+"HEALTHDETAIL_HEADER_PESTS_LABEL" = "Parasites";
 
 /* Problèmes */
 "HEALTHDETAIL_SECTION_PROBLEMS_TITLE" = "Problèmes fréquents";

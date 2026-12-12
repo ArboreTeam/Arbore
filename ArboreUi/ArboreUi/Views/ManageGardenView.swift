@@ -3310,11 +3310,14 @@ private struct CareUpcomingRow: View {
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                     .lineLimit(1)
 
+                // La ligne porte la consigne entière (plante, quantité,
+                // fréquence, heure) : elle passe à la ligne plutôt que de
+                // finir en points de suspension avant l'heure du rappel.
                 Text("\(plantName) • \(subtitle)")
                     .font(ArboreDesign.Typography.caption)
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer(minLength: ArboreDesign.Spacing.sm)

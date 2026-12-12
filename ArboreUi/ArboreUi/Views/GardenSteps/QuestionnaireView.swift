@@ -1184,7 +1184,10 @@ struct ImprovedSelectableCard: View {
                             .font(ArboreFont.scaled(size: 13))
                             .foregroundColor(subtitleColor)
                             .multilineTextAlignment(.leading)
-                            .lineLimit(2)
+                            // Le sous-titre explique le choix : il passe à
+                            // la ligne autant qu'il faut. Deux lignes au plus
+                            // coupaient l'explication de la mesure au sol.
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 

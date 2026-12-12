@@ -51,11 +51,17 @@ struct ToxiciteDetailView: View {
                 }
                 .padding(.top, 16)
                 .padding(.horizontal, 16)
-                .padding(.bottom, 32)
+                .padding(.bottom, 56)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(NSLocalizedString("TOXICITY_NAV_TITLE", comment: ""))
+        // Friction F11, corrigée sur la fiche plante (#874) puis sur la page
+        // santé (#884), jamais sur les autres pages du guide : sans fond, la
+        // barre d'onglets reste transparente et la dernière carte se lit à
+        // travers. Même correctif, pour la même raison.
+        .toolbarBackground(ArboreDesign.Colors.background, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 
     // MARK: - Une section par public

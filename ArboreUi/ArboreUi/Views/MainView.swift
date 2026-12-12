@@ -23,6 +23,19 @@ struct MainView: View {
                 .tag(TabSelection.explore)
 
             ManageGardenView()
+                // Friction F11, même cause que sur la fiche plante (#874) et
+                // la page santé (#884) : sans fond, la barre d'onglets laisse
+                // voir ce qui passe dessous — les pastilles de mesure du Plan,
+                // les cartes de l'agenda des soins.
+                //
+                // Posé ici, sur la vue d'onglet, et non dans
+                // `ManageGardenView` : cet écran masque sa barre de navigation
+                // (`navigationBarHidden`), et un `toolbarBackground` déclaré
+                // sous une barre masquée n'atteint jamais la barre d'onglets.
+                // Les pages du guide gardent la leur, d'où leur correctif qui
+                // tient sur place.
+                .toolbarBackground(ArboreDesign.Colors.background, for: .tabBar)
+                .toolbarBackground(.visible, for: .tabBar)
                 .tabItem {
                     Image(systemName: tabRouter.selectedTab == .garden ? "leaf.fill" : "leaf")
                     Text(L10n.t("TAB_GARDEN"))

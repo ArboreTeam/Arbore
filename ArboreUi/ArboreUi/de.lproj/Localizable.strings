@@ -535,7 +535,7 @@
 "PLANTDETAIL_WATER_TITLE" = "Wasser";
 "PLANTDETAIL_WATER_SUBTITLE" = "Frequenz, Menge";
 
-"PLANTDETAIL_SOIL_TITLE" = "Erde & Topf";
+"PLANTDETAIL_SOIL_TITLE" = "Substrat & Topf";
 "PLANTDETAIL_SOIL_SUBTITLE" = "Erde, Drainage, Topf";
 
 "PLANTDETAIL_HEALTH_TITLE" = "Gesundheit";
@@ -634,12 +634,12 @@
 "WATERDETAIL_CTA_CREATE_ROUTINE" = "Meine Gießroutine erstellen";
 
 // SOIL DETAIL
-"SOILDETAIL_NAV_TITLE" = "Erde & Topf";
+"SOILDETAIL_NAV_TITLE" = "Substrat & Topf";
 
 "SOILDETAIL_INFO_UNAVAILABLE_TITLE" = "Keine Informationen verfügbar";
 "SOILDETAIL_INFO_UNAVAILABLE_BODY" = "Keine Boden- oder Topfinformationen verfügbar.";
 
-"SOILDETAIL_HEADER_TITLE" = "Erde & Topf";
+"SOILDETAIL_HEADER_TITLE" = "Substrat & Topf";
 "SOILDETAIL_HEADER_DEFAULT_SUBTITLE" = "Substrat, Drainage, Umtopfen";
 "SOILDETAIL_HEADER_FALLBACK_TEXT" = "Erfahre, welches Substrat du verwenden solltest und wann du umtopfen musst.";
 

@@ -3712,6 +3712,9 @@ struct GardenPlanInteractiveMap: View {
     let plantingZones: [GardenPlantingZoneDTO]
     @State private var scale: CGFloat = 80.0
     @State private var lastScale: CGFloat = 80.0
+    /// Échelle posée par le cadrage automatique, mémorisée pour savoir si
+    /// l'utilisateur a zoomé depuis.
+    @State private var fitScale: CGFloat = 80.0
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
     
@@ -3870,7 +3873,24 @@ struct GardenPlanInteractiveMap: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.image, style: .continuous))
             .contentShape(Rectangle())
-            .gesture(DragGesture().onChanged { val in offset = CGSize(width: lastOffset.width + val.translation.width, height: lastOffset.height + val.translation.height) }.onEnded { _ in lastOffset = offset })
+            // Le glissement n'a de sens qu'une fois zoomé au-delà du cadrage
+            // automatique : à ce cadrage, tout le jardin tient déjà dans le
+            // cadre et il n'y a rien à déplacer. Laisser le geste actif en
+            // permanence confisquait le défilement de la page — la carte fait
+            // 468 pt sur les ~550 pt visibles, donc un doigt posé dessus ne
+            // faisait jamais défiler, et les cartes de statistiques posées
+            // dessous restaient inatteignables.
+            .gesture(
+                DragGesture()
+                    .onChanged { val in
+                        offset = CGSize(
+                            width: lastOffset.width + val.translation.width,
+                            height: lastOffset.height + val.translation.height
+                        )
+                    }
+                    .onEnded { _ in lastOffset = offset },
+                including: estZoomee ? .all : .none
+            )
             .gesture(MagnificationGesture().onChanged { val in scale = lastScale * val }.onEnded { _ in lastScale = scale })
             .onChange(of: viewModel.displayPlants.count) { _, _ in
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
@@ -3927,6 +3947,11 @@ struct GardenPlanInteractiveMap: View {
         }
     }
     
+    /// Vrai dès que l'on a zoomé au-delà du cadrage automatique. Le
+    /// glissement prend alors le pas sur le défilement, ce qui est légitime :
+    /// il y a enfin quelque chose à déplacer.
+    private var estZoomee: Bool { scale > fitScale * 1.02 }
+
     private func fitContent(geo: GeometryProxy) {
         // Collecter toutes les coordonnées (plantes ET bordures) pour calculer la taille
         var allX: [CGFloat] = []
@@ -3965,6 +3990,7 @@ struct GardenPlanInteractiveMap: View {
         let newScale = min(scaleX, scaleZ, 150.0)
         self.scale = newScale
         self.lastScale = newScale
+        self.fitScale = newScale
         self.offset = CGSize(width: -centerX * newScale, height: -centerZ * newScale)  // = (0, 0)
         self.lastOffset = self.offset
         

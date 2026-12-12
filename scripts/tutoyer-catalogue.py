@@ -361,8 +361,12 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
-    catalogue = json.load(open(args.catalogue, encoding="utf-8"))
-    reprises = json.load(open(args.reprises, encoding="utf-8")) if args.reprises and args.reprises.exists() else {}
+    with open(args.catalogue, encoding="utf-8") as flux:
+        catalogue = json.load(flux)
+    reprises = {}
+    if args.reprises and args.reprises.exists():
+        with open(args.reprises, encoding="utf-8") as flux:
+            reprises = json.load(flux)
     exclure = re.compile(args.exclure) if args.exclure else None
     lignes, stats = preparer(catalogue, reprises, exclure)
     ecrire_tsv(lignes, args.out, re.compile(args.masquer_nom) if args.masquer_nom else None)

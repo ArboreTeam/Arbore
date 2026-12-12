@@ -17,7 +17,6 @@ Code de retour : 0 sans alerte, 1 s'il y en a au moins une.
 Usage : rapport.py <travail> <rapport> <csv des icônes> [exceptions.json]
 """
 import csv
-import difflib
 import html
 import json
 import pathlib
@@ -629,7 +628,6 @@ def construire(travail, rapport, chemin_csv, exceptions):
     ordre += [(n, n, [], None) for n in sorted((captures_faites | disponibles) - connus)]
 
     icones_vues = set()
-    icones_attendues = 0
     for pages in captures.get("clair-defaut", {}).values():
         for page in pages:
             icones_vues |= {n["identifiant"] for n in page.noeuds if est_icone_da(n)}

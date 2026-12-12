@@ -242,12 +242,12 @@ struct CycleDeVieView: View {
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 LifecycleToolRow(
-                    systemIcon: "calendar.badge.clock",
+                    icon: ArboreIcons.agendaFeuille,
                     title: NSLocalizedString("LIFECYCLEDETAIL_TOOLS_AGENDA_TITLE", comment: ""),
                     subtitle: NSLocalizedString("LIFECYCLEDETAIL_TOOLS_AGENDA_SUBTITLE", comment: "")
                 )
                 LifecycleToolRow(
-                    systemIcon: "bell.badge",
+                    icon: ArboreIcons.clocheCalendrier,
                     title: NSLocalizedString("LIFECYCLEDETAIL_TOOLS_REMINDERS_TITLE", comment: ""),
                     subtitle: NSLocalizedString("LIFECYCLEDETAIL_TOOLS_REMINDERS_SUBTITLE", comment: "")
                 )
@@ -365,16 +365,14 @@ private struct LifecycleBulletRow: View {
 
 private struct LifecycleToolRow: View {
     @Environment(\.colorScheme) private var colorScheme
-    let systemIcon: String
+    /// Icône de la DA v2 (`ArboreIcons`), celle que le CSV donne à la ligne.
+    let icon: String
     let title: String
     let subtitle: String
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: systemIcon)
-                .font(ArboreFont.scaled(size: 18))
-                .foregroundColor(ArboreDesign.Colors.accentGold)
-                .frame(width: 24)
+            ArboreIcon(icon, size: 30)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(ArboreFont.scaled(size: 15, weight: .semibold))

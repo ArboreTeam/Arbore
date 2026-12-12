@@ -131,14 +131,6 @@ struct EauDetailView: View {
                             HeaderMeta(icon: "drop.triangle", text: amount)
                         }
                     }
-
-                    if let recommended = water.recommendedWater, !recommended.isEmpty {
-                        let format = NSLocalizedString("WATERDETAIL_HEADER_RECOMMENDED_WATER_FORMAT", comment: "")
-                        Text(String(format: format, recommended))
-                            .font(ArboreFont.scaled(size: 13))
-                            .foregroundColor(ArboreDesign.Colors.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 } else {
                     Text(NSLocalizedString("WATERDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
                         .font(ArboreFont.scaled(size: 13))
@@ -189,42 +181,21 @@ struct EauDetailView: View {
                     )
                 }
 
-                let text = buildWaterDescription(water: water)
-                if !text.isEmpty {
-                    Text(text)
-                        .font(ArboreFont.scaled(size: 14))
-                        .foregroundColor(secondaryTextColor)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 4)
-                }
+                // Pas de paragraphe recomposé sous les lignes : les champs du
+                // catalogue sont des phrases entières, pas des fragments. Les
+                // couler dans un gabarit (« Verse de l’eau jusqu’à %@. ») donnait
+                // des phrases recollées, en minuscules, qui répétaient la ligne
+                // du dessus.
             }
         }
     }
 
-    private func buildWaterDescription(water: WaterInfo) -> String {
-        var parts: [String] = []
-
-        if let freq = water.frequency, !freq.isEmpty {
-            let format = NSLocalizedString("WATERDETAIL_WATER_DESC_FREQ_FORMAT", comment: "")
-            parts.append(String(format: format, freq.lowercased()))
-        }
-        if let method = water.method, !method.isEmpty {
-            let format = NSLocalizedString("WATERDETAIL_WATER_DESC_METHOD_FORMAT", comment: "")
-            parts.append(String(format: format, method.lowercased()))
-        }
-        if let amount = water.amount, !amount.isEmpty {
-            let format = NSLocalizedString("WATERDETAIL_WATER_DESC_AMOUNT_FORMAT", comment: "")
-            parts.append(String(format: format, amount.lowercased()))
-        }
-
-        return parts.joined(separator: " ")
-    }
-
     // MARK: - Section 2 : Humidité & environnement
 
+    // L'eau recommandée a sa ligne dans la section Arrosage : elle n'est plus
+    // redite ici ni dans l'en-tête.
     private func hasHumidityInfo(water: WaterInfo) -> Bool {
         if let h = water.humidity, !h.isEmpty { return true }
-        if let recommended = water.recommendedWater, !recommended.isEmpty { return true }
         return false
     }
 
@@ -240,13 +211,6 @@ struct EauDetailView: View {
                         label: NSLocalizedString("WATERDETAIL_FIELD_IDEAL_HUMIDITY", comment: ""),
                         value: humidity
                     )
-                }
-
-                if let recommended = water.recommendedWater, !recommended.isEmpty {
-                    let format = NSLocalizedString("WATERDETAIL_HUMIDITY_RECOMMENDED_WATER_FORMAT", comment: "")
-                    Text(String(format: format, recommended))
-                        .font(ArboreFont.scaled(size: 13))
-                        .foregroundColor(secondaryTextColor)
                 }
             }
         }

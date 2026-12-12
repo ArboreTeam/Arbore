@@ -185,35 +185,11 @@ struct CycleDeVieView: View {
                     )
                 }
 
-                let text = buildPhasesDescription(lifecycle: lifecycle)
-                if !text.isEmpty {
-                    Text(text)
-                        .font(ArboreFont.scaled(size: 14))
-                        .foregroundColor(secondaryTextColor)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 4)
-                }
+                // Pas de paragraphe recomposé : il redisait les trois lignes
+                // du dessus dans un gabarit prévu pour des fragments, alors
+                // que le catalogue porte des phrases entières.
             }
         }
-    }
-
-    private func buildPhasesDescription(lifecycle: LifeCycleInfo) -> String {
-        var parts: [String] = []
-
-        if let growth = lifecycle.growth, !growth.isEmpty {
-            let format = NSLocalizedString("LIFECYCLEDETAIL_SECTION_PHASES_GROWTH_FORMAT", comment: "")
-            parts.append(String(format: format, growth.lowercased()))
-        }
-        if let flowering = lifecycle.flowering, !flowering.isEmpty {
-            let format = NSLocalizedString("LIFECYCLEDETAIL_SECTION_PHASES_FLOWERING_FORMAT", comment: "")
-            parts.append(String(format: format, flowering.lowercased()))
-        }
-        if let dormancy = lifecycle.dormancy, !dormancy.isEmpty {
-            let format = NSLocalizedString("LIFECYCLEDETAIL_SECTION_PHASES_DORMANCY_FORMAT", comment: "")
-            parts.append(String(format: format, dormancy.lowercased()))
-        }
-
-        return parts.joined(separator: " ")
     }
 
     // MARK: - Section 2 : Entretien lié au cycle

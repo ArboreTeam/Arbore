@@ -113,14 +113,10 @@ struct SoleilDetailView: View {
                             HeaderMeta(icon: "location.north.line", text: orientation)
                         }
                     }
-
-                    if let distance = sun.windowDistance, !distance.isEmpty {
-                        let format = NSLocalizedString("SUNDETAIL_HEADER_DISTANCE_FORMAT", comment: "")
-                        Text(String(format: format, distance.lowercased()))
-                            .font(ArboreFont.scaled(size: 13))
-                            .foregroundColor(ArboreDesign.Colors.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    // La distance à la fenêtre a sa ligne dans « Emplacement
+                    // idéal ». Elle n'est plus coulée ici dans un gabarit : le
+                    // champ est une phrase entière, et « Idéalement à environ
+                    // %@ de la fenêtre. » la recollait en minuscules.
                 } else {
                     Text(NSLocalizedString("SUNDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
                         .font(ArboreFont.scaled(size: 13))
@@ -156,31 +152,11 @@ struct SoleilDetailView: View {
                     )
                 }
 
-                let text = buildLightDescription(sun: sun)
-                if !text.isEmpty {
-                    Text(text)
-                        .font(ArboreFont.scaled(size: 14))
-                        .foregroundColor(.secondaryText(for: colorScheme))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 4)
-                }
+                // Pas de paragraphe recomposé : il redisait les deux lignes
+                // du dessus dans un gabarit prévu pour des fragments, alors
+                // que le catalogue porte des phrases entières.
             }
         }
-    }
-
-    private func buildLightDescription(sun: SunInfo) -> String {
-        var parts: [String] = []
-
-        if let light = sun.lightType, !light.isEmpty {
-            let format = NSLocalizedString("SUNDETAIL_LIGHT_DESC_LIGHT_FORMAT", comment: "")
-            parts.append(String(format: format, light.lowercased()))
-        }
-        if let duration = sun.durationPerDay, !duration.isEmpty {
-            let format = NSLocalizedString("SUNDETAIL_LIGHT_DESC_DURATION_FORMAT", comment: "")
-            parts.append(String(format: format, duration.lowercased()))
-        }
-
-        return parts.joined(separator: " ")
     }
 
     // MARK: - Section 2 : Emplacement idéal

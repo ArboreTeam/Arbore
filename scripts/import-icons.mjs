@@ -383,10 +383,30 @@ export function run(opts) {
 
   const sources = [];
   if (fs.existsSync(presetDir)) sources.push({ dir: presetDir, index: indexSvgDir(presetDir) });
+  const pipelineSources = [];
   for (const p of opts.pipeline ?? []) {
     const dir = path.resolve(p);
     if (!fs.existsSync(dir)) throw new ImportError(`Dossier de sortie du pipeline introuvable : ${dir}`);
-    sources.push({ dir, index: indexSvgDir(dir) });
+    pipelineSources.push({ dir, index: indexSvgDir(dir) });
+  }
+  // Par défaut le SVG du kit gagne ; avec --prefer-pipeline c'est celui du
+  // pipeline (recadré, avec sa variante sombre à côté) qui remplace.
+  if (opts.preferPipeline) sources.unshift(...pipelineSources);
+  else sources.push(...pipelineSources);
+
+  const refreshed = new Set(); // hors preset : pas de constante générée
+  // --refresh-catalog : les imagesets déjà au catalogue mais hors du preset
+  // sont rafraîchis eux aussi, quand une source les fournit.
+  if (opts.refreshCatalog && fs.existsSync(catalogDir)) {
+    for (const e of fs.readdirSync(catalogDir).sort()) {
+      if (!e.endsWith('.imageset')) continue;
+      const id = e.slice(0, -'.imageset'.length);
+      const parts = id.split('__');
+      if (parts.length !== 4 || icons.has(id)) continue;
+      if (!sources.some((s) => s.index.has(id))) continue;
+      icons.set(id, { set: parts[0], c: parts[1], i: parts[2], v: parts[3] });
+      refreshed.add(id);
+    }
   }
 
   const { found, missing, ambiguous } = resolveSources(icons, sources);
@@ -404,7 +424,7 @@ export function run(opts) {
   const cat = planCatalog({ catalogDir, icons, sources: found, existingOnly: opts.existingOnly });
 
   const swiftSrc = fs.readFileSync(swiftFile, 'utf8');
-  const swiftIcons = new Map([...icons].filter(([id]) => cat.touched.includes(id)));
+  const swiftIcons = new Map([...icons].filter(([id]) => cat.touched.includes(id) && !refreshed.has(id)));
   const sw = planSwift({ swiftSrc, icons: swiftIcons });
   const ops = [...cat.ops];
   if (sw.text !== swiftSrc) ops.push({ file: swiftFile, data: Buffer.from(sw.text, 'utf8'), label: `~ ${path.relative(root, swiftFile)} (+${sw.added.length} constante(s) : ${sw.added.join(', ')})` });
@@ -431,6 +451,8 @@ function parseArgs(argv) {
     const a = argv[k];
     if (a === '--check' || a === '--dry-run') o.check = true;
     else if (a === '--existing-only') o.existingOnly = true;
+    else if (a === '--prefer-pipeline') o.preferPipeline = true;
+    else if (a === '--refresh-catalog') o.refreshCatalog = true;
     else if (a === '--pipeline') o.pipeline.push(need(a, argv[++k]));
     else if (a === '--name') o.name = need(a, argv[++k]);
     else if (a === '--catalog') o.catalog = need(a, argv[++k]);
@@ -450,6 +472,9 @@ const USAGE = `Usage : node scripts/import-icons.mjs <preset.json> [options]
                         les SVG absents du dossier d'export à côté du preset
   --name <preset>       preset à lire dans « presets » (par défaut : celui du fichier)
   --existing-only       ne met à jour que les icônes déjà présentes dans le catalogue
+  --prefer-pipeline     le SVG du pipeline remplace celui du dossier d'export du kit
+                        (versions recadrées, avec leur variante sombre)
+  --refresh-catalog     rafraîchit aussi les imagesets du catalogue absents du preset
   --check, --dry-run    n'écrit rien ; code de sortie 1 si le catalogue ou ArboreIcons
                         différeraient
   --root, --catalog, --swift   chemins du dépôt, du catalogue et de ArboreIcon.swift

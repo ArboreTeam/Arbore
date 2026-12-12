@@ -117,3 +117,34 @@ test('petits utilitaires', () => {
   assert.equal(deriveName(ICON_A, new Set()), 'seedlingSoilSproutBold');
   assert.equal(deriveName(ICON_B, new Set(['sunSunbeamBadge'])), 'sunSunbeamBadge2');
 });
+
+test('--prefer-pipeline fait gagner le SVG du pipeline, --refresh-catalog rafraîchit le hors-preset', () => {
+  const f = fixture();
+  apply(run(f.opts).ops);
+  const HORS = { set: 'p2b-sticker-organic', c: 'cloud', i: 'idea-1-soft-cloud', v: 'v4-expressive' };
+  const horsDir = path.join(f.root, 'cat', `${id(HORS)}.imageset`);
+  fs.mkdirSync(horsDir);
+  fs.writeFileSync(path.join(horsDir, `${id(HORS)}.svg`), SVG);
+  fs.writeFileSync(path.join(horsDir, 'Contents.json'), imagesetContents(id(HORS), false));
+
+  const pipe = path.join(f.dir, 'pipe', 'svg');
+  const RECADRE = SVG.replace('r="1"', 'r="2"');
+  for (const e of [ICON_B, HORS]) {
+    fs.mkdirSync(path.join(pipe, e.c), { recursive: true });
+    const stem = `${e.c}__${e.set}__${e.i}__${e.v}`;
+    fs.writeFileSync(path.join(pipe, e.c, `${stem}.svg`), RECADRE);
+    fs.writeFileSync(path.join(pipe, e.c, `${stem}__dark.svg`), SVG);
+  }
+  const lire = (e) => fs.readFileSync(path.join(f.root, 'cat', `${id(e)}.imageset`, `${id(e)}.svg`), 'utf8');
+
+  // Sans l'option, le SVG du kit gagne : rien ne bouge.
+  assert.deepEqual(run({ ...f.opts, pipeline: [path.dirname(pipe)] }).ops, []);
+
+  apply(run({ ...f.opts, pipeline: [path.dirname(pipe)], preferPipeline: true, refreshCatalog: true, existingOnly: true }).ops);
+  assert.equal(lire(ICON_B), RECADRE);
+  assert.equal(lire(HORS), RECADRE);
+  assert.equal(fs.readFileSync(path.join(horsDir, 'Contents.json'), 'utf8'), imagesetContents(id(HORS), true));
+  assert.ok(fs.existsSync(path.join(horsDir, `${id(HORS)}__dark.svg`)));
+  // Le hors-preset ne reçoit pas de constante.
+  assert.ok(!fs.readFileSync(path.join(f.root, 'ArboreIcon.swift'), 'utf8').includes('cloud'));
+});

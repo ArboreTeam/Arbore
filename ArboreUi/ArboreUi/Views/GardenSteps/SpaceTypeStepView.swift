@@ -24,8 +24,13 @@ struct SpaceTypeStepView: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
                 
+                // La liste prend toute la hauteur entre le titre et les
+                // boutons, et défile dès qu'elle n'y tient plus. Un `Spacer`
+                // la suivait : les deux se partageaient la place à parts
+                // égales, et la carte « Jardin » restait coupée en deux
+                // au-dessus d'un vide, au réglage de texte par défaut.
                 ScrollView {
-                    VStack(spacing: 16) {
+                    VStack(spacing: 12) {
                         ForEach(GardenSpaceType.allCases) { spaceType in
                             ImprovedSelectableCard(
                                 isSelected: state.spaceType == spaceType,
@@ -39,11 +44,13 @@ struct SpaceTypeStepView: View {
                         }
                     }
                     .padding(.horizontal, 24)
-                    .padding(.top, 15)
+                    .padding(.top, 8)
+                    // L'ombre de la dernière carte ne se fait pas rogner par
+                    // le bord de la zone de défilement.
+                    .padding(.bottom, 12)
                 }
-                
-                Spacer()
-                
+                .frame(maxHeight: .infinity)
+
                 VStack(spacing: 12) {
                     Button(action: onNext) {
                         HStack {

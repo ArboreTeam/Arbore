@@ -11,7 +11,19 @@ struct StyleStepView: View {
     /// étape déjà répondue.
     let onChoose: () -> Void
     let onBack: () -> Void
-    
+
+    /// Hauteur réelle de la zone des boutons, mesurée plutôt que devinée.
+    ///
+    /// Elle valait 120 en dur depuis `e7ab5fc1` (décembre 2025) : assez au
+    /// réglage de texte par défaut, plus du tout dès que la personne agrandit
+    /// le texte, puisque les deux boutons grandissent et que la marge, elle,
+    /// ne bougeait pas. « Champêtre & sauvage » et « Zen & japonais » finissent
+    /// alors sous le bouton, sans qu'aucun défilement ne les en sorte.
+    @State private var hauteurBoutons: CGFloat = 120
+
+    /// Dégagement sous la grille : la zone des boutons, plus une marge.
+    private var margeBasse: CGFloat { hauteurBoutons + 16 }
+
     var body: some View {
         ZStack {
             ArboreDesign.Colors.background
@@ -61,7 +73,7 @@ struct StyleStepView: View {
                         }
                     }
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 120) // un peu de marge pour ne pas coller aux boutons
+                    .padding(.bottom, margeBasse)
                     .padding(.top, 15)
                 }
             }
@@ -85,17 +97,25 @@ struct StyleStepView: View {
             .padding(.top, 12)
             .padding(.bottom, 32)
             .background(
-                LinearGradient(
-                    colors: [
-                        ArboreDesign.Colors.background.opacity(0),   // <--- remonte avec plus d’opacité
-                        ArboreDesign.Colors.background.opacity(0.99),
-                        ArboreDesign.Colors.background
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: 260)
-                .ignoresSafeArea(edges: .bottom)
+                GeometryReader { geo in
+                    // Le dégradé épouse la zone au lieu d'une hauteur fixe de
+                    // 260, qui mordait d'une centaine de points sur la grille
+                    // et voilait la dernière rangée de cartes.
+                    LinearGradient(
+                        colors: [
+                            ArboreDesign.Colors.background.opacity(0),
+                            ArboreDesign.Colors.background.opacity(0.99),
+                            ArboreDesign.Colors.background
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .ignoresSafeArea(edges: .bottom)
+                    .onAppear { hauteurBoutons = geo.size.height }
+                    .onChange(of: geo.size.height) { _, nouvelle in
+                        hauteurBoutons = nouvelle
+                    }
+                }
             )
         }
     }

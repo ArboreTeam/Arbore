@@ -78,7 +78,10 @@ struct PlantDetailView: View {
         if lowered.contains("unknown") || lowered.contains("inconnu") {
             return nil
         }
-        return cleanType.capitalized
+        // Seule l'initiale est relevée. `.capitalized` mettait une majuscule à
+        // chaque mot et abaissait le reste : le type est une phrase du
+        // catalogue, pas un titre.
+        return cleanType.prefix(1).uppercased() + cleanType.dropFirst()
     }
 
     var body: some View {

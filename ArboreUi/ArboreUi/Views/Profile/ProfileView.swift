@@ -199,7 +199,7 @@ struct ProfileView: View {
                 ]
             )
 
-            #if DEBUG
+            #if DEBUG && SHOW_DEBUG_TOOLS
             VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
                 SectionTitle(title: "Debug Tools")
 

@@ -445,6 +445,22 @@ struct GardenDetailsPage: View {
             case .purchase: return L10n.t("GARDEN_TAB_SHOP")
             }
         }
+
+        /// L'achat partenaire n'est pas encore branché : tant que ce drapeau
+        /// reste à `false`, le segment Achats n'est ni affiché ni atteignable.
+        /// Tout le code de l'onglet est conservé, il suffit de repasser à `true`.
+        static let isPurchaseEnabled = false
+
+        /// Segments proposés dans le sélecteur, dans l'ordre d'affichage.
+        static var visibleCases: [Tab] {
+            allCases.filter { $0 != .purchase || isPurchaseEnabled }
+        }
+
+        /// Segment réellement affichable : une demande vers un segment masqué
+        /// retombe sur le plan.
+        var resolved: Tab {
+            Tab.visibleCases.contains(self) ? self : .plan2D
+        }
     }
     
     @State private var selectedTab: Tab = .plan2D
@@ -1147,7 +1163,7 @@ struct GardenDetailsPage: View {
         case .garden(let routedGardenId, let tab, _, _):
             guard routedGardenId == nil || routedGardenId == gardenId else { return }
             if let tab {
-                selectedTab = detailTab(from: tab)
+                selectedTab = detailTab(from: tab).resolved
             }
             notificationRouter.consumeRoute()
         case .watering(let routedGardenId, _, _):
@@ -1155,7 +1171,7 @@ struct GardenDetailsPage: View {
             selectedTab = .tasks
             notificationRouter.consumeRoute()
         case .marketplaceOrder:
-            selectedTab = .purchase
+            selectedTab = Tab.purchase.resolved
             notificationRouter.consumeRoute()
         default:
             break
@@ -2031,9 +2047,9 @@ struct GardenDetailsPage: View {
 
     private var gardenTabs: some View {
         HStack(spacing: ArboreDesign.Spacing.xs) {
-            tabButton(.plan2D)
-            tabButton(.tasks)
-            tabButton(.purchase)
+            ForEach(Tab.visibleCases, id: \.self) { tab in
+                tabButton(tab)
+            }
         }
         .padding(ArboreDesign.Spacing.xs)
         .background(ArboreDesign.Colors.softSurface)

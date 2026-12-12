@@ -96,6 +96,11 @@ struct GardenCelebrationView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
         }
+        // Retour de succès, une seule fois, à l'apparition : `iconAppeared` ne
+        // bascule qu'une fois. `sensoryFeedback` passe par les générateurs de
+        // retour du système, qui se taisent d'eux-mêmes quand l'utilisateur a
+        // coupé les retours haptiques dans les réglages d'iOS. Aucun son.
+        .sensoryFeedback(.success, trigger: iconAppeared)
         .onAppear {
             guard !iconAppeared else { return }
             if reduceMotion {

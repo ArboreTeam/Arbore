@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Outils / Traitement — Marteau &amp; clé croisés" data-icon="hammer_and_wrench" data-style="p2b-sticker-organic" data-idea="idea-1-crossed-tools" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="rotate(-45 32 32)"><rect x="28" y="16" width="8" height="38" rx="4"/><rect x="17" y="10" width="30" height="11" rx="4.5"/></g>
+      <g transform="rotate(45 32 32)"><rect x="28" y="20" width="8" height="34" rx="4"/><circle cx="32" cy="17" r="9"/></g>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-45 32 32)"><rect x="28" y="16" width="8" height="38" rx="4"/><rect x="17" y="10" width="30" height="11" rx="4.5"/></g>
+    <g transform="rotate(45 32 32)"><rect x="28" y="20" width="8" height="34" rx="4"/><circle cx="32" cy="17" r="9"/></g>
+  </g>
+  <g class="icon-art" transform="rotate(6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <g transform="rotate(45 32 32)">
+      <rect x="28.2" y="21" width="7.6" height="33" rx="3.8" fill="#7EB9DF" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="32" y="21" width="3.8" height="33" rx="1.9" fill="#437DA8" opacity="0.53"/>
+      <path d="M 24.5 11.5 A 9 9 0 1 0 39.5 11.5 L 35.8 15.2 A 3.8 3.8 0 0 1 28.2 15.2 Z" fill="#7EB9DF" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="32" cy="49.5" r="2" fill="#F0EEEA"/>
+    </g>
+    <g transform="rotate(-45 32 32)">
+      <rect x="28" y="19" width="8" height="35" rx="4" fill="#4A9158" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="32" y="19" width="4" height="35" rx="2" fill="#2F6B46" opacity="0.47"/>
+      <rect x="17.5" y="10.5" width="29" height="10.5" rx="4.5" fill="#565C53" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="17.5" y="16" width="29" height="5" rx="2.5" fill="#1B1F1A" opacity="0.37"/>
+      <path d="M 21.5 13.5 H 31" stroke="#FFF6E0" stroke-width="1.9" stroke-linecap="round" opacity="0.74"/>
+    </g>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 52 8.6 Q 53.14 11.86 56.4 13 Q 53.14 14.14 52 17.4 Q 50.86 14.14 47.6 13 Q 50.86 11.86 52 8.6 Z" fill="#DFA64B"/>
+  </g>
+</svg>

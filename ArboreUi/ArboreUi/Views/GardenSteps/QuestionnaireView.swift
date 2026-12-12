@@ -131,12 +131,17 @@ enum SunExposure: String, CaseIterable, Identifiable {
     
     var id: String { rawValue }
     
+    /// Icône de la direction artistique v2 (`ArboreIcons`), comme à l'étape
+    /// « Choisir l'espace ». Les symboles SF faisaient de cette étape la
+    /// seule du questionnaire à mélanger deux dessins d'icônes.
     var iconName: String {
         switch self {
-        case .fullSun: return "sun.max"
-        case .partialShade: return "cloud.sun"
-        case .shade: return "cloud"
-        case .unknown: return "questionmark.circle"
+        case .fullSun: return ArboreIcons.soleilPlein
+        case .partialShade: return ArboreIcons.soleilVoile
+        case .shade: return ArboreIcons.nuage
+        // « Je ne sais pas » n'a pas de concept météo : l'info-feuille, déjà
+        // employée ailleurs pour une précision, est le plus proche.
+        case .unknown: return ArboreIcons.infoFeuille
         }
     }
     
@@ -166,11 +171,18 @@ enum MaintenanceLevel: String, CaseIterable, Identifiable {
     
     var id: String { rawValue }
     
+    /// Icône de la direction artistique v2 (`ArboreIcons`), comme à l'étape
+    /// « Choisir l'espace ».
+    ///
+    /// Le pouce levé ne disait rien du jardinage : il félicitait. Les trois
+    /// niveaux se lisent maintenant par l'effort qu'ils demandent — une seule
+    /// goutte pour « arrosage minimal », une plante en pot pour « un peu
+    /// d'attention », des outils croisés pour « y consacrer du temps ».
     var iconName: String {
         switch self {
-        case .veryEasy: return "hand.thumbsup"
-        case .easy: return "leaf"
-        case .demanding: return "wrench.and.screwdriver"
+        case .veryEasy: return ArboreIcons.goutteUnique
+        case .easy: return ArboreIcons.potMonstera
+        case .demanding: return ArboreIcons.outilsCroises
         }
     }
     

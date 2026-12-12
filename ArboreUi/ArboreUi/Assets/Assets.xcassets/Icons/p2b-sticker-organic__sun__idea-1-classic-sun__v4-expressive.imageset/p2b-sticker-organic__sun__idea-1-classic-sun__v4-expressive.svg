@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Lumière / Soleil — Soleil géométrique" data-icon="sun" data-style="p2b-sticker-organic" data-idea="idea-1-classic-sun" data-variant="v4-expressive">
+  <g class="v4-art" transform="rotate(9 32 32)">
+<g transform="translate(1.6 2.3)" fill="#234632" stroke="#234632" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"><rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" transform="rotate(-3 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" transform="rotate(49 32 32)"/>
+<rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" transform="rotate(87 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" transform="rotate(139 32 32)"/>
+<rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" transform="rotate(177 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" transform="rotate(229 32 32)"/>
+<rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" transform="rotate(267 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" transform="rotate(319 32 32)"/><circle cx="32" cy="32" r="14.5"/></g>
+  <g fill="#234632" stroke="#234632" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" transform="rotate(-3 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" transform="rotate(49 32 32)"/>
+<rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" transform="rotate(87 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" transform="rotate(139 32 32)"/>
+<rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" transform="rotate(177 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" transform="rotate(229 32 32)"/>
+<rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" transform="rotate(267 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" transform="rotate(319 32 32)"/><circle cx="32" cy="32" r="14.5"/></g>
+<defs><clipPath id="cp_sun_p2bstickerorganic_idea1classicsun_v4expressive_sun"><circle cx="32" cy="32" r="14.5"/></clipPath></defs>
+<rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" fill="#DFA64B" transform="rotate(-3 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" fill="#DC8536" transform="rotate(49 32 32)"/>
+<rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" fill="#DFA64B" transform="rotate(87 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" fill="#DC8536" transform="rotate(139 32 32)"/>
+<rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" fill="#DFA64B" transform="rotate(177 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" fill="#DC8536" transform="rotate(229 32 32)"/>
+<rect x="29.4" y="7.5" width="5.2" height="9.5" rx="2.6" fill="#DFA64B" transform="rotate(267 32 32)"/>
+<rect x="29.4" y="10.2" width="5.2" height="6.8" rx="2.6" fill="#DC8536" transform="rotate(319 32 32)"/>
+<circle cx="32" cy="32" r="14.5" fill="#F4B669" stroke="#234632" stroke-width="1.8"/>
+<g clip-path="url(#cp_sun_p2bstickerorganic_idea1classicsun_v4expressive_sun)">
+  <path d="M 43 19 A 15 15 0 0 1 19 43 L 49 49 Z" fill="#DC8536"/>
+</g>
+<path d="M 24 26 C 25.5 22.5 29 20.5 33 21" stroke="#FFF6E0" stroke-width="3" stroke-linecap="round"/>
+<circle cx="23.2" cy="30.5" r="1.6" fill="#FFF6E0"/>
+  </g>
+  <g class="v4-expressive">
+<path d="M 53 7.5 Q 54.13 10.88 57.5 12 Q 54.13 13.13 53 16.5 Q 51.88 13.13 48.5 12 Q 51.88 10.88 53 7.5 Z" fill="#F8D87C" stroke="#234632" stroke-width="1.2"/>
+  </g>
+</svg>

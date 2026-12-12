@@ -409,7 +409,13 @@ export function run(opts) {
     }
   }
 
-  const { found, missing, ambiguous } = resolveSources(icons, sources);
+  const resolved = resolveSources(icons, sources);
+  const { found, ambiguous } = resolved;
+  // Avec --existing-only, un SVG manquant pour une icône absente du catalogue
+  // n'est pas une erreur : cette icône serait ignorée de toute façon.
+  const missing = opts.existingOnly
+    ? resolved.missing.filter((id) => fs.existsSync(path.join(catalogDir, `${id}.imageset`)))
+    : resolved.missing;
   const errors = [];
   if (missing.length) {
     const where = sources.map((s) => s.dir).join(', ') || 'aucun dossier';

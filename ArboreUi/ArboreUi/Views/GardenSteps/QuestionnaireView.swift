@@ -951,6 +951,9 @@ struct GardenWizardView: View {
             Task {
                 await loadHouseholdSafetyProfile()
             }
+            #if DEBUG
+            if let etape = MockGarden.etapeDuQuestionnaire(state) { currentStep = etape }
+            #endif
         }
         .onChange(of: state.spaceType) { _, newValue in
             if newValue != .garden {

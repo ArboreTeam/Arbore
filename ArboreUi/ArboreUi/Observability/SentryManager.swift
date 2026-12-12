@@ -84,6 +84,11 @@ enum SentryManager {
     /// réglage Sentry « Prevent Storing of IP Addresses » doit être activé côté
     /// projet — le SDK n'envoie pas l'IP, mais l'ingest la voit passer.
     static func start() {
+        #if DEBUG
+        // Jardin factice : aucun événement ne doit partir, même anonyme.
+        if MockGarden.estActif { return }
+        #endif
+
         guard !isRunningTests else {
             #if DEBUG
             print("ℹ️ Sentry désactivé (exécution sous XCTest — cf. #506).")

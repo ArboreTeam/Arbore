@@ -51,6 +51,9 @@ struct HomeView: View {
             .navigationBarHidden(true)
             .onAppear {
                 Task { await fetchGardens() }
+                #if DEBUG
+                if MockGarden.ouvreLeQuestionnaire { goToQuestionnaire = true }
+                #endif
             }
             .fullScreenCover(item: $gardenToOpen) { g in
                 GardenARPlacementView(

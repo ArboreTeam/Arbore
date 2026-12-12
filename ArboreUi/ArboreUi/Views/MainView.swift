@@ -70,6 +70,9 @@ struct MainView: View {
                 .accessibilityAddTraits(.isModal)
             }
         }
+        #if DEBUG
+        .modifier(MockGardenPleinEcran())
+        #endif
         .onAppear {
             applyNotificationRoute(notificationRouter.pendingRoute)
         }

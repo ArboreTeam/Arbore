@@ -626,6 +626,9 @@ struct GardenDetailsPage: View {
             currentGardenName = gardenDetails?.name ?? gardenName
             applyNotificationRoute(notificationRouter.pendingRoute)
             Task { await loadMapTextureKind() }
+            #if DEBUG
+            if let segment = MockGarden.segmentJardin.flatMap(Tab.init(rawValue:)) { selectedTab = segment }
+            #endif
         }
         .onChange(of: notificationRouter.pendingRoute) { _, route in
             applyNotificationRoute(route)

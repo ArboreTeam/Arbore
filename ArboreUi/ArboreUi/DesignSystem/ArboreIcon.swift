@@ -60,6 +60,9 @@ struct ArboreIcon: View {
             .scaledToFit()
             .frame(width: size, height: size)
             .accessibilityHidden(true)
+            #if DEBUG
+            .modifier(MockGardenReperageIcone(nom: name))
+            #endif
     }
 }
 

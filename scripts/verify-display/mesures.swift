@@ -153,16 +153,24 @@ func mesurer(_ pixels: Pixels, cadre: [Double], echelle: Double) -> [String: Any
     return resultat
 }
 
-func lire(_ image: CGImage, echelle: Double) -> [[String: Any]] {
+/// Rend `nil` quand la reconnaissance elle-même échoue. Une liste vide veut
+/// dire « aucun texte dans l'image », pas « lecture impossible » : confondre
+/// les deux faisait passer une variante entière pour exempte de texte coupé.
+func lire(_ image: CGImage, echelle: Double) -> [[String: Any]]? {
     let requete = VNRecognizeTextRequest()
     requete.recognitionLevel = .accurate
     requete.recognitionLanguages = ["fr-FR", "en-US"]
     // Sans correction linguistique : elle « répare » une fin de mot coupée, ce
     // qui est exactement ce qu'on cherche à voir.
     requete.usesLanguageCorrection = false
-    try? VNImageRequestHandler(cgImage: image, options: [:]).perform([requete])
+    do {
+        try VNImageRequestHandler(cgImage: image, options: [:]).perform([requete])
+    } catch {
+        return nil
+    }
+    guard let observations = requete.results else { return nil }
     let l = Double(image.width), h = Double(image.height)
-    return (requete.results ?? []).compactMap { observation in
+    return observations.compactMap { observation in
         guard let candidat = observation.topCandidates(1).first else { return nil }
         let b = observation.boundingBox
         return [
@@ -202,6 +210,9 @@ let fichiers = ((try? FileManager.default.contentsOfDirectory(at: dossier, inclu
     .filter { $0.pathExtension == "png" }
     .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
+var illisibles: [String] = []
+var pagesAvecTexte = 0
+
 for png in fichiers {
     let base = png.deletingPathExtension()
     guard let donnees = try? Data(contentsOf: base.appendingPathExtension("json")),
@@ -227,8 +238,27 @@ for png in fichiers {
         mesures.append(entree)
     }
 
-    let sortie: [String: Any] = ["echelle": echelle, "lignes": lire(source, echelle: echelle), "images": mesures]
+    // La reconnaissance échoue parfois sans raison sur une machine chargée :
+    // trois essais, puis l'échec se dit au lieu de s'écrire comme « rien lu ».
+    var lignes: [[String: Any]]?
+    for essai in 0..<3 {
+        lignes = lire(source, echelle: echelle)
+        if let lues = lignes, !lues.isEmpty { break }
+        if essai < 2 { Thread.sleep(forTimeInterval: 1.5) }
+    }
+    if lignes == nil { illisibles.append(png.lastPathComponent) }
+    if !(lignes ?? []).isEmpty { pagesAvecTexte += 1 }
+    let sortie: [String: Any] = ["echelle": echelle, "lignes": lignes ?? [], "images": mesures]
     if let json = try? JSONSerialization.data(withJSONObject: sortie, options: [.sortedKeys]) {
         try? json.write(to: URL(fileURLWithPath: base.path + ".mesures.json"))
     }
+}
+
+// Chaque écran de l'app porte du texte. Une page sans une seule ligne lue,
+// c'est une lecture en panne : les contrôles de texte coupé ne vaudraient rien.
+if !illisibles.isEmpty || (!fichiers.isEmpty && pagesAvecTexte < fichiers.count) {
+    let manquantes = fichiers.count - pagesAvecTexte
+    FileHandle.standardError.write(Data(
+        "lecture du texte en échec : \(manquantes) page(s) sans texte lu sur \(fichiers.count)\(illisibles.isEmpty ? "" : " (erreur sur \(illisibles.prefix(5).joined(separator: ", ")))")\n".utf8))
+    exit(1)
 }

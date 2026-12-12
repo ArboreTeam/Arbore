@@ -3,6 +3,16 @@
     {
       "filename": "p2b-sticker-organic__office_building__idea-3-apartment-block__v4-expressive.svg",
       "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "p2b-sticker-organic__office_building__idea-3-apartment-block__v4-expressive__dark.svg",
+      "idiom": "universal"
     }
   ],
   "info": {

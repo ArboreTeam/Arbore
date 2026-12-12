@@ -3,6 +3,16 @@
     {
       "filename": "p2b-sticker-organic__potted_plant__idea-4-hanging-planter__v4-expressive.svg",
       "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "p2b-sticker-organic__potted_plant__idea-4-hanging-planter__v4-expressive__dark.svg",
+      "idiom": "universal"
     }
   ],
   "info": {

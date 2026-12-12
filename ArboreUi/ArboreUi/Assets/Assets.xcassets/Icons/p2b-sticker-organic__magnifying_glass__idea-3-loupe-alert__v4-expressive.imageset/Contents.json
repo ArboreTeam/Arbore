@@ -3,6 +3,16 @@
     {
       "filename": "p2b-sticker-organic__magnifying_glass__idea-3-loupe-alert__v4-expressive.svg",
       "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "p2b-sticker-organic__magnifying_glass__idea-3-loupe-alert__v4-expressive__dark.svg",
+      "idiom": "universal"
     }
   ],
   "info": {

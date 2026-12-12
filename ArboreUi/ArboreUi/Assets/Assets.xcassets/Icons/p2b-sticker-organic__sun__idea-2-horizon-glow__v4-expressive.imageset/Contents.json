@@ -3,6 +3,16 @@
     {
       "filename": "p2b-sticker-organic__sun__idea-2-horizon-glow__v4-expressive.svg",
       "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "p2b-sticker-organic__sun__idea-2-horizon-glow__v4-expressive__dark.svg",
+      "idiom": "universal"
     }
   ],
   "info": {

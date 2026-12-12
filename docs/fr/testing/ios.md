@@ -68,6 +68,7 @@ faire disparaître une plante.
 | `ArboreUi/ArboreUiUITests/ArboreUiUITests.swift` | Smoke de démarrage (#66), **agnostique à l'état** : l'app démarre et atteint un état interactif (foreground, au moins un contrôle tappable, écran login ou onglet Accueil), plus `test_launchPerformance` ; screenshot en `tearDown`. |
 | `ArboreUi/ArboreUiUITests/ArboreUiUITestsLaunchTests.swift` | Test de lancement généré par Xcode (`testLaunch()` + capture d'écran « Launch Screen »). |
 | `ArboreUi/ArboreUiUITests/VerificationAffichageUITests.swift` | Capture des écrans pour `scripts/verify-display.sh` : photographie chaque écran du jardin factice et consigne son arbre d'accessibilité. **Sauté** sans `ARBORE_VERIFY_DISPLAY=1`, donc jamais exécuté par le job `ios_ui`. |
+| `ArboreUi/ArboreUiUITests/PanneauPlanteUITests.swift` | Vérification rapide du panneau de plante du plan : touche une plante du jardin factice, photographie le panneau, contrôle qu'il n'affiche pas d'état de santé inconnu et que les boutons de zoom restent atteignables. **Sauté** sans `ARBORE_VERIFY_DISPLAY=1`, donc jamais exécuté par le job `ios_ui`. |
 
 > `ArboreUi/ArboreUiTests/ArboreUiTests.swift` est un placeholder utilisant le nouveau framework `Testing` ; les tests substantiels utilisent XCTest. Le projet `ArboreARkit` dispose aussi de cibles de tests (placeholders) buildées en CI avec `continue-on-error`.
 

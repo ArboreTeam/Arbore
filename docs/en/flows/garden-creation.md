@@ -49,8 +49,8 @@ flowchart TB
     ai -->|tap Place my plants in AR| placement
     placement --> auto_place
     auto_place -->|tap Validate and save| put_garden
-    put_garden --> celebration
-    celebration -->|tap View my garden| home
+    put_garden --> home
+    home -.->|save confirmed by the server| celebration
 
     classDef step  fill:#1168BD,stroke:#0B4884,color:#fff
     classDef cond  fill:#2E7D32,stroke:#1B5E20,color:#fff
@@ -164,21 +164,28 @@ The primary CTA **"Place X plants in AR"**:
 2. Calls `startFinalPlacement()`, which opens `GardenARPlacementView` in `.create` mode with `existingGardenId = state.createdGardenId`, `measurementWorldMapId = state.createdGardenId`, and the measured boundary.
 3. The AR view loads the WorldMap from disk, starts a session, and auto-places the plants the moment tracking becomes stable.
 4. On final validation, **`PUT /gardens/:id`** updates the existing garden with the plant positions (`POST` is avoided because the garden already exists).
-5. Once the save is over, the AR view calls `onValidated`: the wizard closes the camera and shows the celebration screen described below.
+5. Once the save is over, the AR view calls `onValidated`: the wizard closes the camera and goes straight back to Home. The celebration screen described below is only laid over it if the server confirms the save.
 
 ### "Your garden is ready!" screen
 
-`GardenCelebrationView` component (`Views/GardenCelebrationView.swift`), the "Garden created · celebration" screen of the kit. It is not a wizard step: `QuestionnaireView` lays it over the wizard in the `onValidated` callback of the final placement, and it is revealed when the camera closes. The AR placement and its save logic know nothing about it.
+`GardenCelebrationView` component (`Views/GardenCelebrationView.swift`), the "Garden created · celebration" screen of the kit. It is not a wizard step, and the end of the flow does not wait for it: `MainView` lays it over the tabs when `GardenCelebrationCoordinator` asks for it. The AR placement and its save logic know nothing about it.
 
 - **Content**: the `ArboreIcons.cocarde` rosette at 96 pt, the title, a summary line, and a single primary button, "View my garden".
 - **Summary line**: `GardenCelebrationSummary` picks a whole sentence per space type and per count ("2 plants placed on your terrace."), in all four languages. The singular only applies to exactly one plant; zero plants has its own sentence, without a number; a missing space type gives a sentence without a place.
 - **Plant count**: read from `scene_{id}.json`, which the placement has just written, not from the selection made at the suggestion step, which is only an intention. The selection is the fallback when the scene cannot be read.
-- **Exit**: "View my garden" sets `tabRouter.targetGardenId`, switches to the Garden tab, and closes the wizard. `ManageGardenView` then opens the garden that was just created.
+- **Exit**: "View my garden" sets `tabRouter.targetGardenId`, switches to the Garden tab, and closes the celebration. `ManageGardenView` then opens the garden that was just created.
 - **Accessibility**: the content is centered while it fits and scrolls beyond that (large text sizes), and the button stays inside the safe area. The rosette's entrance is not animated when "Reduce Motion" is on. No sound.
 - **Haptic feedback**: a success feedback (`.sensoryFeedback(.success)`), once, when the screen appears. As at the suggestion step, it goes through the system feedback generators (`sensoryFeedback`, never `AudioServices` or raw Core Haptics), which play nothing when haptics are turned off in Settings > Sounds & Haptics. Honoring that setting is system behavior, not a check made by the app: it is verified on a device, since the simulator has no haptic engine.
 - **Test identifiers**: `celebration.title`, `celebration.summary`, `celebration.viewGarden`.
 
-The screen appears every time the placement hands control back through `onValidated`. That callback is also called when the final `PUT` failed for a reason other than a missing account, the scene then being kept locally (see "Error cases"): the celebration screen inherits this behavior, it does not change it.
+**When it appears.** `onValidated` is also called when the final `PUT` failed for a reason other than a missing account, the scene then being kept locally (see "Error cases"). "Your garden is ready!" must never appear in that case, so the wizard does not rely on the callback:
+
+- in `onValidated`, it ends the flow as it always did (back to Home), then starts `GardenCelebrationCoordinator.verify` in the background;
+- `GardenSaveConfirmation` reads the garden back through `GET /gardens/:id` and compares it with `scene_{id}.json`. The garden is created without plants at the trace step: finding the scene's plants on the server proves the final save went through. With no plant placed at all, `updatedAt` must have moved since a reading taken before the placement;
+- the celebration appears if that confirmation arrives within **10 seconds** of the camera closing. Past that, or if the server cannot be reached, or if the garden is only kept locally, nothing appears and the check stops;
+- if the person has already started something else (another tab, another modal screen), nothing appears either, even if they come back before the confirmation. The two navigations Home pushes itself (a new flow, the list of gardens) count too: `HomeView` reports them to the coordinator. Known limit: any other navigation pushed without a modal screen would not be seen as "something else".
+
+`GardenSaveConfirmation.isCelebrationEnabled` is the kill switch: when `false`, no read-back is started. The rules are covered by `GardenSaveConfirmationTests` and `GardenCelebrationCoordinatorTests`.
 
 ### Space profile in the 2D plan
 

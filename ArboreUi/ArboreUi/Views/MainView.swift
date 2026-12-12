@@ -5,6 +5,7 @@ struct MainView: View {
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject private var notificationRouter: NotificationRouter
     @State private var routedPlant: RoutedPlant?
+    @ObservedObject private var celebrationCoordinator = GardenCelebrationCoordinator.shared
 
     var body: some View {
         TabView(selection: $tabRouter.selectedTab) {
@@ -52,6 +53,23 @@ struct MainView: View {
         }
         .tint(ArboreDesign.Colors.primaryGreen)
         .environmentObject(tabRouter)
+        // « Ton jardin est prêt ! » : posé ici, au-dessus des onglets, parce
+        // que le parcours de création est déjà refermé quand le serveur
+        // confirme l'enregistrement (`GardenCelebrationCoordinator`).
+        .overlay {
+            if let celebration = celebrationCoordinator.celebration {
+                GardenCelebrationView(
+                    plantCount: celebration.plantCount,
+                    spaceType: celebration.spaceType,
+                    onViewGarden: {
+                        tabRouter.targetGardenId = celebration.gardenId
+                        tabRouter.selectedTab = .garden
+                        celebrationCoordinator.dismiss()
+                    }
+                )
+                .accessibilityAddTraits(.isModal)
+            }
+        }
         .onAppear {
             applyNotificationRoute(notificationRouter.pendingRoute)
         }

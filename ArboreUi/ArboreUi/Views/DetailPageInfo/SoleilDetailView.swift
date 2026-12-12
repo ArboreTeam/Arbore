@@ -76,14 +76,8 @@ struct SoleilDetailView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(ArboreDesign.Colors.softSurface)
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "sun.max.fill")
-                            .font(ArboreFont.scaled(size: 32))
-                            .foregroundColor(ArboreDesign.Colors.accentGold)
-                    }
+                    // Icône du CSV de la DA v2, comme sur la page Santé.
+                    ArboreIcon(ArboreIcons.soleilFenetre, size: 64)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("SUNDETAIL_HEADER_TITLE", comment: ""))
@@ -95,7 +89,10 @@ struct SoleilDetailView: View {
                         Text(subtitle)
                             .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
-                            .lineLimit(1)
+                            // Deux lignes au plus, comme sur le kit : une
+                            // seule coupait la valeur en plein milieu.
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Spacer()
@@ -105,14 +102,7 @@ struct SoleilDetailView: View {
                     Divider()
                         .background(ArboreDesign.Colors.border)
 
-                    HStack(spacing: 10) {
-                        if let duration = sun.durationPerDay, !duration.isEmpty {
-                            HeaderMeta(icon: "clock", text: duration)
-                        }
-                        if let orientation = sun.orientation, !orientation.isEmpty {
-                            HeaderMeta(icon: "location.north.line", text: orientation)
-                        }
-                    }
+                    GuideHeaderTiles(tiles: headerTiles(sun: sun))
                     // La distance à la fenêtre a sa ligne dans « Emplacement
                     // idéal ». Elle n'est plus coulée ici dans un gabarit : le
                     // champ est une phrase entière, et « Idéalement à environ
@@ -127,6 +117,25 @@ struct SoleilDetailView: View {
             .padding(18)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func headerTiles(sun: SunInfo) -> [GuideHeaderTile] {
+        var tiles: [GuideHeaderTile] = []
+        if let duration = sun.durationPerDay, !duration.isEmpty {
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.sablierSoleil,
+                title: NSLocalizedString("SUNDETAIL_LIGHT_DURATION_LABEL", comment: ""),
+                value: duration
+            ))
+        }
+        if let orientation = sun.orientation, !orientation.isEmpty {
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.boussoleNord,
+                title: NSLocalizedString("SUNDETAIL_HEADER_EXPOSURE_LABEL", comment: ""),
+                value: orientation
+            ))
+        }
+        return tiles
     }
 
     // MARK: - Section 1 : Lumière quotidienne
@@ -317,25 +326,6 @@ private struct SectionCard<Content: View>: View {
                         .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
         )
-    }
-}
-
-private struct HeaderMeta: View {
-    let icon: String
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(ArboreFont.scaled(size: 13, weight: .semibold))
-            Text(text)
-                .font(ArboreFont.scaled(size: 13, weight: .medium))
-        }
-        .foregroundColor(ArboreDesign.Colors.textPrimary)
-        .padding(.vertical, 5)
-        .padding(.horizontal, 10)
-        .background(ArboreDesign.Colors.softSurface)
-        .clipShape(Capsule())
     }
 }
 

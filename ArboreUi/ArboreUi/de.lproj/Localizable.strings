@@ -563,6 +563,7 @@
 "SUNDETAIL_LIGHT_SECTION_TITLE" = "Tägliches Licht";
 "SUNDETAIL_LIGHT_TYPE_LABEL" = "Typ";
 "SUNDETAIL_LIGHT_DURATION_LABEL" = "Ideale Dauer";
+"SUNDETAIL_HEADER_EXPOSURE_LABEL" = "Ausrichtung";
 
 "SUNDETAIL_LIGHT_DESC_LIGHT_FORMAT" = "Diese Pflanze bevorzugt %@ Licht.";
 "SUNDETAIL_LIGHT_DESC_DURATION_FORMAT" = "Gib ihr ungefähr %@ pro Tag.";
@@ -680,8 +681,7 @@
 "HEALTHDETAIL_HEADER_DEFAULT_SUBTITLE" = "Probleme, Schädlinge & Prävention";
 "HEALTHDETAIL_HEADER_FALLBACK_TEXT" = "Identifiziere schnell die häufigsten Probleme und Schädlinge.";
 
-"HEALTHDETAIL_HEADER_PROBLEMS_COUNT_FORMAT" = "%d häufige(s) Problem(e)";
-"HEALTHDETAIL_HEADER_PESTS_COUNT_FORMAT" = "%d Schädling(e)";
+"HEALTHDETAIL_HEADER_PESTS_LABEL" = "Schädlinge";
 
 /* SECTION */
 "HEALTHDETAIL_SECTION_PROBLEMS_TITLE" = "Häufige Probleme";

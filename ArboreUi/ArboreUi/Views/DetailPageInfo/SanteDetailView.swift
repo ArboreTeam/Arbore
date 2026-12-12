@@ -86,42 +86,40 @@ struct SanteDetailView: View {
                     }
                     Spacer()
                 }
-                if let health = health, hasProblemInfo(health: health) || hasPestInfo(health: health) {
+                if let health = health, !headerTiles(health: health).isEmpty {
                     Divider().background(ArboreDesign.Colors.border)
-                    // Friction n°37 : « 4 probleme(s) frequent(s) » ne tient
-                    // pas a cote de « 4 parasite(s) ». Le texte repliait DANS
-                    // sa pastille, qui devenait deux fois plus haute que sa
-                    // voisine : deux gelules de tailles differentes, dont une
-                    // au texte casse en plein milieu.
-                    //
-                    // `ViewThatFits` garde la rangee tant qu'elle tient — ce
-                    // qui reste le cas en anglais, en espagnol et a texte
-                    // court — et passe en colonne des qu'elle deborde, plutot
-                    // que de replier a l'interieur des pastilles.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 10) { headerPills(health: health) }
-                        VStack(alignment: .leading, spacing: 8) { headerPills(health: health) }
-                    }
+                    // Gabarit du kit : deux tuiles plates, un libellé et un
+                    // chiffre. Les capsules « 4 problème(s) fréquent(s) »
+                    // écrivaient leur pluriel entre parenthèses et se
+                    // repliaient l'une sous l'autre dès que le texte
+                    // grandissait (friction n°37) ; le libellé est maintenant
+                    // un titre, le compte une valeur.
+                    GuideHeaderTiles(tiles: headerTiles(health: health))
                 } else {
-                    Text(NSLocalizedString("HEALTHDETAIL_HEADER_FALLBACK_TEXT", comment: "")).font(ArboreFont.scaled(size: 13)).foregroundColor(.white.opacity(0.85))
+                    Text(NSLocalizedString("HEALTHDETAIL_HEADER_FALLBACK_TEXT", comment: "")).font(ArboreFont.scaled(size: 13)).foregroundColor(ArboreDesign.Colors.textSecondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
         .frame(maxWidth: .infinity)
     }
 
-    /// Les deux pastilles de comptage, posees une fois pour les deux
-    /// dispositions que `ViewThatFits` compare.
-    @ViewBuilder
-    private func headerPills(health: HealthInfo) -> some View {
+    private func headerTiles(health: HealthInfo) -> [GuideHeaderTile] {
+        var tiles: [GuideHeaderTile] = []
         if let count = health.commonProblems?.count, count > 0 {
-            let txt = String(format: NSLocalizedString("HEALTHDETAIL_HEADER_PROBLEMS_COUNT_FORMAT", comment: ""), count)
-            HealthHeaderPill(icon: ArboreIcons.fleurFanee, text: txt)
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.fleurFanee,
+                title: NSLocalizedString("HEALTHDETAIL_SECTION_PROBLEMS_TITLE", comment: ""),
+                value: "\(count)"
+            ))
         }
         if let count = health.pests?.count, count > 0 {
-            let txt = String(format: NSLocalizedString("HEALTHDETAIL_HEADER_PESTS_COUNT_FORMAT", comment: ""), count)
-            HealthHeaderPill(icon: ArboreIcons.coccinelle, text: txt)
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.coccinelle,
+                title: NSLocalizedString("HEALTHDETAIL_HEADER_PESTS_LABEL", comment: ""),
+                value: "\(count)"
+            ))
         }
+        return tiles
     }
 
     // SECTIONS
@@ -226,7 +224,6 @@ private struct HealthToolRow: View {
     @Environment(\.colorScheme) private var cs; let systemIcon: String; let title: String; let subtitle: String
     var body: some View { HStack(alignment: .top, spacing: 12) { Image(systemName: systemIcon).font(ArboreFont.scaled(size: 18)).foregroundColor(ArboreDesign.Colors.accentGold).frame(width: 24); VStack(alignment: .leading, spacing: 3) { Text(title).font(ArboreFont.scaled(size: 15, weight: .semibold)).foregroundColor(ArboreDesign.Colors.textPrimary); Text(subtitle).font(ArboreFont.scaled(size: 13)).foregroundColor(ArboreDesign.Colors.textSecondary).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 0) } }
 }
-private struct HealthHeaderPill: View { let icon: String; let text: String; var body: some View { HStack(spacing: 6) { ArboreIcon(icon, size: 18); Text(text).font(ArboreFont.scaled(size: 13, weight: .medium)) }.foregroundColor(ArboreDesign.Colors.textSecondary).padding(.vertical, 5).padding(.horizontal, 10).background(ArboreDesign.Colors.softSurface).clipShape(Capsule()) } }
 private struct WrapTagCloud: View {
     @Environment(\.colorScheme) private var cs; let items: [String]
     var body: some View { LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 8, alignment: .leading)], alignment: .leading, spacing: 8) { ForEach(items, id: \.self) { item in Text(item).font(ArboreFont.scaled(size: 12, weight: .medium)).foregroundColor(ArboreDesign.Colors.textSecondary).padding(.vertical, 5).padding(.horizontal, 10).background(Capsule().fill(ArboreDesign.Colors.softSurface)) } } }

@@ -100,14 +100,8 @@ struct TerreDetailView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(ArboreDesign.Colors.softSurface)
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "leaf.fill")
-                            .font(ArboreFont.scaled(size: 32))
-                            .foregroundColor(ArboreDesign.Colors.accentGold)
-                    }
+                    // Icône du CSV de la DA v2, comme sur la page Santé.
+                    ArboreIcon(ArboreIcons.potMonstera, size: 64)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("SOILDETAIL_HEADER_TITLE", comment: ""))
@@ -118,7 +112,10 @@ struct TerreDetailView: View {
                         Text(subtitle)
                             .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
-                            .lineLimit(1)
+                            // Deux lignes au plus, comme sur le kit : une
+                            // seule coupait la valeur en plein milieu.
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Spacer()
@@ -128,14 +125,7 @@ struct TerreDetailView: View {
                     Divider()
                         .background(ArboreDesign.Colors.border)
 
-                    HStack(spacing: 10) {
-                        if let potSize = soil.potSize, !potSize.isEmpty {
-                            HeaderMeta(icon: "tray.fill", text: potSize)
-                        }
-                        if let freq = soil.repotFrequency, !freq.isEmpty {
-                            HeaderMeta(icon: "arrow.triangle.2.circlepath", text: freq)
-                        }
-                    }
+                    GuideHeaderTiles(tiles: headerTiles(soil: soil))
 
                     if let drainage = soil.drainage, !drainage.isEmpty {
                         Text(drainage)
@@ -153,6 +143,25 @@ struct TerreDetailView: View {
             .padding(18)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func headerTiles(soil: SoilAndPotInfo) -> [GuideHeaderTile] {
+        var tiles: [GuideHeaderTile] = []
+        if let potSize = soil.potSize, !potSize.isEmpty {
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.potSuspendu,
+                title: NSLocalizedString("SOILDETAIL_FIELD_POTSIZE", comment: ""),
+                value: potSize
+            ))
+        }
+        if let freq = soil.repotFrequency, !freq.isEmpty {
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.motteLevee,
+                title: NSLocalizedString("SOILDETAIL_SECTION_REPOT_TITLE", comment: ""),
+                value: freq
+            ))
+        }
+        return tiles
     }
 
     // MARK: - Section 1 : Substrat
@@ -390,25 +399,5 @@ private struct SoilToolRow: View {
             }
             Spacer(minLength: 0)
         }
-    }
-}
-
-// Pastille réutilisée (copiée depuis Soleil/Eau pour cohérence)
-private struct HeaderMeta: View {
-    let icon: String
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(ArboreFont.scaled(size: 13, weight: .semibold))
-            Text(text)
-                .font(ArboreFont.scaled(size: 13, weight: .medium))
-        }
-        .foregroundColor(ArboreDesign.Colors.textPrimary)
-        .padding(.vertical, 5)
-        .padding(.horizontal, 10)
-        .background(ArboreDesign.Colors.softSurface)
-        .clipShape(Capsule())
     }
 }

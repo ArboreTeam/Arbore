@@ -620,6 +620,10 @@ struct EssentialPlantInfoCard: View {
     let icon: String
     let title: String
     let value: String
+    /// Hauteur plancher. 104 sur la fiche plante, où quatre tuiles forment une
+    /// grille régulière ; 0 dans l'en-tête des pages du guide, où la tuile
+    /// épouse son texte.
+    var minHeight: CGFloat = 104
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -656,7 +660,7 @@ struct EssentialPlantInfoCard: View {
         // garde ses 104 pt et flotte au centre de sa cellule — les deux cartes
         // d'une meme rangee se retrouvent decalees l'une par rapport a
         // l'autre. Elle remplit donc sa cellule, et les deux fonds s'alignent.
-        .frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: .infinity, alignment: .topLeading)
         .background(ArboreDesign.Colors.card)
         .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
         .overlay(

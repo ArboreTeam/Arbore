@@ -95,14 +95,8 @@ struct EauDetailView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(ArboreDesign.Colors.softSurface)
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "drop.fill")
-                            .font(ArboreFont.scaled(size: 32))
-                            .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                    }
+                    // Icône du CSV de la DA v2, comme sur la page Santé.
+                    ArboreIcon(ArboreIcons.gouttesDuo, size: 64)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("WATERDETAIL_HEADER_TITLE", comment: ""))
@@ -113,7 +107,10 @@ struct EauDetailView: View {
                         Text(subtitle)
                             .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
-                            .lineLimit(1)
+                            // Deux lignes au plus, comme sur le kit : une
+                            // seule coupait la valeur en plein milieu.
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Spacer()
@@ -123,14 +120,7 @@ struct EauDetailView: View {
                     Divider()
                         .background(ArboreDesign.Colors.border)
 
-                    HStack(spacing: 10) {
-                        if let method = water.method, !method.isEmpty {
-                            HeaderMeta(icon: "wateringcan", text: method)
-                        }
-                        if let amount = water.amount, !amount.isEmpty {
-                            HeaderMeta(icon: "drop.triangle", text: amount)
-                        }
-                    }
+                    GuideHeaderTiles(tiles: headerTiles(water: water))
                 } else {
                     Text(NSLocalizedString("WATERDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
                         .font(ArboreFont.scaled(size: 13))
@@ -141,6 +131,25 @@ struct EauDetailView: View {
             .padding(18)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func headerTiles(water: WaterInfo) -> [GuideHeaderTile] {
+        var tiles: [GuideHeaderTile] = []
+        if let method = water.method, !method.isEmpty {
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.rosee,
+                title: NSLocalizedString("WATERDETAIL_FIELD_METHOD", comment: ""),
+                value: method
+            ))
+        }
+        if let amount = water.amount, !amount.isEmpty {
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.fleurFanee,
+                title: NSLocalizedString("WATERDETAIL_FIELD_AMOUNT", comment: ""),
+                value: amount
+            ))
+        }
+        return tiles
     }
 
     // MARK: - Section 1 : Arrosage
@@ -348,25 +357,6 @@ private struct WaterSectionCard<Content: View>: View {
                         .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
         )
-    }
-}
-
-private struct HeaderMeta: View {
-    let icon: String
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(ArboreFont.scaled(size: 13, weight: .semibold))
-            Text(text)
-                .font(ArboreFont.scaled(size: 13, weight: .medium))
-        }
-        .foregroundColor(ArboreDesign.Colors.textPrimary)
-        .padding(.vertical, 5)
-        .padding(.horizontal, 10)
-        .background(ArboreDesign.Colors.softSurface)
-        .clipShape(Capsule())
     }
 }
 

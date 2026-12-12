@@ -67,8 +67,90 @@ plant disappear.
 |---|---|
 | `ArboreUi/ArboreUiUITests/ArboreUiUITests.swift` | Startup smoke (#66), **state-agnostic**: the app launches and reaches an interactive state (foreground, at least one tappable control, login screen or Home tab), plus `test_launchPerformance`; screenshot in `tearDown`. |
 | `ArboreUi/ArboreUiUITests/ArboreUiUITestsLaunchTests.swift` | Xcode-generated launch test (`testLaunch()` + "Launch Screen" screenshot). |
+| `ArboreUi/ArboreUiUITests/VerificationAffichageUITests.swift` | Screen capture for `scripts/verify-display.sh`: photographs every screen of the mock garden and records its accessibility tree. **Skipped** without `ARBORE_VERIFY_DISPLAY=1`, so the `ios_ui` job never runs it. |
 
 > `ArboreUi/ArboreUiTests/ArboreUiTests.swift` is a placeholder using the new `Testing` framework; the substantive tests use XCTest. The `ArboreARkit` project also has test targets (placeholders) built in CI with `continue-on-error`.
+
+## Automatic display verification
+
+`scripts/verify-display.sh` builds the app in Debug, opens it in the simulator on
+a **mock garden**, photographs every screen reachable without a camera, compares
+it with the UI Kit and flags display defects. It writes a standalone HTML report
+(kit, app, app at Accessibility 3, light and dark) and a JSON summary.
+
+```sh
+scripts/verify-display.sh                       # everything, report in ~/Desktop/Arbore-refonte/verification
+scripts/verify-display.sh --ecrans fiche,profil --variantes clair-defaut
+scripts/verify-display.sh --udid <UDID> --derived-data <folder> --out <folder> --kit-zip <zip>
+```
+
+It returns `0` with no alert, `1` when there are some, `2` when the script itself
+fails. A full pass (22 screens, 4 variants, 314 captures) takes about 33 minutes,
+build included.
+
+### The mock garden: `-mockGarden`
+
+The `ArboreUi` scheme in Debug talks to the **production** API. Looking at a
+screen by launching the app therefore reads real data, and sometimes writes it.
+The mock garden removes that risk:
+
+- `-mockGarden` opens the app straight on the home screen, "signed in", with the
+  garden "Mon balcon" (terrace, 1.64 m², 5.90 m, facing east), four plants with
+  complete sheets and upcoming care tasks;
+- **nothing leaves the device**: a `URLProtocol` installed on every session of
+  the process serves API responses from local data and refuses everything else
+  (Firebase, downloads); Sentry stays off;
+- **nothing is persisted**: seeded settings live in the volatile launch-argument
+  domain, and the two files placed in `Documents` are removed on the first
+  ordinary launch;
+- `-mockScreen <name>` opens a screen at its real place in the app (`accueil`,
+  `catalogue`, `fiche`, `sante`, `guide-lumiere`, `guide-eau`, `guide-sol`,
+  `guide-securite`, `guide-cycle`, `guide-entretien`, `profil`, `jardin-plan`,
+  `jardin-soins`, `questionnaire-<step>`, `celebration`).
+
+The code lives in `ArboreUi/ArboreUi/MockGarden/`, entirely under `#if DEBUG`,
+as is each of its hooks. The script checks this before building
+(`scripts/verify-display/garde_release.py`): any reference to `MockGarden`
+outside an `#if DEBUG` block makes it fail. The `Dev` configuration, which does
+not define `DEBUG`, does not ship the mock garden either.
+
+The absence of traffic is proven in two independent ways, both recorded in the
+report: the interception log (every request seen, served or refused), and the
+sockets of the process sampled by `lsof` four times a second during the whole
+capture.
+
+### What is flagged, and how
+
+Capture is done by `VerificationAffichageUITests` (XCUITest), which records for
+each screen the image and the accessibility tree: type, label and frame of every
+element. The analysis cross-checks the two.
+
+| Flag | Method | Limits |
+|---|---|---|
+| Truncated text | The text is **read from the image** (Vision). A line ending with "…" while the accessibility label has none is a truncation. | Misses text clipped without an ellipsis. An intended truncation goes into `scripts/verify-display/exceptions.json`. |
+| Overlapping texts | Two "text" elements whose frames overlap by at least 30% of the smaller one. | Misses text covered by an image, and texts merged into a combined element. |
+| Under the tab bar | At the bottom of the scroll, any text, button or image crossing the tab bar frame; on any capture, a non-scrolling element crossing it. | Assumes the bottom was reached (at most 14 captures per screen). |
+| Empty image | Luminance standard deviation under 1.5 inside the image frame. | A non-uniform placeholder passes. |
+| SF Symbol at a CSV location | For each row of `docs/design-system/presets/DA-icones-v2/liste-icones.csv`, the label is searched on screen, then the nearest image. Under `-mockGarden`, an art-direction icon carries the identifier `arbore-icon:<name>`; any other image there is an SF Symbol. | A reworded label, or one merged into a combined element, comes out "not verifiable", never "compliant". |
+| Overflowing icon | Icon frame outside its container, frame crossing a neighbouring text, drawing touching the edge over more than 30% of a side, or drawing present just beyond the frame. | The accessibility tree does not describe badges: a badge smaller than the icon frame is only seen if the background changes at the edge. |
+| Missing dark variant | The colours of the drawing, background excluded, are compared between the light and the dark capture. Mean difference under 6 out of 255: same image. | A dark variant almost identical to the light one is flagged wrongly. |
+
+Only **alerts** make the script fail. "To check" items are hints too fragile to
+block on: for instance an ellipsis read in the image that no accessibility label
+confirms. An element scrolling under a fixed header or action bar is treated as
+covered, hence ignored.
+
+The report also contains the list of **SF Symbols remaining outside AR** (screen,
+location, symbol, meaning), produced by `scripts/verify-display/symboles_sf.py`
+from the sources and written as Markdown next to the report.
+
+### Dependencies
+
+None enters the repository. Playwright (kit capture) is taken from the `npx`
+cache when present, otherwise installed in `~/Library/Caches/arbore-verify-display`.
+The image measurement tool is a Swift file compiled on the fly. The kit archive is
+passed with `--kit-zip` or `ARBORE_KIT_ZIP` and unpacked into
+`/tmp/arbore-kit/<version>`.
 
 ## Running
 

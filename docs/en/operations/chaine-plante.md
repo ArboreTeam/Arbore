@@ -241,6 +241,25 @@ An import that overwrites impoverishes while claiming to enrich. Measured: when
 importing the corpus into the served records, **146 values were kept** because
 they already existed and were better populated than the source.
 
+### Correcting a text that is already served
+
+An editorial correction (informal address in French, translating a text left in
+English) does not go through `appliquer-ops-mongo.py`, which writes without
+looking at what it replaces. It goes through
+`scripts/appliquer-corrections-textes.py`, which reads "before → after" rows
+kept in `data/corrections/` and **writes only if the database holds exactly the
+"before" that was reviewed**. A record that has moved since is named, not
+overwritten.
+
+Its allowlist holds texts only: `description`, `translations.<language>.…` and
+the `detail` of the two toxicity facts. The verdict (`value`), the flags and the
+provenance are not in it, and a file that targets them is rejected as a whole.
+
+The informal-address proposals come from `scripts/tutoyer-catalogue.py`, which
+uses a closed lexicon: a verb it does not know is not conjugated, and the row is
+marked "à relire" (to review). The procedure, dev then prod, is in
+[`data/corrections/README.md`](../../../data/corrections/README.md).
+
 ### A field that describes is not a field that decides
 
 `environments` (indoor / outdoor) was imported and then **removed**. The reason

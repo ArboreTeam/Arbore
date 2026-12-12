@@ -17,6 +17,7 @@ import XCTest
 ///   - `ARBORE_VERIFY_OUT`      : dossier de sortie, sur la machine hôte ;
 ///   - `ARBORE_VERIFY_ECRANS`   : noms d'écrans `-mockScreen`, séparés par des virgules ;
 ///   - `ARBORE_VERIFY_VARIANTE` : nom de la variante, par exemple `clair-defaut`.
+///   - `ARBORE_VERIFY_LANGUE`   : langue de l'app, `fr` par défaut.
 final class VerificationAffichageUITests: XCTestCase {
 
     private let pagesMaximum = 14
@@ -55,9 +56,13 @@ final class VerificationAffichageUITests: XCTestCase {
     @MainActor
     private func capturer(_ ecran: String, dans dossier: URL) -> Int {
         let app = XCUIApplication()
+        // Français par défaut ; `ARBORE_VERIFY_LANGUE=en` pour regarder un
+        // écran dans une autre langue (code à deux lettres).
+        let langue = ProcessInfo.processInfo.environment["ARBORE_VERIFY_LANGUE"] ?? "fr"
+        let region = langue == "fr" ? "fr_FR" : "\(langue)_\(langue.uppercased())"
         app.launchArguments = [
             "-mockGarden", "-mockScreen", ecran,
-            "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"
+            "-AppleLanguages", "(\(langue))", "-AppleLocale", region
         ]
         app.launch()
         defer { app.terminate() }

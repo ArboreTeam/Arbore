@@ -1,10 +1,10 @@
 # Flux — Création d'un jardin (wizard)
 
-Ce document décrit le **flux de création d'un nouveau jardin** par l'utilisateur, depuis l'intro du wizard jusqu'à la sauvegarde finale du placement. Le code de référence est `Views/GardenSteps/QuestionnaireView.swift` qui pilote la `TabView` du wizard.
+Ce document décrit le **flux de création d'un nouveau jardin** par l'utilisateur, depuis la première question du wizard jusqu'à la sauvegarde finale du placement. Le code de référence est `Views/GardenSteps/QuestionnaireView.swift` qui pilote la `TabView` du wizard.
 
 ## Vue d'ensemble
 
-Le wizard est composé d'un nombre variable d'étapes (entre 8 et 9 selon les choix utilisateur), implémentées comme une `TabView` SwiftUI non-paginable dont la sélection est gouvernée par l'enum `GardenWizardStep`. La liste des étapes effectivement affichées est calculée par le computed `visibleSteps`.
+Le wizard est composé d'un nombre variable d'étapes (7, ou 8 pour un jardin en pleine terre), implémentées comme une `TabView` SwiftUI non-paginable dont la sélection est gouvernée par l'enum `GardenWizardStep`. La liste des étapes effectivement affichées est calculée par le computed `visibleSteps`.
 
 Le **scan du jardin** intervient à l'étape `scanMethod` (avant la suggestion AI) : le tap sur le CTA principal ouvre directement la vue de tracé AR, qui appelle `POST /gardens` à la fin du tracé pour créer le jardin en base avec sa boundary. Après le scan, la caméra se ferme et l'utilisateur peut fournir une localisation propre à ce jardin ; quand elle existe, cette localisation déclenche un enrichissement climat côté backend. Le wizard reprend ensuite la main et présente l'étape `aiSuggestion`, qui peut consommer les vraies mesures `state.measuredArea` / `state.measuredPerimeter` et le profil climat pour son ranking. Le CTA final de l'étape `aiSuggestion` ouvre `GardenARPlacementView` sur le jardin tout neuf en mode `.create` et déclenche l'auto-placement des plantes sélectionnées.
 
@@ -14,30 +14,27 @@ Le **scan du jardin** intervient à l'étape `scanMethod` (avant la suggestion A
 flowchart TB
     start_node([Tap Créer un jardin<br/>depuis Home])
 
-    intro["Étape 1 — Intro"]
+    spaceType["Étape 1 — Type d espace"]
     style_step["Étape 2 — Style"]
-    spaceType["Étape 3 — Type d espace"]
-    exposure["Étape 4 — Exposition"]
-    maintenance["Étape 5 — Entretien"]
-    safety["Étape 6 — Sécurité"]
-    soil["Étape 7 — Sol<br/>(spaceType garden uniquement)"]
-    scan["Étape 8 — Scan method<br/>perimeter vs roomScan"]
+    exposure["Étape 3 — Exposition"]
+    maintenance["Étape 4 — Entretien"]
+    safety["Étape 5 — Sécurité"]
+    soil["Étape 6 — Sol<br/>(spaceType garden uniquement)"]
+    scan["Étape 7 — Scan method<br/>perimeter vs roomScan"]
 
     trace_ar["fullScreenCover AR<br/>ARViewContainerMeasure ou LiDARScanWizardView<br/>user trace + valide"]
     post_garden["POST /gardens<br/>boundary + wizard + plants: []"]
     location["Localisation du jardin<br/>position approximative, ville ou passer"]
     climate["POST /climate/profile<br/>climat régional + gel + littoral"]
     update_garden["PUT /gardens/:id<br/>wizard.location + wizard.siteProfile"]
-    ai["Étape 9 — AI Suggestion<br/>sélection plantes (area-aware)"]
+    ai["Étape 8 — AI Suggestion<br/>sélection plantes (area-aware)"]
     placement["fullScreenCover<br/>GardenARPlacementView (.create + existingGardenId)"]
     auto_place["Auto-placement IA<br/>+ ajustement manuel"]
     put_garden["PUT /gardens/:id<br/>plants positions"]
 
     home([Retour Home])
 
-    start_node --> intro --> style_step --> spaceType
-    spaceType -->|indoor ou balcony| exposure
-    spaceType -->|garden| exposure
+    start_node --> spaceType --> style_step --> exposure
     exposure --> maintenance --> safety
     safety -->|garden| soil --> scan
     safety -->|sinon| scan
@@ -57,7 +54,7 @@ flowchart TB
     classDef cond  fill:#2E7D32,stroke:#1B5E20,color:#fff
     classDef ar    fill:#6A1B9A,stroke:#4A148C,color:#fff
     classDef io    fill:#999,stroke:#666,color:#fff
-    class intro,style_step,spaceType,exposure,maintenance,safety,soil,scan,location,ai step
+    class spaceType,style_step,exposure,maintenance,safety,soil,scan,location,ai step
     class post_garden,climate,update_garden,put_garden cond
     class trace_ar,placement,auto_place ar
     class start_node,home io
@@ -65,12 +62,12 @@ flowchart TB
 
 ## Règles de skip et conditions
 
-Le computed `visibleSteps` dans `QuestionnaireView.swift` implémente la logique :
+`GardenWizardStep.flow(for:)`, dans `QuestionnaireView.swift`, porte la logique ; le computed `visibleSteps` de la vue l'appelle avec `state.spaceType`. La fonction est pure, donc testée (`GardenWizardFlowTests`) :
 
 ```swift
-private var visibleSteps: [GardenWizardStep] {
-    var steps: [GardenWizardStep] = [.intro, .style, .spaceType, .exposure, .maintenance, .safety]
-    if state.spaceType == .garden {
+static func flow(for spaceType: GardenSpaceType?) -> [GardenWizardStep] {
+    var steps: [GardenWizardStep] = [.spaceType, .style, .exposure, .maintenance, .safety]
+    if spaceType == .garden {
         steps.append(.soil)
     }
     steps.append(contentsOf: [.scanMethod, .aiSuggestion])
@@ -82,42 +79,38 @@ Conséquence :
 
 | Choix utilisateur | Étapes affichées |
 |---|---|
-| `spaceType == .indoor` ou `.balcony` | intro · style · spaceType · exposure · maintenance · safety · scanMethod · aiSuggestion (8 étapes) |
-| `spaceType == .garden` | intro · style · spaceType · exposure · maintenance · safety · **soil** · scanMethod · aiSuggestion (9 étapes) |
+| `spaceType == .indoor` ou `.balcony` | spaceType · style · exposure · maintenance · safety · scanMethod · aiSuggestion (7 étapes) |
+| `spaceType == .garden` | spaceType · style · exposure · maintenance · safety · **soil** · scanMethod · aiSuggestion (8 étapes) |
 
 L'étape `soil` n'a de sens qu'en pleine terre — c'est la seule règle de skip à ce jour.
 
 ## Détails par étape
 
-### Étape 1 — Intro
+### Étape 1 — Type d'espace
 
-Écran d'accueil. Décrit en deux phrases ce que le wizard va proposer et invite à commencer. Aucune entrée utilisateur. État `GardenWizardState` reste vierge.
+Le wizard s'ouvre directement sur cette question, sans écran d'introduction. Trois options : `indoor`, `balcony`, `garden`. Pose `state.spaceType`. **C'est l'étape qui détermine si `soil` sera affichée plus loin.** Comme il n'y a pas d'étape précédente, « Retour » y ferme le wizard, comme la croix.
 
 ### Étape 2 — Style
 
 Choix parmi plusieurs styles esthétiques (moderne, zen, sauvage, méditerranéen, etc.). Pose `state.style`.
 
-### Étape 3 — Type d'espace
-
-Trois options : `indoor`, `balcony`, `garden`. Pose `state.spaceType`. **C'est l'étape qui détermine si `soil` sera affichée plus loin.**
-
-### Étape 4 — Exposition
+### Étape 3 — Exposition
 
 Plein soleil, mi-ombre, ombre. Pose `state.exposure`.
 
-### Étape 5 — Entretien
+### Étape 4 — Entretien
 
 Faible, moyen, élevé. Pose `state.maintenance`.
 
-### Étape 6 — Sécurité
+### Étape 5 — Sécurité
 
 Sélection multiple : enfants, animaux, allergies. Pose `state.safetySelections`.
 
-### Étape 7 — Sol *(conditionnelle)*
+### Étape 6 — Sol *(conditionnelle)*
 
 Apparaît uniquement si `state.spaceType == .garden`. Type de sol qui servira au ranking AI ultérieur.
 
-### Étape 8 — Scan method
+### Étape 7 — Scan method
 
 Composant `ScanMethodStepView`. Deux cartes :
 
@@ -153,7 +146,7 @@ Symétrique au flow perimeter, dans `LiDARScanWizardView` :
 3. `POST /gardens` puis migration de fichiers à l'identique.
 4. `state.createdGardenId` est posé (boundary 2D reste vide pour le LiDAR), retour au wizard.
 
-### Étape 9 — AI Suggestion
+### Étape 8 — AI Suggestion
 
 Composant `AISuggestionStepView`. L'étape **finale** du wizard. Utilise `GardenSuggestionEngine` pour proposer une sélection de plantes adaptée au profil construit (et potentiellement à la surface mesurée — enrichissement en cours, cf. issue #125). L'utilisateur peut :
 

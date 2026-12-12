@@ -112,7 +112,7 @@ Voir [**ARWorldMap**](#arworldmap).
 
 ## Wizard
 
-Flux de création de jardin, porté par l'enum `GardenWizardStep` : **huit étapes**, neuf si l'espace est un jardin en pleine terre (l'étape `soil` s'ajoute). Dans l'ordre : intro, style, type d'espace, exposition, entretien, sécurité, sol, méthode de scan, suggestion finale. L'étape `scanMethod` ouvre le tracé AR, qui **crée le jardin en base** avec sa frontière ; le wizard reprend ensuite la main sur `aiSuggestion`, l'étape finale, dont le CTA ouvre le placement AR. Il n'y a pas d'écran de récapitulatif. Implémenté par `GardenWizardView`, dans `QuestionnaireView.swift`. Documenté dans [`screens/questionnaire-wizard.md`](screens/questionnaire-wizard.md) et [`flows/garden-creation.md`](flows/garden-creation.md).
+Flux de création de jardin, porté par l'enum `GardenWizardStep` : **sept étapes**, huit si l'espace est un jardin en pleine terre (l'étape `soil` s'ajoute). Dans l'ordre : type d'espace, style, exposition, entretien, sécurité, sol, méthode de scan, suggestion finale. L'étape `scanMethod` ouvre le tracé AR, qui **crée le jardin en base** avec sa frontière ; le wizard reprend ensuite la main sur `aiSuggestion`, l'étape finale, dont le CTA ouvre le placement AR. Il n'y a pas d'écran de récapitulatif. Implémenté par `GardenWizardView`, dans `QuestionnaireView.swift`. Documenté dans [`screens/questionnaire-wizard.md`](screens/questionnaire-wizard.md) et [`flows/garden-creation.md`](flows/garden-creation.md).
 
 ---
 

@@ -94,6 +94,11 @@ enum ArboreIcons {
     static let soleilHorizon = "\(organic)__sun__idea-2-horizon-glow__v4-expressive"
     static let soleilFenetre = "\(organic)__sun__idea-4-window-rays__v4-expressive"
     static let thermometre   = "\(organic)__thermometer__idea-3-comfort-dial__v4-expressive"
+    /// Les trois expositions du questionnaire, qui se lisent en triade :
+    /// un soleil plein, un soleil voilé, un nuage seul.
+    static let soleilPlein   = "\(organic)__sun__idea-1-classic-sun__v4-expressive"
+    static let soleilVoile   = "\(organic)__partly_sunny__idea-1-sun-cloud__v4-expressive"
+    static let nuage         = "\(organic)__cloud__idea-1-soft-cloud__v4-expressive"
     static let sablierSoleil = "\(organic)__hourglass__idea-3-sun-clock__v4-expressive"
     static let boussole      = "\(organic)__compass__idea-1-classic-compass__v4-expressive"
     static let boussoleNord  = "\(organic)__compass__idea-3-north-arrow__v4-expressive"
@@ -102,6 +107,9 @@ enum ArboreIcons {
     static let arrosoir      = "\(organic)__droplet__idea-2-watering-can__v4-expressive"
     static let rosee         = "\(organic)__droplet__idea-3-dew-leaf__v4-expressive"
     static let gouttesDuo    = "\(organic)__droplet__idea-4-splash-duo__v4-expressive"
+    /// Une seule goutte : « arrosage minimal », le niveau d'entretien le plus
+    /// bas du questionnaire.
+    static let goutteUnique  = "\(organic)__droplet__idea-1-single-drop__v4-expressive"
     static let vagues        = "\(organic)__water_wave__idea-1-clean-waves__v4-expressive"
     static let gouttesVagues = "\(organic)__water_wave__idea-2-drops-and-waves__v4-expressive"
     static let potDeborde    = "\(organic)__water_wave__idea-3-overflowing-pot__v4-expressive"
@@ -111,6 +119,9 @@ enum ArboreIcons {
     static let motteLevee    = "\(organic)__arrows__idea-3-rootball-lift__v4-expressive"
     static let secateur      = "\(organic)__scissors__idea-3-scissors-leaf__v4-expressive"
     static let pulverisateur = "\(organic)__hammer_and_wrench__idea-3-spray-bottle__v4-expressive"
+    /// Marteau et clé croisés : le niveau d'entretien exigeant du
+    /// questionnaire, « prêt à y consacrer du temps ».
+    static let outilsCroises = "\(organic)__hammer_and_wrench__idea-1-crossed-tools__v4-expressive"
     static let reglePlate    = "\(organic)__straight_ruler__idea-3-measured-square__v4-expressive"
     static let regleDeroulee = "\(organic)__triangular_ruler__idea-3-unrolled-tape__v4-expressive"
 

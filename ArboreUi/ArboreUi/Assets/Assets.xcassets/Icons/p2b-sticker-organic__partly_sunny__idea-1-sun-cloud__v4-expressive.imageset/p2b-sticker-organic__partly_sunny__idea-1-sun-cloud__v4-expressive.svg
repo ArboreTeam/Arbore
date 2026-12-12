@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Mi-ombre (Bonus écrans) — Soleil &amp; nuage doux" data-icon="partly_sunny" data-style="p2b-sticker-organic" data-idea="idea-1-sun-cloud" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="42" cy="22" r="10.5"/>
+      <path d="M 18 50 H 46 C 51 50 55 46.2 55 41.2 C 55 36.6 51.5 32.8 47 32.4 C 45.6 26.2 40.2 22 33.6 22 C 26.8 22 21.2 27 20.3 33.6 C 15.6 34.4 12 38.4 12 43.2 C 12 47 14.6 50 18 50 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="42" cy="22" r="10.5"/>
+    <path d="M 18 50 H 46 C 51 50 55 46.2 55 41.2 C 55 36.6 51.5 32.8 47 32.4 C 45.6 26.2 40.2 22 33.6 22 C 26.8 22 21.2 27 20.3 33.6 C 15.6 34.4 12 38.4 12 43.2 C 12 47 14.6 50 18 50 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <circle cx="42" cy="22" r="10.5" fill="#F4B669" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 42 7.5 V 9.8 M 52.5 11.5 L 50.8 13.2 M 56.5 22 H 54.2 M 31.5 11.5 L 33.2 13.2" stroke="#DFA64B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 18 50 H 46 C 51 50 55 46.2 55 41.2 C 55 36.6 51.5 32.8 47 32.4 C 45.6 26.2 40.2 22 33.6 22 C 26.8 22 21.2 27 20.3 33.6 C 15.6 34.4 12 38.4 12 43.2 C 12 47 14.6 50 18 50 Z" fill="#F6FAFC" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 14 45.5 C 16 48.5 18 50 22 50 H 46 C 51 50 55 46.2 55 41.2 C 55 39.2 54.3 37.3 53.2 35.8 C 51 42 45 45.5 37 45.5 Z" fill="#DCEAF4" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 24.5 28.5 A 9 9 0 0 1 33.5 25" stroke="#B5D0E4" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 10 22 C 10 15 17 13 20.5 13 C 20.5 20 15 24 10 22 Z" fill="#4A9158" stroke="#234632" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M 11 21 L 16.5 16.5" stroke="#FFF6E0" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+</svg>

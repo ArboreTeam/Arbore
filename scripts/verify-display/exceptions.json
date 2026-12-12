@@ -1,0 +1,11 @@
+{
+  "commentaire": "Alertes levées en connaissance de cause. Chaque entrée dit pourquoi. Champs : genre (facultatif), ecran (expression régulière sur le nom -mockScreen, facultatif), contient (extrait du message, facultatif), raison.",
+  "exceptions": [
+    {
+      "genre": "texte-coupe",
+      "ecran": "fiche",
+      "contient": "forme un coussin gris-vert",
+      "raison": "La description de la fiche plante est volontairement résumée, avec « Lire plus » juste dessous."
+    }
+  ]
+}

@@ -67,8 +67,91 @@ faire disparaître une plante.
 |---|---|
 | `ArboreUi/ArboreUiUITests/ArboreUiUITests.swift` | Smoke de démarrage (#66), **agnostique à l'état** : l'app démarre et atteint un état interactif (foreground, au moins un contrôle tappable, écran login ou onglet Accueil), plus `test_launchPerformance` ; screenshot en `tearDown`. |
 | `ArboreUi/ArboreUiUITests/ArboreUiUITestsLaunchTests.swift` | Test de lancement généré par Xcode (`testLaunch()` + capture d'écran « Launch Screen »). |
+| `ArboreUi/ArboreUiUITests/VerificationAffichageUITests.swift` | Capture des écrans pour `scripts/verify-display.sh` : photographie chaque écran du jardin factice et consigne son arbre d'accessibilité. **Sauté** sans `ARBORE_VERIFY_DISPLAY=1`, donc jamais exécuté par le job `ios_ui`. |
 
 > `ArboreUi/ArboreUiTests/ArboreUiTests.swift` est un placeholder utilisant le nouveau framework `Testing` ; les tests substantiels utilisent XCTest. Le projet `ArboreARkit` dispose aussi de cibles de tests (placeholders) buildées en CI avec `continue-on-error`.
+
+## Vérification automatique de l'affichage
+
+`scripts/verify-display.sh` compile l'app en Debug, l'ouvre au simulateur sur un
+**jardin factice**, photographie chaque écran atteignable sans caméra, le compare
+au UI Kit et signale les défauts d'affichage. Il écrit un rapport HTML autonome
+(kit, app, app en Accessibilité 3, en clair et en sombre) et un résumé JSON.
+
+```sh
+scripts/verify-display.sh                       # tout, rapport dans ~/Desktop/Arbore-refonte/verification
+scripts/verify-display.sh --ecrans fiche,profil --variantes clair-defaut
+scripts/verify-display.sh --udid <UDID> --derived-data <dossier> --out <dossier> --kit-zip <zip>
+```
+
+Il rend `0` sans alerte, `1` s'il y en a, `2` si le script lui-même échoue. Une
+passe complète (22 écrans, 4 variantes, 314 captures) dure environ 33 minutes,
+build compris.
+
+### Le jardin factice : `-mockGarden`
+
+Le schéma `ArboreUi` en Debug parle à l'API de **production**. Regarder un écran
+en lançant l'app, c'est donc lire des données réelles, et parfois en écrire. Le
+jardin factice supprime ce risque :
+
+- `-mockGarden` ouvre l'app directement sur l'accueil, « connectée », avec le
+  jardin « Mon balcon » (terrasse, 1,64 m², 5,90 m, orientation Est), quatre
+  plantes aux fiches complètes et des soins à venir ;
+- **rien ne sort** : un `URLProtocol` posé sur toutes les sessions du processus
+  sert les réponses de l'API depuis des données locales et refuse tout le reste
+  (Firebase, téléchargements) ; Sentry reste éteint ;
+- **rien n'est persisté** : les réglages semés vivent dans le domaine volatil
+  des arguments de lancement, et les deux fichiers posés dans `Documents` sont
+  retirés au premier lancement ordinaire ;
+- `-mockScreen <nom>` ouvre un écran à sa vraie place dans l'app (`accueil`,
+  `catalogue`, `fiche`, `sante`, `guide-lumiere`, `guide-eau`, `guide-sol`,
+  `guide-securite`, `guide-cycle`, `guide-entretien`, `profil`, `jardin-plan`,
+  `jardin-soins`, `questionnaire-<étape>`, `celebration`).
+
+Le code vit dans `ArboreUi/ArboreUi/MockGarden/`, entièrement sous `#if DEBUG`,
+comme chacune de ses accroches. Le script le vérifie avant de compiler
+(`scripts/verify-display/garde_release.py`) : la moindre référence à
+`MockGarden` hors d'un bloc `#if DEBUG` le fait échouer. La configuration `Dev`,
+qui ne définit pas `DEBUG`, n'embarque pas le jardin factice non plus.
+
+L'absence de trafic est prouvée de deux façons indépendantes, consignées dans le
+rapport : le journal de l'interception (chaque requête vue, servie ou refusée),
+et les sockets du processus relevées par `lsof` quatre fois par seconde pendant
+toute la capture.
+
+### Ce qui est signalé, et comment
+
+La capture est faite par `VerificationAffichageUITests` (XCUITest), qui
+enregistre pour chaque écran l'image et l'arbre d'accessibilité : type, libellé
+et cadre de chaque élément. L'analyse croise les deux.
+
+| Signalement | Méthode | Limites |
+|---|---|---|
+| Texte coupé | Le texte est **lu dans l'image** (Vision). Une ligne finissant par « … » alors que le libellé d'accessibilité n'en contient pas est une troncature. | Ne voit pas un texte rogné net, sans points de suspension. Une troncature voulue se consigne dans `scripts/verify-display/exceptions.json`. |
+| Textes superposés | Deux éléments « texte » dont les cadres se recouvrent d'au moins 30 % du plus petit. | Ne voit pas un texte recouvert par une image, ni les textes fondus dans un élément combiné. |
+| Sous la barre d'onglets | En bas de défilement, tout texte, bouton ou image qui croise le cadre de la barre ; sur toute capture, un élément hors zone défilante qui la croise. | Suppose le bas atteint (14 captures au plus par écran). |
+| Image vide | Écart-type de la luminance sous 1,5 dans le cadre de l'image. | Une image de substitution non unie passe. |
+| Symbole SF à un emplacement du CSV | Pour chaque ligne de `docs/design-system/presets/DA-icones-v2/liste-icones.csv`, le libellé est cherché à l'écran, puis l'image la plus proche. Sous `-mockGarden`, une icône de la DA porte l'identifiant `arbore-icon:<nom>` ; toute autre image à cet endroit est un symbole SF. | Un libellé reformulé ou fondu dans un élément combiné sort « non vérifiable », jamais « conforme ». |
+| Icône qui déborde | Cadre de l'icône hors de son conteneur, cadre qui croise un texte voisin, dessin qui touche le bord sur plus de 30 % d'un côté, ou dessin présent juste au-delà du cadre. | L'arbre d'accessibilité ne décrit pas les pastilles : une pastille plus petite que le cadre de l'icône n'est vue que si le fond change au bord. |
+| Variante sombre absente | Les couleurs du dessin, fond exclu, sont comparées entre la capture claire et la capture sombre. Écart moyen sous 6 sur 255 : même image. | Une variante sombre presque identique à la claire est signalée à tort. |
+
+Seules les **alertes** font échouer le script. Les points « à vérifier » sont
+des indices trop fragiles pour bloquer : par exemple des points de suspension
+lus dans l'image sans qu'aucun libellé d'accessibilité ne les confirme. Un
+élément qui défile sous un en-tête ou une barre d'action fixes est tenu pour
+recouvert, donc ignoré.
+
+Le rapport contient aussi la liste des **symboles SF restants hors RA** (écran,
+endroit, symbole, sens), produite par `scripts/verify-display/symboles_sf.py`
+à partir des sources et écrite en Markdown à côté du rapport.
+
+### Dépendances
+
+Aucune n'entre dans le dépôt. Playwright (capture du kit) est pris dans le cache
+de `npx` s'il y est, sinon installé dans `~/Library/Caches/arbore-verify-display`.
+L'outil de mesure d'image est un fichier Swift compilé à la volée. L'archive du
+kit se passe par `--kit-zip` ou `ARBORE_KIT_ZIP` et se décompresse dans
+`/tmp/arbore-kit/<version>`.
 
 ## Exécution
 

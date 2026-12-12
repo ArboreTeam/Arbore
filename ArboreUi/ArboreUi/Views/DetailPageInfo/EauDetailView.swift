@@ -271,12 +271,12 @@ struct EauDetailView: View {
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 WaterToolRow(
-                    systemIcon: "drop.fill",
+                    icon: ArboreIcons.arrosoir,
                     title: NSLocalizedString("WATERDETAIL_TOOLS_WATERINGCAN_TITLE", comment: ""),
                     subtitle: NSLocalizedString("WATERDETAIL_TOOLS_WATERINGCAN_SUBTITLE", comment: "")
                 )
                 WaterToolRow(
-                    systemIcon: "gauge",
+                    icon: ArboreIcons.thermometre,
                     title: NSLocalizedString("WATERDETAIL_TOOLS_MOISTUREMETER_TITLE", comment: ""),
                     subtitle: NSLocalizedString("WATERDETAIL_TOOLS_MOISTUREMETER_SUBTITLE", comment: "")
                 )
@@ -409,16 +409,14 @@ private struct WarningBlock: View {
 
 private struct WaterToolRow: View {
     @Environment(\.colorScheme) private var colorScheme
-    let systemIcon: String
+    /// Icône de la DA v2 (`ArboreIcons`), celle que le CSV donne à la ligne.
+    let icon: String
     let title: String
     let subtitle: String
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: systemIcon)
-                .font(ArboreFont.scaled(size: 18))
-                .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                .frame(width: 24)
+            ArboreIcon(icon, size: 30)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(ArboreFont.scaled(size: 15, weight: .semibold))

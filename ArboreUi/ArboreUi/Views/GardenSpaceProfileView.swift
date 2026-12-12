@@ -41,7 +41,7 @@ struct GardenSpaceProfileCard: View {
 
             VStack(spacing: 0) {
                 GardenProfileRow(
-                    icon: "square.grid.2x2",
+                    icon: ArboreIcons.transat,
                     title: L10n.t("GARDEN_PROFILE_SPACE"),
                     value: GardenSiteProfileResolver.spaceTitle(wizard.spaceType),
                     metadata: wizard.spaceType.isEmpty ? nil : .declaredHigh
@@ -70,7 +70,7 @@ struct GardenSpaceProfileCard: View {
                 Divider().overlay(ArboreDesign.Colors.border)
 
                 GardenProfileRow(
-                    icon: "location.north.line.fill",
+                    icon: ArboreIcons.boussoleNord,
                     title: L10n.t("GARDEN_PROFILE_ORIENTATION"),
                     value: profile.orientation.map { GardenSiteProfileResolver.orientationText($0.degrees) },
                     metadata: profile.orientation?.metadata,
@@ -90,7 +90,7 @@ struct GardenSpaceProfileCard: View {
                 Divider().overlay(ArboreDesign.Colors.border)
 
                 GardenProfileRow(
-                    icon: "mountain.2",
+                    icon: ArboreIcons.semisPousseOrganique,
                     title: L10n.t("GARDEN_PROFILE_SOIL"),
                     value: wizard.soil.flatMap { SoilType(rawValue: $0)?.title ?? $0 },
                     metadata: wizard.soil == nil ? nil : .declaredHigh,
@@ -198,12 +198,21 @@ private struct GardenProfileRow: View {
             action?()
         } label: {
             HStack(spacing: ArboreDesign.Spacing.sm) {
-                Image(systemName: icon)
-                    .font(ArboreFont.scaled(size: 14, weight: .semibold))
-                    .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                    .frame(width: 32, height: 32)
-                    .background(ArboreDesign.Colors.primaryGreen.opacity(0.10))
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                // Les noms de la DA v2 commencent par leur patte (`p2…`),
+                // un symbole SF jamais : même partage que dans les cartes
+                // du questionnaire. Les lignes que le CSV des icônes couvre
+                // (type d'espace, type de sol) portent leur icône illustrée,
+                // sans pastille teintée : elle a déjà ses couleurs.
+                if icon.hasPrefix("p2") {
+                    ArboreIcon(icon, size: 32)
+                } else {
+                    Image(systemName: icon)
+                        .font(ArboreFont.scaled(size: 14, weight: .semibold))
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                        .frame(width: 32, height: 32)
+                        .background(ArboreDesign.Colors.primaryGreen.opacity(0.10))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)

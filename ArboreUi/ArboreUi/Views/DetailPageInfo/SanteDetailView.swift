@@ -173,8 +173,8 @@ struct SanteDetailView: View {
     private var outilsUtilesSection: some View {
         HealthSectionCard(icon: ArboreIcons.pulverisateur, iconColor: ArboreDesign.Colors.accentGold, title: NSLocalizedString("HEALTHDETAIL_TOOLS_TITLE", comment: "")) {
             VStack(alignment: .leading, spacing: 12) {
-                HealthToolRow(systemIcon: "magnifyingglass", title: NSLocalizedString("HEALTHDETAIL_TOOLS_MAGNIFIER_TITLE", comment: ""), subtitle: NSLocalizedString("HEALTHDETAIL_TOOLS_MAGNIFIER_SUBTITLE", comment: ""))
-                HealthToolRow(systemIcon: "camera.viewfinder", title: NSLocalizedString("HEALTHDETAIL_TOOLS_PHOTOS_TITLE", comment: ""), subtitle: NSLocalizedString("HEALTHDETAIL_TOOLS_PHOTOS_SUBTITLE", comment: ""))
+                HealthToolRow(icon: ArboreIcons.loupeAlerte, title: NSLocalizedString("HEALTHDETAIL_TOOLS_MAGNIFIER_TITLE", comment: ""), subtitle: NSLocalizedString("HEALTHDETAIL_TOOLS_MAGNIFIER_SUBTITLE", comment: ""))
+                HealthToolRow(icon: ArboreIcons.appareilPhoto, title: NSLocalizedString("HEALTHDETAIL_TOOLS_PHOTOS_TITLE", comment: ""), subtitle: NSLocalizedString("HEALTHDETAIL_TOOLS_PHOTOS_SUBTITLE", comment: ""))
             }
         }
     }
@@ -221,8 +221,8 @@ private struct HealthBulletRow: View {
     var body: some View { HStack(alignment: .top, spacing: 8) { Image(systemName: "circle.fill").font(ArboreFont.scaled(size: 6)).foregroundColor(ArboreDesign.Colors.dangerText).padding(.top, 5); Text(text).font(ArboreFont.scaled(size: 13)).foregroundColor(ArboreDesign.Colors.textSecondary).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 0) } }
 }
 private struct HealthToolRow: View {
-    @Environment(\.colorScheme) private var cs; let systemIcon: String; let title: String; let subtitle: String
-    var body: some View { HStack(alignment: .top, spacing: 12) { Image(systemName: systemIcon).font(ArboreFont.scaled(size: 18)).foregroundColor(ArboreDesign.Colors.accentGold).frame(width: 24); VStack(alignment: .leading, spacing: 3) { Text(title).font(ArboreFont.scaled(size: 15, weight: .semibold)).foregroundColor(ArboreDesign.Colors.textPrimary); Text(subtitle).font(ArboreFont.scaled(size: 13)).foregroundColor(ArboreDesign.Colors.textSecondary).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 0) } }
+    @Environment(\.colorScheme) private var cs; let icon: String; let title: String; let subtitle: String
+    var body: some View { HStack(alignment: .top, spacing: 12) { ArboreIcon(icon, size: 30); VStack(alignment: .leading, spacing: 3) { Text(title).font(ArboreFont.scaled(size: 15, weight: .semibold)).foregroundColor(ArboreDesign.Colors.textPrimary); Text(subtitle).font(ArboreFont.scaled(size: 13)).foregroundColor(ArboreDesign.Colors.textSecondary).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 0) } }
 }
 private struct WrapTagCloud: View {
     @Environment(\.colorScheme) private var cs; let items: [String]

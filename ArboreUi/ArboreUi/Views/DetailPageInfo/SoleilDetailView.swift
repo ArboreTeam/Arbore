@@ -255,12 +255,12 @@ struct SoleilDetailView: View {
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 ToolRow(
-                    systemIcon: "lightbulb.max.fill",
+                    icon: ArboreIcons.thermometre,
                     title: NSLocalizedString("SUNDETAIL_TOOLS_LIGHTMETER_TITLE", comment: ""),
                     subtitle: NSLocalizedString("SUNDETAIL_TOOLS_LIGHTMETER_SUBTITLE", comment: "")
                 )
                 ToolRow(
-                    systemIcon: "location.north.line",
+                    icon: ArboreIcons.boussole,
                     title: NSLocalizedString("SUNDETAIL_TOOLS_COMPASS_TITLE", comment: ""),
                     subtitle: NSLocalizedString("SUNDETAIL_TOOLS_COMPASS_SUBTITLE", comment: "")
                 )
@@ -398,16 +398,14 @@ private struct TipRow: View {
 
 private struct ToolRow: View {
     @Environment(\.colorScheme) private var colorScheme
-    let systemIcon: String
+    /// Icône de la DA v2 (`ArboreIcons`), celle que le CSV donne à la ligne.
+    let icon: String
     let title: String
     let subtitle: String
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: systemIcon)
-                .font(ArboreFont.scaled(size: 18))
-                .foregroundColor(ArboreDesign.Colors.accentGold)
-                .frame(width: 24)
+            ArboreIcon(icon, size: 30)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(ArboreFont.scaled(size: 15, weight: .semibold))

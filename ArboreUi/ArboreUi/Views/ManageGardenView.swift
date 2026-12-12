@@ -725,9 +725,9 @@ struct GardenDetailsPage: View {
                 .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
+                .shadow(color: ArboreDesign.Colors.shadow, radius: 18, x: 0, y: 10)
 
                 if hasMeasuredSpace, mapViewModel.selectedPlant != nil {
                     PlantMinimapDetailPanel(viewModel: mapViewModel)
@@ -2278,17 +2278,10 @@ private struct GardenMeasurementPromptCard: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [
-                    Color(hex: "#172019"),
-                    Color(hex: "#0D120F")
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            ArboreDesign.Colors.softSurface
 
             GridPattern(spacing: 42)
-                .stroke(Color.white.opacity(0.055), lineWidth: 1)
+                .stroke(ArboreDesign.Colors.textPrimary.opacity(0.055), lineWidth: 1)
 
             VStack(spacing: ArboreDesign.Spacing.lg) {
                 SettingsIconBadge(systemImage: "ruler.fill", tint: ArboreDesign.Colors.primaryGreen, size: 56)
@@ -2296,12 +2289,12 @@ private struct GardenMeasurementPromptCard: View {
                 VStack(spacing: ArboreDesign.Spacing.xs) {
                     Text(L10n.t("GARDEN_MEASURE_SPACE_TITLE"))
                         .font(ArboreFont.scaled(size: 24, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
                         .multilineTextAlignment(.center)
 
                     Text(L10n.t("GARDEN_MEASURE_SPACE_SUBTITLE"))
                         .font(ArboreDesign.Typography.bodySmall)
-                        .foregroundColor(Color.white.opacity(0.72))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .multilineTextAlignment(.center)
                         .lineSpacing(2)
                         .padding(.horizontal, ArboreDesign.Spacing.lg)
@@ -2736,23 +2729,30 @@ private struct PartnerTrustPill: View {
     }
 }
 
+/// Carte de statistique du jardin, aux couleurs du thème : elle suit le
+/// clair comme le sombre.
 private struct GardenStatBadge: View {
-    let systemImage: String
+    /// Icône de la direction artistique v2 (`ArboreIcons`).
+    let icon: String
     let title: String
     let value: String
 
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
-            SettingsIconBadge(systemImage: systemImage, tint: ArboreDesign.Colors.primaryGreen, size: 38)
+            // Une icône par carte, sans pastille : elle porte déjà ses couleurs.
+            SettingsIconBadge(icon: icon, size: 38)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(ArboreDesign.Typography.caption)
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
+                    .lineLimit(1)
 
                 Text(value)
                     .font(ArboreFont.scaled(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
             Spacer(minLength: 0)
@@ -2781,78 +2781,30 @@ private struct GardenStatsGrid: View {
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: ArboreDesign.Spacing.sm) {
-            GardenDarkStatCard(
+            GardenStatBadge(
                 icon: ArboreIcons.reglePlate,
                 title: L10n.t("GARDEN_STAT_SURFACE"),
                 value: area > 0 ? "\(String(format: "%.2f", area)) m²" : "—"
             )
 
-            GardenDarkStatCard(
+            GardenStatBadge(
                 icon: ArboreIcons.regleDeroulee,
                 title: L10n.t("GARDEN_STAT_PERIMETER"),
                 value: perimeter > 0 ? "\(String(format: "%.2f", perimeter)) m" : "—"
             )
 
-            GardenDarkStatCard(
+            GardenStatBadge(
                 icon: ArboreIcons.potMonstera,
                 title: L10n.t("SHOP_CATEGORY_PLANTS"),
                 value: "\(plantCount)"
             )
 
-            GardenDarkStatCard(
+            GardenStatBadge(
                 icon: ArboreIcons.clocheCalendrier,
                 title: L10n.t("GARDEN_STAT_TODO"),
                 value: "\(taskCount)"
             )
         }
-    }
-}
-
-private struct GardenDarkStatCard: View {
-    /// Icône de la direction artistique v2 (`ArboreIcons`).
-    let icon: String
-    let title: String
-    let value: String
-
-    var body: some View {
-        HStack(spacing: ArboreDesign.Spacing.sm) {
-            // Tuile de synthèse : une icône par tuile, sans pastille — elle
-            // porte déjà ses couleurs.
-            ArboreIcon(icon, size: 34)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(ArboreFont.scaled(size: 11, weight: .semibold))
-                    .foregroundColor(Color.white.opacity(0.62))
-                    .lineLimit(1)
-
-                Text(value)
-                    .font(ArboreFont.scaled(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(ArboreDesign.Spacing.md)
-        .frame(minHeight: 72)
-        .background(
-            LinearGradient(
-                colors: [
-                    Color(hex: "#20231F"),
-                    Color(hex: "#171A16")
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
-                .stroke(Color.white.opacity(0.10), lineWidth: 1)
-        )
-        .shadow(color: Color.black.opacity(0.14), radius: 10, x: 0, y: 5)
     }
 }
 
@@ -3733,29 +3685,29 @@ struct GardenPlanInteractiveMap: View {
     @State private var fitScale: CGFloat = 80.0
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
-    
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// Les textures du plan (`Assets/Map_2D`) sont des images sombres : elles
+    /// ne s'affichent qu'en thème sombre. En clair, le plan repose sur les
+    /// seuls jetons du thème.
+    private var showsDarkTextures: Bool { colorScheme == .dark }
+
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(hex: "#111510"),
-                        Color(hex: "#1A211C"),
-                        Color(hex: "#0D120F")
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+                ArboreDesign.Colors.softSurface
 
-                MapTextureImage(resourceName: textureKind.outsideResourceName)
-                    .opacity(0.92)
-                
+                if showsDarkTextures {
+                    MapTextureImage(resourceName: textureKind.outsideResourceName)
+                        .opacity(0.92)
+                }
+
                 OrganicMapTexture()
-                    .stroke(Color.white.opacity(0.035), lineWidth: 1)
-                    .blendMode(.screen)
-                
+                    .stroke(ArboreDesign.Colors.textPrimary.opacity(0.035), lineWidth: 1)
+                    .blendMode(showsDarkTextures ? .screen : .normal)
+
                 GridPattern(spacing: scale)
-                    .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                    .stroke(ArboreDesign.Colors.textPrimary.opacity(0.06), lineWidth: 1)
                     .offset(x: offset.width, y: offset.height)
                 
                 // 🎯 SOLUTION DÉFINITIVE : Tout dessiner avec GeometryReader en coordonnées absolues
@@ -3767,12 +3719,16 @@ struct GardenPlanInteractiveMap: View {
                         if viewModel.boundaryPoints.count > 2 {
                             gardenBoundaryPath(centerX: centerX, centerY: centerY)
                                 .stroke(
-                                    Color.white.opacity(0.78),
+                                    ArboreDesign.Colors.textPrimary.opacity(0.78),
                                     style: StrokeStyle(lineWidth: 8.2, lineCap: .round, lineJoin: .round)
                                 )
                         }
 
-                        if viewModel.boundaryPoints.count > 2 {
+                        if !showsDarkTextures {
+                            // En clair, pas de texture : l'intérieur du jardin
+                            // est rendu par le remplissage vert du contour.
+                            EmptyView()
+                        } else if viewModel.boundaryPoints.count > 2 {
                             MapTextureImage(resourceName: textureKind.insideResourceName)
                                 .mask(
                                     MapBoundaryMask(
@@ -3787,7 +3743,7 @@ struct GardenPlanInteractiveMap: View {
                                         scale: scale,
                                         offset: offset
                                     )
-                                    .fill(Color.white.opacity(0.03))
+                                    .fill(ArboreDesign.Colors.textPrimary.opacity(0.03))
                                 )
                         } else {
                             MapTextureImage(resourceName: textureKind.insideResourceName)
@@ -3809,13 +3765,13 @@ struct GardenPlanInteractiveMap: View {
 
                             contour
                                 .stroke(
-                                    Color(hex: "#2F332E").opacity(0.96),
+                                    ArboreDesign.Colors.border.opacity(0.96),
                                     style: StrokeStyle(lineWidth: 7.4, lineCap: .round, lineJoin: .round)
                                 )
 
                             contour
                                 .stroke(
-                                    Color(hex: "#171A16").opacity(0.78),
+                                    ArboreDesign.Colors.card.opacity(0.78),
                                     style: StrokeStyle(lineWidth: 3.2, lineCap: .round, lineJoin: .round)
                                 )
                         }
@@ -3825,13 +3781,13 @@ struct GardenPlanInteractiveMap: View {
                                 gardenZonePath(zone, centerX: centerX, centerY: centerY)
                                     .fill(
                                         zone.isExcluded
-                                            ? Color.orange.opacity(0.16)
+                                            ? ArboreDesign.Colors.accentGold.opacity(0.16)
                                             : ArboreDesign.Colors.primaryGreen.opacity(0.28)
                                     )
 
                                 gardenZonePath(zone, centerX: centerX, centerY: centerY)
                                     .stroke(
-                                        zone.isExcluded ? Color.orange.opacity(0.8) : ArboreDesign.Colors.primaryGreen,
+                                        zone.isExcluded ? ArboreDesign.Colors.accentGold.opacity(0.8) : ArboreDesign.Colors.primaryGreen,
                                         style: StrokeStyle(
                                             lineWidth: 2.2,
                                             lineCap: .round,
@@ -3859,11 +3815,11 @@ struct GardenPlanInteractiveMap: View {
                                 if scale > 60 || isSelected {
                                     Text(p.plantName)
                                         .font(ArboreFont.scaled(size: isSelected ? 11 : 9, weight: .bold, design: .rounded))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(ArboreDesign.Colors.textPrimary)
                                         .lineLimit(1)
                                         .padding(.horizontal, 7)
                                         .padding(.vertical, 4)
-                                        .background(Color.black.opacity(isSelected ? 0.72 : 0.52))
+                                        .background(ArboreDesign.Colors.card.opacity(isSelected ? 0.92 : 0.78))
                                         .clipShape(Capsule())
                                         .offset(y: 5)
                                 }
@@ -4021,12 +3977,12 @@ struct IconBtn: View {
     var body: some View {
         Image(systemName: icon)
             .font(ArboreFont.scaled(size: 15, weight: .semibold))
-            .foregroundColor(.white)
+            .foregroundColor(ArboreDesign.Colors.textPrimary)
             .frame(width: 42, height: 42)
-            .background(Color.black.opacity(0.34))
+            .background(ArboreDesign.Colors.card)
             .clipShape(Circle())
-            .overlay(Circle().stroke(Color.white.opacity(0.14), lineWidth: 1))
-            .shadow(color: .black.opacity(0.2), radius: 6, x: 0, y: 3)
+            .overlay(Circle().stroke(ArboreDesign.Colors.border, lineWidth: 1))
+            .shadow(color: ArboreDesign.Colors.shadow, radius: 6, x: 0, y: 3)
     }
 }
 
@@ -4432,7 +4388,7 @@ struct MapTextureImage: View {
     }
 
     private var fallbackColor: Color {
-        resourceName.contains("home") ? Color(hex: "#24231F") : Color(hex: "#182017")
+        resourceName.contains("home") ? ArboreDesign.Colors.elevatedCard : ArboreDesign.Colors.softSurface
     }
 
     private func loadImage(named name: String) -> UIImage? {
@@ -4575,22 +4531,22 @@ struct PlantMinimapDetailPanel: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(hex: "#151914").opacity(0.96))
+                .fill(ArboreDesign.Colors.card.opacity(0.96))
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
-                .shadow(color: .black.opacity(0.32), radius: 20, x: 0, y: 10)
+                .shadow(color: ArboreDesign.Colors.shadow, radius: 20, x: 0, y: 10)
 
             if viewModel.isLoadingPlantDetail {
                 HStack(spacing: 14) {
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Color.white.opacity(0.1))
+                        .fill(ArboreDesign.Colors.softSurface)
                         .frame(width: 60, height: 60)
-                        .overlay(ProgressView().tint(.white))
+                        .overlay(ProgressView().tint(ArboreDesign.Colors.textSecondary))
                     VStack(alignment: .leading, spacing: 6) {
-                        RoundedRectangle(cornerRadius: 4).fill(Color.white.opacity(0.2)).frame(width: 120, height: 12)
-                        RoundedRectangle(cornerRadius: 4).fill(Color.white.opacity(0.12)).frame(width: 80, height: 10)
+                        RoundedRectangle(cornerRadius: 4).fill(ArboreDesign.Colors.textPrimary.opacity(0.2)).frame(width: 120, height: 12)
+                        RoundedRectangle(cornerRadius: 4).fill(ArboreDesign.Colors.textPrimary.opacity(0.12)).frame(width: 80, height: 10)
                     }
                     Spacer()
                 }
@@ -4606,25 +4562,25 @@ struct PlantMinimapDetailPanel: View {
                         case .success(let img): img.resizable().scaledToFill()
                         default:
                             ZStack {
-                                Color.white.opacity(0.08)
+                                ArboreDesign.Colors.softSurface
                                 Image(systemName: "leaf.fill").font(ArboreFont.scaled(size: 22)).foregroundColor(accent)
                             }
                         }
                     }
                     .frame(width: 68, height: 68)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.12), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(ArboreDesign.Colors.border, lineWidth: 1))
 
                     VStack(alignment: .leading, spacing: 8) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(plant.name)
                                 .font(ArboreFont.scaled(size: 16, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
+                                .foregroundColor(ArboreDesign.Colors.textPrimary)
                                 .lineLimit(1)
 
                             Text(compactDescription(for: plant, translation: translation))
                                 .font(ArboreFont.scaled(size: 12, weight: .medium))
-                                .foregroundColor(.white.opacity(0.68))
+                                .foregroundColor(ArboreDesign.Colors.textSecondary)
                                 .lineLimit(2)
                         }
 
@@ -4665,10 +4621,10 @@ struct PlantMinimapDetailPanel: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(selected.data.plantName)
                             .font(ArboreFont.scaled(size: 15, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(ArboreDesign.Colors.textPrimary)
                         Text("x: \(String(format: "%.1f", selected.data.position[0]))m  z: \(String(format: "%.1f", selected.data.position[2]))m")
                             .font(ArboreFont.scaled(size: 11))
-                            .foregroundColor(.white.opacity(0.55))
+                            .foregroundColor(ArboreDesign.Colors.textMuted)
                     }
                     Spacer()
                 }
@@ -4679,9 +4635,9 @@ struct PlantMinimapDetailPanel: View {
             Button { viewModel.deselectPlant() } label: {
                 Image(systemName: "xmark")
                     .font(ArboreFont.scaled(size: 11, weight: .bold))
-                    .foregroundColor(.white.opacity(0.7))
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .frame(width: 24, height: 24)
-                    .background(Color.white.opacity(0.15))
+                    .background(ArboreDesign.Colors.softSurface)
                     .clipShape(Circle())
             }
             .padding(10)
@@ -4742,12 +4698,12 @@ struct MiniPill: View {
                 .foregroundColor(color)
             Text(text)
                 .font(ArboreFont.scaled(size: 9, weight: .medium))
-                .foregroundColor(.white.opacity(0.85))
+                .foregroundColor(ArboreDesign.Colors.textPrimary)
                 .lineLimit(1)
         }
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
-        .background(Color.white.opacity(0.1))
+        .background(ArboreDesign.Colors.softSurface)
         .clipShape(Capsule())
     }
 }

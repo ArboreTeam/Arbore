@@ -84,12 +84,6 @@
           "i": "idea-1-soil-sprout",
           "v": "v4-expressive"
         },
-        "fiche.temperature": {
-          "set": "p2b-sticker-organic",
-          "c": "thermometer",
-          "i": "idea-2-sun-gauge",
-          "v": "v4-expressive"
-        },
         "fiche.lumiere.sun": {
           "set": "p2b-sticker-organic",
           "c": "sun",
@@ -226,6 +220,12 @@
           "set": "p2b-sticker-organic",
           "c": "straight_ruler",
           "i": "idea-3-measured-square",
+          "v": "v4-expressive"
+        },
+        "fiche.croissance": {
+          "set": "p2b-sticker-organic",
+          "c": "seedling",
+          "i": "idea-3-three-stage",
           "v": "v4-expressive"
         }
       }
@@ -541,12 +541,6 @@
             "i": "idea-1-soil-sprout",
             "v": "v4-expressive"
           },
-          "fiche.temperature": {
-            "set": "p2b-sticker-organic",
-            "c": "thermometer",
-            "i": "idea-2-sun-gauge",
-            "v": "v4-expressive"
-          },
           "fiche.lumiere.sun": {
             "set": "p2b-sticker-organic",
             "c": "sun",
@@ -683,6 +677,12 @@
             "set": "p2b-sticker-organic",
             "c": "straight_ruler",
             "i": "idea-3-measured-square",
+            "v": "v4-expressive"
+          },
+          "fiche.croissance": {
+            "set": "p2b-sticker-organic",
+            "c": "seedling",
+            "i": "idea-3-three-stage",
             "v": "v4-expressive"
           }
         }

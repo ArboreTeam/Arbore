@@ -91,3 +91,15 @@
 
 - Preset par défaut : « DA icônes v2 ». Seul changement avec la v1 : l'icône de célébration passe de la pluie d'étoiles à la rosette à ruban (trophy, idée 4).
 - Les deux presets sont livrés dans la liste du kit et dans `presets/`.
+
+## v0.15 · 12 décembre 2026
+
+- Fiche plante alignée sur l'app : tuiles Lumière, Eau, Entretien, Croissance. La tuile Température, qui n'existait pas, est retirée ; Croissance reçoit la pousse en trois étapes (p2b, idée 3, expressive), comme dans l'app. Preset « DA icônes v2 » et sa liste mis à jour en conséquence.
+- Écrans signalés quand ils n'existent pas encore dans l'app (fin du replacement RA, célébration).
+- Dette mise à jour après la refonte : mode daltonien inactif, couleurs sans jeton, barre d'onglets sous iOS 26, onglet Achats, icônes p2b en sombre ; les pages du guide passent en résolu.
+- Récapitulatif de ce qui est appliqué dans l'app (#891 à #895).
+
+## v0.16 · 12 décembre 2026
+
+- Icônes régénérées avec les deux nouveautés de la pipeline : variante sombre `__dark` de chaque SVG, utilisée automatiquement par le kit en thème sombre ; recadrage `--trim` (dessin sur 56 px de 64, sauf v3-tile).
+- 7 488 SVG dans `icons/sets/`. Le pack `presets/DA-icones-v2/` contient les paires claire et sombre de chaque icône retenue.

@@ -156,6 +156,8 @@ Symmetrical to the perimeter flow, in `LiDARScanWizardView`:
 - Accept the suggestion as is.
 - Add / remove plants manually from the catalog.
 
+Checking a suggested plant gives a light haptic (`.sensoryFeedback(.impact(weight: .light))`). Unchecking it gives none, nor do "Select all" or the initial selection: the feedback signals an addition made by hand, and there is one feedback per action.
+
 The primary CTA **"Place X plants in AR"**:
 
 1. Updates `aiSelectedPlants` from the accepted cards.
@@ -173,6 +175,7 @@ The primary CTA **"Place X plants in AR"**:
 - **Plant count**: read from `scene_{id}.json`, which the placement has just written, not from the selection made at the suggestion step, which is only an intention. The selection is the fallback when the scene cannot be read.
 - **Exit**: "View my garden" sets `tabRouter.targetGardenId`, switches to the Garden tab, and closes the wizard. `ManageGardenView` then opens the garden that was just created.
 - **Accessibility**: the content is centered while it fits and scrolls beyond that (large text sizes), and the button stays inside the safe area. The rosette's entrance is not animated when "Reduce Motion" is on. No sound.
+- **Haptic feedback**: a success feedback (`.sensoryFeedback(.success)`), once, when the screen appears. As at the suggestion step, it goes through the system feedback generators (`sensoryFeedback`, never `AudioServices` or raw Core Haptics), which play nothing when haptics are turned off in Settings > Sounds & Haptics. Honoring that setting is system behavior, not a check made by the app: it is verified on a device, since the simulator has no haptic engine.
 - **Test identifiers**: `celebration.title`, `celebration.summary`, `celebration.viewGarden`.
 
 The screen appears every time the placement hands control back through `onValidated`. That callback is also called when the final `PUT` failed for a reason other than a missing account, the scene then being kept locally (see "Error cases"): the celebration screen inherits this behavior, it does not change it.

@@ -156,6 +156,8 @@ Composant `AISuggestionStepView`. L'étape **finale** du wizard. Utilise `Garden
 - Accepter la suggestion telle quelle.
 - Ajouter / retirer des plantes manuellement depuis le catalogue.
 
+Cocher une plante suggérée donne un retour haptique léger (`.sensoryFeedback(.impact(weight: .light))`). La décocher n'en donne pas, pas plus que « Tout sélectionner » ou la sélection initiale : le retour signale un ajout fait à la main, et un seul retour par action.
+
 Le CTA primaire **« Placer X plantes en AR »** :
 
 1. Met à jour `aiSelectedPlants` à partir des cards acceptées.
@@ -173,6 +175,7 @@ Composant `GardenCelebrationView` (`Views/GardenCelebrationView.swift`), écran 
 - **Nombre de plantes** : lu dans `scene_{id}.json`, que le placement vient d'écrire, et non dans la sélection de l'étape des suggestions, qui n'est qu'une intention. La sélection sert de repli si la scène est illisible.
 - **Sortie** : « Voir mon jardin » pose `tabRouter.targetGardenId`, bascule sur l'onglet Jardin et ferme le wizard. `ManageGardenView` ouvre alors le jardin qui vient d'être créé.
 - **Accessibilité** : le contenu est centré tant qu'il tient et défile au-delà (grandes tailles de texte), le bouton reste dans la zone sûre. L'apparition de la cocarde n'est pas animée quand « Réduire les animations » est activé. Aucun son.
+- **Retour haptique** : un retour de succès (`.sensoryFeedback(.success)`), une seule fois, à l'apparition. Comme à l'étape des suggestions, il passe par les générateurs de retour du système (`sensoryFeedback`, jamais `AudioServices` ni Core Haptics en direct), qui ne jouent rien quand les retours haptiques sont coupés dans Réglages > Sons et vibrations. Ce respect du réglage est le comportement du système et non une vérification faite par l'app : il se contrôle sur un appareil, le simulateur n'ayant pas de moteur haptique.
 - **Identifiants de test** : `celebration.title`, `celebration.summary`, `celebration.viewGarden`.
 
 L'écran s'affiche à chaque fois que le placement rend la main par `onValidated`. Ce callback est aussi appelé quand le `PUT` final a échoué pour une raison autre que l'absence de compte, la scène étant alors conservée en local (cf. « Cas d'erreur ») : l'écran de célébration hérite de ce comportement, il ne le change pas.

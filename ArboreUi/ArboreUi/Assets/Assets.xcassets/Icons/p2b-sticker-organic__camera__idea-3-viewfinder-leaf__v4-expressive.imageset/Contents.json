@@ -3,6 +3,16 @@
     {
       "filename": "p2b-sticker-organic__camera__idea-3-viewfinder-leaf__v4-expressive.svg",
       "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "p2b-sticker-organic__camera__idea-3-viewfinder-leaf__v4-expressive__dark.svg",
+      "idiom": "universal"
     }
   ],
   "info": {

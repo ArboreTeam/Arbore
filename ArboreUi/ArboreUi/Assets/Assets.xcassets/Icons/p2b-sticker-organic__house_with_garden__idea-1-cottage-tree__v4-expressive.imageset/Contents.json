@@ -3,6 +3,16 @@
     {
       "filename": "p2b-sticker-organic__house_with_garden__idea-1-cottage-tree__v4-expressive.svg",
       "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "p2b-sticker-organic__house_with_garden__idea-1-cottage-tree__v4-expressive__dark.svg",
+      "idiom": "universal"
     }
   ],
   "info": {

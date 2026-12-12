@@ -292,9 +292,8 @@ final class GardenWizardState: ObservableObject {
 // MARK: - Wizard Steps
 
 enum GardenWizardStep: Int, CaseIterable, Identifiable {
-    case intro
-    case style
     case spaceType
+    case style
     case exposure
     case maintenance
     case safety
@@ -304,11 +303,40 @@ enum GardenWizardStep: Int, CaseIterable, Identifiable {
                          //   "Placer mes plantes en AR" CTA.
 
     var id: Int { rawValue }
+
+    /// Première étape du parcours : le type d'espace, sans écran
+    /// d'introduction. Le lieu conditionne la suite (l'étape `soil` n'existe
+    /// que pour un jardin), il se demande donc en premier.
+    static let first: GardenWizardStep = .spaceType
+
+    /// Étapes parcourues, dans l'ordre, pour un type d'espace donné.
+    static func flow(for spaceType: GardenSpaceType?) -> [GardenWizardStep] {
+        var steps: [GardenWizardStep] = [.spaceType, .style, .exposure, .maintenance, .safety]
+
+        if spaceType == .garden {
+            steps.append(.soil)
+        }
+
+        // 🆕 Ordre inversé : on trace d'abord (scanMethod déclenche le
+        // tracé AR + crée le jardin en base avec sa boundary), puis on
+        // suggère des plantes en s'appuyant sur les vraies dimensions
+        // mesurées. L'étape summary a été retirée — l'AI suggestion est
+        // désormais la dernière étape et expose le CTA placement.
+        steps.append(contentsOf: [.scanMethod, .aiSuggestion])
+        return steps
+    }
+
+    /// Étape qui précède `step` dans `steps`, ou `nil` s'il n'y en a pas :
+    /// « Retour » ferme alors le questionnaire au lieu de rester inerte.
+    static func previous(of step: GardenWizardStep, in steps: [GardenWizardStep]) -> GardenWizardStep? {
+        guard let index = steps.firstIndex(of: step), index > 0 else { return nil }
+        return steps[index - 1]
+    }
 }
 
 struct GardenWizardView: View {
     @StateObject private var state = GardenWizardState()
-    @State private var currentStep: GardenWizardStep = .intro
+    @State private var currentStep: GardenWizardStep = .first
 
     /// Sens de la dernière navigation, pour que la transition glisse du bon
     /// côté. Le geste est parti (#500), l'animation reste.
@@ -362,19 +390,7 @@ struct GardenWizardView: View {
     let onFinish: (GardenWizardState) -> Void
 
     private var visibleSteps: [GardenWizardStep] {
-        var steps: [GardenWizardStep] = [.intro, .style, .spaceType, .exposure, .maintenance, .safety]
-
-        if state.spaceType == .garden {
-            steps.append(.soil)
-        }
-
-        // 🆕 Ordre inversé : on trace d'abord (scanMethod déclenche le
-        // tracé AR + crée le jardin en base avec sa boundary), puis on
-        // suggère des plantes en s'appuyant sur les vraies dimensions
-        // mesurées. L'étape summary a été retirée — l'AI suggestion est
-        // désormais la dernière étape et expose le CTA placement.
-        steps.append(contentsOf: [.scanMethod, .aiSuggestion])
-        return steps
+        GardenWizardStep.flow(for: state.spaceType)
     }
 
     private var currentIndex: Int {
@@ -387,8 +403,6 @@ struct GardenWizardView: View {
     @ViewBuilder
     private var currentStepView: some View {
         switch currentStep {
-        case .intro:
-            IntroStepView(onNext: goToNext)
         case .style:
             StyleStepView(
                 state: state,
@@ -486,11 +500,14 @@ struct GardenWizardView: View {
     }
 
     private func goToPrevious() {
-        let prevIndex = currentIndex - 1
-        if prevIndex >= 0 {
-            isMovingForward = false
-            withAnimation(.easeInOut) { currentStep = visibleSteps[prevIndex] }
+        // Sur la première étape, il n'y a rien avant : « Retour » ferme le
+        // questionnaire, comme la croix, plutôt que de ne rien faire.
+        guard let previous = GardenWizardStep.previous(of: currentStep, in: visibleSteps) else {
+            dismiss()
+            return
         }
+        isMovingForward = false
+        withAnimation(.easeInOut) { currentStep = previous }
     }
 
     /// Déclenché par le CTA primaire du step `scanMethod`. Ouvre la
@@ -707,13 +724,11 @@ struct GardenWizardView: View {
 
             VStack(spacing: 0) {
 
-                // Progress header (pas sur intro)
-                if currentStep != .intro {
-                    WizardProgressHeader(currentIndex: currentIndex, total: visibleSteps.count)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 60)
-                        .padding(.bottom, 12)
-                }
+                // Progress header
+                WizardProgressHeader(currentIndex: currentIndex, total: visibleSteps.count)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 60)
+                    .padding(.bottom, 12)
 
                 // Une seule étape est montée à la fois, et seuls `goToNext` /
                 // `goToPrevious` la changent.
@@ -850,7 +865,7 @@ struct GardenWizardView: View {
         }
         // ✅ super important: quand tu ré-ouvres un wizard, on repart de 0
         .onAppear {
-            currentStep = .intro
+            currentStep = .first
             isMovingForward = true
             state.scanMethod = nil
             // Reset des champs liés au tracé pour éviter qu'un ancien tracé

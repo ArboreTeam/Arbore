@@ -960,8 +960,6 @@
 "LAST_MODIFIED_FORMAT" = "Última modificación: %@";
 
 // Garden wizard
-"WIZARD_INTRO_TITLE" = "Construyamos juntos\ntu futuro jardín";
-"WIZARD_INTRO_SUBTITLE" = "Responde algunas preguntas para\npersonalizar tu espacio con nuestros\nconsejos expertos.";
 "WIZARD_STEP_PROGRESS_FORMAT" = "PASO %d DE %d";
 "WIZARD_STYLE_TITLE" = "¿Qué estilo te inspira?";
 "WIZARD_STYLE_SUBTITLE" = "Piensa en el jardín que quieres crear, no en el que tienes hoy.";

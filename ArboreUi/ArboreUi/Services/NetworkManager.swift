@@ -136,6 +136,10 @@ class NetworkManager {
         body: [String: Any]? = nil
     ) async throws -> T {
 
+        #if DEBUG
+        if MockGarden.estActif { return try await MockGardenReseau.requete(endpoint: endpoint, method: method, body: body) }
+        #endif
+
         guard let url = URL(string: AppConfig.baseURL + endpoint) else {
             throw NetworkError.invalidURL
         }
@@ -292,6 +296,10 @@ class NetworkManager {
         body: [String: Any]? = nil
     ) async throws -> [String: Any] {
 
+        #if DEBUG
+        if MockGarden.estActif { return try await MockGardenReseau.dictionnaire(endpoint: endpoint, method: method, body: body) }
+        #endif
+
         guard let url = URL(string: AppConfig.baseURL + endpoint) else {
             throw NetworkError.invalidURL
         }
@@ -368,6 +376,10 @@ class NetworkManager {
         method: HTTPMethod = .GET,
         body: [String: Any]? = nil
     ) async throws -> T {
+
+        #if DEBUG
+        if MockGarden.estActif { return try await MockGardenReseau.requete(endpoint: endpoint, method: method, body: body) }
+        #endif
 
         guard let url = URL(string: AppConfig.baseURL + endpoint) else {
             throw NetworkError.invalidURL

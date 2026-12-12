@@ -14,6 +14,11 @@ import UserNotifications
 
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool{
+        #if DEBUG
+        // Jardin factice (`-mockGarden`) : l'interception réseau se pose avant tout SDK.
+        MockGarden.installerSiDemande()
+        #endif
+
         // Sentry en premier (issue #205), AVANT Firebase, pour capturer aussi un
         // éventuel crash pendant l'init de Firebase. No-op sans DSN.
         //

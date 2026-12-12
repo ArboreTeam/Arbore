@@ -308,6 +308,9 @@ struct ProfileView: View {
     }
 
     private func loadUserData() {
+        #if DEBUG
+        if MockGarden.estActif { firstName = MockGarden.prenom; lastName = MockGarden.nom }
+        #endif
         if let user = Auth.auth().currentUser {
             let nameComponents = user.displayName?
                 .split(separator: " ")

@@ -45,6 +45,9 @@ struct CatalogueView: View {
             .onAppear {
                 fetchPlants()
             }
+            #if DEBUG
+            .modifier(MockGardenPileCatalogue())
+            #endif
         }
     }
     

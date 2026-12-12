@@ -86,12 +86,17 @@ enum GardenSpaceType: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     /// Icône de la direction artistique v2 (`ArboreIcons`).
+    ///
+    /// Le CSV de la DA fait foi, identifiant par identifiant
+    /// (`questionnaire.piece`, `.balcon`, `.terrasse`, `.jardin`) : la
+    /// terrasse porte la maison au jardin, le jardin la maison au balcon
+    /// fleuri. Le transat, lui, appartient à `plan.type-d-espace`.
     var iconName: String {
         switch self {
         case .interior: return ArboreIcons.salon
         case .balcony: return ArboreIcons.immeuble
-        case .terrace: return ArboreIcons.transat
-        case .garden: return ArboreIcons.maisonJardin
+        case .terrace: return ArboreIcons.maisonJardin
+        case .garden: return ArboreIcons.balconJardin
         }
     }
 

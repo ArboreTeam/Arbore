@@ -1007,7 +1007,7 @@
 "LAST_MODIFIED_FORMAT" = "Dernière modification : %@";
 
 // Garden wizard
-"WIZARD_INTRO_TITLE" = "Construisons ensemble\nvotre futur jardin";
+"WIZARD_INTRO_TITLE" = "Construisons ensemble\nton futur jardin";
 "WIZARD_INTRO_SUBTITLE" = "Réponds à quelques questions pour\npersonnaliser ton espace avec nos\nconseils d'experts.";
 "WIZARD_STEP_PROGRESS_FORMAT" = "ÉTAPE %d SUR %d";
 "WIZARD_STYLE_TITLE" = "Quel style t'inspire ?";
@@ -2089,7 +2089,7 @@
 
 /* Scan santé — ces clés existaient dans le code avec un repli français
    en dur, mais n'étaient définies dans aucune langue (#578). */
-"SCAN_ADVICE_CHLOROSIS" = "Jaunissement détecté → vérifiez l'arrosage et l'apport en azote.";
+"SCAN_ADVICE_CHLOROSIS" = "Jaunissement détecté → vérifie l'arrosage et l'apport en azote.";
 "SCAN_ADVICE_GENERAL" = "Ajuste les soins : lumière, arrosage, engrais.";
 "SCAN_ADVICE_HEALTHY" = "Ta plante semble en bonne santé. Continue tes soins.";
 "SCAN_ADVICE_NECROSIS" = "Taches brunes → surveillez les maladies fongiques ou les brûlures.";

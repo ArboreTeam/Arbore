@@ -45,10 +45,14 @@ struct MaintenanceStepView: View {
                     }
                     .padding(.horizontal, 24)
                     .padding(.top, 15)
+                    .padding(.bottom, 12)
                 }
-                
-                Spacer()
-                
+                // Toute la hauteur entre le titre et les boutons, comme à
+                // l'étape « Choisir l'espace » : partagée avec un `Spacer`,
+                // la liste ne gardait qu'une bande où les cartes défilaient
+                // à moitié cachées.
+                .frame(maxHeight: .infinity)
+
                 VStack(spacing: 12) {
                     Button(L10n.t("COMMON_CONTINUE")) { onNext() }
                         .buttonStyle(PrimaryWizardButtonStyle(isEnabled: state.maintenance != nil))

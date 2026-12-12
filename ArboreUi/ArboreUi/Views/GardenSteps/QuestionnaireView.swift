@@ -1236,6 +1236,7 @@ struct StyleCard: View {
     let action: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isNoPreference: Bool {
         style == .noPreference
@@ -1306,7 +1307,11 @@ struct StyleCard: View {
                 // --- TEXT AREA ---
                 VStack(alignment: .leading, spacing: isNoPreference ? 6 : 2) {
 
-                    if isNoPreference {
+                    // L'étincelle n'est qu'un ornement. Aux tailles
+                    // d'accessibilité, le titre occupe seul les 200 pt de la
+                    // carte : l'ornement, poussé hors du cadre, n'y laissait
+                    // qu'un rectangle vide.
+                    if isNoPreference && !dynamicTypeSize.isAccessibilitySize {
                         Image(systemName: "sparkles")
                             .font(ArboreFont.scaled(size: 18, weight: .medium))
                             .foregroundColor(

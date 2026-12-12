@@ -186,7 +186,7 @@ struct ScannerCameraPreview: UIViewRepresentable {
             #if targetEnvironment(simulator)
             backgroundColor = UIColor(white: 0.12, alpha: 1.0)
             let label = UILabel()
-            label.text = "Simulateur\n(Appuyez pour simuler une capture)"
+            label.text = L10n.t("SCAN_SIMULATOR_HINT")
             label.textColor = .white
             label.numberOfLines = 0
             label.textAlignment = .center
@@ -579,7 +579,7 @@ struct PlantHealthScannerView: View {
             Spacer()
             HStack(spacing: 6) {
                 Image(systemName: result.isUncertain ? "questionmark.circle.fill" : "checkmark.seal.fill").font(ArboreFont.scaled(size: 12))
-                Text(result.isUncertain ? "Incertain" : "Fiable").font(ArboreFont.scaled(size: 13, weight: .semibold))
+                Text(L10n.t(result.isUncertain ? "SCAN_RELIABILITY_UNCERTAIN" : "SCAN_RELIABILITY_RELIABLE")).font(ArboreFont.scaled(size: 13, weight: .semibold))
             }
             .foregroundColor(result.isUncertain ? .orange : .green).padding(.vertical, 8).padding(.horizontal, 14)
             .background(.ultraThinMaterial, in: Capsule()).overlay(Capsule().stroke(Color.white.opacity(0.2), lineWidth: 1))

@@ -2070,12 +2070,17 @@
 "SCAN_ERROR_AI_FORMAT" = "Fehler bei der KI-Analyse: %@";
 "SCAN_ERROR_LOW_BRIGHTNESS" = "Zu wenig Licht. Geh näher an eine Lichtquelle.";
 "SCAN_ERROR_NO_PLANT" = "Keine Pflanze erkannt. Rahme das Blattwerk richtig ein.";
+"SCAN_ERROR_SERIALIZATION" = "Die Analysedaten konnten nicht vorbereitet werden.";
 "SCAN_ERROR_TIMEOUT" = "Die Analyse hat zu lange gedauert. Versuche es erneut.";
 "SCAN_GUIDE_LIGHT" = "Mehr Licht nötig";
 "SCAN_GUIDE_TEXT" = "Blattwerk einrahmen";
+"SCAN_RELIABILITY_RELIABLE" = "Zuverlässig";
+"SCAN_RELIABILITY_UNCERTAIN" = "Unsicher";
+"SCAN_SIMULATOR_HINT" = "Simulator\n(Tippe, um eine Aufnahme zu simulieren)";
 "SCAN_WARNING_AI_UNAVAILABLE" = "KI-Analyse nicht verfügbar, Ergebnisse basieren auf der Farbanalyse";
 "SCAN_WARNING_LOW_PLANT_CONFIDENCE_FORMAT" = "Pflanzenerkennung unsicher (%d%%)";
 "SCAN_WARNING_NO_JPEG" = "Bildkomprimierung fehlgeschlagen, Ergebnisse basieren auf der Farbanalyse";
+"SCAN_WARNING_PLANT_NOT_DETECTED" = "Pflanze auf dem Gerät nicht erkannt, KI-gestützte Analyse läuft.";
 "SCAN_WARNING_UNCERTAIN" = "Unsichere Diagnose, die Ergebnisse sind nur Anhaltspunkte";
 
 /* Réseau, mesure AR et aperçu de morphing — littéraux français

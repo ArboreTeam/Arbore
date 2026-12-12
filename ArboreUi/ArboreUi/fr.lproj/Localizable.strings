@@ -2103,7 +2103,7 @@
 "SCAN_ADVICE_CHLOROSIS" = "Jaunissement détecté → vérifie l'arrosage et l'apport en azote.";
 "SCAN_ADVICE_GENERAL" = "Ajuste les soins : lumière, arrosage, engrais.";
 "SCAN_ADVICE_HEALTHY" = "Ta plante semble en bonne santé. Continue tes soins.";
-"SCAN_ADVICE_NECROSIS" = "Taches brunes → surveillez les maladies fongiques ou les brûlures.";
+"SCAN_ADVICE_NECROSIS" = "Taches brunes → surveille les maladies fongiques ou les brûlures.";
 "SCAN_CAPTURE_HINT" = "Appuie pour scanner la plante";
 "SCAN_DISEASE_CHLOROSIS" = "Chlorose (jaunissement)";
 "SCAN_DISEASE_NECROSIS" = "Nécrose (taches brunes)";
@@ -2113,12 +2113,17 @@
 "SCAN_ERROR_AI_FORMAT" = "Erreur d'analyse IA : %@";
 "SCAN_ERROR_LOW_BRIGHTNESS" = "Éclairage insuffisant. Rapproche-toi d'une source de lumière.";
 "SCAN_ERROR_NO_PLANT" = "Aucune plante détectée. Cadre bien le feuillage.";
+"SCAN_ERROR_SERIALIZATION" = "Impossible de préparer les données d'analyse.";
 "SCAN_ERROR_TIMEOUT" = "L'analyse a pris trop de temps. Réessaie.";
 "SCAN_GUIDE_LIGHT" = "Plus de lumière requise";
 "SCAN_GUIDE_TEXT" = "Cadre le feuillage";
+"SCAN_RELIABILITY_RELIABLE" = "Fiable";
+"SCAN_RELIABILITY_UNCERTAIN" = "Incertain";
+"SCAN_SIMULATOR_HINT" = "Simulateur\n(Appuie pour simuler une capture)";
 "SCAN_WARNING_AI_UNAVAILABLE" = "Analyse IA indisponible — résultats basés sur la colorimétrie";
 "SCAN_WARNING_LOW_PLANT_CONFIDENCE_FORMAT" = "Détection plante incertaine (%d%%)";
 "SCAN_WARNING_NO_JPEG" = "Compression image échouée — résultats basés sur la colorimétrie";
+"SCAN_WARNING_PLANT_NOT_DETECTED" = "Plante non détectée sur l'appareil, analyse renforcée par l'IA en cours.";
 "SCAN_WARNING_UNCERTAIN" = "Diagnostic incertain — les résultats sont indicatifs";
 
 /* Réseau, mesure AR et aperçu de morphing — littéraux français

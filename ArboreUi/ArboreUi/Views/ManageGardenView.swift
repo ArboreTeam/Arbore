@@ -833,6 +833,7 @@ struct GardenDetailsPage: View {
                         ForEach(Array(dueCareItems.prefix(5))) { item in
                             CareTaskCard(
                                 systemImage: item.icon,
+                                plantName: item.plantName,
                                 title: item.title,
                                 subtitle: item.subtitle,
                                 detail: statusText(for: item.date).text,
@@ -1237,10 +1238,16 @@ struct GardenDetailsPage: View {
         return "\(amount) • \(routine.frequencySummary) • \(time)"
     }
 
+    /// Sous-titre d'un soin, **sans** le nom de la plante.
+    ///
+    /// `CareUpcomingRow` affiche déjà `"\(plantName) • \(subtitle)"`. Le nom
+    /// posé ici en tête se retrouvait donc écrit deux fois : « Lavande •
+    /// Lavande • Tous les 60 jours ». `wateringSubtitle` ne l'a jamais inclus,
+    /// d'où l'asymétrie entre un arrosage et un soin dans la même liste.
     private func careRoutineSubtitle(for routine: PlantCareRoutine) -> String {
         let detail = (routine.detail ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let notes = routine.notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        let base = "\(routine.plantName) • \(routine.frequencySummary) • \(formattedTime(routine.reminderTime))"
+        let base = "\(routine.frequencySummary) • \(formattedTime(routine.reminderTime))"
         let withDetail = detail.isEmpty ? base : "\(base) • \(detail)"
         return notes.isEmpty ? withDetail : "\(withDetail) • \(notes)"
     }
@@ -3123,6 +3130,10 @@ private struct CareCalendarAgendaRow: View {
 
 private struct CareTaskCard: View {
     let systemImage: String
+    /// Nom de la plante, affiché devant le sous-titre comme dans
+    /// `CareUpcomingRow` et `CareCalendarAgendaRow`. Il manquait ici : un
+    /// arrosage à faire aujourd'hui ne disait pas de quelle plante il parlait.
+    let plantName: String
     let title: String
     let subtitle: String
     let detail: String
@@ -3155,7 +3166,7 @@ private struct CareTaskCard: View {
                             .lineLimit(1)
                     }
 
-                    Text(subtitle)
+                    Text("\(plantName) • \(subtitle)")
                         .font(ArboreDesign.Typography.bodySmall)
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

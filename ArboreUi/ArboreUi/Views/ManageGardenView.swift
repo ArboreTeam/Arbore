@@ -3836,18 +3836,27 @@ struct GardenPlanInteractiveMap: View {
                     }
                 }
                 
+                // Les boutons de zoom vivent en bas à droite. Quand une
+                // plante est sélectionnée, son panneau occupe le bas du plan :
+                // ils montent en haut à droite plutôt que de rester dessous,
+                // inatteignables.
                 VStack {
-                    Spacer()
+                    if viewModel.selectedPlant == nil { Spacer() }
                     HStack {
                         Spacer()
                         VStack(spacing: 8) {
                             Button(action: { withAnimation { fitContent(geo: geo) } }) { IconBtn(icon: "arrow.up.left.and.arrow.down.right") }
+                                .accessibilityIdentifier("plan.zoom.fit")
                             Button(action: { withAnimation { scale *= 1.2 } }) { IconBtn(icon: "plus.magnifyingglass") }
+                                .accessibilityIdentifier("plan.zoom.in")
                             Button(action: { withAnimation { scale /= 1.2 } }) { IconBtn(icon: "minus.magnifyingglass") }
+                                .accessibilityIdentifier("plan.zoom.out")
                         }
                         .padding()
                     }
+                    if viewModel.selectedPlant != nil { Spacer() }
                 }
+                .animation(.easeInOut(duration: 0.2), value: viewModel.selectedPlant == nil)
             }
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.image, style: .continuous))
             .contentShape(Rectangle())
@@ -4590,20 +4599,24 @@ struct PlantMinimapDetailPanel: View {
                                 .lineLimit(2)
                         }
 
-                        HStack(spacing: 6) {
-                            if let sun = translation?.sun?.lightType {
-                                MiniPill(icon: "sun.max.fill", text: sun, color: ArboreDesign.Colors.accentGold)
+                        // Lumière et arrosage en lignes de texte, hors
+                        // capsule : ce sont des valeurs d'information, et la
+                        // fréquence d'arrosage du catalogue (« Tous les 7 à
+                        // 10 jours en été… ») ne tenait pas sur une ligne en
+                        // corps 9. Elle passe à la ligne autant qu'il faut.
+                        VStack(alignment: .leading, spacing: 4) {
+                            if let sun = translation?.sun?.lightType, !sun.isEmpty {
+                                PlantPanelFactRow(icon: "sun.max.fill", text: sun, color: ArboreDesign.Colors.accentGold)
                             }
-                            if let water = translation?.water?.frequency {
-                                MiniPill(icon: "drop.fill", text: water, color: Color(hex: "#8FB7C9"))
+                            if let water = translation?.water?.frequency, !water.isEmpty {
+                                PlantPanelFactRow(icon: "drop.fill", text: water, color: Color(hex: "#8FB7C9"))
                             }
                             // Pas d'étiquette « En bonne santé » ici : l'app ne
                             // connaît pas l'état d'une plante posée. Le scan
                             // santé rend un résultat à l'écran et ne l'attache
                             // à aucune plante du jardin, ni en local ni côté
-                            // serveur. L'étiquette s'affichait donc pour toutes,
-                            // malades comprises. Elle reviendra le jour où un
-                            // résultat de scan sera enregistré par plante.
+                            // serveur. Elle reviendra le jour où un résultat
+                            // de scan sera enregistré par plante.
                         }
 
                         Button {
@@ -4698,25 +4711,26 @@ private struct PlantInfoRow: View {
     }
 }
 
-struct MiniPill: View {
+/// Une valeur d'information du panneau de plante : petite icône, texte qui
+/// passe à la ligne. Pas de capsule, qui ressemblerait à un bouton.
+struct PlantPanelFactRow: View {
     let icon: String
     let text: String
     let color: Color
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: icon)
-                .font(ArboreFont.scaled(size: 9, weight: .semibold))
+                .font(ArboreFont.scaled(size: 11, weight: .semibold))
                 .foregroundColor(color)
+                .frame(width: 14)
+                .accessibilityHidden(true)
             Text(text)
-                .font(ArboreFont.scaled(size: 9, weight: .medium))
-                .foregroundColor(ArboreDesign.Colors.textPrimary)
-                .lineLimit(1)
+                .font(ArboreFont.scaled(size: 12, weight: .medium))
+                .foregroundColor(ArboreDesign.Colors.textSecondary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 7)
-        .padding(.vertical, 4)
-        .background(ArboreDesign.Colors.softSurface)
-        .clipShape(Capsule())
     }
 }
 

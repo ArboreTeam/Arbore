@@ -80,6 +80,7 @@ services:
       # Origines navigateur autorisées. Vide = CORS désactivé (audit #338
       # constat 5) : le web passe par son proxy Next.js côté serveur.
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-}
+      - INSCRIPTIONS_ALLOWED_ORIGINS=${INSCRIPTIONS_ALLOWED_ORIGINS:-}
       - APPLE_TEAM_ID=${APPLE_TEAM_ID:-}
       # Stockage des assets 3D (#401 étape 5). `docker compose` ne transmet au
       # conteneur QUE les variables listées ici : le `.env` sert à la

@@ -365,6 +365,15 @@ struct GardenWizardView: View {
     }
     @State private var finalPlacementData: FinalPlacementData? = nil
 
+    // Écran « Ton jardin est prêt ! », posé par-dessus le questionnaire une
+    // fois le placement enregistré. Il se découvre quand la RA se ferme.
+    struct CelebrationData {
+        let gardenId: String
+        let plantCount: Int
+        let spaceType: GardenSpaceType?
+    }
+    @State private var celebration: CelebrationData? = nil
+
     // 🤖 AI Suggestion: all catalogue plants + user's selection
     @State private var allCataloguePlants: [Plant] = []
     @State private var aiSelectedPlants: [Plant] = []
@@ -855,13 +864,39 @@ struct GardenWizardView: View {
                 perimeter: state.measuredPerimeter,
                 measurementWorldMapId: data.gardenId,
                 onValidated: {
+                    // Le placement vient d'enregistrer la scène sur disque :
+                    // on y lit le nombre de plantes réellement posées, la
+                    // sélection des suggestions n'étant qu'une intention.
+                    celebration = CelebrationData(
+                        gardenId: data.gardenId,
+                        plantCount: GardenCelebrationSummary.placedPlantCount(
+                            sceneData: try? Data(contentsOf: GardenLocalStore.sceneURL(for: data.gardenId)),
+                            fallback: data.plants.count
+                        ),
+                        spaceType: state.spaceType
+                    )
                     finalPlacementData = nil
-                    onFinish(state)
-                    tabRouter.selectedTab = .home
-                    dismiss()
                 }
             )
             .id(data.id)
+        }
+        // Une superposition plutôt qu'une seconde présentation modale : deux
+        // `fullScreenCover` qui se relaient sur la même vue se marchent dessus
+        // pendant la fermeture du premier.
+        .overlay {
+            if let celebration {
+                GardenCelebrationView(
+                    plantCount: celebration.plantCount,
+                    spaceType: celebration.spaceType,
+                    onViewGarden: {
+                        onFinish(state)
+                        tabRouter.targetGardenId = celebration.gardenId
+                        tabRouter.selectedTab = .garden
+                        dismiss()
+                    }
+                )
+                .accessibilityAddTraits(.isModal)
+            }
         }
         // ✅ super important: quand tu ré-ouvres un wizard, on repart de 0
         .onAppear {

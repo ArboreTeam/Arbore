@@ -1220,6 +1220,19 @@
 "AI_SUGGESTION_COMPATIBILITY_MODERATE" = "Compatibilité modérée";
 "AI_SUGGESTION_PLACE_EMPTY" = "Placer le jardin sans plantes";
 "AI_SUGGESTION_PLACE_COUNT_FORMAT" = "Placer %d plante(s) en AR";
+"CELEBRATION_TITLE" = "Ton jardin est prêt !";
+"CELEBRATION_VIEW_GARDEN" = "Voir mon jardin";
+"CELEBRATION_SUMMARY_INTERIOR_SINGULAR" = "%d plante posée dans ta pièce.";
+"CELEBRATION_SUMMARY_INTERIOR_PLURAL" = "%d plantes posées dans ta pièce.";
+"CELEBRATION_SUMMARY_BALCONY_SINGULAR" = "%d plante posée sur ton balcon.";
+"CELEBRATION_SUMMARY_BALCONY_PLURAL" = "%d plantes posées sur ton balcon.";
+"CELEBRATION_SUMMARY_TERRACE_SINGULAR" = "%d plante posée sur ta terrasse.";
+"CELEBRATION_SUMMARY_TERRACE_PLURAL" = "%d plantes posées sur ta terrasse.";
+"CELEBRATION_SUMMARY_GARDEN_SINGULAR" = "%d plante posée dans ton jardin.";
+"CELEBRATION_SUMMARY_GARDEN_PLURAL" = "%d plantes posées dans ton jardin.";
+"CELEBRATION_SUMMARY_GENERIC_SINGULAR" = "%d plante posée.";
+"CELEBRATION_SUMMARY_GENERIC_PLURAL" = "%d plantes posées.";
+"CELEBRATION_SUMMARY_EMPTY" = "Tu pourras y ajouter des plantes quand tu veux.";
 
 // Localization completion - auth, garden, AR, shop, premium
 "COMMON_ADD" = "Ajouter";

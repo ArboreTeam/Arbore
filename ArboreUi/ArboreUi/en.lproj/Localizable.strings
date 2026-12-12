@@ -1193,6 +1193,19 @@
 "AI_SUGGESTION_COMPATIBILITY_MODERATE" = "Moderate compatibility";
 "AI_SUGGESTION_PLACE_EMPTY" = "Place the garden without plants";
 "AI_SUGGESTION_PLACE_COUNT_FORMAT" = "Place %d plant(s) in AR";
+"CELEBRATION_TITLE" = "Your garden is ready!";
+"CELEBRATION_VIEW_GARDEN" = "View my garden";
+"CELEBRATION_SUMMARY_INTERIOR_SINGULAR" = "%d plant placed in your room.";
+"CELEBRATION_SUMMARY_INTERIOR_PLURAL" = "%d plants placed in your room.";
+"CELEBRATION_SUMMARY_BALCONY_SINGULAR" = "%d plant placed on your balcony.";
+"CELEBRATION_SUMMARY_BALCONY_PLURAL" = "%d plants placed on your balcony.";
+"CELEBRATION_SUMMARY_TERRACE_SINGULAR" = "%d plant placed on your terrace.";
+"CELEBRATION_SUMMARY_TERRACE_PLURAL" = "%d plants placed on your terrace.";
+"CELEBRATION_SUMMARY_GARDEN_SINGULAR" = "%d plant placed in your garden.";
+"CELEBRATION_SUMMARY_GARDEN_PLURAL" = "%d plants placed in your garden.";
+"CELEBRATION_SUMMARY_GENERIC_SINGULAR" = "%d plant placed.";
+"CELEBRATION_SUMMARY_GENERIC_PLURAL" = "%d plants placed.";
+"CELEBRATION_SUMMARY_EMPTY" = "You can add plants whenever you like.";
 
 // Localization completion - auth, garden, AR, shop, premium
 "COMMON_ADD" = "Add";

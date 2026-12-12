@@ -164,4 +164,9 @@ enum ArboreIcons {
     static let bulleChat     = "\(organic)__speech_balloon__idea-2-chat-duo__v4-expressive"
     static let ampoule       = "\(organic)__light_bulb__idea-3-bulb-spark__v4-expressive"
     static let cerveauFeuille = "\(organic)__brain__idea-1-head-leaf__v4-expressive"
+
+    // MARK: Gratification
+    /// Cocarde à ruban : l'écran « Ton jardin est prêt ! », à la fin de la
+    /// création d'un jardin.
+    static let cocarde       = "\(organic)__trophy__idea-4-ribbon-rosette__v4-expressive"
 }

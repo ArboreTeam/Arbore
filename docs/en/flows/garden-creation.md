@@ -32,7 +32,8 @@ flowchart TB
     auto_place["AI auto-placement<br/>+ manual adjustment"]
     put_garden["PUT /gardens/:id<br/>plants positions"]
 
-    home([Back to Home])
+    celebration["Your garden is ready screen<br/>GardenCelebrationView"]
+    home([Garden tab<br/>on the created garden])
 
     start_node --> spaceType --> style_step --> exposure
     exposure --> maintenance --> safety
@@ -48,7 +49,8 @@ flowchart TB
     ai -->|tap Place my plants in AR| placement
     placement --> auto_place
     auto_place -->|tap Validate and save| put_garden
-    put_garden --> home
+    put_garden --> celebration
+    celebration -->|tap View my garden| home
 
     classDef step  fill:#1168BD,stroke:#0B4884,color:#fff
     classDef cond  fill:#2E7D32,stroke:#1B5E20,color:#fff
@@ -58,6 +60,7 @@ flowchart TB
     class post_garden,climate,update_garden,put_garden cond
     class trace_ar,placement,auto_place ar
     class start_node,home io
+    class celebration step
 ```
 
 ## Skip rules and conditions
@@ -159,6 +162,20 @@ The primary CTA **"Place X plants in AR"**:
 2. Calls `startFinalPlacement()`, which opens `GardenARPlacementView` in `.create` mode with `existingGardenId = state.createdGardenId`, `measurementWorldMapId = state.createdGardenId`, and the measured boundary.
 3. The AR view loads the WorldMap from disk, starts a session, and auto-places the plants the moment tracking becomes stable.
 4. On final validation, **`PUT /gardens/:id`** updates the existing garden with the plant positions (`POST` is avoided because the garden already exists).
+5. Once the save is over, the AR view calls `onValidated`: the wizard closes the camera and shows the celebration screen described below.
+
+### "Your garden is ready!" screen
+
+`GardenCelebrationView` component (`Views/GardenCelebrationView.swift`), the "Garden created · celebration" screen of the kit. It is not a wizard step: `QuestionnaireView` lays it over the wizard in the `onValidated` callback of the final placement, and it is revealed when the camera closes. The AR placement and its save logic know nothing about it.
+
+- **Content**: the `ArboreIcons.cocarde` rosette at 96 pt, the title, a summary line, and a single primary button, "View my garden".
+- **Summary line**: `GardenCelebrationSummary` picks a whole sentence per space type and per count ("2 plants placed on your terrace."), in all four languages. The singular only applies to exactly one plant; zero plants has its own sentence, without a number; a missing space type gives a sentence without a place.
+- **Plant count**: read from `scene_{id}.json`, which the placement has just written, not from the selection made at the suggestion step, which is only an intention. The selection is the fallback when the scene cannot be read.
+- **Exit**: "View my garden" sets `tabRouter.targetGardenId`, switches to the Garden tab, and closes the wizard. `ManageGardenView` then opens the garden that was just created.
+- **Accessibility**: the content is centered while it fits and scrolls beyond that (large text sizes), and the button stays inside the safe area. The rosette's entrance is not animated when "Reduce Motion" is on. No sound.
+- **Test identifiers**: `celebration.title`, `celebration.summary`, `celebration.viewGarden`.
+
+The screen appears every time the placement hands control back through `onValidated`. That callback is also called when the final `PUT` failed for a reason other than a missing account, the scene then being kept locally (see "Error cases"): the celebration screen inherits this behavior, it does not change it.
 
 ### Space profile in the 2D plan
 

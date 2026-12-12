@@ -2086,12 +2086,17 @@
 "SCAN_ERROR_AI_FORMAT" = "AI analysis error: %@";
 "SCAN_ERROR_LOW_BRIGHTNESS" = "Not enough light. Move closer to a light source.";
 "SCAN_ERROR_NO_PLANT" = "No plant detected. Frame the foliage properly.";
+"SCAN_ERROR_SERIALIZATION" = "Could not prepare the analysis data.";
 "SCAN_ERROR_TIMEOUT" = "The analysis took too long. Try again.";
 "SCAN_GUIDE_LIGHT" = "More light needed";
 "SCAN_GUIDE_TEXT" = "Frame the foliage";
+"SCAN_RELIABILITY_RELIABLE" = "Reliable";
+"SCAN_RELIABILITY_UNCERTAIN" = "Uncertain";
+"SCAN_SIMULATOR_HINT" = "Simulator\n(Tap to simulate a capture)";
 "SCAN_WARNING_AI_UNAVAILABLE" = "AI analysis unavailable, results based on colour analysis";
 "SCAN_WARNING_LOW_PLANT_CONFIDENCE_FORMAT" = "Uncertain plant detection (%d%%)";
 "SCAN_WARNING_NO_JPEG" = "Image compression failed, results based on colour analysis";
+"SCAN_WARNING_PLANT_NOT_DETECTED" = "Plant not detected on the device, AI-assisted analysis in progress.";
 "SCAN_WARNING_UNCERTAIN" = "Uncertain diagnosis, results are indicative only";
 
 /* Réseau, mesure AR et aperçu de morphing — littéraux français

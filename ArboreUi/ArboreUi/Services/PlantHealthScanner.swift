@@ -518,7 +518,7 @@ actor RemoteDiagnosticService {
         
         guard let payloadData = try? JSONEncoder().encode(payload),
               let payloadDict = try? JSONSerialization.jsonObject(with: payloadData) as? [String: Any] else {
-            throw PlantScanError.llmError("Impossible de sérialiser les données d'analyse")
+            throw PlantScanError.llmError(NSLocalizedString("SCAN_ERROR_SERIALIZATION", comment: ""))
         }
         
         do {
@@ -610,7 +610,7 @@ final class PlantHealthScanner: ObservableObject {
             }
         } catch {
             self.plantDetected = false
-            warnings.append("Plante non détectée localement, analyse renforcée par l'IA en cours.")
+            warnings.append(NSLocalizedString("SCAN_WARNING_PLANT_NOT_DETECTED", comment: ""))
         }
         #endif
 
@@ -757,11 +757,11 @@ final class PlantHealthScanner: ObservableObject {
         var recommendations: [String] = []
         if colorimetry.yellowRatio > 0.08 {
             recommendations.append(NSLocalizedString("SCAN_ADVICE_CHLOROSIS",
-                value: "Jaunissement détecté → vérifiez l'arrosage et l'apport en azote.", comment: ""))
+                value: "Jaunissement détecté → vérifie l'arrosage et l'apport en azote.", comment: ""))
         }
         if colorimetry.brownRatio > 0.05 {
             recommendations.append(NSLocalizedString("SCAN_ADVICE_NECROSIS",
-                value: "Taches brunes → surveillez les maladies fongiques ou les brûlures.", comment: ""))
+                value: "Taches brunes → surveille les maladies fongiques ou les brûlures.", comment: ""))
         }
         if recommendations.isEmpty {
             if colorimetry.healthScore > 0.75 {

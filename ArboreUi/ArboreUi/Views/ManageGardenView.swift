@@ -4597,7 +4597,13 @@ struct PlantMinimapDetailPanel: View {
                             if let water = translation?.water?.frequency {
                                 MiniPill(icon: "drop.fill", text: water, color: Color(hex: "#8FB7C9"))
                             }
-                            MiniPill(icon: "checkmark.seal.fill", text: L10n.t("CARE_HEALTHY_STATUS"), color: accent)
+                            // Pas d'étiquette « En bonne santé » ici : l'app ne
+                            // connaît pas l'état d'une plante posée. Le scan
+                            // santé rend un résultat à l'écran et ne l'attache
+                            // à aucune plante du jardin, ni en local ni côté
+                            // serveur. L'étiquette s'affichait donc pour toutes,
+                            // malades comprises. Elle reviendra le jour où un
+                            // résultat de scan sera enregistré par plante.
                         }
 
                         Button {

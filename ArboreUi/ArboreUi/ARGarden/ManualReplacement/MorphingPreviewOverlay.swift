@@ -8,72 +8,68 @@ import SwiftUI
 struct MorphingPreviewHintBanner: View {
     let items: [ReplacedPlantItem]
 
-    private var toCheck: [ReplacedPlantItem] { items.filter(\.status.needsAttention) }
-
-    var body: some View {
-        VStack(spacing: 8) {
-            statusBanner
-            if !toCheck.isEmpty {
-                plantList
-            }
-        }
+    /// Les plantes qui demandent un regard d'abord, puis les autres.
+    private var ordered: [ReplacedPlantItem] {
+        items.filter(\.status.needsAttention) + items.filter { !$0.status.needsAttention }
     }
 
-    private var statusBanner: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: toCheck.isEmpty ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
-                .font(.system(size: 20))
-                .foregroundStyle(toCheck.isEmpty ? ArboreDesign.Colors.successText : ArboreDesign.Colors.dangerText)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+    /// Une icône dans le titre seulement quand une plante est hors du tracé :
+    /// « à vérifier » n'est pas une alerte, c'est une relecture.
+    private var hasOutside: Bool { items.contains { $0.status == .outsideNewOutline } }
+
+    var body: some View {
+        let displayed = Array(ordered.prefix(4))
+        let extra = ordered.count - displayed.count
+
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                if hasOutside {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(Color(ArboreDesign.ARGuideStyle.statusOutside))
+                        .accessibilityHidden(true)
+                }
                 Text(ReplacementSummary.title(for: items))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(ReplacementSummary.subtitle(for: items))
-                    .font(.system(size: 13, design: .rounded))
-                    .foregroundStyle(ArboreDesign.Colors.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
+            Text(ReplacementSummary.subtitle(for: items))
+                .font(.system(size: 13, design: .rounded))
+                .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if !displayed.isEmpty {
+                Divider().padding(.top, 5)
+                ForEach(displayed) { item in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        (Text(item.name).fontWeight(.semibold)
+                            + Text(" · " + item.zone.label).foregroundColor(ArboreDesign.Colors.textSecondary))
+                            .font(.system(size: 12, design: .rounded))
+                            .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Spacer(minLength: 6)
+                        Text(item.status.glyph + " " + item.status.label)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color(item.status.tint))
+                            .lineLimit(1)
+                            .layoutPriority(1)
+                    }
+                    .padding(.top, 5)
+                    .accessibilityElement(children: .combine)
+                }
+                if extra > 0 {
+                    Text(L10n.plural("AR_MORE_PLANTS_COUNT", extra))
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundStyle(ArboreDesign.Colors.textSecondary)
+                        .padding(.top, 5)
+                }
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
-        .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    private var plantList: some View {
-        let displayed = Array(toCheck.prefix(4))
-        let extra = toCheck.count - displayed.count
-
-        return VStack(alignment: .leading, spacing: 7) {
-            ForEach(displayed) { item in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Circle()
-                        .fill(ArboreDesign.Colors.danger)
-                        .frame(width: 8, height: 8)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(item.name)
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundStyle(ArboreDesign.Colors.textPrimary)
-                        Text(item.status.label + " · " + item.zone.label)
-                            .font(.system(size: 12, design: .rounded))
-                            .foregroundStyle(ArboreDesign.Colors.textSecondary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .accessibilityElement(children: .combine)
-            }
-            if extra > 0 {
-                Text(L10n.plural("AR_MORE_PLANTS_COUNT", extra))
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundStyle(ArboreDesign.Colors.textSecondary)
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
         .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
     }
 }

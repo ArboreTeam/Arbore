@@ -1582,6 +1582,22 @@
 "AR_PLANT_EXPOSURE_FULL_SUN" = "pleno sol";
 "AR_PLANT_EXPOSURE_SHADE" = "sombra";
 "AR_PLANT_EXPOSURE_SUN_OR_SHADE" = "sol o sombra";
+"AR_CATALOG_SUITABILITY_MOSTLY" = "Bastante adaptada";
+"AR_CATALOG_SUITABILITY_TO_CONFIRM" = "Por confirmar";
+"AR_REPLACED_STATUS_IN_PLACE" = "En su sitio";
+"AR_REPLACED_STATUS_TO_CHECK" = "Por revisar";
+"AR_REPLACED_STATUS_OUTSIDE" = "Fuera del nuevo trazado";
+"AR_REPLACED_CHECK_EXPLANATION" = "Tu trazado ha cambiado de forma aquí: comprueba que esta planta está en el lugar correcto.";
+"AR_REPLACED_ALL_IN_PLACE" = "Todas tus plantas están en su sitio.";
+"AR_ZONE_BACK_LEFT" = "al fondo a la izquierda";
+"AR_ZONE_BACK" = "al fondo";
+"AR_ZONE_BACK_RIGHT" = "al fondo a la derecha";
+"AR_ZONE_LEFT" = "a la izquierda";
+"AR_ZONE_CENTER" = "en el centro";
+"AR_ZONE_RIGHT" = "a la derecha";
+"AR_ZONE_FRONT_LEFT" = "delante a la izquierda";
+"AR_ZONE_FRONT" = "delante";
+"AR_ZONE_FRONT_RIGHT" = "delante a la derecha";
 
 "SHOP_CATEGORY_PLANTS" = "Plantas";
 "SHOP_CATEGORY_SOIL" = "Sustrato";

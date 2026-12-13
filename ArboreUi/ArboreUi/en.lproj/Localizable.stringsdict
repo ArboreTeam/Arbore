@@ -18,5 +18,53 @@
 			<string>%d points</string>
 		</dict>
 	</dict>
+	<key>AR_REPLACED_PLANTS_COUNT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d plant back in place</string>
+			<key>other</key>
+			<string>%d plants back in place</string>
+		</dict>
+	</dict>
+	<key>AR_PLANTS_TO_CHECK_COUNT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d to check</string>
+			<key>other</key>
+			<string>%d to check</string>
+		</dict>
+	</dict>
+	<key>AR_MORE_PLANTS_COUNT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>+ %d more</string>
+			<key>other</key>
+			<string>+ %d more</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

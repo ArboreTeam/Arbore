@@ -1602,6 +1602,22 @@
 "AR_PLANT_EXPOSURE_FULL_SUN" = "full sun";
 "AR_PLANT_EXPOSURE_SHADE" = "shade";
 "AR_PLANT_EXPOSURE_SUN_OR_SHADE" = "sun or shade";
+"AR_CATALOG_SUITABILITY_MOSTLY" = "Mostly suitable";
+"AR_CATALOG_SUITABILITY_TO_CONFIRM" = "To be confirmed";
+"AR_REPLACED_STATUS_IN_PLACE" = "In place";
+"AR_REPLACED_STATUS_TO_CHECK" = "To check";
+"AR_REPLACED_STATUS_OUTSIDE" = "Outside the new outline";
+"AR_REPLACED_CHECK_EXPLANATION" = "Your outline changed shape here: check that this plant is in the right spot.";
+"AR_REPLACED_ALL_IN_PLACE" = "All your plants are in place.";
+"AR_ZONE_BACK_LEFT" = "back left";
+"AR_ZONE_BACK" = "at the back";
+"AR_ZONE_BACK_RIGHT" = "back right";
+"AR_ZONE_LEFT" = "on the left";
+"AR_ZONE_CENTER" = "in the centre";
+"AR_ZONE_RIGHT" = "on the right";
+"AR_ZONE_FRONT_LEFT" = "front left";
+"AR_ZONE_FRONT" = "at the front";
+"AR_ZONE_FRONT_RIGHT" = "front right";
 
 "SHOP_CATEGORY_PLANTS" = "Plants";
 "SHOP_CATEGORY_SOIL" = "Soil";

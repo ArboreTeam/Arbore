@@ -403,7 +403,7 @@ struct PlantCatalogARView: View {
                                     Button {
                                         suitabilityPlant = entry.plant
                                     } label: {
-                                        PlantSuitabilityBadge(level: entry.suitability.level)
+                                        PlantSuitabilityBadge(suitability: entry.suitability)
                                     }
                                     .buttonStyle(.plain)
                                     .padding(10)
@@ -656,17 +656,15 @@ private enum PlantCatalogBuilder {
 }
 
 private struct PlantSuitabilityBadge: View {
-    let level: PlantSuitabilityLevel
+    let suitability: PlantSuitability
 
     @EnvironmentObject private var themeManager: ThemeManager
 
-    private var title: String {
-        switch level {
-        case .suitable: return L10n.t("AR_CATALOG_SUITABILITY_GOOD")
-        case .needsReview: return L10n.t("AR_CATALOG_SUITABILITY_REVIEW")
-        case .unsuitable: return L10n.t("AR_CATALOG_SUITABILITY_UNSUITABLE")
-        }
-    }
+    private var level: PlantSuitabilityLevel { suitability.level }
+
+    /// Le niveau intermédiaire a deux libellés (même icône, même couleur) :
+    /// « Plutôt adaptée » ou « À confirmer », cf. `PlantSuitabilityLabel`.
+    private var title: String { PlantSuitabilityLabel(suitability).title }
 
     private var icon: String {
         switch level {
@@ -714,7 +712,7 @@ private struct PlantSuitabilityDetailSheet: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 22) {
                         VStack(alignment: .leading, spacing: 10) {
-                            PlantSuitabilityBadge(level: suitability.level)
+                            PlantSuitabilityBadge(suitability: suitability)
                             Text(plant.name)
                                 .font(.system(size: 26, weight: .bold, design: .rounded))
                                 .foregroundColor(ArboreDesign.Colors.textPrimary)

@@ -175,3 +175,23 @@ flowchart TB
 - The internal detail of `GardenARPlacementView` (gestures, raycasts, ARKit lifecycle) belongs to a per-screen spec (Phase 4).
 - The state machine of `ManualReplacement/` (`RelocationPhase`) will be diagrammed in `state-machines/relocation-phase.md` (Phase 3).
 - The fields and invariants of the backend-side models are documented in [`04-data-model.md`](04-data-model.md).
+
+## Haptic feedback
+
+All haptic feedback goes through `ArboreFeedback` (`ArboreUi/ArboreUi/Feedback/ArboreFeedback.swift`), following the scale in section 8 of UI Kit v0.18. A screen asks for a token (`ArboreFeedback.shared.play(.plantePosee)`), never for a specific vibration.
+
+| Level | Tokens | iOS feedback |
+|---|---|---|
+| 0 · none | (none): toast, reticle hint, undo and redo, rotation | none |
+| 1 · selection | `choix`, `suggestionCochee`, `planteSelectionnee` | selection |
+| 1 · selection | `planteDeplacee`, `coinAjoute` | light impact |
+| 1 · placement | `plantePosee` | medium impact |
+| 2 · validation | `traceValide`, `exposition`, `enregistre`, `rappelActive` | success |
+| 3 · refusal | `refus` (at most once per second), `echec` | warning, error |
+| 4 · milestone | `jardinCree` (once per garden, on server confirmation) | Core Haptics pattern `jardinCree.ahap`, success fallback |
+
+- `prepare()` is called at the start of frequent gestures: AR tap, drag, adding a corner.
+- The "Vibrations" setting in Profile › Accessibility, on by default, turns off all of the app's feedback.
+- No information is carried by vibration alone: a refused corner shows "Too close to another corner" under the reticle, and refusals are announced to VoiceOver.
+- Room for sound is planned (`soundName`, an "ambient" audio session that is not activated); no sound exists yet.
+- `scripts/check-feedback-central.py` fails CI if a screen creates a generator itself. The 5 sites of inactive code (auto-placement, `ARPage`) are marked and will be removed with their code.

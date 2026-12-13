@@ -1410,7 +1410,7 @@
 "AR_SHARE_MESSAGE_TOGGLE" = "Arbore-Nachricht";
 "AR_SHARE_PLANT_COUNT_FORMAT" = "%d Pflanzen";
 "AR_SHARE_DEFAULT_MESSAGE" = "Erstellt mit Arbore";
-"AR_PLANT_CATALOG_TITLE" = "Pflanze auswählen";
+"AR_PLANT_CATALOG_TITLE" = "Wähle eine Pflanze";
 "AR_PLANT_CATALOG_SEARCH_PLACEHOLDER" = "Monstera, Palme suchen…";
 "AR_PLANT_CATALOG_PLACE" = "Platzieren";
 "AR_PLANT_CATALOG_VIEW_DETAILS" = "Details ansehen";
@@ -1418,7 +1418,9 @@
 "AR_PLANT_CATALOG_MODE_BADGE_FORMAT" = "Modus %@";
 "AR_PLANT_CATALOG_NO_COMPATIBLE_PLANTS" = "Keine Pflanzen passen zu diesem Modus.";
 "AR_CATALOG_SCOPE_ACCESSIBILITY" = "Katalogauswahl";
-"AR_CATALOG_SCOPE_ADAPTED" = "Passend";
+"AR_CATALOG_SCOPE_ADAPTED" = "Für diesen Ort";
+"AR_CATALOG_SHEET_PULL_UP_HINT" = "Wische nach oben für den ganzen Katalog und seine Filter";
+"AR_HINT_SURFACE_READY_TAP" = "Fläche bereit · tippe zum Pflanzen";
 "AR_CATALOG_SCOPE_ALL" = "Alle";
 "AR_CATALOG_FILTERS_TITLE" = "Filter";
 "AR_CATALOG_FILTER_MORE" = "Mehr";

@@ -67,9 +67,10 @@ struct AdjustingActionButtons: View {
                 Text(title)
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
             }
             .foregroundStyle(isPrimary ? ArboreDesign.Colors.cardLight : ArboreDesign.Colors.textPrimary)
+            .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background {
                 if isPrimary {

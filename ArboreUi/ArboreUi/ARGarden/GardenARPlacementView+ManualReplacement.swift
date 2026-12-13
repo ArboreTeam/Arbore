@@ -74,7 +74,7 @@ extension GardenARPlacementContainerView.Coordinator {
             GhostRenderer.drawBoundary(
                 points: oldBoundaryPoints,
                 color: ARKitPalette.formerOutline,
-                opacity: 0.55,
+                opacity: 0.9,
                 dashed: true,
                 in: arView.scene,
                 name: "manual_replacement_old_boundary"
@@ -115,8 +115,8 @@ extension GardenARPlacementContainerView.Coordinator {
         let p = SIMD3<Float>(transform.columns.3.x, transform.columns.3.y, transform.columns.3.z)
         guard let arView = arView else { return }
 
-        // Un repère discret par coin, de la famille du cercle de visée.
-        let node = GhostRenderer.cornerMarker(color: ARKitPalette.ready)
+        // Un petit point par coin, comme sur l'écran du kit.
+        let node = GhostRenderer.cornerDot(color: ARKitPalette.outline)
         node.simdPosition = p
         node.name = "manual_replacement_new_boundary_point"
         arView.scene.rootNode.addChildNode(node)
@@ -210,7 +210,7 @@ extension GardenARPlacementContainerView.Coordinator {
             let position = SIMD2<Float>(mp.newTransform.columns.3.x, mp.newTransform.columns.3.z)
             return ReplacedPlantItem(
                 id: idx,
-                name: mp.plantName,
+                name: ARSelectedPlantCard.displayName(mp.plantName),
                 status: ReplacedPlantStatus(
                     wasOutsideNewOutline: mp.wasOutsideNewOutline,
                     hasDistortionWarning: mp.warning != nil
@@ -365,8 +365,8 @@ extension GardenARPlacementContainerView.Coordinator {
         guard pts.count >= 2 else { return }
         GhostRenderer.drawBoundary(
             points: pts,
-            color: ARKitPalette.ready,
-            opacity: 0.85,
+            color: ARKitPalette.outline,
+            opacity: 1.0,
             in: arView.scene,
             name: "manual_replacement_new_boundary_edges"
         )
@@ -397,7 +397,9 @@ extension GardenARPlacementContainerView.Coordinator {
         marker.scale = SCNVector3(2.2, 2.2, 2.2)
         holder.addChildNode(marker)
 
-        let label = ReplacedPlantLabel.node(name: mp.plantName, status: status)
+        let label = ReplacedPlantLabel.node(
+            name: ARSelectedPlantCard.displayName(mp.plantName), status: status
+        )
         label.name = "ghost_label"
         label.simdPosition = SIMD3<Float>(0, 0.22, 0)
         holder.addChildNode(label)

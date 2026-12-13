@@ -2189,3 +2189,11 @@
 "TOXICITY_REVIEWED_ONLY" = "Consultada el %@";
 "TOXICITY_DISCLAIMER_TITLE" = "Qué valor tiene esta información";
 "TOXICITY_DISCLAIMER_BODY" = "Cada veredicto procede de una fuente nombrada y fechada, nunca deducido. Cuando las fuentes se contradicen, conservamos la más prudente y citamos la otra. Esto no sustituye ni al veterinario ni al médico: en caso de ingestión, llama a un centro de toxicología.";
+
+// Retours haptiques (ArboreFeedback, UI Kit v0.18)
+"ACCESSIBILITY_FEEDBACK_SECTION_TITLE" = "Respuestas";
+"ACCESSIBILITY_VIBRATIONS_TITLE" = "Vibraciones";
+"ACCESSIBILITY_VIBRATIONS_SUBTITLE" = "Vibraciones suaves cuando colocas una planta, confirmas un contorno o creas un jardín. Lo que indican también se muestra siempre en la pantalla.";
+"MEASURE_CORNER_TOO_CLOSE" = "Demasiado cerca de otra esquina";
+"MEASURE_CORNER_NO_SURFACE" = "No hay suelo bajo el círculo: recorre el suelo despacio";
+"AR_GARDEN_SYNC_GAVE_UP" = "Sin conexión: tu jardín se queda en este teléfono y se enviará más tarde";

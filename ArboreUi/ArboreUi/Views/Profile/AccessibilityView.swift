@@ -4,6 +4,9 @@ import UIKit
 struct AccessibilityView: View {
     @EnvironmentObject var themeManager: ThemeManager
     @Environment(\.dismiss) private var dismiss
+    /// Réglage de l'app, activé par défaut, respecté par `ArboreFeedback`.
+    /// iOS a son propre réglage ; l'app a le sien (« make haptics optional »).
+    @AppStorage(ArboreFeedback.vibrationsEnabledKey) private var vibrationsEnabled = true
     
     var body: some View {
         SettingsPage(title: NSLocalizedString("ACCESSIBILITY_TITLE", comment: "Accessibility screen title")) {
@@ -14,6 +17,17 @@ struct AccessibilityView: View {
             )
 
             systemSettingsCard
+
+            VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
+                SectionTitle(title: NSLocalizedString("ACCESSIBILITY_FEEDBACK_SECTION_TITLE", comment: "In-app feedback settings title"))
+                SettingsToggleRow(
+                    systemImage: "iphone.radiowaves.left.and.right",
+                    title: NSLocalizedString("ACCESSIBILITY_VIBRATIONS_TITLE", comment: "Vibrations toggle title"),
+                    subtitle: NSLocalizedString("ACCESSIBILITY_VIBRATIONS_SUBTITLE", comment: "Vibrations toggle subtitle"),
+                    isOn: $vibrationsEnabled
+                )
+                .accessibilityIdentifier("accessibility.vibrations")
+            }
 
             VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
                 SectionTitle(title: NSLocalizedString("ACCESSIBILITY_FEATURES_SECTION_TITLE", comment: "Supported system features title"))

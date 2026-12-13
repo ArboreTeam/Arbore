@@ -29,7 +29,6 @@ struct AISuggestionStepView: View {
     /// Avance d'un cran à chaque plante cochée à la main : c'est le déclencheur
     /// du retour haptique léger. Décocher, « Tout sélectionner » et la
     /// sélection initiale n'y touchent pas.
-    @State private var plantCheckedTick = 0
 
     // Engine — built inside the background task, so nothing of it is shared
     // across threads.
@@ -68,10 +67,6 @@ struct AISuggestionStepView: View {
                 bottomBar
             }
         }
-        // Retour léger à la coche d'une plante. `sensoryFeedback` passe par les
-        // générateurs de retour du système : rien n'est joué quand
-        // l'utilisateur a coupé les retours haptiques dans les réglages d'iOS.
-        .sensoryFeedback(.impact(weight: .light), trigger: plantCheckedTick)
         .onAppear {
             generateSuggestion()
         }
@@ -407,7 +402,7 @@ struct AISuggestionStepView: View {
                 acceptedPlantIds.remove(plant.id)
             } else {
                 acceptedPlantIds.insert(plant.id)
-                plantCheckedTick += 1
+                ArboreFeedback.shared.play(.suggestionCochee)
             }
         }
     }

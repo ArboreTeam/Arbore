@@ -51,6 +51,11 @@ final class GardenAutosaveScheduler {
     private let perform: Perform
     /// Appelé après chaque enregistrement abouti, pour l'affichage.
     var onSaved: ((GardenSaveResult) -> Void)?
+    /// Appelé UNE fois quand toutes les nouvelles tentatives d'envoi ont
+    /// échoué : le jardin reste sur l'appareil, et le dire est l'affaire de
+    /// l'appelant. Rappelé seulement après une nouvelle modification.
+    var onGaveUp: (() -> Void)?
+    private var gaveUp = false
 
     private var isDirty = false
     private var isRunning = false
@@ -77,6 +82,7 @@ final class GardenAutosaveScheduler {
     func noteChange() {
         isDirty = true
         retryIndex = 0
+        gaveUp = false
         schedule(after: configuration.debounce)
     }
 
@@ -144,6 +150,7 @@ final class GardenAutosaveScheduler {
         case .synced:
             retryIndex = 0
             remoteBlocked = false
+            gaveUp = false
         case .localOnly(let accountRequired):
             if accountRequired { remoteBlocked = true }
         }
@@ -152,6 +159,10 @@ final class GardenAutosaveScheduler {
             // Une modification est arrivée pendant l'enregistrement.
             schedule(after: configuration.debounce)
         } else if case .localOnly = result, !remoteBlocked, !configuration.retryDelays.isEmpty {
+            if retryIndex >= configuration.retryDelays.count, !gaveUp {
+                gaveUp = true
+                onGaveUp?()
+            }
             let index = min(retryIndex, configuration.retryDelays.count - 1)
             retryIndex += 1
             isDirty = true

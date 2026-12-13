@@ -32,7 +32,7 @@ struct PlantCatalogQuickChip: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     var body: some View {
-        Button(action: action) {
+        Button(action: { ArboreFeedback.shared.play(.choix); action() }) {
             Label(L10n.t(preference.titleKey), systemImage: preference.icon)
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundColor(isSelected ? .white : ArboreDesign.Colors.textSecondary)

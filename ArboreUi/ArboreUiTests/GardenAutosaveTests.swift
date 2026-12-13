@@ -127,6 +127,30 @@ final class GardenAutosaveSchedulerTests: XCTestCase {
         XCTAssertFalse(scheduler.hasUnsavedChanges)
     }
 
+    func testLAbandonDesNouvellesTentativesEstSignaleUneSeuleFois() async {
+        // Toutes les tentatives échouent : la personne est prévenue une fois,
+        // pas à chaque nouvelle tentative.
+        let recorder = Recorder([.localOnly(accountRequired: false)])
+        let scheduler = scheduler(recorder, retryDelays: [0.01, 0.01])
+        var abandons = 0
+        scheduler.onGaveUp = { abandons += 1 }
+        scheduler.noteChange()
+        await waitUntil { recorder.calls.count >= 6 }
+        scheduler.cancel()
+        XCTAssertEqual(abandons, 1)
+        XCTAssertGreaterThanOrEqual(recorder.calls.count, 3)
+    }
+
+    func testPasDAbandonSignaleQuandUneTentativeReussit() async {
+        let recorder = Recorder([.localOnly(accountRequired: false), .synced])
+        let scheduler = scheduler(recorder, retryDelays: [0.01, 0.01])
+        var abandons = 0
+        scheduler.onGaveUp = { abandons += 1 }
+        scheduler.noteChange()
+        await settle(scheduler)
+        XCTAssertEqual(abandons, 0)
+    }
+
     func testUneSessionInviteNEstPasRetentee() async {
         let recorder = Recorder([.localOnly(accountRequired: true)])
         let scheduler = scheduler(recorder, retryDelays: [0.02])

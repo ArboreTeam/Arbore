@@ -385,7 +385,7 @@ struct FilterOptionButton: View {
     let action: () -> Void
     
     var body: some View {
-        Button(action: action) {
+        Button(action: { ArboreFeedback.shared.play(.choix); action() }) {
             HStack {
                 Text(title)
                     .font(ArboreDesign.Typography.body.weight(.medium))

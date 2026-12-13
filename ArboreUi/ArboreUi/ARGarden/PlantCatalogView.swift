@@ -288,7 +288,11 @@ struct PlantCatalogARView: View {
     private var scopePicker: some View {
         Picker(L10n.t("AR_CATALOG_SCOPE_ACCESSIBILITY"), selection: Binding(
             get: { scope },
-            set: { userPickedScope = true; scope = $0 }
+            set: {
+                if $0 != scope { ArboreFeedback.shared.play(.choix) }
+                userPickedScope = true
+                scope = $0
+            }
         )) {
             Text(L10n.t("AR_CATALOG_SCOPE_ADAPTED")).tag(PlantCatalogScope.adapted)
             Text(L10n.t("AR_CATALOG_SCOPE_ALL")).tag(PlantCatalogScope.all)

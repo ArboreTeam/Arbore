@@ -78,6 +78,8 @@ final class GardenCelebrationCoordinator: ObservableObject {
                     guard confirmed else { return }
                     if current == .idle, !Task.isCancelled {
                         self?.celebration = candidate
+                        // Le serveur a confirmé : le jalon, une fois par jardin.
+                        ArboreFeedback.shared.play(.jardinCree, key: candidate.gardenId)
                         return
                     }
                     // Confirmé, mais le parcours finit de se fermer : on

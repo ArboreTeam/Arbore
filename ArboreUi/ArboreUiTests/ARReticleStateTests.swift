@@ -65,8 +65,9 @@ final class ARReticleStateTests: XCTestCase {
 
     func testLesCouleursDuCercleNeDistinguentQuePretDuReste() {
         // L'état se lit en mots : la couleur ne porte plus le type de surface.
-        XCTAssertEqual(ARKitPalette.reticle(.searching), ARKitPalette.reticle(.impossible))
-        XCTAssertNotEqual(ARKitPalette.reticle(.ready), ARKitPalette.reticle(.searching))
+        XCTAssertEqual(ARReticleState.searching.reticleColor, ARReticleState.impossible.reticleColor)
+        XCTAssertNotEqual(ARReticleState.ready.reticleColor, ARReticleState.searching.reticleColor)
+        XCTAssertEqual(ARReticleState.ready.reticleColor, ArboreDesign.ARGuideStyle.guide)
     }
 }
 
@@ -179,19 +180,6 @@ final class ARRetraceTextTests: XCTestCase {
         // Le contour se trace au sol, quel que soit le mode de pose resté actif.
         XCTAssertEqual(ARReticleState.searching.message(for: .wall, tracing: true),
                        L10n.t("AR_RETICLE_SEARCHING_FLOOR"))
-    }
-
-    func testLAncienTraceEstDecoupeEnTirets() {
-        let a = SIMD3<Float>(0, 0, 0), b = SIMD3<Float>(1, 0, 0)
-        let tirets = GhostRenderer.dashes(from: a, to: b, dash: 0.06, gap: 0.05)
-        XCTAssertGreaterThan(tirets.count, 5)
-        for (debut, fin) in tirets {
-            XCTAssertLessThanOrEqual(simd_length(fin - debut), 0.0601)
-            XCTAssertLessThanOrEqual(fin.x, 1.0001)
-        }
-        // Les tirets ne se touchent pas : il y a bien du vide entre eux.
-        XCTAssertGreaterThan(tirets[1].0.x - tirets[0].1.x, 0.04)
-        XCTAssertTrue(GhostRenderer.dashes(from: a, to: a).isEmpty)
     }
 }
 

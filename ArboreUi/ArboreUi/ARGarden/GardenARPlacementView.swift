@@ -844,6 +844,14 @@ struct GardenARPlacementView: View {
         case .trace:
             visual.reticle = .ready
             relocationPhase = .tracingBoundary
+        case .alternance:
+            visual.reticle = .ready
+            Task { @MainActor in
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: UInt64(MockGarden.ScenarioRA.periodeAlternance * 1_000_000_000))
+                    visual.aimsAtPlant.toggle()
+                }
+            }
         }
     }
     #endif

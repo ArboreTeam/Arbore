@@ -178,7 +178,7 @@ The garden no longer depends on a button. The first round of usability measureme
 
 **Garden without an id.** In the wizard, the garden is created when the perimeter is traced: its first save is already a `PUT`. For a garden opened without an id, `GardenRemoteIdentity` creates it on the first save, once. If the response to a creation is lost, the next attempt reads `GET /gardens` again and adopts the garden already created instead of creating a second one; if the list cannot be read, it creates nothing.
 
-**Leaving.** **Terminer** forces one last save, then calls `onValidated`. The back arrow also writes the last pending change before closing: it no longer discards changes. A "Saved" pill shows briefly after each save.
+**Leaving.** **Terminer** forces one last save, then calls `onValidated`. The back arrow also writes the last pending change before closing: it no longer discards changes. A "Jardin enregistré automatiquement" toast (`Views/ArboreToast.swift`, the first toast in the app) fades in after each save, then fades out. The top bar follows the UI Kit: back, undo/redo and **Terminer** as 42 pt glass buttons, **Terminer** in brand green, each with its VoiceOver label.
 
 ## What a save contains
 

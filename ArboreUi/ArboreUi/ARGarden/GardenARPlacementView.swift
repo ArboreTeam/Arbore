@@ -143,8 +143,8 @@ struct GardenARPlacementView: View {
     @State private var hasSelectedNode = false
     @State private var selectedNodeName: String? = nil
     @State private var isSaving = false
-    /// Date du dernier enregistrement automatique : fait apparaître la
-    /// pastille « Enregistré », puis la laisse s'effacer.
+    /// Date du dernier enregistrement automatique : fait apparaître le
+    /// toast « Jardin enregistré automatiquement », puis le laisse s'effacer.
     @State private var lastAutosavedAt: Date? = nil
     @State private var showSavedPill = false
     @State private var shouldCaptureSharePhoto = false
@@ -755,6 +755,7 @@ struct GardenARPlacementView: View {
                 Image(systemName: "arrow.left").modifier(GlassButtonStyle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t("COMMON_BACK"))
 
             Spacer()
 
@@ -795,70 +796,63 @@ struct GardenARPlacementView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
-        .overlay(alignment: .bottomTrailing) {
-            // Hors du flux de la barre : la pastille ne déplace rien.
+        .overlay(alignment: .bottom) {
+            // Hors du flux de la barre : le toast ne déplace rien.
             if showSavedPill, !topBarShouldShowOnlyBack {
-                savedPill
-                    .padding(.trailing, 16)
-                    .offset(y: 34)
+                ArboreToast(text: L10n.t("AR_GARDEN_AUTOSAVED"))
+                    .offset(y: 44)
                     .transition(.opacity)
-                    .allowsHitTesting(false)
             }
         }
         .onChange(of: lastAutosavedAt) { _, date in
             guard let date else { return }
-            withAnimation(.easeOut(duration: 0.2)) { showSavedPill = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                // Un enregistrement plus récent garde la pastille affichée.
+            withAnimation(.easeOut(duration: 0.25)) { showSavedPill = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                // Un enregistrement plus récent garde le toast affiché.
                 guard lastAutosavedAt == date else { return }
-                withAnimation(.easeOut(duration: 0.3)) { showSavedPill = false }
+                withAnimation(.easeOut(duration: 0.35)) { showSavedPill = false }
             }
         }
     }
 
-    /// Confirmation brève et discrète qu'une modification est enregistrée.
-    private var savedPill: some View {
-        HStack(spacing: 5) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 10, weight: .bold))
-            Text(L10n.t("AR_GARDEN_SAVED"))
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-        }
-        .foregroundColor(.white)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(Capsule().fill(.black.opacity(0.45)))
-        .accessibilityElement(children: .combine)
-    }
-
+    /// Annuler et rétablir, dans un même bouton de verre : 42 pt de haut,
+    /// rayon 16, comme le retour (UI Kit, « Vue RA · boutons de verre »).
     private var undoRedoControl: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             Button { NotificationCenter.default.post(name: .gardenARUndo, object: nil) } label: {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 42, height: 42)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t("AR_UNDO"))
 
             Button { NotificationCenter.default.post(name: .gardenARRedo, object: nil) } label: {
                 Image(systemName: "arrow.uturn.forward")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 42, height: 42)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t("AR_REDO"))
         }
-        .padding(3)
         .background(
-            Capsule()
-                .fill(.ultraThinMaterial)
+            RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+                .fill(ArboreDesign.Colors.card.opacity(0.72))
                 .background(
-                    Capsule()
-                        .fill(ArboreDesign.Colors.card.opacity(0.70))
+                    RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+                        .fill(.ultraThinMaterial)
                 )
         )
-        .overlay(Capsule().stroke(ArboreDesign.Colors.border.opacity(0.82), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+                .stroke(ArboreDesign.Colors.border.opacity(0.82), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.16), radius: 10, x: 0, y: 4)
     }
 
     private var shareCameraOverlay: some View {

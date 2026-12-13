@@ -178,7 +178,7 @@ Le jardin ne dépend plus d'un bouton. Le tour initial de mesure d'utilisabilit�
 
 **Jardin sans identifiant.** Dans le wizard, le jardin est créé au tracé : son premier enregistrement est déjà un `PUT`. Pour un jardin ouvert sans identifiant, `GardenRemoteIdentity` le crée au premier enregistrement, une seule fois. Si la réponse d'une création se perd, la tentative suivante relit `GET /gardens` et adopte le jardin déjà créé au lieu d'en créer un second ; si la liste est illisible, elle ne crée rien.
 
-**Sortie.** **Terminer** force un dernier enregistrement puis appelle `onValidated`. La flèche retour écrit elle aussi la dernière modification en attente avant de fermer : elle ne sert plus à abandonner des changements. Une pastille « Enregistré » apparaît brièvement après chaque enregistrement.
+**Sortie.** **Terminer** force un dernier enregistrement puis appelle `onValidated`. La flèche retour écrit elle aussi la dernière modification en attente avant de fermer : elle ne sert plus à abandonner des changements. Un toast « Jardin enregistré automatiquement » (`Views/ArboreToast.swift`, le premier toast de l'app) apparaît en fondu après chaque enregistrement, puis s'efface. La barre du haut suit le UI Kit : retour, annuler/rétablir et **Terminer** en boutons de verre de 42 pt, **Terminer** en vert de marque, chacun avec son libellé VoiceOver.
 
 ## Contenu d'un enregistrement
 

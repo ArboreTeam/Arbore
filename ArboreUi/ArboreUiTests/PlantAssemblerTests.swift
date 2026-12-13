@@ -154,6 +154,56 @@ final class PlantAssemblerTests: XCTestCase {
         }
     }
 
+    // MARK: Les matières du pot
+
+    func testLeNoeudDuPotGardeLesMatieresDuFichier() throws {
+        // L'assemblage ne remplace ni ne retouche la matière du pot : ses
+        // cartes (relief, rugosité, métal) arrivent telles que le fichier les
+        // porte. Un pot qui paraît lisse en RA ne le doit pas à l'assemblage.
+        let modele = modeleDePot()
+        let matiere = SCNMaterial()
+        matiere.name = "ceramique"
+        matiere.lightingModel = .physicallyBased
+        matiere.diffuse.contents = UIColor(ArboreDesign.Colors.cardLight)
+        let relief = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { contexte in
+            UIColor(ArboreDesign.Colors.secondaryGreen).setFill()
+            contexte.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }
+        matiere.normal.contents = relief
+        matiere.roughness.contents = 0.85
+        matiere.metalness.contents = 0.0
+        modele.rootNode.childNodes.first?.geometry?.materials = [matiere]
+
+        let plante = PlantAssembler.assemble(scene: planteRecoupee(), upAxis: nil, pot: pot, potScene: modele)
+        let noeud = try XCTUnwrap(plante.potNode)
+        var matieres: [SCNMaterial] = []
+        noeud.enumerateHierarchy { enfant, _ in matieres += enfant.geometry?.materials ?? [] }
+
+        XCTAssertEqual(matieres.count, 1)
+        let lue = try XCTUnwrap(matieres.first)
+        XCTAssertEqual(lue.name, "ceramique")
+        XCTAssertTrue(lue.normal.contents as? UIImage === relief, "la carte de relief a été perdue ou remplacée")
+        XCTAssertEqual(lue.roughness.contents as? Double, 0.85)
+        XCTAssertEqual(lue.metalness.contents as? Double, 0.0)
+        XCTAssertEqual(lue.lightingModel, .physicallyBased)
+        XCTAssertEqual(lue.diffuse.contents as? UIColor, UIColor(ArboreDesign.Colors.cardLight))
+    }
+
+    func testLeFantomeNeToucheNonPlusAuxMatieresDuPot() throws {
+        // La transparence du fantôme est une opacité de nœud, pas une matière
+        // de remplacement.
+        let modele = modeleDePot()
+        let matiere = SCNMaterial()
+        matiere.name = "ceramique"
+        modele.rootNode.childNodes.first?.geometry?.materials = [matiere]
+        let fantome = GhostRenderer.makeGhost(
+            from: PlantAssembler.assemble(scene: planteRecoupee(), upAxis: nil, pot: pot, potScene: modele),
+            scale: SCNVector3(1, 1, 1))
+        var noms: [String] = []
+        potDe(fantome)?.enumerateHierarchy { enfant, _ in noms += (enfant.geometry?.materials ?? []).compactMap(\.name) }
+        XCTAssertEqual(noms, ["ceramique"])
+    }
+
     // MARK: Un seul modèle de pot pour plusieurs plantes
 
     func testLeMemeModeleDePotSertAPlusieursPlantes() {

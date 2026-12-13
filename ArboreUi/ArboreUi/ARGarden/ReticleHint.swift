@@ -10,29 +10,57 @@ import SwiftUI
 
 /// Ce que dit la capsule sous le réticule.
 enum ReticleHintState: Equatable {
-    /// Rien à dire, ou une autre interface occupe l'écran.
+    /// Une autre interface occupe l'écran.
     case hidden
     /// Une surface est prête et aucune plante n'est choisie : toucher ouvre le
     /// choix de la plante.
     case surfaceReadyChoosePlant
+    /// Une surface est prête et une plante est choisie : toucher la pose.
+    case readyToPlant
+    /// Aucune surface utilisable sous le réticule, ou surface encore instable.
+    case searching(ARPlacementMode)
+    /// Une surface est là, mais on ne peut pas y planter dans ce mode.
+    case impossible(ARPlacementMode)
+    /// On retrace le contour d'un jardin : toucher ajoute un coin.
+    case traceCorner
 
     /// Ce que la vue RA sait au moment d'afficher la consigne.
     struct Input: Equatable {
         /// Vrai quand une autre interface occupe l'écran (sélecteur ouvert,
         /// mode photo, relocalisation, message en cours...).
         var isSuppressed = false
-        /// Vrai quand une surface utilisable est sous le réticule.
-        var surfaceReady = false
+        /// L'état du cercle de visée.
+        var reticle: ARReticleState = .searching
+        /// Le mode de pose : la recherche nomme la surface cherchée.
+        var mode: ARPlacementMode = .floor
+        /// Vrai pendant le retracé du contour d'un jardin rouvert.
+        var isTracing = false
         /// Vrai quand une plante est choisie pour être posée.
         var hasChosenPlant = false
     }
 
     /// Le seul endroit où se décide la consigne. Les cas sont examinés par
     /// ordre de priorité ; le premier qui s'applique l'emporte.
+    ///
+    /// 1. le retracé, où l'on ne plante pas : toucher ajoute un coin ;
+    /// 2. une surface prête sans plante choisie : toucher ouvre le choix ;
+    /// 3. une surface prête avec une plante choisie : toucher la pose ;
+    /// 4. la recherche, ou une surface refusée.
     static func resolve(_ input: Input) -> ReticleHintState {
         if input.isSuppressed { return .hidden }
-        if input.surfaceReady, !input.hasChosenPlant { return .surfaceReadyChoosePlant }
-        return .hidden
+        if input.isTracing {
+            // Le contour se trace au sol, quel que soit le mode de pose.
+            switch input.reticle {
+            case .ready: return .traceCorner
+            case .searching: return .searching(.floor)
+            case .impossible: return .impossible(.floor)
+            }
+        }
+        switch input.reticle {
+        case .ready: return input.hasChosenPlant ? .readyToPlant : .surfaceReadyChoosePlant
+        case .searching: return .searching(input.mode)
+        case .impossible: return .impossible(input.mode)
+        }
     }
 
     /// Le texte de la consigne ; `nil` quand il n'y a rien à afficher.
@@ -40,14 +68,19 @@ enum ReticleHintState: Equatable {
         switch self {
         case .hidden: return nil
         case .surfaceReadyChoosePlant: return L10n.t("AR_HINT_SURFACE_READY_TAP")
+        case .readyToPlant: return ARReticleState.ready.message(for: .floor)
+        case .searching(let mode): return ARReticleState.searching.message(for: mode)
+        case .impossible(let mode): return ARReticleState.impossible.message(for: mode)
+        case .traceCorner: return ARReticleState.ready.message(for: .floor, tracing: true)
         }
     }
 
     /// Le signe devant le texte.
     var symbol: ReticleHintSymbol {
         switch self {
-        case .hidden: return .none
-        case .surfaceReadyChoosePlant: return .readyDot
+        case .hidden, .searching: return .none
+        case .surfaceReadyChoosePlant, .readyToPlant, .traceCorner: return .readyDot
+        case .impossible: return .refused
         }
     }
 }
@@ -57,6 +90,8 @@ enum ReticleHintSymbol: Equatable {
     case none
     /// Pastille pleine : la surface est prête.
     case readyDot
+    /// Croix : la surface est refusée.
+    case refused
     case systemImage(String)
 }
 
@@ -80,8 +115,13 @@ struct ReticleHint: View {
                     EmptyView()
                 case .readyDot:
                     Circle()
-                        .fill(ArboreDesign.Colors.primaryGreen)
+                        .fill(Color(ArboreDesign.ARGuideStyle.guide))
                         .frame(width: 8, height: 8)
+                        .accessibilityHidden(true)
+                case .refused:
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(ArboreDesign.Colors.dangerText)
                         .accessibilityHidden(true)
                 case .systemImage(let name):
                     Image(systemName: name)
@@ -101,13 +141,7 @@ struct ReticleHint: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(
-                Capsule()
-                    .fill(ArboreDesign.Colors.card.opacity(0.82))
-                    .background(Capsule().fill(.ultraThinMaterial))
-            )
-            .overlay(Capsule().stroke(ArboreDesign.Colors.border.opacity(0.82), lineWidth: 1))
-            .shadow(color: Color.black.opacity(0.14), radius: 8, x: 0, y: 3)
+            .arLightGlass(Capsule())
             .padding(.horizontal, 24)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(text)

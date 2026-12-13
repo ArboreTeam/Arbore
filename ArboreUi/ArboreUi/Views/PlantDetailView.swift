@@ -143,7 +143,7 @@ struct PlantDetailView: View {
                 Spacer()
 
                 VStack(spacing: 2) {
-                    if let name = displayPlant?.name, !name.isEmpty {
+                    if let name = displayPlant?.displayName, !name.isEmpty {
                         Text(name)
                             .font(ArboreFont.scaled(size: 19, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
@@ -205,7 +205,7 @@ struct PlantDetailView: View {
 
                             GeneralInfoGridView(
                                 translation: t,
-                                plantName: plant.name,
+                                plantName: plant.displayName,
                                 botanicalProfile: plant.botanicalProfile,
                                 flags: plant.flags
                             )

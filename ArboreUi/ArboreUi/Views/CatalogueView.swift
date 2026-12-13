@@ -195,7 +195,9 @@ struct CatalogueView: View {
         
         // Filtre par recherche texte
         if !searchText.isEmpty {
-            result = result.filter { $0.name.lowercased().contains(searchText.lowercased()) }
+            // Sur le nom affiché comme sur celui du catalogue : la recherche ne
+            // perd rien au nettoyage du nom.
+            result = result.filter { PlantDisplayName.matches($0.name, query: searchText) }
         }
         
         // Filtre par critères (lumière, eau, difficulté).

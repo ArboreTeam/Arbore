@@ -47,7 +47,7 @@ struct PlantCard: View {
             )
             .frame(height: 88)
 
-            Text(plant.name)
+            Text(plant.displayName)
                 .font(ArboreDesign.Typography.cardTitle)
                 .foregroundColor(.white)
                 .lineLimit(1)

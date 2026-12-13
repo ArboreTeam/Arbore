@@ -451,7 +451,7 @@ struct SuggestedPlantCard: View {
 
                 // Info
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(suggested.plant.name)
+                    Text(suggested.plant.displayName)
                         .font(ArboreFont.scaled(size: 16, weight: .semibold))
                         .foregroundColor(colorScheme == .dark ? .white : .primary)
                         .lineLimit(1)

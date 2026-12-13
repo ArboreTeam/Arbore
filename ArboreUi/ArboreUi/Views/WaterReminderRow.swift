@@ -9,7 +9,7 @@ struct WaterReminderRow: View {
             Image(systemName: "drop.fill")
                 .foregroundColor(.blue)
             
-            Text(L10n.f("WATER_REMINDER_ROW_FORMAT", plantName, daysLeft))
+            Text(L10n.f("WATER_REMINDER_ROW_FORMAT", PlantDisplayName.clean(plantName), daysLeft))
                 .foregroundColor(.white)
             
             Spacer()

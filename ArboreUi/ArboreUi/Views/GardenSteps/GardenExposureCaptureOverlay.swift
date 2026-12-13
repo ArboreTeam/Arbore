@@ -12,94 +12,82 @@ struct GardenExposureCaptureOverlay: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [.black.opacity(0.62), .clear, .black.opacity(0.72)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
+            // L'image s'assombrit pour laisser lire la cible : la carte et la
+            // capsule, elles, sont en texte foncé sur verre clair.
+            ArboreDesign.Colors.textPrimaryLight.opacity(0.4)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
 
             VStack(spacing: 0) {
-                Text(L10n.t("GARDEN_EXPOSURE_EYEBROW").uppercased())
-                    .font(ArboreFont.scaled(size: 12, weight: .bold))
-                    .tracking(1.1)
-                    .foregroundColor(ArboreDesign.Colors.secondaryGreen)
-                    .padding(.horizontal, 16)
-                    .frame(height: 38)
-                    .background(.ultraThinMaterial, in: Capsule())
+                Text(L10n.t("GARDEN_EXPOSURE_EYEBROW"))
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                    .padding(.horizontal, 14)
+                    .frame(height: 32)
+                    .arLightGlass(Capsule())
                     .padding(.top, 18)
 
                 Spacer()
 
                 ZStack {
                     Circle()
-                        .fill(.black.opacity(0.22))
-                        .frame(width: 104, height: 104)
-
-                    Circle()
-                        .stroke(.white, style: StrokeStyle(lineWidth: 3, dash: [8, 7]))
+                        .stroke(ArboreDesign.Colors.cardLight, style: StrokeStyle(lineWidth: 3, dash: [8, 7]))
                         .frame(width: 86, height: 86)
 
                     Image(systemName: "sun.max.fill")
-                        .font(ArboreFont.scaled(size: 31, weight: .semibold))
-                        .foregroundColor(.white)
+                        .font(.system(size: 31, weight: .semibold))
+                        .foregroundStyle(ArboreDesign.Colors.cardLight)
                 }
                 .shadow(color: .black.opacity(0.28), radius: 12)
+                .accessibilityHidden(true)
 
                 Spacer()
 
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "location.north.fill")
-                            .font(ArboreFont.scaled(size: 20, weight: .semibold))
-                            .foregroundColor(.white)
-                            .frame(width: 46, height: 46)
-                            .background(ArboreDesign.Colors.primaryGreen, in: Circle())
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        ArboreIcon(ArboreIcons.soleilPlein, size: 42)
+                            .accessibilityHidden(true)
 
                         Text(title)
-                            .font(ArboreFont.scaled(size: 23, weight: .bold))
-                            .foregroundColor(.white)
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Text(L10n.t("GARDEN_EXPOSURE_DESCRIPTION"))
-                        .font(ArboreFont.scaled(size: 15))
-                        .foregroundColor(.white.opacity(0.74))
+                        .font(.system(size: 13, design: .rounded))
+                        .foregroundStyle(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Button {
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         onCapture(motion.magneticYawRadians)
                     } label: {
-                        HStack(spacing: 9) {
-                            if !motion.isReady {
-                                ProgressView()
-                                    .tint(.white)
-                            }
-                            Text(L10n.t("GARDEN_EXPOSURE_CAPTURE"))
+                        HStack(spacing: 8) {
                             if motion.isReady {
                                 Image(systemName: "checkmark")
+                                    .font(.system(size: 13, weight: .bold))
+                                    .accessibilityHidden(true)
+                            } else {
+                                ProgressView().tint(ArboreDesign.Colors.cardLight)
                             }
+                            Text(L10n.t("GARDEN_EXPOSURE_CAPTURE"))
                         }
-                        .font(ArboreFont.scaled(size: 16, weight: .bold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 54)
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(ArboreDesign.Colors.cardLight)
+                        .frame(maxWidth: .infinity, minHeight: 48)
                         .background(
-                            ArboreDesign.Colors.primaryGreen.opacity(motion.isReady ? 1 : 0.55),
-                            in: RoundedRectangle(cornerRadius: 17, style: .continuous)
+                            ArboreDesign.Colors.primaryButton.opacity(motion.isReady ? 1 : 0.55),
+                            in: RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
                         )
                     }
                     .buttonStyle(.plain)
                     .disabled(!motion.isReady)
+                    .padding(.top, 4)
                 }
-                .padding(20)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .stroke(.white.opacity(0.18), lineWidth: 1)
-                )
-                .padding(.horizontal, 14)
+                .padding(14)
+                .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous))
+                .padding(.horizontal, 12)
                 .padding(.bottom, 14)
             }
         }

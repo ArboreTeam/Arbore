@@ -1602,6 +1602,9 @@
 "AR_ZONE_FRONT_LEFT" = "vorne links";
 "AR_ZONE_FRONT" = "vorne";
 "AR_ZONE_FRONT_RIGHT" = "vorne rechts";
+"MEASURE_TRACE_INSTRUCTION" = "Ziele auf eine Ecke des Bodens und füge einen Punkt hinzu. Wiederhole das an jeder Ecke.";
+"MEASURE_PERIMETER_AROUND_FORMAT" = "%@ m Umfang";
+"MEASURE_HINT_READY" = "Boden erkannt · füge eine Ecke hinzu";
 
 "SHOP_CATEGORY_PLANTS" = "Pflanzen";
 "SHOP_CATEGORY_SOIL" = "Erde";

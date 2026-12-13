@@ -1598,6 +1598,9 @@
 "AR_ZONE_FRONT_LEFT" = "delante a la izquierda";
 "AR_ZONE_FRONT" = "delante";
 "AR_ZONE_FRONT_RIGHT" = "delante a la derecha";
+"MEASURE_TRACE_INSTRUCTION" = "Apunta a una esquina del suelo y añade un punto. Repite en cada esquina.";
+"MEASURE_PERIMETER_AROUND_FORMAT" = "%@ m de contorno";
+"MEASURE_HINT_READY" = "Suelo detectado · añade una esquina";
 
 "SHOP_CATEGORY_PLANTS" = "Plantas";
 "SHOP_CATEGORY_SOIL" = "Sustrato";
@@ -1843,7 +1846,7 @@
 "MEASURE_UNDO_POINT" = "Deshacer";
 "MEASURE_RESTART" = "Reiniciar";
 "MEASURE_PLAN" = "Plano";
-"MEASURE_VALIDATE_BOUNDARY" = "Validar el perímetro";
+"MEASURE_VALIDATE_BOUNDARY" = "Validar el trazado";
 "MEASURE_SAVE_ERROR" = "No se puede guardar el jardín. Comprueba tu conexión e inténtalo de nuevo.";
 
 // Permisos contextuales antes de analizar el espacio
@@ -1862,7 +1865,7 @@
 "GARDEN_EXPOSURE_BALCONY_TITLE" = "Apunta hacia fuera del balcón";
 "GARDEN_EXPOSURE_TERRACE_TITLE" = "Apunta al lado más despejado";
 "GARDEN_EXPOSURE_DESCRIPTION" = "Mantén el teléfono recto y apúntalo hacia la principal fuente de luz.";
-"GARDEN_EXPOSURE_CAPTURE" = "Definir esta exposición";
+"GARDEN_EXPOSURE_CAPTURE" = "Guardar esta exposición";
 "GARDEN_LOCATION_EYEBROW" = "Ubicación del jardín";
 "GARDEN_LOCATION_TITLE" = "¿Dónde está este espacio?";
 "GARDEN_LOCATION_DESCRIPTION" = "Arbore obtiene una ubicación nueva para cada jardín para adaptar el clima y la trayectoria del sol al lugar correcto.";

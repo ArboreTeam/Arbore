@@ -147,7 +147,14 @@ def fait(toxicite: dict, source: str | None, date: str,
     # prose reste une toxicité.
     d = detail(toxicite, pour_enfant) if source else ""
     if d:
-        f["detail"] = d[:900]
+        # Versé ENTIER, jamais coupé. Une limite à 900 caractères a longtemps
+        # vécu ici : elle tranchait au milieu d'une phrase, parfois d'un mot,
+        # et 198 champs sur 100 fiches y ont perdu leur fin, dont des
+        # conditions et des conseils de précaution (« keeping the plant
+        # elevated and out of », sans la suite). Rien en aval ne demande cette
+        # limite : ni la base, ni le backend, ni l'app ne bornent ce champ. Un
+        # texte de sécurité se sert complet ou ne se sert pas.
+        f["detail"] = d
     if source:
         f["evidence"] = {
             "sourceName": nom_de_source(source),

@@ -24,8 +24,6 @@ enum ARSceneLighting {
     static let keyLightName = "arbore.light.key"
     /// Réglage des Debug Tools : vrai pour revenir à l'ancien éclairage.
     static let debugLegacyKey = "arDebugLegacyLighting"
-    /// Réglage des Debug Tools : vrai pour afficher les images par seconde.
-    static let debugStatisticsKey = "arDebugLightingStatistics"
 
     /// L'éclairage à appliquer. Hors des Debug Tools, toujours le nouveau.
     static func currentMode(defaults: UserDefaults = .standard) -> Mode {
@@ -54,15 +52,54 @@ enum ARSceneLighting {
         }
     }
 
-    /// La lumière principale, réglée d'après `ARLightingStyle`. Elle est fixe
-    /// dans le monde : elle ne suit pas le téléphone, c'est ce qui fait tourner
-    /// les ombres propres sur les volumes quand on se déplace.
+    /// L'intensité et la température de la lumière principale pour une pièce
+    /// donnée, d'après ce qu'ARKit en estime (`ARLightEstimate`). L'intensité
+    /// suit l'ambiance en proportion, la température la reprend ; les deux
+    /// restent entre les bornes d'`ARLightingStyle`. Sans estimation, ce sont
+    /// les valeurs de base.
+    static func keyValues(
+        ambientIntensity: CGFloat?, ambientColorTemperature: CGFloat?
+    ) -> (intensity: CGFloat, temperature: CGFloat) {
+        let style = ArboreDesign.ARLightingStyle.self
+        var intensity = style.keyBaseIntensity
+        if let ambient = ambientIntensity, ambient.isFinite, ambient >= 0 {
+            intensity = style.keyBaseIntensity * ambient / style.neutralAmbientIntensity
+        }
+        var temperature = style.neutralTemperature
+        if let ambient = ambientColorTemperature, ambient.isFinite, ambient > 0 {
+            temperature = ambient
+        }
+        return (
+            min(max(intensity, style.keyMinIntensity), style.keyMaxIntensity),
+            min(max(temperature, style.keyMinTemperature), style.keyMaxTemperature)
+        )
+    }
+
+    /// Rapproche la lumière principale de `scene` de ce que demande la pièce.
+    /// À appeler à chaque image : le pas est petit, la lumière glisse au lieu
+    /// de clignoter. Sans effet sous l'ancien éclairage, qui n'a pas de
+    /// lumière principale.
+    static func follow(ambientIntensity: CGFloat?, ambientColorTemperature: CGFloat?, in scene: SCNScene) {
+        guard let light = scene.rootNode.childNode(withName: keyLightName, recursively: false)?.light else {
+            return
+        }
+        let target = keyValues(ambientIntensity: ambientIntensity, ambientColorTemperature: ambientColorTemperature)
+        let step = ArboreDesign.ARLightingStyle.followSmoothing
+        light.intensity += (target.intensity - light.intensity) * step
+        light.temperature += (target.temperature - light.temperature) * step
+    }
+
+    /// La lumière principale. Sa direction est fixe dans le monde : elle ne
+    /// suit pas le téléphone, c'est ce qui fait tourner les ombres propres sur
+    /// les volumes quand on se déplace. Elle part des valeurs de base ;
+    /// `follow` l'accorde ensuite à la pièce.
     static func makeKeyLight() -> SCNNode {
         let style = ArboreDesign.ARLightingStyle.self
         let light = SCNLight()
         light.type = .directional
-        light.intensity = style.keyIntensity
-        light.temperature = style.keyTemperature
+        let base = keyValues(ambientIntensity: nil, ambientColorTemperature: nil)
+        light.intensity = base.intensity
+        light.temperature = base.temperature
         // Pas d'ombres portées : elles demandent une passe de rendu de plus.
         light.castsShadow = false
         let node = SCNNode()
@@ -88,6 +125,10 @@ final class ARSceneLightingController {
     private var observer: NSObjectProtocol?
     #if DEBUG && SHOW_DEBUG_TOOLS
     private var monitor: Timer?
+    private let frameLock = NSLock()
+    private var frameCount = 0
+    private var lastIntensity: CGFloat = 0
+    private var lastTemperature: CGFloat = 0
     #endif
 
     /// Applique l'éclairage courant à `view` et le suit.
@@ -105,20 +146,41 @@ final class ARSceneLightingController {
     func refresh() {
         guard let view else { return }
         ARSceneLighting.apply(ARSceneLighting.currentMode(), to: view)
+    }
+
+    /// À appeler à chaque image rendue, avec l'estimation d'ARKit : accorde la
+    /// lumière principale à la pièce.
+    func frameRendered(ambientIntensity: CGFloat?, ambientColorTemperature: CGFloat?, in scene: SCNScene?) {
+        guard let scene else { return }
+        ARSceneLighting.follow(
+            ambientIntensity: ambientIntensity, ambientColorTemperature: ambientColorTemperature, in: scene)
         #if DEBUG && SHOW_DEBUG_TOOLS
-        // Images par seconde à l'écran, sur demande : appui long sur
-        // l'interrupteur de la vue RA.
-        view.showsStatistics = UserDefaults.standard.bool(forKey: ARSceneLighting.debugStatisticsKey)
+        let light = scene.rootNode.childNode(withName: ARSceneLighting.keyLightName, recursively: false)?.light
+        frameLock.lock()
+        frameCount += 1
+        lastIntensity = light?.intensity ?? 0
+        lastTemperature = light?.temperature ?? 0
+        frameLock.unlock()
         #endif
     }
 
     #if DEBUG && SHOW_DEBUG_TOOLS
-    /// Écrit dans la console, toutes les cinq secondes, l'éclairage en cours
-    /// et l'état thermique de l'appareil : c'est ce qui permet de vérifier que
-    /// le nouvel éclairage ne fait pas chauffer le téléphone.
+    private static let monitorInterval: TimeInterval = 5
+
+    /// Écrit dans la console, toutes les cinq secondes, l'éclairage en cours,
+    /// les images par seconde et l'état thermique de l'appareil : c'est ce qui
+    /// permet de vérifier que le nouvel éclairage ne fait pas chauffer le
+    /// téléphone. Rien ne s'affiche dans la vue RA.
     private func startMonitoring() {
         monitor?.invalidate()
-        monitor = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
+        monitor = Timer.scheduledTimer(withTimeInterval: Self.monitorInterval, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            self.frameLock.lock()
+            let frames = self.frameCount
+            let intensity = Int(self.lastIntensity), temperature = Int(self.lastTemperature)
+            self.frameCount = 0
+            self.frameLock.unlock()
+            let fps = Int((Double(frames) / Self.monitorInterval).rounded())
             let mode = ARSceneLighting.currentMode() == .directional ? "directionnel" : "caméra"
             let thermal: String
             switch ProcessInfo.processInfo.thermalState {
@@ -128,7 +190,8 @@ final class ARSceneLightingController {
             case .critical: thermal = "critique"
             @unknown default: thermal = "inconnu"
             }
-            AppLog.arSession.notice("éclairage=\(mode, privacy: .public) thermique=\(thermal, privacy: .public)")
+            AppLog.arSession.notice(
+                "éclairage=\(mode, privacy: .public) ips=\(fps) thermique=\(thermal, privacy: .public) lumière=\(intensity) lm \(temperature) K")
         }
     }
     #endif

@@ -764,15 +764,6 @@ struct GardenARPlacementView: View {
                 )
             }
         }
-        #if DEBUG && SHOW_DEBUG_TOOLS
-        .overlay(alignment: .top) {
-            // Debug Tools : bascule en direct entre l'ancien et le nouvel
-            // éclairage, pour les comparer sur l'appareil. Absent des builds
-            // livrés.
-            ARLightingDebugSwitch()
-                .padding(.top, 58)
-        }
-        #endif
         .onAppear {
             loadPersistedShareCaptures()
             disableBetaDebugVisualizations()
@@ -3324,6 +3315,11 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 // Light estimation is kept as an internal auto-placement
                 // signal only; the HUD no longer displays lux.
                 if let frame = arView.session.currentFrame {
+                    // La lumière principale suit l'estimation de la pièce.
+                    lighting.frameRendered(
+                        ambientIntensity: frame.lightEstimate?.ambientIntensity,
+                        ambientColorTemperature: frame.lightEstimate?.ambientColorTemperature,
+                        in: renderer.scene)
                     let rawLux = frame.lightEstimate?.ambientIntensity ?? 0
                     let lux = rawLux.isFinite ? Int(rawLux) : 0
                     let camCol = frame.camera.transform.columns.3

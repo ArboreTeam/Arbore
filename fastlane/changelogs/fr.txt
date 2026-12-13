@@ -1,5 +1,1 @@
-Le scan santé ne ferme plus l'application sur iPad.
-
-• Au moment de déclencher la photo, l'application demandait le flash sans vérifier qu'il existe. Les iPad n'en ont pas à l'arrière, et l'application se fermait. Le flash n'est désormais réglé que sur les appareils qui en ont un.
-
-Le reste de l'application est inchangé depuis la 1.0.3.
+Nouveautés à tester : nouvelles icônes dans toute l'app, pages de conseils (santé, lumière, eau, substrat, cycle, entretien) refaites, textes plus contrastés, l'app te tutoie, le texte suit la taille choisie dans les réglages d'iOS, écran de célébration quand ton jardin est enregistré, retours haptiques. Dis-nous si un texte est coupé, si une icône manque ou si quelque chose ne marche plus comme avant.

@@ -1,5 +1,1 @@
-The health scan no longer closes the app on iPad.
-
-• When taking the photo, the app asked for the flash without checking that it exists. iPads have none on the back, and the app closed. The flash is now set only on devices that have one.
-
-Nothing else changes since version 1.0.3.
+What's new to test: new icons throughout the app, redesigned advice pages (health, light, water, soil, life cycle, care), higher-contrast text, a more informal tone in French, text that follows the size chosen in iOS Settings, a celebration screen when your garden is saved, and haptic feedback. Tell us if any text is cut off, if an icon is missing, or if something no longer works the way it did.

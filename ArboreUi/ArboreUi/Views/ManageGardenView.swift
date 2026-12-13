@@ -3065,7 +3065,7 @@ private struct CareCalendarAgendaRow: View {
                         .lineLimit(1)
                 }
 
-                Text("\(item.plantName) • \(item.subtitle)")
+                Text("\(PlantDisplayName.clean(item.plantName)) • \(item.subtitle)")
                     .font(ArboreDesign.Typography.caption)
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .lineLimit(2)
@@ -3137,7 +3137,7 @@ private struct CareTaskCard: View {
                             .lineLimit(1)
                     }
 
-                    Text("\(plantName) • \(subtitle)")
+                    Text("\(PlantDisplayName.clean(plantName)) • \(subtitle)")
                         .font(ArboreDesign.Typography.bodySmall)
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -3192,7 +3192,7 @@ private struct CareEmptyRoutineCard: View {
                             .font(ArboreDesign.Typography.cardTitle)
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
-                        Text(L10n.f("CARE_EMPTY_ROUTINE_FORMAT", plantName))
+                        Text(L10n.f("CARE_EMPTY_ROUTINE_FORMAT", PlantDisplayName.clean(plantName)))
                             .font(ArboreDesign.Typography.bodySmall)
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -3313,7 +3313,7 @@ private struct CareUpcomingRow: View {
                 // La ligne porte la consigne entière (plante, quantité,
                 // fréquence, heure) : elle passe à la ligne plutôt que de
                 // finir en points de suspension avant l'heure du rappel.
-                Text("\(plantName) • \(subtitle)")
+                Text("\(PlantDisplayName.clean(plantName)) • \(subtitle)")
                     .font(ArboreDesign.Typography.caption)
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .multilineTextAlignment(.leading)
@@ -3354,7 +3354,7 @@ private struct CareRoutineSetupRow: View {
                 .background(ArboreDesign.Colors.softSurface)
                 .clipShape(Circle())
 
-            Text(plantName)
+            Text(PlantDisplayName.clean(plantName))
                 .font(ArboreDesign.Typography.body)
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                 .lineLimit(1)
@@ -3819,7 +3819,7 @@ struct GardenPlanInteractiveMap: View {
                                     isSelected: isSelected
                                 )
                                 if scale > 60 || isSelected {
-                                    Text(p.plantName)
+                                    Text(PlantDisplayName.clean(p.plantName))
                                         .font(ArboreFont.scaled(size: isSelected ? 11 : 9, weight: .bold, design: .rounded))
                                         .foregroundColor(ArboreDesign.Colors.textPrimary)
                                         .lineLimit(1)
@@ -4588,7 +4588,7 @@ struct PlantMinimapDetailPanel: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(plant.name)
+                            Text(plant.displayName)
                                 .font(ArboreFont.scaled(size: 16, weight: .bold, design: .rounded))
                                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                                 .lineLimit(1)
@@ -4644,7 +4644,7 @@ struct PlantMinimapDetailPanel: View {
                         Image(systemName: "leaf.fill").font(ArboreFont.scaled(size: 22)).foregroundColor(accent)
                     }
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(selected.data.plantName)
+                        Text(PlantDisplayName.clean(selected.data.plantName))
                             .font(ArboreFont.scaled(size: 15, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
                         Text("x: \(String(format: "%.1f", selected.data.position[0]))m  z: \(String(format: "%.1f", selected.data.position[2]))m")

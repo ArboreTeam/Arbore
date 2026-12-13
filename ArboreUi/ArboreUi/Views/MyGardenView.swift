@@ -313,7 +313,7 @@ struct PlantGardenCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
             
             VStack(alignment: .leading, spacing: 4) {
-                Text(plant.name)
+                Text(plant.displayName)
                     .font(.headline)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                 
@@ -364,7 +364,7 @@ struct WishlistPlantCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
             
             VStack(alignment: .leading, spacing: 4) {
-                Text(plant.name)
+                Text(plant.displayName)
                     .font(.headline)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                 

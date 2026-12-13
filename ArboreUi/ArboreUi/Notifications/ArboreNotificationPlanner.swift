@@ -68,7 +68,7 @@ struct ArboreNotificationPlanner {
 
         return ArboreNotification(
             id: Self.wateringIdentifier(routineId: routine.id),
-            title: "Il est temps d'arroser \(routine.plantName)",
+            title: "Il est temps d'arroser \(PlantDisplayName.clean(routine.plantName))",
             body: wateringBody(for: routine, careProfile: careProfile, weather: weather),
             category: .wateringReminder,
             schedule: .date(date),
@@ -94,7 +94,7 @@ struct ArboreNotificationPlanner {
 
         return ArboreNotification(
             id: Self.careIdentifier(routineId: routine.id),
-            title: "\(routine.title) pour \(routine.plantName)",
+            title: "\(routine.title) pour \(PlantDisplayName.clean(routine.plantName))",
             body: careBody(for: routine),
             category: .careReminder,
             schedule: .date(routine.nextCareDate),

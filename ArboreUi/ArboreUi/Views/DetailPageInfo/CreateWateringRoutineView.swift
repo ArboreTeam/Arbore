@@ -456,7 +456,7 @@ struct CreateWateringRoutineView: View {
                         Button {
                             selectedPlantId = plant.plantID
                         } label: {
-                            Label(plant.plantName, systemImage: "leaf")
+                            Label(PlantDisplayName.clean(plant.plantName), systemImage: "leaf")
                         }
                     }
                 } label: {

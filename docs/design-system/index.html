@@ -701,7 +701,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
 <div class="wrap">
 <nav class="toc" aria-label="Sommaire">
   <h1>Arbore UI Kit</h1>
-  <div class="ver">v0.17 · 13 décembre 2026</div>
+  <div class="ver">v0.18 · 13 décembre 2026</div>
   <div class="toc-kit">
   <a href="#principes">1. Principes</a>
   <a href="#couleurs">2. Couleurs</a>
@@ -1200,7 +1200,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
 
 
 <section id="gratification">
-  <h2>8. Gratification et retours <span class="status s-later">issue à ouvrir, après le 16/12</span></h2>
+  <h2>8. Gratification et retours <span class="status s-prop">v0.18 · barème à valider</span></h2>
   <p class="lead">Le parti pris : une app qui fidélise parce qu'elle fait plaisir à utiliser, dans l'esprit de Duolingo. On récompense ce qui est <b>accompli</b>, pas ce qui est simplement touché. Une récompense trop fréquente ne récompense plus rien.</p>
 
   <div class="phones" style="margin-bottom:18px">
@@ -1218,26 +1218,63 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
     </div>
   </div>
 
-  <h3>Les moments et leur retour <span class="status s-prop">proposition</span></h3>
+  <h3>Barème des retours <span class="status s-prop">v0.18 · à valider</span></h3>
+  <p style="max-width:860px">Établi à partir de l'inventaire du code du 13/12 (20 vibrations dans 8 fichiers, aucun point central, aucun son) et des recommandations d'Apple. Chaque ligne est un <b>jeton</b> : les écrans demandent un jeton, jamais une vibration précise. Cinq niveaux, distingués par le rythme plutôt que par la force. Le son reste rare : il ne vient qu'après les vibrations, accordé à leur rythme.</p>
   <div class="tablewrap"><table>
-    <tr><th>Moment</th><th>Visuel</th><th>Haptique (SwiftUI <code>.sensoryFeedback</code>)</th><th>Son</th></tr>
-    <tr><td>Choisir une option du questionnaire</td><td>Carte sélectionnée</td><td><code>.selection</code></td><td>Non</td></tr>
-    <tr><td>Plante posée en RA</td><td>Petit rebond de la plante</td><td><code>.impact(weight: .medium)</code></td><td>Discret</td></tr>
-    <tr><td>Surface impossible en RA</td><td>Message, pas seulement la couleur du cercle</td><td><code>.warning</code></td><td>Non</td></tr>
-    <tr><td>Jardin créé</td><td>Écran de célébration, emoji 96 pt</td><td><code>.success</code></td><td>Oui, court</td></tr>
-    <tr><td>Rappel d'arrosage activé</td><td>Coche animée</td><td><code>.success</code></td><td>Non</td></tr>
-    <tr><td>Arrosage confirmé à temps, série tenue</td><td>Flamme de série, compteur</td><td><code>.success</code></td><td>Oui, court</td></tr>
-    <tr><td>Erreur d'enregistrement ou de réseau</td><td>Message clair</td><td><code>.error</code></td><td>Non</td></tr>
+    <tr><th>Niveau</th><th>Jeton</th><th>Quand</th><th>Haptique iOS</th><th>Son</th><th>Toujours doublé par</th><th>Aujourd'hui dans le code</th></tr>
+    <tr><td rowspan="5"><b>0 · rien</b></td><td>—</td><td>Toast « Jardin enregistré automatiquement »</td><td>aucune</td><td>non</td><td>le toast</td><td>rien (à garder)</td></tr>
+    <tr><td>—</td><td>Le réticule change d'état, la consigne change</td><td>aucune</td><td>non</td><td>le texte de la consigne</td><td>rien (à garder)</td></tr>
+    <tr><td>—</td><td>Apparition d'un écran, défilement</td><td>aucune</td><td>non</td><td>—</td><td>rien</td></tr>
+    <tr><td>—</td><td>Annuler / rétablir en RA</td><td>aucune</td><td>non</td><td>la scène qui change, annonce VoiceOver</td><td>impact medium à chaque appui : à retirer</td></tr>
+    <tr><td>—</td><td>Rotation de 45°</td><td>aucune</td><td>non</td><td>la plante qui tourne</td><td>rien</td></tr>
+    <tr><td rowspan="5"><b>1 · sélection</b><br><code>.selection</code></td><td><code>choix</code></td><td>Option du questionnaire, filtre, contrôle segmenté, mode Sol / Mur / Plafond</td><td><code>.selection</code></td><td>non</td><td>l'état sélectionné visible</td><td>aucun retour</td></tr>
+    <tr><td><code>suggestionCochee</code></td><td>Plante suggérée cochée</td><td><code>.selection</code></td><td>non</td><td>la coche</td><td>impact light</td></tr>
+    <tr><td><code>planteSelectionnee</code></td><td>Plante sélectionnée en RA, quel que soit le geste (toucher, appui long, visée)</td><td><code>.selection</code></td><td>non</td><td>l'anneau, annonce VoiceOver</td><td>light ou heavy selon le geste : à unifier</td></tr>
+    <tr><td><code>planteDeplacee</code></td><td>Fin d'un déplacement (glisser ou toucher la nouvelle place)</td><td><code>.impact(weight: .light)</code></td><td>non</td><td>la plante à sa place</td><td>medium à la téléportation seulement</td></tr>
+    <tr><td><code>coinAjoute</code></td><td>Coin du tracé ajouté, <b>à la création comme au retracé</b></td><td><code>.impact(weight: .light)</code></td><td>non</td><td>le point qui apparaît, compteur</td><td>medium à la création, rien au retracé</td></tr>
+    <tr><td><b>1 · pose</b></td><td><code>plantePosee</code></td><td>Une plante se pose sur une surface (manuelle ou après le sélecteur)</td><td><code>.impact(weight: .medium)</code></td><td>à essayer, très discret</td><td>la plante qui apparaît</td><td>aucun retour pour la pose manuelle</td></tr>
+    <tr><td rowspan="4"><b>2 · validation</b><br><code>.success</code></td><td><code>traceValide</code></td><td>Tracé validé, replacement confirmé</td><td><code>.success</code></td><td>non</td><td>l'écran suivant</td><td>aucun retour</td></tr>
+    <tr><td><code>exposition</code></td><td>Exposition retenue</td><td><code>.success</code></td><td>non</td><td>le résultat affiché</td><td>impact medium à l'appui</td></tr>
+    <tr><td><code>enregistre</code></td><td>Routine créée, scan santé terminé, mot de passe changé ou courriel envoyé</td><td><code>.success</code></td><td>non</td><td>message ou écran de résultat</td><td>impact light (mots de passe), rien ailleurs</td></tr>
+    <tr><td><code>rappelActive</code></td><td>Rappel d'arrosage activé</td><td><code>.success</code></td><td>non</td><td>coche animée</td><td>—</td></tr>
+    <tr><td rowspan="2"><b>3 · refus</b><br><code>.warning</code></td><td><code>refus</code></td><td>Toucher sans surface, pose bloquée, surface trop inclinée, coin refusé (à moins de 12 cm d'un autre), ajout de coin sans surface</td><td><code>.warning</code>, au plus une fois par seconde</td><td>non</td><td><b>un texte</b> (« Trop près d'un autre coin », « Surface trop inclinée ») <b>et une annonce VoiceOver</b></td><td>warning sans limite en RA ; error dans le tracé ; coin refusé porté par la seule vibration</td></tr>
+    <tr><td><code>echec</code></td><td>Échec réel et rare : jardin non envoyé après les nouvelles tentatives, scan impossible, routine non créée</td><td><code>.error</code>, une fois</td><td>non</td><td>un message qui dit quoi faire</td><td>aucun retour</td></tr>
+    <tr><td><b>4 · jalon</b><br>Core Haptics</td><td><code>jardinCree</code></td><td>« Ton jardin est prêt ! », après la confirmation du serveur, une fois par jardin</td><td>motif sur mesure (fichier AHAP) : montée courte puis un battement net, calé sur l'animation de l'emoji ; repli <code>.success</code></td><td><b>oui, court</b>, à choisir sur le rythme du motif</td><td>l'écran de célébration</td><td><code>.success</code> déclenché par l'apparition de l'écran</td></tr>
   </table></div>
+
+  <h3>Ce qui sort de la proposition précédente</h3>
+  <ul style="max-width:860px">
+    <li><b>« Série tenue, flamme »</b> : retirée. Elle récompense le fait de revenir, pas un résultat ; c'est le levier que la recherche qualifie de « dark haptics ». Arroser à temps reste reconnu par <code>enregistre</code>, sans compteur.</li>
+    <li><b>Erreur au lieu d'avertissement pour une surface absente</b> : un refus n'est pas une faute. Le rythme distingue le refus (<code>.warning</code>) de l'échec (<code>.error</code>), la force ne monte jamais.</li>
+    <li><b>Annuler et rétablir</b> ne vibrent plus : ce sont des gestes de navigation, fréquents, déjà visibles dans la scène.</li>
+  </ul>
+
+  <h3>Architecture</h3>
+  <ul style="max-width:860px">
+    <li><b>Un seul point central</b> (<code>ArboreFeedback</code>) : <code>feedback.play(.plantePosee)</code>. Aucun générateur créé dans un écran. Même principe que <code>ARGuideStyle</code> pour la RA.</li>
+    <li><b><code>prepare()</code> au début du geste</b> (toucher en RA, glisser, ajout de coin), pas juste avant de jouer.</li>
+    <li><b>Déclenché dans l'action</b>, jamais dans un rendu ou un <code>onAppear</code> : la célébration vibre quand le serveur confirme, pas quand l'écran apparaît.</li>
+    <li><b>Délai minimum par jeton</b> : 50 ms pour <code>choix</code>, 1 s pour <code>refus</code>, une fois par jardin pour <code>jardinCree</code>.</li>
+    <li><b>Core Haptics</b> : tester <code>supportsHaptics</code>, gérer <code>stoppedHandler</code> et <code>resetHandler</code>, repli sur <code>.success</code>.</li>
+    <li><b>Son</b> (étape suivante) : session audio « ambient », qui respecte le mode silencieux et ne coupe pas la musique de l'utilisateur ; vibration et son lancés ensemble, la vibration jamais après le son. Fichiers produits par l'équipe ou sous licence libre, licence notée.</li>
+    <li><b>Journal en debug</b> : jeton joué ou ignoré (délai, réglage coupé), pour régler les doses sur appareil.</li>
+    <li>Les 5 sites du code inactif (pose automatique, <code>ARPage</code>) ne sont pas migrés : à supprimer avec leur code.</li>
+  </ul>
+
+  <h3>Réglages <span class="status s-prop">v0.18 · à valider</span></h3>
+  <ul style="max-width:860px">
+    <li>Profil › Accessibilité : <b>« Vibrations »</b> et, quand le son arrive, <b>« Sons »</b>, activés par défaut. iOS a son propre réglage, mais l'app doit avoir le sien (Apple : « make haptics optional »).</li>
+    <li>Aucune information ne passe par la seule vibration : chaque jeton de niveau 1 à 4 a un équivalent visible et, pour les refus, une annonce VoiceOver.</li>
+  </ul>
 
   <h3>Garde-fous</h3>
   <ul style="max-width:820px">
     <li>Un seul retour par action, jamais en boucle.</li>
     <li>Le son respecte le mode silencieux (session audio « ambient ») et se coupe dans les réglages de l'app.</li>
-    <li>Les animations respectent « Réduire les animations » ; l'haptique respecte le réglage du système.</li>
+    <li>Les animations respectent « Réduire les animations » ; l'haptique respecte le réglage du système et celui de l'app.</li>
     <li>Une célébration se passe en un appui. Elle ne bloque jamais la suite.</li>
     <li>Public cœur de cible 45-60 ans : chaleureux, pas infantilisant. On félicite un jardin, pas un « bravo champion ».</li>
-    <li>Le retour haptique aide aussi l'accessibilité : il confirme un état que la couleur seule ne transmet pas (cercle de visée, audit A1).</li>
+    <li>On récompense ce qui est accompli (jardin créé, plante bien posée), jamais le simple fait d'ouvrir l'app ou de revenir.</li>
   </ul>
 </section>
 
@@ -1321,6 +1358,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
   <h2>13. Journal</h2>
   <div class="tablewrap"><table>
     <tr><th>Version</th><th>Date</th><th>Changements</th></tr>
+    <tr><td>v0.18</td><td>13 décembre 2026</td><td>Section 8 refaite : barème des retours en cinq niveaux (rien, sélection et pose, validation, refus, jalon), un jeton par événement, à partir de l'inventaire du code (20 vibrations dispersées, aucun son). Architecture d'un point central, réglages « Vibrations » et « Sons », règles d'accessibilité (jamais d'information portée par la seule vibration). Retrait de la récompense de série.</td></tr>
     <tr><td>v0.17</td><td>13 décembre 2026</td><td>RA, à partir des tests sur iPhone du 13/12 : nouveaux écrans « mesurer l'exposition », « tracer le jardin à la création », « toucher une plante », « confirmer le placement » (fantômes et états en mots à la place des sphères). Couleur guide unique de la RA (#3D7749 avec liseré blanc) pour le réticule et les tracés ; création et retracé ont le même rendu. Consigne sous le réticule selon ce qu'on vise. Carte de sélection : nom commun, anneau centré sous le pot. Captures du build de dev en « avant ».</td></tr>
     <tr><td>v0.16</td><td>12 décembre 2026</td><td>Icônes de la pipeline régénérées avec ses deux nouveautés : variante sombre <code>__dark</code> de chaque SVG (le kit bascule dessus automatiquement en thème sombre, dans les écrans comme dans le panneau de choix) et recadrage <code>--trim</code> (le dessin occupe 56 px sur 64, sauf les variantes « avec sa pastille »). 7 488 SVG. Le pack du preset « DA icônes v2 » contient les paires claire et sombre.</td></tr>
     <tr><td>v0.15</td><td>12 décembre 2026</td><td>Fiche plante alignée sur l'app : tuiles Lumière, Eau, Entretien, Croissance (la tuile Température n'existait pas ; Croissance reçoit la pousse en trois étapes, comme dans l'app). Écrans qui n'existent pas encore dans l'app signalés. Dette mise à jour après la refonte : mode daltonien inactif, couleurs sans jeton, barre d'onglets sous iOS 26, onglet Achats, icônes p2b en sombre ; pages du guide résolues. Récapitulatif de ce qui est appliqué dans l'app.</td></tr>

@@ -115,3 +115,12 @@
   - carte de sélection : nom commun, jamais le nom produit ; anneau centré sous la base du pot, diamètre ≈ pot × 1,3.
 - Preset « DA icônes v2 » : fiche.temperature retiré (la tuile n'existe pas dans l'app).
 
+
+## v0.18 · 13 décembre 2026
+
+- Section 8 « Gratification et retours » refaite à partir de l'inventaire du code du 13/12 (20 vibrations dans 8 fichiers, aucun point central, aucun son) :
+  - barème en cinq niveaux : rien, sélection et pose, validation, refus, jalon ; un jeton par événement (choix, planteSelectionnee, plantePosee, coinAjoute, traceValide, enregistre, refus, echec, jardinCree…) ;
+  - pour chaque jeton : haptique iOS, son (rare, seulement la célébration et peut-être la pose), équivalent visible ou VoiceOver, et ce que fait le code aujourd'hui ;
+  - architecture : point central ArboreFeedback, prepare() au début du geste, déclenchement dans l'action, délai minimum par jeton, Core Haptics avec repli, journal en debug ;
+  - réglages « Vibrations » et « Sons » dans Profil › Accessibilité ;
+  - retiré : la récompense de série, annuler/rétablir qui vibraient ; un refus n'est plus une erreur.

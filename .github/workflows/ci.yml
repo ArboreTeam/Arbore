@@ -318,6 +318,12 @@ jobs:
           python3 scripts/check-ar-hardcoded-colors.py --self-test
           python3 scripts/check-ar-hardcoded-colors.py
 
+      - name: 📳 Retours haptiques par ArboreFeedback seulement
+        working-directory: .
+        run: |
+          python3 scripts/check-feedback-central.py --self-test
+          python3 scripts/check-feedback-central.py
+
       - name: 🔧 Setup Xcode ${{ env.XCODE_VERSION }}
         uses: maxim-lobanov/setup-xcode@v1
         with:

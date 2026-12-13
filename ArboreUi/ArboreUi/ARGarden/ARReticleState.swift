@@ -85,8 +85,12 @@ struct ARVisualState: Equatable {
 
 /// Couleurs de la scène 3D, tirées des jetons du design system.
 enum ARKitPalette {
-    /// Cercle prêt, tracé du jardin, points du contour.
+    /// Cercle de visée prêt.
     static var ready: UIColor { UIColor(ArboreDesign.Colors.secondaryGreen) }
+    /// Tracé du jardin et points de ses coins : trait plein, vert de marque
+    /// (UI Kit, « RA · rouvrir un jardin, retracer »). La teinte la plus
+    /// claire du vert de marque, pour rester lisible sur un sol sombre.
+    static var outline: UIColor { UIColor(ArboreDesign.Colors.primaryGreenDark) }
     /// Cercle en recherche ou sur une surface refusée : neutre, l'état est
     /// dit par la consigne.
     static var neutral: UIColor { UIColor(ArboreDesign.Colors.cardLight) }
@@ -94,8 +98,8 @@ enum ARKitPalette {
     static var selectionRing: UIColor { UIColor(ArboreDesign.Colors.cardLight) }
     static var selectionRingEdge: UIColor { UIColor(ArboreDesign.Colors.primaryGreenDark) }
     /// Repère d'une plante replacée, et repère à vérifier.
-    /// Ancien tracé, en pointillés : neutre et effacé.
-    static var formerOutline: UIColor { UIColor(ArboreDesign.Colors.cardLight) }
+    /// Ancien tracé, en pointillés gris.
+    static var formerOutline: UIColor { UIColor(ArboreDesign.Colors.textMutedDark) }
     static var marker: UIColor { UIColor(ArboreDesign.Colors.accentGold) }
     static var markerWarning: UIColor { UIColor(ArboreDesign.Colors.danger) }
 

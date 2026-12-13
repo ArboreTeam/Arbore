@@ -125,6 +125,35 @@ final class ARSelectedPlantCardTests: XCTestCase {
     }
 }
 
+final class ARPlantDisplayNameTests: XCTestCase {
+
+    func testLeCodeDuConteneurEstRetireEtLaCasseRetablie() {
+        XCTAssertEqual(ARSelectedPlantCard.displayName("ABELIA EDWARD GOUCHER.C 5"), "Abelia Edward Goucher")
+        XCTAssertEqual(ARSelectedPlantCard.displayName("LAVANDULA ANGUSTIFOLIA C3"), "Lavandula Angustifolia")
+        XCTAssertEqual(ARSelectedPlantCard.displayName("PHOTINIA RED ROBIN C 7,5L"), "Photinia Red Robin")
+    }
+
+    func testUnNomDejaPropreNEstPasTouche() {
+        for nom in ["Lavande vraie", "Abelia Panaché", "Érable du Japon", "Aloe vera"] {
+            XCTAssertEqual(ARSelectedPlantCard.displayName(nom), nom)
+        }
+    }
+
+    func testUnNomEnCapitalesSansCodeReprendUneCasseDeNomPropre() {
+        XCTAssertEqual(ARSelectedPlantCard.displayName("AGAPANTHE"), "Agapanthe")
+    }
+
+    func testOnNeRendJamaisUnNomVide() {
+        XCTAssertEqual(ARSelectedPlantCard.displayName("C 5"), "C 5")
+        XCTAssertEqual(ARSelectedPlantCard.displayName("  Romarin  "), "Romarin")
+    }
+
+    func testUneLettreSuivieDUnChiffreAuMilieuDuNomReste() {
+        // Seul un code en FIN de nom est un conteneur.
+        XCTAssertEqual(ARSelectedPlantCard.displayName("Rosier P 12 grimpant"), "Rosier P 12 grimpant")
+    }
+}
+
 final class ARRetraceTextTests: XCTestCase {
 
     func testLeNombreDePointsSAccorde() {
@@ -238,6 +267,57 @@ final class PlantFootprintTests: XCTestCase {
         let tourne = try XCTUnwrap(PlantFootprint.measure(modele, in: conteneur))
         XCTAssertEqual(simd_length(SIMD2(droit.center.x, droit.center.z)),
                        simd_length(SIMD2(tourne.center.x, tourne.center.z)), accuracy: 0.01)
+    }
+
+    func testUnPotAttacheAPartEstMesureLuiMeme() throws {
+        // Plante recoupée : sa propre base est de la terre et des feuilles
+        // basses, larges et décalées. Le pot, posé à part hors de l'origine,
+        // est la seule bonne référence.
+        let conteneur = SCNNode(), modele = SCNNode()
+        var feuilles: [SIMD3<Float>] = []
+        for x in [Float(-0.5), 0.5] { for y in [Float(0), 0.9] { for z in [Float(-0.4), 0.6] {
+            feuilles.append(SIMD3<Float>(x, y, z))
+        } } }
+        modele.addChildNode(SCNNode(geometry: maillage(feuilles)))
+
+        var paroi: [SIMD3<Float>] = []
+        for (hauteur, rayon) in [(Float(-0.25), Float(0.10)), (0, 0.14)] {  // pot évasé
+            for cran in 0..<24 {
+                let angle = Float(cran) / 24 * 2 * .pi
+                paroi.append(SIMD3<Float>(cos(angle) * rayon, hauteur, sin(angle) * rayon))
+            }
+        }
+        let pot = SCNNode(geometry: maillage(paroi))
+        pot.name = "arbore_pot"
+        pot.simdPosition = SIMD3<Float>(-0.047, 0, 0.031)
+        modele.addChildNode(pot)
+        conteneur.addChildNode(modele)
+
+        let emprise = try XCTUnwrap(PlantFootprint.measurePot(pot, in: conteneur))
+        XCTAssertEqual(emprise.center.x, -0.047, accuracy: 0.002)
+        XCTAssertEqual(emprise.center.z, 0.031, accuracy: 0.002)
+        XCTAssertEqual(emprise.center.y, -0.25, accuracy: 0.002, "l'anneau se pose sous le pot")
+        XCTAssertEqual(emprise.radius, 0.14, accuracy: 0.003, "le plus grand rayon du pot")
+        // À peine plus large que le pot.
+        XCTAssertEqual(emprise.ringRadius / emprise.radius, 1.3, accuracy: 0.001)
+    }
+
+    func testLesFeuillesQuiRetombentNElargissentPasLAnneau() throws {
+        // Pot intégré au modèle, avec quelques feuilles qui descendent à sa
+        // hauteur, loin de lui : elles ne doivent ni déplacer ni grossir l'anneau.
+        var points: [SIMD3<Float>] = []
+        for hauteur in [Float(0), 0.02, 0.05, 0.10] {
+            for cran in 0..<40 {
+                let angle = Float(cran) / 40 * 2 * .pi
+                points.append(SIMD3<Float>(cos(angle) * 0.12, hauteur, sin(angle) * 0.12))
+            }
+        }
+        for decalage in [Float(0.55), 0.6, 0.7] { points.append(SIMD3<Float>(decalage, 0.08, decalage)) }
+        points.append(SIMD3<Float>(0, 1.0, 0))  // sommet du feuillage
+        let emprise = try XCTUnwrap(PlantFootprint.measure(points: points))
+        XCTAssertEqual(emprise.center.x, 0, accuracy: 0.01)
+        XCTAssertEqual(emprise.center.z, 0, accuracy: 0.01)
+        XCTAssertEqual(emprise.radius, 0.12, accuracy: 0.01)
     }
 
     func testSansGeometriePasDEmprise() {

@@ -39,10 +39,10 @@ enum GhostRenderer {
             return parent
         }
 
-        // Coins : un petit anneau posé au sol, de la famille du cercle de
-        // visée, et non plus une sphère pleine de 5 cm qui masquait le sol.
-        for p in points {
-            let node = cornerMarker(color: color)
+        // Coins : un petit point, et non plus une sphère de 5 cm qui masquait
+        // le sol. L'ancien tracé, en pointillés, n'en porte pas.
+        for p in points where !dashed {
+            let node = cornerDot(color: color)
             node.opacity = CGFloat(opacity)
             node.simdPosition = p
             node.name = boundarySphereName
@@ -69,8 +69,16 @@ enum GhostRenderer {
         return parent
     }
 
-    /// Repère d'un coin du contour : un anneau fin à plat, avec un point au
-    /// centre pour marquer l'endroit exact.
+    /// Point d'un coin du contour : 2,4 cm de diamètre, de la couleur du trait.
+    static func cornerDot(color: UIColor) -> SCNNode {
+        let dot = SCNSphere(radius: 0.012)
+        dot.firstMaterial?.diffuse.contents = color
+        dot.firstMaterial?.lightingModel = .constant
+        return SCNNode(geometry: dot)
+    }
+
+    /// Repère au sol d'une plante de l'aperçu, tant que son fantôme n'est pas
+    /// là : un anneau fin à plat, avec un point au centre.
     static func cornerMarker(color: UIColor) -> SCNNode {
         let marker = SCNNode()
         let ring = SCNTorus(ringRadius: cornerRingRadius, pipeRadius: 0.0035)
@@ -165,7 +173,7 @@ enum GhostRenderer {
         let len = simd_length(v)
         guard len > 1e-4 else { return nil }
 
-        let cylinder = SCNCylinder(radius: 0.008, height: CGFloat(len))
+        let cylinder = SCNCylinder(radius: 0.006, height: CGFloat(len))
         cylinder.firstMaterial?.diffuse.contents = color
         cylinder.firstMaterial?.lightingModel = .constant
         let node = SCNNode(geometry: cylinder)

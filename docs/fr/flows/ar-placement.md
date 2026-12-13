@@ -209,7 +209,7 @@ Quelle que soit l'origine du flow (`create`, `reopen` nominal, `reopen` manual r
 
 | Geste | Effet |
 |---|---|
-| Tap sur une plante (mode `.adjusting` ou édition normale) | Sélectionne la plante, affiche l'anneau vert pulsant. |
+| Tap sur une plante posée | La sélectionne : `handleTapToPlace` teste d'abord le modèle sous le doigt (`ARTapSelectionRoute`, `ARGarden/ARTapSelection.swift`). Toucher une autre plante change la sélection ; toucher à côté pendant une sélection la relâche sans rien poser. La pression longue continue de sélectionner. En `.adjusting`, la sélection reste au réticule. Après la première plante posée, « Touche une plante pour la modifier » s'affiche une seule fois. |
 | Tap sur une surface compatible avec une plante sélectionnée | Téléporte la plante à la position raycast du mode courant. |
 | Long-press + drag | Déplace la plante en continu. |
 | Pinch | Met à l'échelle (si autorisé pour la plante). |

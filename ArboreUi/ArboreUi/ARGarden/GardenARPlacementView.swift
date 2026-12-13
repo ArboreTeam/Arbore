@@ -298,6 +298,11 @@ struct GardenARPlacementView: View {
     // 💡 Lux widget
     @State private var currentLux: Int = 0
 
+    /// « Touche une plante pour la modifier » : montrée une seule fois, après
+    /// la première plante posée.
+    @AppStorage(ARTapToEditHint.shownKey) private var tapToEditHintShown = false
+    @State private var showTapToEditHint = false
+
     var body: some View {
         if gardenUnavailable {
             gardenUnavailableView
@@ -1159,6 +1164,25 @@ struct GardenARPlacementView: View {
         .padding(.bottom, 14)
         .animation(.spring(response: 0.28, dampingFraction: 0.88), value: hasSelectedNode)
         .animation(.spring(response: 0.28, dampingFraction: 0.88), value: isPlacementDockExpanded)
+        .overlay(alignment: .top) {
+            if showTapToEditHint {
+                ARTapToEditHint()
+                    .offset(y: -44)
+                    .transition(.opacity)
+            }
+        }
+        .onChange(of: hasSelectedNode) { wasSelected, isSelected in
+            // La plante qu'on vient de poser est sélectionnée d'office : quand
+            // cette première sélection se referme, on dit une fois comment y
+            // revenir.
+            guard wasSelected, !isSelected, !tapToEditHintShown,
+                  selectedPlantForPlacement != nil, !relocationPhase.isManualReplacement else { return }
+            tapToEditHintShown = true
+            withAnimation(.easeOut(duration: 0.25)) { showTapToEditHint = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.5) {
+                withAnimation(.easeOut(duration: 0.35)) { showTapToEditHint = false }
+            }
+        }
         .onAppear {
             schedulePlacementDockCollapse()
         }
@@ -5106,6 +5130,11 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 // Block taps during morphing preview to avoid accidental placements.
                 if parentProps?.relocationPhase == .morphingPreview { return }
 
+                // Un toucher sur une plante posée la sélectionne ; un toucher à
+                // côté pendant une sélection la relâche, sans rien poser.
+                // L'ajustement d'un jardin rouvert garde sa visée au réticule.
+                if parentProps?.relocationPhase != .adjusting, handleTapSelection(gesture) { return }
+
                 // Adjusting phase (Issue #111) — reticle-centric selection.
                 // The user aims a plant at the screen-center reticle and taps:
                 //  - reticle on a plant  → select it (orange outline)
@@ -5271,6 +5300,33 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 if let result = hits.first(where: { isPlantNode($0.node) }) {
                     selectNode(findPlantRoot(result.node))
                     UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                }
+            }
+
+            /// Sélection au toucher. Rend vrai si le toucher a été consommé par
+            /// la sélection, faux s'il doit suivre son cours (pose, etc.).
+            private func handleTapSelection(_ gesture: UITapGestureRecognizer) -> Bool {
+                guard let arView = arView else { return false }
+                let location = gesture.location(in: arView)
+                let hits = arView.hitTest(location, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
+                let tapped = hits.first(where: { isPlantNode($0.node) }).map { findPlantRoot($0.node) }
+
+                switch ARTapSelectionRoute.route(
+                    tappedPlant: tapped != nil,
+                    tappedPlantIsSelected: tapped != nil && tapped === selectedNode,
+                    hasSelection: selectedNode != nil
+                ) {
+                case .select:
+                    if let tapped { selectNode(tapped) }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    return true
+                case .keep:
+                    return true
+                case .deselect:
+                    deselectAll()
+                    return true
+                case .passThrough:
+                    return false
                 }
             }
 

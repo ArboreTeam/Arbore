@@ -1,6 +1,14 @@
 import Foundation
 import SceneKit
 
+#if canImport(UIKit)
+import UIKit
+typealias UIColorOrNSColor = UIColor
+#else
+import AppKit
+typealias UIColorOrNSColor = NSColor
+#endif
+
 /// L'éclairage de la scène RA.
 ///
 /// Deux éclairages existent : l'ancien, celui que SceneKit pose par défaut (une
@@ -24,6 +32,9 @@ enum ARSceneLighting {
     static let keyLightName = "arbore.light.key"
     /// Réglage des Debug Tools : vrai pour revenir à l'ancien éclairage.
     static let debugLegacyKey = "arDebugLegacyLighting"
+    /// Réglage des Debug Tools : vrai pour couper l'ombre au sol, le temps de
+    /// comparer les images par seconde avec et sans elle.
+    static let debugNoShadowKey = "arDebugNoGroundShadow"
 
     /// L'éclairage à appliquer. Hors des Debug Tools, toujours le nouveau.
     static func currentMode(defaults: UserDefaults = .standard) -> Mode {
@@ -32,6 +43,39 @@ enum ARSceneLighting {
         #else
         return .directional
         #endif
+    }
+
+    /// Vrai si la lumière principale projette l'ombre des plantes. Hors des
+    /// Debug Tools, toujours.
+    static func shadowsEnabled(defaults: UserDefaults = .standard) -> Bool {
+        #if DEBUG && SHOW_DEBUG_TOOLS
+        return !defaults.bool(forKey: debugNoShadowKey)
+        #else
+        return true
+        #endif
+    }
+
+    /// Règle l'ombre portée de `light` d'après `ARLightingStyle`.
+    ///
+    /// L'ombre est douce et ne tombe que sur les plans posés sous les plantes
+    /// (`PlantAssembler.groundShadowNodeName`), qui ne montrent rien d'autre :
+    /// le sol réel, filmé par la caméra, n'est pas une géométrie et ne peut pas
+    /// recevoir d'ombre lui-même.
+    static func configureShadow(of light: SCNLight, enabled: Bool) {
+        let style = ArboreDesign.ARLightingStyle.self
+        light.castsShadow = enabled
+        // Différée : l'ombre est composée après le rendu, ce qui permet à un
+        // plan sans couleur de n'afficher qu'elle.
+        light.shadowMode = .deferred
+        light.shadowColor = UIColorOrNSColor.black.withAlphaComponent(style.shadowOpacity)
+        light.shadowRadius = style.shadowBlur
+        light.shadowSampleCount = style.shadowSampleCount
+        light.shadowMapSize = CGSize(width: style.shadowMapSize, height: style.shadowMapSize)
+        light.maximumShadowDistance = style.shadowMaxDistance
+        // Une seule cascade : un jardin est petit, et chaque cascade est une
+        // passe de rendu de plus.
+        light.shadowCascadeCount = 1
+        light.automaticallyAdjustsShadowProjection = true
     }
 
     /// Met la scène de `view` dans l'éclairage demandé. Sans effet si elle y
@@ -48,6 +92,9 @@ enum ARSceneLighting {
             view.autoenablesDefaultLighting = false
             if existing == nil {
                 root?.addChildNode(makeKeyLight())
+            }
+            if let light = root?.childNode(withName: keyLightName, recursively: false)?.light {
+                configureShadow(of: light, enabled: shadowsEnabled())
             }
         }
     }
@@ -100,8 +147,7 @@ enum ARSceneLighting {
         let base = keyValues(ambientIntensity: nil, ambientColorTemperature: nil)
         light.intensity = base.intensity
         light.temperature = base.temperature
-        // Pas d'ombres portées : elles demandent une passe de rendu de plus.
-        light.castsShadow = false
+        configureShadow(of: light, enabled: true)
         let node = SCNNode()
         node.name = keyLightName
         node.light = light
@@ -182,6 +228,7 @@ final class ARSceneLightingController {
             self.frameLock.unlock()
             let fps = Int((Double(frames) / Self.monitorInterval).rounded())
             let mode = ARSceneLighting.currentMode() == .directional ? "directionnel" : "caméra"
+            let ombre = ARSceneLighting.currentMode() == .directional && ARSceneLighting.shadowsEnabled() ? "oui" : "non"
             let thermal: String
             switch ProcessInfo.processInfo.thermalState {
             case .nominal: thermal = "nominal"
@@ -191,7 +238,7 @@ final class ARSceneLightingController {
             @unknown default: thermal = "inconnu"
             }
             AppLog.arSession.notice(
-                "éclairage=\(mode, privacy: .public) ips=\(fps) thermique=\(thermal, privacy: .public) lumière=\(intensity) lm \(temperature) K")
+                "éclairage=\(mode, privacy: .public) ombre=\(ombre, privacy: .public) ips=\(fps) thermique=\(thermal, privacy: .public) lumière=\(intensity) lm \(temperature) K")
         }
     }
     #endif

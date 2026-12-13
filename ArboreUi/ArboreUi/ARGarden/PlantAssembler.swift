@@ -15,6 +15,20 @@ enum PlantAssembler {
     /// Noms des nœuds ajoutés, pour les retrouver sans dépendre de leur ordre.
     static let potNodeName = "arbore_pot"
     static let soilNodeName = "arbore_terre"
+    /// Le plan posé sous la plante, qui ne montre que son ombre.
+    static let groundShadowNodeName = "arbore_ombre"
+
+    /// Catégorie du plan d'ombre : hors de la catégorie par défaut, pour que
+    /// les tests de toucher qui la filtrent l'ignorent.
+    static let groundShadowCategory = 1 << 6
+
+    /// Options des tests de toucher de la vue RA : tous les nœuds sous le
+    /// doigt, SAUF les plans d'ombre. Ils débordent largement de la plante ;
+    /// touchables, ils la feraient sélectionner en touchant le sol à côté.
+    static let hitTestOptions: [SCNHitTestOption: Any] = [
+        .searchMode: SCNHitTestSearchMode.all.rawValue,
+        .categoryBitMask: ~groundShadowCategory
+    ]
 
     /// Une plante assemblée, avant sa mise à l'échelle.
     struct Assembly {
@@ -43,6 +57,55 @@ enum PlantAssembler {
         func place(scale: SCNVector3, attachByTop: Bool = false) {
             container.scale = scale
             container.pivot = SCNMatrix4MakeTranslation(0, scale.y * (attachByTop ? plantMax.y : baseY), 0)
+            // Une plante suspendue ne touche pas le sol : pas d'ombre sous elle.
+            if !attachByTop { addGroundShadow() }
+        }
+
+        /// Pose sous la plante le plan qui reçoit son ombre. Il est invisible :
+        /// sa matière n'affiche que l'ombre portée par la lumière principale.
+        ///
+        /// Posé ici, donc par `place`, il vaut pour la plante posée, pour son
+        /// remplacement en haute définition et pour son fantôme : même ombre
+        /// partout. Sans effet s'il est déjà là.
+        func addGroundShadow() {
+            guard container.childNode(withName: PlantAssembler.groundShadowNodeName, recursively: false) == nil
+            else { return }
+            let style = ArboreDesign.ARLightingStyle.self
+            let (low, high) = container.boundingBox
+            let width = high.x - low.x, depth = high.z - low.z, height = high.y - baseY
+            guard width > 0, depth > 0, height > 0 else { return }
+
+            // La place que l'ombre peut prendre : l'emprise de la plante, plus
+            // sa hauteur couchée par la lumière. Plus la lumière est basse,
+            // plus l'ombre est longue.
+            let elevation = style.keyElevationDegrees * .pi / 180
+            let reach = height / tan(elevation)
+            let side = (max(width, depth) + 2 * reach) * style.shadowPlaneScale
+
+            let plane = SCNPlane(width: CGFloat(side), height: CGFloat(side))
+            let material = SCNMaterial()
+            // N'affiche que l'ombre reçue : ni couleur, ni reflet.
+            material.lightingModel = .shadowOnly
+            // Il DOIT écrire sa profondeur : l'ombre différée est déposée là où
+            // la profondeur de la scène dit qu'il y a une surface. Sans elle,
+            // aucune ombre n'apparaît (vérifié par un rendu hors appareil).
+            material.writesToDepthBuffer = true
+            material.isDoubleSided = false
+            plane.materials = [material]
+
+            let node = SCNNode(geometry: plane)
+            node.name = PlantAssembler.groundShadowNodeName
+            // Un plan SceneKit est vertical : on le couche.
+            node.eulerAngles.x = -.pi / 2
+            // La hauteur du plan est donnée en mètres ; le conteneur porte une
+            // échelle, on la retire pour que le plan reste à la même hauteur
+            // réelle quelle que soit la taille de la plante.
+            let lift = style.shadowPlaneLift / max(abs(container.scale.y), .leastNonzeroMagnitude)
+            node.position = SCNVector3((low.x + high.x) / 2, baseY + lift, (low.z + high.z) / 2)
+            // Il reçoit l'ombre, il n'en projette pas, et on ne le touche pas.
+            node.castsShadow = false
+            node.categoryBitMask = PlantAssembler.groundShadowCategory
+            container.addChildNode(node)
         }
     }
 

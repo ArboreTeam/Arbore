@@ -243,17 +243,15 @@ struct GardenARPlacementView: View {
         shareCaptures.first
     }
 
-    /// La consigne « Surface prête · touche pour planter » ne s'affiche que
-    /// lorsque toucher ouvre réellement le choix de la plante.
-    private var showsSurfaceReadyHint: Bool {
-        surfaceReadyForTap
-            && selectedPlantForPlacement == nil
-            && !hasSelectedNode
-            && !showPicker
-            && !isShareCameraMode
-            && !isRelocating
-            && !relocationPhase.isManualReplacement
-            && !isAutoPlacing
+    /// L'état de l'unique consigne sous le réticule. La vue ne fait que
+    /// rassembler ce qu'elle sait : la décision appartient à `ReticleHintState`.
+    private var reticleHint: ReticleHintState {
+        ReticleHintState.resolve(ReticleHintState.Input(
+            isSuppressed: hasSelectedNode || showPicker || isShareCameraMode || isRelocating
+                || relocationPhase.isManualReplacement || isAutoPlacing,
+            surfaceReady: surfaceReadyForTap,
+            hasChosenPlant: selectedPlantForPlacement != nil
+        ))
     }
 
     private var shareCaptureStorageKey: String {
@@ -438,13 +436,10 @@ struct GardenARPlacementView: View {
             )
             .ignoresSafeArea()
 
-            // Sous le cercle de visée : dit en mots que toucher fait quelque
-            // chose, tant qu'aucune plante n'est choisie.
-            if showsSurfaceReadyHint {
-                ARGuidanceHint(text: L10n.t("AR_HINT_SURFACE_READY_TAP"))
-                    .offset(y: 78)
-                    .transition(.opacity)
-            }
+            // La consigne sous le cercle de visée : une seule capsule, dont
+            // l'état vient de `ReticleHintState`.
+            ReticleHint(state: reticleHint)
+                .offset(y: 78)
 
             // --- Phase-based overlays (Issue #111) ---
             if mode == .reopen {
@@ -674,7 +669,7 @@ struct GardenARPlacementView: View {
             .presentationDetents([.medium, .large], selection: $pickerDetent)
             .presentationDragIndicator(.visible)
         }
-        .animation(.easeOut(duration: 0.2), value: showsSurfaceReadyHint)
+        .animation(.easeOut(duration: 0.2), value: reticleHint)
         .onChange(of: capturedShareImage) { _, image in
             guard let image else { return }
             let capture = GardenShareCaptureStore.savePhoto(

@@ -775,7 +775,7 @@
 "LIFECYCLEDETAIL_CTA_PLAN_TITLE" = "Planifier l’année de la plante";
 
 // ENTRETIENT DETAIL
-"ENTDETAIL_NAV_TITLE" = "🧠 Entretien";
+"ENTDETAIL_NAV_TITLE" = "Entretien";
 
 "ENTDETAIL_HEADER_TITLE" = "Entretien";
 "ENTDETAIL_HEADER_SUBTITLE_WITH_DATA" = "Routines et bonnes pratiques";

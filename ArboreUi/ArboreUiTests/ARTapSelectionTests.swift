@@ -53,10 +53,4 @@ final class ARTapSelectionTests: XCTestCase {
         // La pose, ou le choix de la plante, suivent leur cours.
         XCTAssertEqual(route(plante: false, selection: false), .passThrough)
     }
-
-    func testLaConsigneEstTraduite() {
-        let texte = L10n.t("AR_HINT_TAP_PLANT_TO_EDIT")
-        XCTAssertFalse(texte.isEmpty)
-        XCTAssertNotEqual(texte, "AR_HINT_TAP_PLANT_TO_EDIT")
-    }
 }

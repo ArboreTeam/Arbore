@@ -1132,7 +1132,8 @@
 "AR_PLACEMENT_MODE_FLOOR" = "Boden";
 "AR_PLACEMENT_MODE_WALL" = "Wand";
 "AR_PLACEMENT_MODE_CEILING" = "Decke";
-"AR_HINT_TAP_PLANT_TO_EDIT" = "Tippe auf eine Pflanze, um sie zu bearbeiten";
+"AR_HINT_TAP_TO_EDIT" = "Tippe zum Bearbeiten";
+"AR_HINT_TAP_ELSEWHERE_TO_RELEASE" = "Tippe woanders, um sie loszulassen";
 "AR_PLACEMENT_INCOMPATIBLE_WALL" = "Wähle eine kletternde oder rankende Pflanze für die Wand.";
 "AR_PLACEMENT_INCOMPATIBLE_HANGING" = "Wähle eine Hängepflanze für die Decke.";
 "AR_PLACEMENT_SURFACE_NEEDS_FLOOR" = "Ziele auf Boden, Tisch oder Regal.";

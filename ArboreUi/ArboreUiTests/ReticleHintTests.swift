@@ -15,10 +15,55 @@ final class ReticleHintTests: XCTestCase {
         plante: Bool = false,
         trace: Bool = false,
         mode: ARPlacementMode = .floor,
-        supprime: Bool = false
+        supprime: Bool = false,
+        selection: Bool = false,
+        visee: Bool = false
     ) -> ReticleHintState {
         ReticleHintState.resolve(Input(
-            isSuppressed: supprime, reticle: reticule, mode: mode, isTracing: trace, hasChosenPlant: plante))
+            isSuppressed: supprime, reticle: reticule, mode: mode, isTracing: trace, hasChosenPlant: plante,
+            hasVoluntarySelection: selection, aimsAtPlant: visee))
+    }
+
+    // MARK: Plante visée, plante sélectionnée
+
+    func testPlanteViseeToucherPourModifier() {
+        XCTAssertEqual(etat(.ready, visee: true), .editPlant)
+        XCTAssertEqual(etat(.ready, visee: true).text, L10n.t("AR_HINT_TAP_TO_EDIT"))
+        XCTAssertEqual(etat(.ready, visee: true).symbol, .systemImage("pencil"))
+    }
+
+    func testPlanteSelectionneeToucherAilleursPourLaRelacher() {
+        XCTAssertEqual(etat(.ready, selection: true), .releaseSelection)
+        XCTAssertEqual(etat(.ready, selection: true).text, L10n.t("AR_HINT_TAP_ELSEWHERE_TO_RELEASE"))
+    }
+
+    func testLOrdreDePrioriteComplet() {
+        // Plante sélectionnée > plante visée > surface prête sans plante
+        // choisie > surface prête avec plante choisie > recherche / impossible.
+        XCTAssertEqual(etat(.ready, selection: true, visee: true), .releaseSelection)
+        XCTAssertEqual(etat(.ready, plante: false, visee: true), .editPlant,
+                       "viser une plante prime sur la surface prête du redesign 2")
+        XCTAssertEqual(etat(.ready, plante: true, visee: true), .editPlant)
+        XCTAssertEqual(etat(.searching, visee: true), .editPlant)
+        XCTAssertEqual(etat(.ready, plante: false), .surfaceReadyChoosePlant)
+        XCTAssertEqual(etat(.ready, plante: true), .readyToPlant)
+        XCTAssertEqual(etat(.searching, plante: true), .searching(.floor))
+        // En mode tracé, rien d'autre ne s'affiche.
+        XCTAssertEqual(etat(.ready, trace: true, selection: true, visee: true), .traceCorner)
+    }
+
+    func testViserUnePlanteNeDonneJamaisDeuxConsignes() {
+        // Le défaut d'origine : « Surface prête » et « Touche pour modifier »
+        // superposées en visant une plante sans plante choisie.
+        let resultat = etat(.ready, plante: false, visee: true)
+        XCTAssertEqual(resultat.text, L10n.t("AR_HINT_TAP_TO_EDIT"))
+        XCTAssertNotEqual(resultat.text, L10n.t("AR_HINT_SURFACE_READY_TAP"))
+    }
+
+    func testApresUnePoseLaPlanteSelectionneeDOfficeNeChangePasLaConsigne() {
+        // Sélection d'office = pas de sélection voulue : le toucher suivant
+        // pose la plante suivante, et la consigne le dit.
+        XCTAssertEqual(etat(.ready, plante: true, selection: false), .readyToPlant)
     }
 
     // MARK: Les cas, par ordre de priorité
@@ -68,21 +113,27 @@ final class ReticleHintTests: XCTestCase {
                 for trace in [false, true] {
                     for mode in ARPlacementMode.allCases {
                         for supprime in [false, true] {
-                            let resultat = etat(reticule, plante: plante, trace: trace, mode: mode, supprime: supprime)
-                            XCTAssertEqual(resultat.text == nil, resultat == .hidden)
-                            XCTAssertEqual(resultat == .hidden, supprime)
-                            if let texte = resultat.text {
-                                XCTAssertFalse(texte.isEmpty)
-                                XCTAssertFalse(texte.hasPrefix("AR_"), "clé non traduite : \(texte)")
-                                textes.insert(texte)
+                            for selection in [false, true] {
+                                for visee in [false, true] {
+                                    let resultat = etat(reticule, plante: plante, trace: trace, mode: mode,
+                                                        supprime: supprime, selection: selection, visee: visee)
+                                    XCTAssertEqual(resultat.text == nil, resultat == .hidden)
+                                    XCTAssertEqual(resultat == .hidden, supprime)
+                                    if let texte = resultat.text {
+                                        XCTAssertFalse(texte.isEmpty)
+                                        XCTAssertFalse(texte.hasPrefix("AR_"), "clé non traduite : \(texte)")
+                                        textes.insert(texte)
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
         }
-        // Prête sans plante, prête avec plante, tracé, 3 recherches, 3 refus.
-        XCTAssertEqual(textes.count, 9)
+        // Prête sans plante, prête avec plante, tracé, 3 recherches, 3 refus,
+        // plante visée, plante sélectionnée.
+        XCTAssertEqual(textes.count, 11)
     }
 
     func testLesDeuxConsignesDeSurfacePreteSontDistinctes() {

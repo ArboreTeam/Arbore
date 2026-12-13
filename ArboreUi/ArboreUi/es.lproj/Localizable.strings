@@ -1730,7 +1730,7 @@
 "AR_ADJUST_PLANTS_TITLE" = "Ajusta las plantas si hace falta";
 "AR_ADJUST_PLANTS_SUBTITLE" = "Apunta a una planta con el retículo y toca para seleccionarla. Arrastra o toca una nueva posición para moverla.";
 "AR_ADJUST_CANCEL" = "Cancelar ajustes";
-"AR_ADJUST_VALIDATE_SAVE" = "Validar y guardar";
+"AR_ADJUST_VALIDATE_SAVE" = "Validar";
 "AR_BOUNDARY_TRACE_TITLE" = "Traza tu jardín";
 "AR_BOUNDARY_TRACE_SUBTITLE" = "Toca el suelo en las esquinas de tu jardín";
 "AR_BOUNDARY_POINT_COUNT_FORMAT" = "%d punto(s)";

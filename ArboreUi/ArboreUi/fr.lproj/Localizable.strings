@@ -1777,7 +1777,7 @@
 "AR_ADJUST_PLANTS_TITLE" = "Ajuste les plantes si besoin";
 "AR_ADJUST_PLANTS_SUBTITLE" = "Vise une plante avec le réticule et tape pour la sélectionner. Glisse ou tape la nouvelle position pour la déplacer.";
 "AR_ADJUST_CANCEL" = "Annuler ajustements";
-"AR_ADJUST_VALIDATE_SAVE" = "Valider et sauvegarder";
+"AR_ADJUST_VALIDATE_SAVE" = "Valider";
 "AR_BOUNDARY_TRACE_TITLE" = "Trace ton jardin";
 "AR_BOUNDARY_TRACE_SUBTITLE" = "Tape le sol aux coins de ton jardin";
 "AR_BOUNDARY_POINT_COUNT_FORMAT" = "%d point(s)";

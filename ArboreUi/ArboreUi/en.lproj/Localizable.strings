@@ -1750,7 +1750,7 @@
 "AR_ADJUST_PLANTS_TITLE" = "Adjust plants if needed";
 "AR_ADJUST_PLANTS_SUBTITLE" = "Aim at a plant with the reticle and tap to select it. Drag or tap a new position to move it.";
 "AR_ADJUST_CANCEL" = "Cancel adjustments";
-"AR_ADJUST_VALIDATE_SAVE" = "Validate and save";
+"AR_ADJUST_VALIDATE_SAVE" = "Validate";
 "AR_BOUNDARY_TRACE_TITLE" = "Trace your garden";
 "AR_BOUNDARY_TRACE_SUBTITLE" = "Tap the floor at your garden corners";
 "AR_BOUNDARY_POINT_COUNT_FORMAT" = "%d point(s)";

@@ -170,7 +170,7 @@ Once manual replace is launched (`tracingBoundary` → `morphingPreview` → `ad
 
 The garden no longer depends on a button. The first round of usability measurement showed three participants out of five leaving the view without touching the green checkmark, and losing their garden: work already done depended on an action nothing announced.
 
-**When.** The coordinator calls `noteGardenChanged()` after every change made by the user: a plant whose model has just been attached to the scene, the end of a move, a rotation, a deletion, an undo or a redo. Nothing while a reopened garden is reloading, during relocalization or manual replace: plants are in transit there, and saving would overwrite the garden with an intermediate state. Those phases keep their own validation.
+**When.** The coordinator calls `noteGardenChanged()` after every change made by the user: a plant whose model has just been attached to the scene, the end of a move, a rotation, a deletion, an undo or a redo. Nothing while a reopened garden is reloading, during relocalization, while retracing or during the manual replace preview: plants are in transit there, and saving would overwrite the garden with an intermediate state. Adjusting (`adjusting`), however, saves like placing does: the preview has been confirmed, and every moved plant is a choice. Its button is therefore called **Valider**, no longer "Valider et sauvegarder".
 
 **Batching.** `GardenAutosaveScheduler` (`ARGarden/GardenAutosave.swift`) waits for 1.5 s of silence after the last change, lets only one save run at a time, and defers while a model is still loading (the capture would not see its plant). A burst of gestures therefore produces a single `PUT`.
 

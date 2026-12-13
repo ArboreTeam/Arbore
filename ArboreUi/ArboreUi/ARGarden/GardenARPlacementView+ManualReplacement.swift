@@ -199,12 +199,34 @@ extension GardenARPlacementContainerView.Coordinator {
             .forEach { $0.removeFromParentNode() }
 
         pendingMorphedPlants = result.morphedPlants
+
+        // L'état et la place de chaque plante, dits en mots. La place se lit
+        // d'où se tient l'utilisateur au moment de l'aperçu.
+        let outline = (parentProps?.newBoundaryPoints ?? []).map { SIMD2<Float>($0.x, $0.z) }
+        let camera = arView.session.currentFrame?.camera.transform.columns.3
+        let viewer = camera.map { SIMD2<Float>($0.x, $0.z) }
+            ?? (outline.first ?? SIMD2<Float>(repeating: 0))
+        let items: [ReplacedPlantItem] = result.morphedPlants.enumerated().map { idx, mp in
+            let position = SIMD2<Float>(mp.newTransform.columns.3.x, mp.newTransform.columns.3.z)
+            return ReplacedPlantItem(
+                id: idx,
+                name: mp.plantName,
+                status: ReplacedPlantStatus(
+                    wasOutsideNewOutline: mp.wasOutsideNewOutline,
+                    hasDistortionWarning: mp.warning != nil
+                ),
+                zone: GardenRelativeZone.zone(of: position, outline: outline, viewer: viewer)
+            )
+        }
+
+        ghostGeneration += 1
         for (idx, mp) in result.morphedPlants.enumerated() {
-            drawGhostMarker(for: mp, instanceIndex: idx, in: arView.scene)
+            drawGhostMarker(for: mp, instanceIndex: idx, status: items[idx].status, in: arView.scene)
         }
 
         DispatchQueue.main.async {
             self.parentProps?.distortionWarnings = result.warnings
+            self.parentProps?.visual.replacedPlants = items
             self.parentProps?.relocationPhase = .morphingPreview
         }
     }
@@ -355,22 +377,81 @@ extension GardenARPlacementContainerView.Coordinator {
         )
     }
 
-    func drawGhostMarker(for mp: MorphedPlant, instanceIndex: Int, in scene: SCNScene) {
-        // Lightweight marker: small floating sphere at the morphed XZ
-        // (we don't load USDZ here to keep preview cheap and snappy).
-        // The name embeds the instance INDEX so multiple instances of
-        // the same catalog plant get distinct, identifiable markers.
-        let isWarn = mp.warning != nil
-        let color: UIColor = isWarn ? ARKitPalette.markerWarning : ARKitPalette.marker
-        let sphere = SCNSphere(radius: 0.06)
-        sphere.firstMaterial?.diffuse.contents = color
-        sphere.firstMaterial?.emission.contents = color
-        sphere.firstMaterial?.lightingModel = .constant
-        let node = SCNNode(geometry: sphere)
-        node.opacity = 0.7
-        node.simdTransform = mp.newTransform
-        node.name = "ghost_morphed_\(instanceIndex)_\(mp.plantId)"
-        scene.rootNode.addChildNode(node)
+    /// Montre où une ancienne plante sera replacée.
+    ///
+    /// D'abord un repère nommé, posé tout de suite : un anneau au sol et une
+    /// étiquette. Puis, dès que son modèle est disponible, le fantôme de la
+    /// plante elle-même, translucide, à sa place et à sa taille. Si le modèle
+    /// ne vient pas (hors ligne, fichier manquant), le repère reste.
+    ///
+    /// Le nom du nœud porte l'INDEX de l'instance : plusieurs exemplaires de
+    /// la même plante ont chacun leur repère.
+    func drawGhostMarker(
+        for mp: MorphedPlant,
+        instanceIndex: Int,
+        status: ReplacedPlantStatus,
+        in scene: SCNScene
+    ) {
+        let holder = SCNNode()
+        holder.simdTransform = mp.newTransform
+        holder.name = "ghost_morphed_\(instanceIndex)_\(mp.plantId)"
+
+        let tint = status.needsAttention ? ARKitPalette.markerWarning : ARKitPalette.marker
+        let marker = GhostRenderer.cornerMarker(color: tint)
+        marker.name = "ghost_marker"
+        marker.scale = SCNVector3(2.2, 2.2, 2.2)
+        holder.addChildNode(marker)
+
+        let label = ReplacedPlantLabel.node(name: mp.plantName, status: status)
+        label.name = "ghost_label"
+        label.simdPosition = SIMD3<Float>(0, 0.22, 0)
+        holder.addChildNode(label)
+
+        scene.rootNode.addChildNode(holder)
+
+        let generation = ghostGeneration
+        let persisted = mp.originalPlant
+        Task { [weak self, weak holder] in
+            guard let url = try? await ModelCacheManager.shared.getModelURL(
+                for: persisted.modelURLString, forceDownload: false
+            ) else { return }
+            let loaded = await Task.detached(priority: .userInitiated) {
+                try? SCNScene(url: url, options: nil)
+            }.value
+            await MainActor.run {
+                // L'aperçu a pu être annulé, confirmé ou refait entre-temps.
+                guard let self, let holder, let loaded,
+                      generation == self.ghostGeneration, holder.parent != nil else { return }
+                self.attachGhostModel(loaded, to: holder, persisted: persisted)
+            }
+        }
+    }
+
+    /// Remplace le repère par le modèle translucide de la plante, posé comme
+    /// le sera la vraie plante : même échelle, base au sol.
+    private func attachGhostModel(_ scene: SCNScene, to holder: SCNNode, persisted: PersistedPlant) {
+        let container = SCNNode()
+        let wrapper = SCNNode()
+        for child in scene.rootNode.childNodes { wrapper.addChildNode(child) }
+        if persisted.upAxis?.uppercased() == "Z" {
+            wrapper.eulerAngles.x = -.pi / 2
+        }
+        container.addChildNode(wrapper)
+
+        let (lo, hi) = container.boundingBox
+        let rawHeight = hi.y - lo.y
+        guard rawHeight > 0 else { return }
+
+        let scale = SCNVector3(persisted.scale[0], persisted.scale[1], persisted.scale[2])
+        container.scale = scale
+        container.pivot = SCNMatrix4MakeTranslation(0, scale.y * lo.y, 0)
+        container.opacity = 0.45
+        container.name = "ghost_model"
+        holder.childNode(withName: "ghost_marker", recursively: false)?.removeFromParentNode()
+        holder.addChildNode(container)
+        // L'étiquette passe au-dessus du feuillage.
+        holder.childNode(withName: "ghost_label", recursively: false)?.simdPosition =
+            SIMD3<Float>(0, rawHeight * scale.y + 0.08, 0)
     }
 
     func snapshotPreMorphAdjustment() {

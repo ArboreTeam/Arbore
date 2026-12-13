@@ -1,61 +1,41 @@
 import SwiftUI
 
-/// Top status banner shown after the user validated their new boundary,
-/// while plants are previewed at their morphed positions in golden ghost
-/// form. Lives inside the main HUD VStack under the topBar so it never
-/// collides with back/undo/redo buttons.
+/// Panneau du haut pendant l'aperçu du replacement : combien de plantes sont
+/// replacées, lesquelles demandent un regard, et où elles se trouvent. Il se
+/// place dans le HUD sous la barre du haut.
+///
+/// Chaque plante a son fantôme dans la scène, avec la même étiquette qu'ici.
 struct MorphingPreviewHintBanner: View {
-    let warnings: [DistortionWarning]
+    let items: [ReplacedPlantItem]
 
-    private var severeCount: Int { warnings.filter { $0.severity == .severe }.count }
-    private var moderateCount: Int { warnings.filter { $0.severity == .moderate }.count }
+    private var toCheck: [ReplacedPlantItem] { items.filter(\.status.needsAttention) }
 
     var body: some View {
         VStack(spacing: 8) {
             statusBanner
-            if !warnings.isEmpty {
-                warningsList
+            if !toCheck.isEmpty {
+                plantList
             }
         }
     }
 
-    @ViewBuilder
     private var statusBanner: some View {
-        let (icon, title, subtitle, color): (String, String, String, Color) = {
-            if warnings.isEmpty {
-                return ("checkmark.seal.fill",
-                        L10n.t("AR_MORPH_RELIABLE_TITLE"),
-                        L10n.t("AR_MORPH_RELIABLE_SUBTITLE"),
-                        ArboreDesign.Colors.successText)
-            } else if severeCount > 0 {
-                let total = severeCount + moderateCount
-                // Le pluriel vit dans les fichiers de langue : l'ajout d'un « s »
-                // en Swift ne vaut qu'en français et en anglais.
-                return ("exclamationmark.triangle.fill",
-                        L10n.f(total > 1 ? "AR_MORPH_CHECK_TITLE_PLURAL" : "AR_MORPH_CHECK_TITLE", total),
-                        L10n.t("AR_MORPH_CHECK_SUBTITLE"),
-                        ArboreDesign.Colors.dangerText)
-            } else {
-                return ("info.circle.fill",
-                        L10n.f(moderateCount > 1 ? "AR_MORPH_WATCH_TITLE_PLURAL" : "AR_MORPH_WATCH_TITLE", moderateCount),
-                        L10n.t("AR_MORPH_WATCH_SUBTITLE"),
-                        ArboreDesign.Colors.accentGold)
-            }
-        }()
-
-        HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 22))
-                .foregroundStyle(color)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: toCheck.isEmpty ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+                .font(.system(size: 20))
+                .foregroundStyle(toCheck.isEmpty ? ArboreDesign.Colors.successText : ArboreDesign.Colors.dangerText)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(ReplacementSummary.title(for: items))
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textPrimary)
-                Text(subtitle)
-                    .font(.system(size: 12, design: .rounded))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(ReplacementSummary.subtitle(for: items))
+                    .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
@@ -63,29 +43,32 @@ struct MorphingPreviewHintBanner: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
-    private var warningsList: some View {
-        let displayed = Array(warnings.prefix(5))
-        let extra = warnings.count - displayed.count
+    private var plantList: some View {
+        let displayed = Array(toCheck.prefix(4))
+        let extra = toCheck.count - displayed.count
 
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(displayed) { w in
-                HStack(spacing: 8) {
+        return VStack(alignment: .leading, spacing: 7) {
+            ForEach(displayed) { item in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Circle()
-                        .fill(w.severity == .severe ? ArboreDesign.Colors.dangerText : ArboreDesign.Colors.accentGold)
+                        .fill(ArboreDesign.Colors.danger)
                         .frame(width: 8, height: 8)
-                    Text(w.plantName)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(ArboreDesign.Colors.textPrimary)
-                    Text(w.zone)
-                        .font(.system(size: 11))
-                        .foregroundStyle(ArboreDesign.Colors.textSecondary)
-                    Spacer()
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(item.name)
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                        Text(item.status.label + " · " + item.zone.label)
+                            .font(.system(size: 12, design: .rounded))
+                            .foregroundStyle(ArboreDesign.Colors.textSecondary)
+                    }
+                    Spacer(minLength: 0)
                 }
+                .accessibilityElement(children: .combine)
             }
             if extra > 0 {
-                Text(L10n.f("AR_MORPHING_EXTRA_COUNT_FORMAT", extra))
-                    .font(.system(size: 11, weight: .medium))
+                Text(L10n.plural("AR_MORE_PLANTS_COUNT", extra))
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textSecondary)
             }
         }

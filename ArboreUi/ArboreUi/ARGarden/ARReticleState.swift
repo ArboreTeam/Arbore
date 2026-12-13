@@ -79,6 +79,8 @@ struct ARVisualState: Equatable {
     var selectedPlantId: String? = nil
     /// Nombre de plantes du jardin, relevé à la fin d'un replacement.
     var plantCount: Int = 0
+    /// Les plantes de l'aperçu du replacement, avec leur état et leur place.
+    var replacedPlants: [ReplacedPlantItem] = []
 }
 
 /// Couleurs de la scène 3D, tirées des jetons du design system.

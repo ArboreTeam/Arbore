@@ -175,3 +175,23 @@ flowchart TB
 - Le détail interne de `GardenARPlacementView` (gestures, raycasts, cycle de vie ARKit) relève d'une per-screen spec (Phase 4).
 - La machine d'états de `ManualReplacement/` (`RelocationPhase`) sera diagrammée dans `state-machines/relocation-phase.md` (Phase 3).
 - Les champs et invariants des modèles côté backend sont documentés dans [`04-data-model.md`](04-data-model.md).
+
+## Retours haptiques
+
+Tous les retours haptiques passent par `ArboreFeedback` (`ArboreUi/ArboreUi/Feedback/ArboreFeedback.swift`), d'après le barème de la section 8 du UI Kit v0.18. Un écran demande un jeton (`ArboreFeedback.shared.play(.plantePosee)`), jamais une vibration précise.
+
+| Niveau | Jetons | Retour iOS |
+|---|---|---|
+| 0 · rien | (aucun) : toast, consigne du réticule, annuler et rétablir, rotation | aucun |
+| 1 · sélection | `choix`, `suggestionCochee`, `planteSelectionnee` | sélection |
+| 1 · sélection | `planteDeplacee`, `coinAjoute` | impact léger |
+| 1 · pose | `plantePosee` | impact moyen |
+| 2 · validation | `traceValide`, `exposition`, `enregistre`, `rappelActive` | succès |
+| 3 · refus | `refus` (au plus une fois par seconde), `echec` | avertissement, erreur |
+| 4 · jalon | `jardinCree` (une fois par jardin, à la confirmation du serveur) | motif Core Haptics `jardinCree.ahap`, repli succès |
+
+- `prepare()` est appelé au début des gestes fréquents : toucher en RA, glisser, ajout de coin.
+- Le réglage « Vibrations » de Profil › Accessibilité, activé par défaut, coupe tout retour de l'app.
+- Aucune information ne passe par la seule vibration : un coin refusé affiche « Trop près d'un autre coin » sous le réticule, et les refus sont annoncés à VoiceOver.
+- La place du son est prévue (`soundName`, session audio « ambient » non activée) ; aucun son n'existe encore.
+- `scripts/check-feedback-central.py` fait échouer la CI si un écran crée un générateur lui-même. Les 5 sites du code inactif (pose automatique, `ARPage`) sont marqués et seront supprimés avec leur code.

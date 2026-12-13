@@ -130,7 +130,9 @@ When the user lands in `ARViewContainerMeasure`:
 2. The user aims at each edge of the space and taps **Add a point**. The point is placed with a raycast at the center of the screen; duplicate placements within 12 cm are rejected.
 3. Points and segments are visible directly in the camera. From three vertices onward, their cyclic order is recalculated and crossing edges are removed automatically, including when rectangle corners were placed in diagonal order.
 4. The panel shows the live point count, area, and perimeter. **Undo** removes the point that was actually placed last, **Start over** clears the outline, and **Plan** opens the top view.
-5. On tapping **Confirm boundary**:
+This screen follows UI Kit v0.17 ("RA · tracer le jardin, à la création"): instruction and counters in a light-glass panel, a single primary action at a time (**Add a point** under three points, then **Confirm the outline**), and an outline drawn by `GardenOutlineRenderer`, the same component as for retracing a reopened garden (see "Visual cues of the AR view" in `ar-placement.md`).
+
+5. On tapping **Confirm the outline**:
    1. For a room, balcony, or terrace, tracing controls disappear while the camera stays open. The user aims at the main window, outside, or the most open side, then taps **Set this exposure**. Arbore records the horizontal direction in the AR frame, the available magnetic heading, and the instantaneous ambient light.
    2. For a garden, this capture is skipped: exposure can later be estimated from its location and geometry.
    3. The current ARKit WorldMap is saved to disk under `tempGardenId`.

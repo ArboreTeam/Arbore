@@ -130,7 +130,9 @@ Lorsque l'utilisateur arrive dans `ARViewContainerMeasure` :
 2. L'utilisateur vise chaque limite de l'espace puis tape **Ajouter un point**. Le point est posé par raycast au centre de l'écran ; les doubles poses à moins de 12 cm sont refusées.
 3. Les points et les segments sont visibles directement dans la caméra. À partir de trois sommets, leur ordre cyclique est recalculé et les arêtes croisées sont supprimées automatiquement, y compris si les coins d'un rectangle ont été posés en diagonale.
 4. Le panneau affiche en direct le nombre de points, la surface et le périmètre. **Annuler** retire le dernier point effectivement posé, **Recommencer** efface le contour, et **Plan** ouvre la vue du dessus.
-5. Au tap sur **Valider le périmètre** :
+Cet écran suit le UI Kit v0.17 (« RA · tracer le jardin, à la création ») : consigne et compteurs dans un panneau en verre clair, une seule action principale à la fois (**Ajouter un point** sous trois points, puis **Valider le tracé**), et un contour dessiné par `GardenOutlineRenderer`, le même composant que pour le retracé d'un jardin rouvert (cf. « Repères visuels de la vue RA » dans `ar-placement.md`).
+
+5. Au tap sur **Valider le tracé** :
    1. Pour une pièce, un balcon ou une terrasse, les contrôles de tracé disparaissent mais la caméra reste ouverte. L'utilisateur vise la fenêtre principale, l'extérieur ou le côté le plus ouvert, puis tape **Définir cette exposition**. Arbore enregistre la direction horizontale dans le repère AR, l'orientation magnétique disponible et la luminosité ambiante instantanée.
    2. Pour un jardin, cette capture est ignorée : l'exposition pourra être estimée ultérieurement depuis la localisation et la géométrie.
    3. La WorldMap ARKit courante est sauvegardée sur disque sous `tempGardenId`.

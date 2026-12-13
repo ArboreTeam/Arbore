@@ -1,1 +1,1 @@
-What's new to test: new icons throughout the app, redesigned advice pages (health, light, water, soil, life cycle, care), higher-contrast text, a more informal tone in French, text that follows the size chosen in iOS Settings, a celebration screen when your garden is saved, and haptic feedback. Tell us if any text is cut off, if an icon is missing, or if something no longer works the way it did.
+Version for the second measurement: redesigns, AR visual refresh, lighting.

@@ -1143,7 +1143,7 @@ struct ImprovedSelectableCard: View {
     }
     
     var body: some View {
-        Button(action: action) {
+        Button(action: { ArboreFeedback.shared.play(.choix); action() }) {
             HStack(spacing: 16) {
                 ZStack {
                     if let gradient = gradient {
@@ -1278,7 +1278,7 @@ struct StyleCard: View {
     }
 
     var body: some View {
-        Button(action: action) {
+        Button(action: { ArboreFeedback.shared.play(.choix); action() }) {
             ZStack(alignment: .bottomLeading) {
 
                 // --- BACKGROUND ---

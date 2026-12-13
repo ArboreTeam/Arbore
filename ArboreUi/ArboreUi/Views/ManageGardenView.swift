@@ -2079,6 +2079,7 @@ struct GardenDetailsPage: View {
 
     private func tabButton(_ tab: Tab) -> some View {
         Button {
+            if tab != selectedTab { ArboreFeedback.shared.play(.choix) }
             withAnimation(.easeInOut(duration: 0.18)) {
                 selectedTab = tab
             }

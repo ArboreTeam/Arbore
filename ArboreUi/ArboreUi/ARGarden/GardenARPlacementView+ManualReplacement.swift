@@ -116,6 +116,8 @@ extension GardenARPlacementContainerView.Coordinator {
             self.refreshNewBoundaryArea()
             self.refreshNewBoundaryEdges()
         }
+        // Le même retour qu'à la création du jardin.
+        ArboreFeedback.shared.play(.coinAjoute)
     }
 
     @objc func handleBoundaryUndoLast() {
@@ -158,6 +160,7 @@ extension GardenARPlacementContainerView.Coordinator {
                 newBoundary: newBoundary,
                 floorY: averageY(of: newBoundary)
             )
+            ArboreFeedback.shared.play(.traceValide)
             self.applyMorphResult(result, in: arView)
             return
         }
@@ -172,6 +175,7 @@ extension GardenARPlacementContainerView.Coordinator {
             floorY: averageY(of: newBoundary)
         )
 
+        ArboreFeedback.shared.play(.traceValide)
         applyMorphResult(result, in: arView)
     }
 
@@ -218,6 +222,8 @@ extension GardenARPlacementContainerView.Coordinator {
 
     @objc func handleConfirmMorphedPlacement() {
         guard let arView = arView else { return }
+        // Replacement confirmé : niveau validation du barème.
+        ArboreFeedback.shared.play(.traceValide)
 
         // Take a snapshot of morphed transforms before any user adjustment.
         preMorphAdjustment.removeAll()

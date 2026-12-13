@@ -60,7 +60,7 @@ struct GardenExposureCaptureOverlay: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                     Button {
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        ArboreFeedback.shared.play(.exposition)
                         onCapture(motion.magneticYawRadians)
                     } label: {
                         HStack(spacing: 8) {

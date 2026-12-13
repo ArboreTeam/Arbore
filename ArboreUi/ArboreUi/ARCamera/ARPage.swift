@@ -157,7 +157,7 @@ struct SinglePlantARContainer: UIViewRepresentable {
                 
                 SCNTransaction.commit()
                 
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()  // arbore-feedback: code inactif, à supprimer avec ARPage
                 return
             }
             
@@ -209,7 +209,7 @@ struct SinglePlantARContainer: UIViewRepresentable {
                 // Sauvegarde de la référence
                 currentPlantNode = containerNode
                 
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()  // arbore-feedback: code inactif, à supprimer avec ARPage
                 print("✅ Plante placée avec succès")
                 
             } catch {

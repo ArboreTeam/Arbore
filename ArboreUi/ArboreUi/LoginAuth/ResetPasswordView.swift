@@ -139,7 +139,7 @@ struct ResetPasswordView: View {
                     // Deliberately generic: do not disclose whether an account
                     // exists for this address.
                     successMessage = L10n.t("AUTH_RESET_SUCCESS")
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    ArboreFeedback.shared.play(.enregistre)
                 }
             }
         }

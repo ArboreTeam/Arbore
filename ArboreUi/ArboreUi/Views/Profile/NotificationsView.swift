@@ -93,6 +93,8 @@ struct NotificationsView: View {
                 if isEnabled {
                     authorizationState = await NotificationManager.shared.requestAuthorization()
                     if authorizationState.canScheduleNotifications {
+                        // Les rappels sont réellement actifs : iOS les a autorisés.
+                        ArboreFeedback.shared.play(.rappelActive)
                         await NotificationManager.shared.rescheduleAllRoutineNotifications(
                             watering: WateringRoutineStore.shared.routines,
                             care: WateringRoutineStore.shared.careRoutines

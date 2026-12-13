@@ -15,6 +15,9 @@ final class GardenManager: ObservableObject {
     @Published var area: Float = 0.0
     @Published var perimeter: Float = 0.0
     @Published var canPlacePoint = false
+    /// Le dernier coin refusé, dit en mots sous le réticule le temps d'être lu.
+    /// Un refus ne passe jamais par la seule vibration.
+    @Published var refusal: String?
     @Published var currentCameraDirection: SIMD3<Float>?
     @Published var currentAmbientIntensity: Double?
 
@@ -49,7 +52,21 @@ final class GardenManager: ObservableObject {
     }
 
     func requestPointPlacement() {
+        // Début du geste : le retour du coin tombe sans latence.
+        ArboreFeedback.shared.prepare(.coinAjoute)
         placePointSignal.send()
+    }
+
+    /// Refuse un coin : le dit sous le réticule, l'annonce à VoiceOver, et
+    /// joue le retour de refus (au plus une fois par seconde).
+    func refuseCorner(_ message: String) {
+        refusal = message
+        UIAccessibility.post(notification: .announcement, argument: message)
+        ArboreFeedback.shared.play(.refus)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { [weak self] in
+            guard self?.refusal == message else { return }
+            self?.refusal = nil
+        }
     }
 
     func undoLastPoint() {
@@ -319,8 +336,9 @@ struct ARViewContainerGarden: UIViewRepresentable {
             guard let arView else { return }
             let location = CGPoint(x: arView.bounds.midX, y: arView.bounds.midY)
             guard let result = raycastResult(at: location) else {
-                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                // Pas de surface : un refus, pas une faute (barème v0.18).
                 manager.canPlacePoint = false
+                manager.refuseCorner(L10n.t("MEASURE_CORNER_NO_SURFACE"))
                 return
             }
 
@@ -331,9 +349,10 @@ struct ARViewContainerGarden: UIViewRepresentable {
             )
 
             if manager.addPoint(position) {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                ArboreFeedback.shared.play(.coinAjoute)
             } else {
-                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                // À moins de 12 cm d'un autre coin.
+                manager.refuseCorner(L10n.t("MEASURE_CORNER_TOO_CLOSE"))
             }
         }
 
@@ -918,7 +937,7 @@ struct ARViewContainerMesure: View {
                 if ready {
                     Circle().fill(guide).frame(width: 8, height: 8).accessibilityHidden(true)
                 }
-                Text(L10n.t(ready ? "MEASURE_HINT_READY" : "AR_RETICLE_SEARCHING_FLOOR"))
+                Text(gardenManager.refusal ?? L10n.t(ready ? "MEASURE_HINT_READY" : "AR_RETICLE_SEARCHING_FLOOR"))
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textPrimary)
             }
@@ -1044,6 +1063,7 @@ struct ARViewContainerMesure: View {
 
     private func validateBoundary() {
         guard canContinue, !isCreatingGarden else { return }
+        ArboreFeedback.shared.play(.traceValide)
 
         if measurementOnly {
             Task { await saveMeasurementsOnly() }

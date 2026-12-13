@@ -2209,3 +2209,11 @@
 "TOXICITY_REVIEWED_ONLY" = "Reviewed %@";
 "TOXICITY_DISCLAIMER_TITLE" = "What this tells you";
 "TOXICITY_DISCLAIMER_BODY" = "Every verdict is taken from a named, dated source, never inferred. Where sources disagree we keep the more cautious one and cite the other. This replaces neither a vet nor a doctor: if any part is swallowed, call a poison control centre.";
+
+// Retours haptiques (ArboreFeedback, UI Kit v0.18)
+"ACCESSIBILITY_FEEDBACK_SECTION_TITLE" = "Feedback";
+"ACCESSIBILITY_VIBRATIONS_TITLE" = "Vibrations";
+"ACCESSIBILITY_VIBRATIONS_SUBTITLE" = "Light vibrations when you place a plant, confirm an outline or create a garden. What they signal is always shown on screen too.";
+"MEASURE_CORNER_TOO_CLOSE" = "Too close to another corner";
+"MEASURE_CORNER_NO_SURFACE" = "No floor under the circle: slowly sweep the floor";
+"AR_GARDEN_SYNC_GAVE_UP" = "No connection: your garden stays on this phone and will be sent later";

@@ -1493,6 +1493,7 @@ struct GardenARPlacementView: View {
             ForEach(ARPlacementMode.allCases) { mode in
                 let isActive = placementMode == mode
                 Button {
+                    if placementMode != mode { ArboreFeedback.shared.play(.choix) }
                     withAnimation(.spring(response: 0.25, dampingFraction: 0.86)) {
                         placementMode = mode
                     }
@@ -3304,8 +3305,11 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     withAnimation(.easeOut(duration: 0.2)) {
                         self?.parentProps?.placementFeedback = message
                     }
+                    // Le refus se lit dans la bannière et s'entend : la
+                    // vibration n'est jamais seule à le dire.
+                    UIAccessibility.post(notification: .announcement, argument: message)
                 }
-                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                ArboreFeedback.shared.play(.refus)
             }
 
             func renderer(_ renderer: SCNSceneRenderer, updateAtTime time: TimeInterval) {
@@ -3650,7 +3654,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                             withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
                                 props.autoPlaceToast = L10n.t("AR_TOAST_NO_MODELS")
                             }
-                            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                            UINotificationFeedbackGenerator().notificationOccurred(.warning)  // arbore-feedback: code inactif, à supprimer avec la pose automatique
                             return
                         }
 
@@ -3715,7 +3719,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                                 )
 
                                 // Light haptic per plant
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()  // arbore-feedback: code inactif, à supprimer avec la pose automatique
 
                                 // Update placed counter
                                 withAnimation(.easeInOut(duration: 0.2)) {
@@ -3736,7 +3740,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                                         withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
                                             props.autoPlaceToast = toastText
                                         }
-                                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                        UINotificationFeedbackGenerator().notificationOccurred(.success)  // arbore-feedback: code inactif, à supprimer avec la pose automatique
                                     }
                                 }
                             }
@@ -4299,6 +4303,17 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 }
                 created.onSaved = { [weak self] _ in
                     self?.parentProps?.lastAutosavedAt = Date()
+                }
+                created.onGaveUp = { [weak self] in
+                    // Toutes les nouvelles tentatives ont échoué : le jardin
+                    // reste sur le téléphone et repartira plus tard. On le dit,
+                    // une fois.
+                    let message = L10n.t("AR_GARDEN_SYNC_GAVE_UP")
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        self?.parentProps?.placementFeedback = message
+                    }
+                    UIAccessibility.post(notification: .announcement, argument: message)
+                    ArboreFeedback.shared.play(.echec)
                 }
                 autosaveScheduler = created
                 return created
@@ -5059,7 +5074,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 redoStack.append(currentState)
                 restoreScene(from: previousState)
                 noteGardenChanged()
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                // Barème v0.18, niveau 0 : annuler ne vibre pas. La scène qui
+                // change suffit.
             }
             
             @objc func handleRedo() {
@@ -5068,7 +5084,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 undoStack.append(currentState)
                 restoreScene(from: nextState)
                 noteGardenChanged()
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                // Barème v0.18, niveau 0 : rétablir ne vibre pas.
             }
 
             @objc func handleRotateAction() {
@@ -5151,8 +5167,13 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             }
 
             @objc func handleTapToPlace(_ gesture: UITapGestureRecognizer) {
+                // Prêt avant de décider : sélection, pose ou coin, le retour
+                // tombe sans latence.
+                ArboreFeedback.shared.prepare(.planteSelectionnee)
+                ArboreFeedback.shared.prepare(.plantePosee)
                 // During manual boundary tracing, taps add boundary points (Issue #111).
                 if parentProps?.relocationPhase == .tracingBoundary {
+                    ArboreFeedback.shared.prepare(.coinAjoute)
                     if let transform = lastReticleHit?.placementTransform ?? lastReticleTransform {
                         // Accept both .geometry and .estimated hits — the user
                         // gets visual feedback via the reticle color (green vs.
@@ -5195,7 +5216,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         let root = findPlantRoot(hit.node)
                         if root !== selectedNode {
                             selectNode(root)
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            ArboreFeedback.shared.play(.planteSelectionnee)
                         }
                         return
                     }
@@ -5214,7 +5235,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         // different height — recompute it.
                         refreshPivotForScale(node: node)
                         recordDraggedTransform(for: node)
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        ArboreFeedback.shared.play(.planteDeplacee)
                         deselectAll()
                         noteGardenChanged()
                         return
@@ -5335,17 +5356,19 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     pot: pot,
                     potModelURL: potModelURL
                 )
+                ArboreFeedback.shared.play(.plantePosee)
             }
 
             @objc func handleLongPressToSelect(_ gesture: UILongPressGestureRecognizer) {
                 guard gesture.state == .began, let arView = arView else { return }
+                ArboreFeedback.shared.prepare(.planteSelectionnee)
                 let location = gesture.location(in: arView)
                 let hits = arView.hitTest(location, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
                 if let result = hits.first(where: { isPlantNode($0.node) }) {
                     let root = findPlantRoot(result.node)
                     selectNode(root)
                     markSelectionVoluntary(root)
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    ArboreFeedback.shared.play(.planteSelectionnee)
                 }
             }
 
@@ -5410,7 +5433,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 case .select:
                     if let tapped { selectNode(tapped) }
                     markSelectionVoluntary(tapped)
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    ArboreFeedback.shared.play(.planteSelectionnee)
                     return true
                 case .keep:
                     // Toucher la plante sélectionnée d'office en fait une
@@ -5427,7 +5450,10 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
 
             @objc func handlePan(_ gesture: UIPanGestureRecognizer) {
                 guard let node = selectedNode, let arView = arView else { return }
-                if gesture.state == .began { saveStateForUndo() }
+                if gesture.state == .began {
+                    saveStateForUndo()
+                    ArboreFeedback.shared.prepare(.planteDeplacee)
+                }
 
                 // Update the visual position only when the raycast hits a
                 // surface. If it misses (finger over a textureless or non-floor
@@ -5463,6 +5489,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     // and the new surface differs in height (Y-5 in audit).
                     refreshPivotForScale(node: node)
                     noteGardenChanged()
+                    if gesture.state == .ended { ArboreFeedback.shared.play(.planteDeplacee) }
                 }
             }
 

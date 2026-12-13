@@ -544,7 +544,18 @@ actor RemoteDiagnosticService {
 final class PlantHealthScanner: ObservableObject {
 
     /// Phase courante du scan, publiée pour l'UI.
-    @Published var phase: ScanPhase = .preview
+    @Published var phase: ScanPhase = .preview {
+        didSet {
+            // Joué au passage, une fois, dans le fil du scan : le résultat ou
+            // le message d'erreur s'affichent en même temps (barème v0.18).
+            guard phase != oldValue else { return }
+            switch phase {
+            case .result: ArboreFeedback.shared.play(.enregistre)
+            case .error: ArboreFeedback.shared.play(.echec)
+            default: break
+            }
+        }
+    }
     /// Résultat du scan, disponible une fois terminé.
     @Published var result: PlantHealthScanResult?
     /// Erreur du scan, si applicable.

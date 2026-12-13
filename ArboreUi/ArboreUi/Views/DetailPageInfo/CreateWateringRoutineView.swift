@@ -864,6 +864,7 @@ struct CreateWateringRoutineView: View {
                             isCreating = false
                             errorMessage = error.localizedDescription
                             showingErrorAlert = true
+                            ArboreFeedback.shared.play(.echec)
                         }
                         return
                     }
@@ -881,6 +882,7 @@ struct CreateWateringRoutineView: View {
                 isCreating = false
                 calendarSuccessMessage = successMessage
                 showingSuccessAlert = true
+                ArboreFeedback.shared.play(.enregistre)
             }
         }
     }

@@ -5190,7 +5190,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 if parentProps?.relocationPhase == .adjusting,
                    let arView = arView {
                     let center = cachedViewCenter
-                    let hits = arView.hitTest(center, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
+                    let hits = arView.hitTest(center, options: PlantAssembler.hitTestOptions)
                     if let hit = hits.first(where: { isPlantNode($0.node) }) {
                         let root = findPlantRoot(hit.node)
                         if root !== selectedNode {
@@ -5340,7 +5340,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             @objc func handleLongPressToSelect(_ gesture: UILongPressGestureRecognizer) {
                 guard gesture.state == .began, let arView = arView else { return }
                 let location = gesture.location(in: arView)
-                let hits = arView.hitTest(location, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
+                let hits = arView.hitTest(location, options: PlantAssembler.hitTestOptions)
                 if let result = hits.first(where: { isPlantNode($0.node) }) {
                     let root = findPlantRoot(result.node)
                     selectNode(root)
@@ -5363,7 +5363,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             /// La plante posée que vise le centre de l'écran, s'il y en a une.
             private func plantUnderReticle() -> SCNNode? {
                 guard let arView = arView else { return nil }
-                let hits = arView.hitTest(cachedViewCenter, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
+                let hits = arView.hitTest(cachedViewCenter, options: PlantAssembler.hitTestOptions)
                 return hits.first(where: { isPlantNode($0.node) }).map { findPlantRoot($0.node) }
             }
 
@@ -5396,7 +5396,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             private func handleTapSelection(_ gesture: UITapGestureRecognizer) -> Bool {
                 guard let arView = arView else { return false }
                 let location = gesture.location(in: arView)
-                let hits = arView.hitTest(location, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
+                let hits = arView.hitTest(location, options: PlantAssembler.hitTestOptions)
                 // La plante sous le doigt, sinon celle que vise le réticule :
                 // la consigne « Touche pour modifier » vaut où que l'on touche.
                 let tapped = hits.first(where: { isPlantNode($0.node) }).map { findPlantRoot($0.node) }

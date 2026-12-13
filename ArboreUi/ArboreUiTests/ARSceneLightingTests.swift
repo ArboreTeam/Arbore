@@ -135,9 +135,46 @@ final class ARSceneLightingTests: XCTestCase {
         XCTAssertGreaterThan(direction.y, -0.999, "pas à la verticale")
     }
 
-    func testPasDOmbresPortees() throws {
-        // Une passe de rendu de moins : l'éclairage ne doit pas coûter.
-        XCTAssertFalse(try XCTUnwrap(ARSceneLighting.makeKeyLight().light).castsShadow)
+    // MARK: Ombre au sol
+
+    func testLaLumierePrincipaleProjetteUneOmbreDouceRegleeParLeStyle() throws {
+        let lumiere = try XCTUnwrap(ARSceneLighting.makeKeyLight().light)
+        XCTAssertTrue(lumiere.castsShadow)
+        XCTAssertEqual(lumiere.shadowMode, .deferred)
+        XCTAssertEqual(lumiere.shadowRadius, Style.shadowBlur)
+        XCTAssertEqual(lumiere.shadowSampleCount, Style.shadowSampleCount)
+        XCTAssertEqual(lumiere.shadowMapSize.width, Style.shadowMapSize)
+        XCTAssertEqual(lumiere.maximumShadowDistance, Style.shadowMaxDistance)
+        var alpha: CGFloat = 0
+        (lumiere.shadowColor as? UIColor)?.getWhite(nil, alpha: &alpha)
+        XCTAssertEqual(alpha, Style.shadowOpacity, accuracy: 0.001)
+    }
+
+    func testLOmbreResteDouceEtLegere() {
+        // Une ombre de plante se devine, elle ne découpe pas le sol ; et une
+        // seule carte d'ombre, de taille modeste, pour ne pas faire chauffer.
+        XCTAssertLessThan(Style.shadowOpacity, 0.5)
+        XCTAssertGreaterThan(Style.shadowBlur, 3)
+        XCTAssertLessThanOrEqual(Style.shadowMapSize, 2048)
+        XCTAssertLessThanOrEqual(Style.shadowSampleCount, 16)
+        XCTAssertEqual(ARSceneLighting.makeKeyLight().light?.shadowCascadeCount, 1)
+    }
+
+    func testLOmbreSeCoupeSansToucherALaLumiere() throws {
+        let lumiere = try XCTUnwrap(ARSceneLighting.makeKeyLight().light)
+        let intensite = lumiere.intensity
+        ARSceneLighting.configureShadow(of: lumiere, enabled: false)
+        XCTAssertFalse(lumiere.castsShadow)
+        XCTAssertEqual(lumiere.intensity, intensite)
+        ARSceneLighting.configureShadow(of: lumiere, enabled: true)
+        XCTAssertTrue(lumiere.castsShadow)
+    }
+
+    func testSansReglageLOmbreEstActive() {
+        let suite = "ARSceneLightingTests.ombre"
+        UserDefaults().removePersistentDomain(forName: suite)
+        XCTAssertTrue(ARSceneLighting.shadowsEnabled(defaults: UserDefaults(suiteName: suite)!))
+        UserDefaults().removePersistentDomain(forName: suite)
     }
 
     func testAppliquerDeuxFoisNeDoublePasLaLumiere() {

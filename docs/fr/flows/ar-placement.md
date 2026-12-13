@@ -114,9 +114,21 @@ La scène RA n'utilise plus l'éclairage par défaut de SceneKit (`autoenablesDe
 
 La direction de cette lumière est fixe dans le monde : c'est elle qui donne le relief. Son intensité et sa température suivent la pièce : à chaque image, `ARSceneLighting.follow` les rapproche de ce qu'ARKit estime (`ARLightEstimate.ambientIntensity` et `ambientColorTemperature`), par petits pas pour que la lumière ne clignote pas, et entre des bornes. Une lumière fixe, trop forte et trop chaude, rendait le feuillage jaune et brillant.
 
-Les valeurs de base, les bornes, la direction et le pas de suivi vivent dans `ArboreDesign.ARLightingStyle` (`DesignSystem/ARLightingStyle.swift`), nulle part ailleurs. La lumière ne projette pas d'ombres : pas de passe de rendu supplémentaire.
+Les valeurs de base, les bornes, la direction et le pas de suivi vivent dans `ArboreDesign.ARLightingStyle` (`DesignSystem/ARLightingStyle.swift`), nulle part ailleurs. Elle projette l'ombre des plantes, voir « Ombre au sol ».
 
 Avec le drapeau de compilation `SHOW_DEBUG_TOOLS` (builds Debug uniquement), une ligne des Debug Tools du profil rétablit l'ancien éclairage, pour comparer. Rien ne s'affiche dans la vue RA. La console reçoit toutes les cinq secondes l'éclairage en cours, les images par seconde, l'état thermique et les valeurs de la lumière (catégorie `AR.Session`). Rien de cela n'existe dans un build livré.
+
+### Ombre au sol
+
+Chaque plante posée porte une ombre douce au sol, cohérente avec la lumière principale. Le sol réel est une image de caméra, pas une géométrie : il ne peut pas recevoir d'ombre. `PlantAssembler` pose donc sous chaque plante un plan invisible (`arbore_ombre`), dont la matière n'affiche que l'ombre reçue (`lightingModel = .shadowOnly`), et la lumière principale projette une ombre différée (`ARSceneLighting.configureShadow`).
+
+- Le plan est posé par `Assembly.place` : la plante posée, son remplacement en haute définition et son fantôme ont la même ombre. Une plante suspendue n'en a pas.
+- Sa taille couvre l'emprise de la plante plus sa hauteur couchée par la lumière, pour que le bord flou ne soit jamais coupé.
+- Il écrit sa profondeur, sans quoi l'ombre différée n'apparaît pas, et il est soulevé de 2 mm pour ne pas scintiller avec le sol.
+- Il n'est pas touchable : il déborde de la plante, et les tests de toucher de la vue RA l'excluent (`PlantAssembler.hitTestOptions`).
+- Opacité, flou, nombre d'échantillons, taille de la carte d'ombre, portée et taille du plan vivent dans `ArboreDesign.ARLightingStyle`.
+
+Coût : une carte d'ombre de 1024 pixels et une seule cascade pour toute la scène. Avec `SHOW_DEBUG_TOOLS`, une ligne des Debug Tools coupe l'ombre pour comparer, et le journal `AR.Session` indique `ombre=oui` ou `ombre=non` à côté des images par seconde et de l'état thermique.
 
 ### Modes multi-surfaces
 

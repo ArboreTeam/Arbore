@@ -48,6 +48,33 @@ extension ArboreDesign {
         /// Plafond : sous un ciel couvert, elle ne bleuit pas au-delà.
         static let keyMaxTemperature: CGFloat = 7000
 
+        // MARK: Ombre au sol
+
+        /// Opacité de l'ombre portée, de 0 (invisible) à 1 (noire). Faible :
+        /// une ombre de plante posée dans une vraie pièce se devine, elle ne
+        /// découpe pas le sol.
+        static let shadowOpacity: CGFloat = 0.32
+        /// Flou du bord de l'ombre (rayon d'échantillonnage). Plus il est
+        /// grand, plus le bord est doux.
+        static let shadowBlur: CGFloat = 7
+        /// Nombre d'échantillons du flou. En dessous de 8 le bord se strie ;
+        /// au-dessus de 16 le coût monte sans gain visible.
+        static let shadowSampleCount: Int = 12
+        /// Côté de la carte d'ombre, en pixels. Une seule carte pour toute la
+        /// scène : c'est le principal coût de l'ombre.
+        static let shadowMapSize: CGFloat = 1024
+        /// Distance, en mètres, au-delà de laquelle plus aucune ombre n'est
+        /// calculée. Un jardin tient dans ce rayon autour du téléphone.
+        static let shadowMaxDistance: CGFloat = 8
+        /// Taille du plan qui reçoit l'ombre, en proportion de la place que
+        /// l'ombre peut prendre (l'emprise de la plante, plus sa hauteur
+        /// projetée par la lumière). Au-dessus de 1 pour que le bord flou ne
+        /// soit jamais coupé net par le bord du plan.
+        static let shadowPlaneScale: Float = 1.2
+        /// Hauteur du plan au-dessus du sol, en mètres : juste assez pour ne
+        /// pas scintiller avec lui.
+        static let shadowPlaneLift: Float = 0.002
+
         // MARK: Suivi
 
         /// Part du chemin faite à chaque image vers la valeur estimée. Petite :

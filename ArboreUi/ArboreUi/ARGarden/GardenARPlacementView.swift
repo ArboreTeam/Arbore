@@ -162,8 +162,6 @@ struct GardenARPlacementView: View {
     /// Hauteur de la feuille du sélecteur : mi-hauteur après un toucher sur
     /// une surface (la RA reste visible), pleine hauteur par le « + ».
     @State private var pickerDetent: PresentationDetent = .large
-    /// Vrai quand une surface est détectée sous le cercle de visée.
-    @State private var surfaceReadyForTap = false
     @State private var selectedPlantForPlacement: Plant? = nil
     @State private var placementMode: ARPlacementMode = .floor
     @State private var placementFeedback: String? = nil
@@ -251,10 +249,17 @@ struct GardenARPlacementView: View {
     /// L'état de l'unique consigne sous le réticule. La vue ne fait que
     /// rassembler ce qu'elle sait : la décision appartient à `ReticleHintState`.
     private var reticleHint: ReticleHintState {
-        ReticleHintState.resolve(ReticleHintState.Input(
+        let phaseOccupied: Bool
+        switch relocationPhase {
+        case .morphingPreview, .adjusting, .completed: phaseOccupied = true
+        case .scanning, .tracingBoundary: phaseOccupied = false
+        }
+        return ReticleHintState.resolve(ReticleHintState.Input(
             isSuppressed: hasSelectedNode || showPicker || isShareCameraMode || isRelocating
-                || relocationPhase.isManualReplacement || isAutoPlacing,
-            surfaceReady: surfaceReadyForTap,
+                || isAutoPlacing || phaseOccupied || placementFeedback != nil,
+            reticle: visual.reticle,
+            mode: placementMode,
+            isTracing: relocationPhase == .tracingBoundary,
             hasChosenPlant: selectedPlantForPlacement != nil
         ))
     }
@@ -306,21 +311,6 @@ struct GardenARPlacementView: View {
                     dismiss()
                 }
         }
-    }
-
-    /// La consigne du cercle s'efface dès qu'une autre interface occupe
-    /// l'écran, et « Prêt · Touche pour planter » demande une plante choisie.
-    private var showsReticleStatusHint: Bool {
-        guard !isShareCameraMode, !isAutoPlacing, !isRelocating, !hasSelectedNode,
-              !showPicker, placementFeedback == nil else { return false }
-        switch relocationPhase {
-        case .morphingPreview, .adjusting, .completed: return false
-        case .scanning, .tracingBoundary: break
-        }
-        if visual.reticle == .ready {
-            return relocationPhase == .tracingBoundary || selectedPlantForPlacement != nil
-        }
-        return true
     }
 
     /// True when any debug overlay is on — drives the topBar button color.
@@ -452,8 +442,7 @@ struct GardenARPlacementView: View {
                     pickerOpenedFromSurface = true
                     pickerDetent = .medium
                     showPicker = true
-                },
-                surfaceReadyForTap: $surfaceReadyForTap
+                }
             )
             .ignoresSafeArea()
 
@@ -627,20 +616,6 @@ struct GardenARPlacementView: View {
                 }
             }
         }
-        .overlay {
-            // L'état du cercle de visée, en mots. « Prêt » ne s'affiche que
-            // si une plante est choisie : sans elle, toucher ne pose rien.
-            if showsReticleStatusHint {
-                ARReticleStatusHint(
-                    state: visual.reticle,
-                    mode: placementMode,
-                    tracing: relocationPhase == .tracingBoundary
-                )
-                    .offset(y: 78)
-                    .transition(.opacity)
-            }
-        }
-        .animation(.easeOut(duration: 0.2), value: visual.reticle)
         .sheet(isPresented: $showReplacementDone) {
             ReplacementDoneSheet(
                 plantCount: visual.plantCount,
@@ -1876,9 +1851,6 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     /// Appelé quand l'utilisateur touche l'écran, une surface sous le cercle
     /// de visée, sans avoir choisi de plante : la vue ouvre le sélecteur.
     var onSurfaceTappedWithoutPlant: () -> Void = {}
-    /// Vrai quand une surface est détectée sous le cercle de visée ; sert à
-    /// afficher la consigne « Surface prête · touche pour planter ».
-    var surfaceReadyForTap: Binding<Bool> = .constant(false)
 
     func makeUIView(context: Context) -> ARSCNView {
         let isCreate = self.mode == .create
@@ -2052,9 +2024,6 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 let reliability: PlacementReliability
             }
             private var touchedSurface = TouchedSurfaceMemory<TouchedSurface>()
-            /// Dernière valeur publiée de « surface détectée sous le cercle » :
-            /// on ne réveille SwiftUI qu'au changement, pas à chaque image.
-            private var publishedSurfaceReady = false
             private var reticleStabilityKey: String?
             private var reticleStableSince: TimeInterval?
             private var reticleLastPosition: SIMD3<Float>?
@@ -3276,16 +3245,6 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
 
                 lastReticleHit = currentHit
                 lastReticleTransform = currentHit?.placementTransform
-                // « Prête » au sens du cercle : une surface acceptée par le
-                // mode et jugée fiable à l'image précédente.
-                let surfaceReady = currentHit.map { surfaceAccepted($0) } == true
-                    && currentReticleReliability.isPlaceable
-                if surfaceReady != publishedSurfaceReady {
-                    publishedSurfaceReady = surfaceReady
-                    DispatchQueue.main.async { [weak self] in
-                        self?.parentProps?.surfaceReadyForTap.wrappedValue = surfaceReady
-                    }
-                }
                 if let hit = currentHit {
                     let t = hit.placementTransform
                     let newQuality = hit.quality

@@ -713,7 +713,7 @@ private struct PlantSuitabilityDetailSheet: View {
                     VStack(alignment: .leading, spacing: 22) {
                         VStack(alignment: .leading, spacing: 10) {
                             PlantSuitabilityBadge(suitability: suitability)
-                            Text(plant.name)
+                            Text(plant.displayName)
                                 .font(.system(size: 26, weight: .bold, design: .rounded))
                                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                             Text(L10n.t("AR_CATALOG_SUITABILITY_EXPLANATION"))

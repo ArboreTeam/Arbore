@@ -95,6 +95,9 @@ struct ReticleHint: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    // Le texte change d'un coup : un fondu enchaîné laisserait
+                    // l'ancien et le nouveau lisibles l'un sur l'autre.
+                    .contentTransition(.identity)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
@@ -110,6 +113,10 @@ struct ReticleHint: View {
             .accessibilityLabel(text)
             .accessibilityIdentifier(Self.accessibilityIdentifier)
             .allowsHitTesting(false)
+            // Quand la consigne change, tout le contenu de la capsule (signe,
+            // texte, largeur) change immédiatement, sans animation. Seules
+            // l'apparition et la disparition de la capsule entière sont fondues.
+            .animation(nil, value: state)
             .transition(.opacity)
         }
     }

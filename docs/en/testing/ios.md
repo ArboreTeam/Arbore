@@ -69,6 +69,7 @@ plant disappear.
 | `ArboreUi/ArboreUiTests/PlantThumbnailRenderingTests.swift` | Thumbnail rendering: the remote URL carries the design version to bypass the CDN cache, framing moves the camera back for a wide plant and accounts for depth when pitched, and the legacy detector rejects a thumbnail without the current design marker. |
 | `ArboreUi/ArboreUiTests/GardenLocationDTOTests.swift` | Garden location DTO: the device position is **rounded before encoding**, a manually entered city carries no coordinates, site-profile round-trip (metadata and zones), an instant light reading is never turned into a daily sunlight estimate, and a remote manual profile stays authoritative during repair. |
 | `ArboreUi/ArboreUiTests/ArboreNotificationPlannerTests.swift` | Reminder planning: identifier formats, the date is not shifted without a signal, hot + dry pulls it two days earlier, outdoor rain pushes it one day later, and the reminders (watering, care, project completion) carry the right identifier, category and fallback body. |
+| `ArboreUi/ArboreUiTests/ARSceneLightingTests.swift` | AR scene lighting: the directional light replaces the camera one, its values come from `ARLightingStyle`, it comes from above and from one side, with no cast shadows; applying it several times does not duplicate it; switching to the old lighting and back. |
 
 ## UI tests (XCUITest)
 

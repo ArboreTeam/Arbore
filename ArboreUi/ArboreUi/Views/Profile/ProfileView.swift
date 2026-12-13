@@ -10,6 +10,9 @@ struct ProfileView: View {
 
     @StateObject var userService = UserService()
     @State private var userNameFetchError: String? = nil
+    #if DEBUG && SHOW_DEBUG_TOOLS
+    @AppStorage(ARSceneLighting.debugLegacyKey) private var arDebugLegacyLighting = false
+    #endif
 
     #if DEBUG
     #endif
@@ -213,6 +216,16 @@ struct ProfileView: View {
                     )
                 }
                 .buttonStyle(.plain)
+
+                // Éclairage de la RA : revient à l'ancienne lumière collée à la
+                // caméra, pour comparer. Le même interrupteur est dans la vue RA.
+                Toggle(isOn: $arDebugLegacyLighting) {
+                    Label("Ancien éclairage RA (lumière caméra)", systemImage: "flashlight.on.fill")
+                        .font(ArboreDesign.Typography.body)
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
+                }
+                .tint(ArboreDesign.Colors.primaryGreen)
+                .padding(.horizontal, ArboreDesign.Spacing.md)
             }
             #endif
         }

@@ -69,6 +69,7 @@ faire disparaître une plante.
 | `ArboreUi/ArboreUiTests/PlantThumbnailRenderingTests.swift` | Rendu des vignettes : l'URL distante embarque la version de design pour contourner le cache CDN, le cadrage recule la caméra pour une plante large et tient compte de la profondeur quand elle est inclinée, et le détecteur hérité rejette une vignette sans marqueur de design courant. |
 | `ArboreUi/ArboreUiTests/GardenLocationDTOTests.swift` | DTO de localisation du jardin : la position de l'appareil est **arrondie avant encodage**, une ville saisie manuellement ne contient aucune coordonnée, round-trip du profil de site (métadonnées et zones), une estimation d'ensoleillement n'est pas fabriquée à partir d'une lumière instantanée, et un profil manuel distant reste prioritaire pendant la réparation. |
 | `ArboreUi/ArboreUiTests/ArboreNotificationPlannerTests.swift` | Planification des rappels : format des identifiants, la date n'est pas décalée sans signal, chaud + sec avance de deux jours, la pluie en extérieur recule d'un jour, et les rappels (arrosage, entretien, fin de projet) portent le bon identifiant, la bonne catégorie et un corps de repli. |
+| `ArboreUi/ArboreUiTests/ARSceneLightingTests.swift` | Éclairage de la scène RA : la lumière directionnelle remplace celle de la caméra, ses valeurs viennent de `ARLightingStyle`, elle vient du haut et d'un côté, sans ombres portées ; l'appliquer plusieurs fois ne la double pas ; la bascule vers l'ancien éclairage et retour. |
 
 ## Tests UI (XCUITest)
 

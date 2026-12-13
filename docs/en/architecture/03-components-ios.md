@@ -113,6 +113,7 @@ flowchart TB
 |---|---|
 | `Models/User.swift` | User struct, mirroring the server-side MongoDB document. |
 | `Models/Plant.swift` | Plant catalog struct with multilingual translations and USDZ URL. Also carries **the single safety predicate** — `safetyOutcome(for:)`, three branches (`satisfied`, `conflict`, `undetermined`) — and the two named policies `.browsable` / `.offerable`. `WizardPlantFilter` mixed that predicate with a display policy and was only ever called from tests: it was removed, since a dead safety control reads as coverage. |
+| `Models/PlantDisplayName.swift` | A plant's name as it is shown: `PlantDisplayName.clean` removes the product's container code (".C 5") and gives proper-noun casing to an all-caps name, without writing anything to the database. The app's only cleaning function, also exposed as `Plant.displayName`; `matches` keeps search valid on the displayed name as well as the catalogue one. |
 | `Models/GardenProject.swift` | Local representation of a garden (boundary, placed plants, metadata). |
 | `Models/WateringRoutine.swift` | Watering routine attached to a plant. |
 | `Models/PotMeasurement.swift` | Pot diameter measurement via ARKit (secondary feature). |

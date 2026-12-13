@@ -207,6 +207,11 @@ struct GardenARPlacementView: View {
     @State private var newBoundaryPoints: [SIMD3<Float>] = []
     @State private var newBoundaryArea: Float = 0
     @State private var distortionWarnings: [DistortionWarning] = []
+    /// État du cercle de visée, plante sélectionnée et nombre de plantes,
+    /// remontés par le coordinateur pour l'habillage du UI Kit.
+    @State private var visual = ARVisualState()
+    /// Fin du replacement : « Ton jardin est replacé ».
+    @State private var showReplacementDone = false
 
     // Set when reopening a garden whose local AR data was wiped (e.g. after
     // app reinstall or device change). The backend keeps the plant list for
@@ -307,6 +312,21 @@ struct GardenARPlacementView: View {
         }
     }
 
+    /// La consigne du cercle s'efface dès qu'une autre interface occupe
+    /// l'écran, et « Prêt · Touche pour planter » demande une plante choisie.
+    private var showsReticleStatusHint: Bool {
+        guard !isShareCameraMode, !isAutoPlacing, !isRelocating, !hasSelectedNode,
+              !showPicker, placementFeedback == nil else { return false }
+        switch relocationPhase {
+        case .morphingPreview, .adjusting, .completed: return false
+        case .scanning, .tracingBoundary: break
+        }
+        if visual.reticle == .ready {
+            return relocationPhase == .tracingBoundary || selectedPlantForPlacement != nil
+        }
+        return true
+    }
+
     /// True when any debug overlay is on — drives the topBar button color.
     private var anyDebugVizOn: Bool {
         surfaceVizEnabled || semSegVizEnabled || depthVizEnabled
@@ -390,6 +410,7 @@ struct GardenARPlacementView: View {
                 newBoundaryPoints: $newBoundaryPoints,
                 newBoundaryArea: $newBoundaryArea,
                 distortionWarnings: $distortionWarnings,
+                visual: $visual,
                 isAutoPlacing: $isAutoPlacing,
                 autoPlaceCoaching: $autoPlaceCoaching,
                 autoPlaceToast: $autoPlaceToast,
@@ -586,7 +607,10 @@ struct GardenARPlacementView: View {
                                         NotificationCenter.default.post(name: .gardenARRevertToMorphed, object: nil)
                                     },
                                     onValidate: {
-                                        NotificationCenter.default.post(name: .gardenARValidate, object: nil)
+                                        // Valider ne ferme plus d'office : on
+                                        // propose d'ajouter des plantes ou de
+                                        // fermer (friction 53).
+                                        showReplacementDone = true
                                     }
                                 )
                             default:
@@ -607,6 +631,34 @@ struct GardenARPlacementView: View {
                     }
                 }
             }
+        }
+        .overlay {
+            // L'état du cercle de visée, en mots. « Prêt » ne s'affiche que
+            // si une plante est choisie : sans elle, toucher ne pose rien.
+            if showsReticleStatusHint {
+                ARReticleStatusHint(state: visual.reticle, mode: placementMode)
+                    .offset(y: 78)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: visual.reticle)
+        .sheet(isPresented: $showReplacementDone) {
+            ReplacementDoneSheet(
+                plantCount: visual.plantCount,
+                onAddPlants: {
+                    showReplacementDone = false
+                    // Retour au placement ordinaire : le dock et le « + »
+                    // reviennent, le jardin se valide ensuite comme d'habitude.
+                    NotificationCenter.default.post(name: .gardenARDeselect, object: nil)
+                    relocationPhase = .scanning
+                },
+                onClose: {
+                    showReplacementDone = false
+                    NotificationCenter.default.post(name: .gardenARValidate, object: nil)
+                }
+            )
+            .presentationDetents([.height(340)])
+            .presentationDragIndicator(.visible)
         }
         .overlay(alignment: .top) {
             // Statut thermique discret (#82). Invisible par défaut, apparait
@@ -1197,32 +1249,13 @@ struct GardenARPlacementView: View {
     }
 
     private var editDockContent: some View {
-        HStack(spacing: 8) {
-            Text(selectedNodeName ?? L10n.t("AR_EDIT_SELECTED_PLANT"))
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundStyle(ArboreDesign.Colors.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.72)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 4)
-
-            HStack(spacing: 6) {
-                arDockIconButton(systemImage: "xmark", size: 44) {
-                    NotificationCenter.default.post(name: .gardenARDeselect, object: nil)
-                }
-                .accessibilityLabel(L10n.t("AR_EDIT_EXIT"))
-
-                editToolButton(systemImage: "rotate.right", size: 44) {
-                    NotificationCenter.default.post(name: .gardenARRotate, object: nil)
-                }
-                .accessibilityLabel(L10n.t("AR_EDIT_ROTATE"))
-
-                editToolButton(systemImage: "trash", isDestructive: true, size: 44) {
-                    NotificationCenter.default.post(name: .gardenARDelete, object: nil)
-                }
-                .accessibilityLabel(L10n.t("COMMON_DELETE"))
-            }
-        }
+        ARSelectedPlantCard(
+            name: selectedNodeName ?? L10n.t("AR_EDIT_SELECTED_PLANT"),
+            plantId: visual.selectedPlantId,
+            onDeselect: { NotificationCenter.default.post(name: .gardenARDeselect, object: nil) },
+            onRotate: { NotificationCenter.default.post(name: .gardenARRotate, object: nil) },
+            onDelete: { NotificationCenter.default.post(name: .gardenARDelete, object: nil) }
+        )
     }
 
     private var dockBackground: some View {
@@ -1456,6 +1489,8 @@ struct GardenARPlacementView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(L10n.f("AR_PLACEMENT_MODE_ACCESSIBILITY_FORMAT", mode.label))
+                .accessibilityAddTraits(isActive ? .isSelected : [])
             }
         }
         .padding(5)
@@ -1516,24 +1551,21 @@ struct GardenARPlacementView: View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Color(hex: "#FFB020"))
+                .foregroundStyle(ArboreDesign.Colors.dangerText)
+                .accessibilityHidden(true)
 
             Text(text)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .lineLimit(2)
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(.black.opacity(0.68))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Color(hex: "#FFB020").opacity(0.32), lineWidth: 1)
-        )
+        .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - 🤖 Auto-Placement Overlay
@@ -1579,9 +1611,9 @@ struct GardenARPlacementView: View {
 
         var tint: Color {
             switch self {
-            case .analyzing, .adjustReticle, .relocalizing: return Color(hex: "#FFB020")
-            case .pointLower: return Color(hex: "#FF8030")
-            case .stabilizing: return Color(hex: "#2BEE79")
+            case .analyzing, .adjustReticle, .relocalizing: return ArboreDesign.Colors.accentGold
+            case .pointLower: return ArboreDesign.Colors.accentGold
+            case .stabilizing: return ArboreDesign.Colors.secondaryGreen
             }
         }
 
@@ -1677,7 +1709,7 @@ struct GardenARPlacementView: View {
                     Circle()
                         .trim(from: 0, to: progress)
                         .stroke(
-                            Color(hex: "#2BEE79"),
+                            ArboreDesign.Colors.secondaryGreen,
                             style: StrokeStyle(lineWidth: 4, lineCap: .round)
                         )
                         .frame(width: 56, height: 56)
@@ -1705,7 +1737,7 @@ struct GardenARPlacementView: View {
                     if !autoPlaceCurrentName.isEmpty {
                         Text("🌱 \(autoPlaceCurrentName)")
                             .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(Color(hex: "#2BEE79"))
+                            .foregroundColor(ArboreDesign.Colors.secondaryGreen)
                             .transition(.opacity.combined(with: .scale(scale: 0.9)))
                             .id("plantName_\(autoPlaceCurrentName)")
                     }
@@ -1727,7 +1759,7 @@ struct GardenARPlacementView: View {
                         RoundedRectangle(cornerRadius: 22, style: .continuous)
                             .strokeBorder(
                                 LinearGradient(
-                                    colors: [Color(hex: "#2BEE79").opacity(0.3), .white.opacity(0.1)],
+                                    colors: [ArboreDesign.Colors.secondaryGreen.opacity(0.3), .white.opacity(0.1)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 ),
@@ -1744,7 +1776,7 @@ struct GardenARPlacementView: View {
         HStack(spacing: 10) {
             Image(systemName: "sparkles")
                 .font(.system(size: 16, weight: .bold))
-                .foregroundColor(Color(hex: "#2BEE79"))
+                .foregroundColor(ArboreDesign.Colors.secondaryGreen)
 
             Text(text)
                 .font(.system(size: 14, weight: .semibold))
@@ -1754,7 +1786,7 @@ struct GardenARPlacementView: View {
         .padding(.vertical, 12)
         .background(.black.opacity(0.7))
         .clipShape(Capsule())
-        .overlay(Capsule().stroke(Color(hex: "#2BEE79").opacity(0.3), lineWidth: 1))
+        .overlay(Capsule().stroke(ArboreDesign.Colors.secondaryGreen.opacity(0.3), lineWidth: 1))
         .shadow(color: .black.opacity(0.3), radius: 10)
         .padding(.bottom, 10)
     }
@@ -1830,6 +1862,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     @Binding var newBoundaryPoints: [SIMD3<Float>]
     @Binding var newBoundaryArea: Float
     @Binding var distortionWarnings: [DistortionWarning]
+    /// Ce que le coordinateur fait remonter pour l'habillage : état du cercle,
+    /// plante sélectionnée, nombre de plantes replacées.
+    @Binding var visual: ARVisualState
 
     // 🤖 AI Auto-placement bindings
     @Binding var isAutoPlacing: Bool
@@ -2306,7 +2341,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             
             func setupReticle() {
                 let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.005))
-                ring.geometry?.firstMaterial?.diffuse.contents = UIColor(hex: "#2BEE79")
+                ring.geometry?.firstMaterial?.diffuse.contents = ARKitPalette.reticle(.searching)
+                ring.geometry?.firstMaterial?.lightingModel = .constant
                 ring.opacity = 0
                 reticleNode = ring
                 arView?.scene.rootNode.addChildNode(ring)
@@ -3370,22 +3406,25 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     if transitionKey != lastReticleColorKey {
                         lastReticleColorKey = transitionKey
                         reticleQuality = newQuality
-                        let color: UIColor
-                        switch reliability.reason {
-                        case .ready:
-                            color = acceptsCurrentSurface
-                                ? (newSurfaceType?.debugColor ?? UIColor(hex: "#2BEE79"))
-                                : UIColor(hex: "#FF4B4B")
-                        case .unstableSurface, .lowConfidence:
-                            color = UIColor(hex: "#FFB020")
-                        case .trackingLimited, .incompatibleSurface:
-                            color = UIColor(hex: "#FF4B4B")
-                        }
-                        reticle.geometry?.firstMaterial?.diffuse.contents = color
+                        // Un seul réticule, trois états : la couleur ne dit
+                        // plus le type de surface, et chaque état se lit aussi
+                        // en mots sous le cercle (UI Kit, « Vue RA · repères »).
+                        let state = ARReticleState.resolve(
+                            hasSurface: true,
+                            surfaceAccepted: acceptsCurrentSurface,
+                            reason: reliability.reason,
+                            isPlaceable: reliability.isPlaceable
+                        )
+                        reticle.geometry?.firstMaterial?.diffuse.contents = ARKitPalette.reticle(state)
+                        publishReticleState(state)
                     }
                 } else {
                     reticle.opacity = 0
                     resetReticleReliability()
+                    if lastReticleColorKey != "" {
+                        lastReticleColorKey = ""
+                        publishReticleState(.searching)
+                    }
                     // Reset stability counter if we lose the plane
                     if !didAutoPlace { stablePlaneFrameCount = 0 }
 
@@ -6279,32 +6318,26 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 }
             }
 
-            // MARK: - Selection visuals (cached outline halo)
+            // MARK: - Selection visuals (anneau au pied de la plante)
             //
-            // Selection is conveyed by an outline halo on the plant's geometry
-            // rather than a floor ring.
+            // La sélection se lit à un anneau posé au pied de la plante, et non
+            // plus à un halo qui recolorait son feuillage.
             //
-            // The halo is built ONCE at instantiation time via
-            // `wrapper.flattenedClone()` (collapses all child geometries into a
-            // single mesh) — see `attachLoadedPlantScene`. It's stored as a
-            // child of the container, named with `outlineHaloName`, scaled
-            // `outlineHaloScale`, with `cullMode = .front` and
-            // `writesToDepthBuffer = false` on its material so only the
-            // back-facing silhouette draws.
-            //
-            // applyOutline / removeOutline then become O(1) toggles of opacity
-            // and material color. No more cloning geometry on every selection,
-            // so the "lag at first selection" is gone.
+            // L'anneau est construit UNE fois, à l'attache du modèle (voir
+            // `attachLoadedPlantScene`), d'après l'emprise au sol du modèle. Il
+            // reste enfant du conteneur sous le nom `outlineHaloName` :
+            // applyOutline / removeOutline ne font que changer son opacité.
             private static let outlineHaloName = "outline_halo"
-            private static let outlineDefaultColor = UIColor(red: 0.36, green: 0.75, blue: 1.0, alpha: 1.0)
-            private static let outlineSelectedColor = UIColor(red: 1.0, green: 0.62, blue: 0.10, alpha: 1.0)
-            private static let outlineDefaultOpacity: CGFloat = 0.5
-            private static let outlineSelectedOpacity: CGFloat = 0.75
-            private static let outlineHaloScale: Float = 1.04
+            // La sélection ne recolore plus la plante : un anneau au pied, le
+            // même partout (UI Kit, « Une seule sélection », frictions 35 et 49).
+            // Les deux constantes ne servent plus qu'à distinguer « sélectionnée »
+            // de « sélectionnable » chez les appelants.
+            private static let outlineDefaultColor = ARKitPalette.selectionRingEdge
+            private static let outlineSelectedColor = ARKitPalette.selectionRing
+            private static let outlineDefaultOpacity: CGFloat = 0.45
+            private static let outlineSelectedOpacity: CGFloat = 1.0
             private static let outlineRenderingOrder: Int = 100
 
-            // Surface classification (Issue #113) — a plant whose Y is more than
-            // this much above the detected floor is "elevated", otherwise "floor".
             private static let elevationThresholdMeters: Float = 0.10
             // Default visible height for newly-placed plants whose USDZ doesn't
             // declare its own scale. Roughly the size of a desk plant.
@@ -6315,49 +6348,67 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             /// Builds the cached halo node once, attached to `container`.
             /// Called from attachLoadedPlantScene right after pivot/scale setup.
             private func buildHaloCache(for container: SCNNode, source wrapper: SCNNode) {
-                let halo = wrapper.flattenedClone()
-                halo.name = Self.outlineHaloName
-                halo.scale = SCNVector3(Self.outlineHaloScale, Self.outlineHaloScale, Self.outlineHaloScale)
-                // Agrandir AUTOUR DU CENTRE de la boîte englobante. Autour de
-                // l'origine, l'agrandissement multiplie le décalage de chaque
-                // point : le halo d'une plante centrée paraît juste, celui de
-                // son pot — attaché en contrebas par `attachPot` — s'éloigne
-                // proportionnellement.
-                let (haloMin, haloMax) = halo.boundingBox
-                halo.pivot = HaloDeSelection.pivot(boiteMin: haloMin, boiteMax: haloMax,
-                                                   echelle: Self.outlineHaloScale,
-                                                   orientationDuClone: halo.simdOrientation)
-                halo.opacity = 0  // hidden until selectNode / applyOutline
-                halo.renderingOrder = Self.outlineRenderingOrder
-                let mat = SCNMaterial()
-                mat.diffuse.contents = Self.outlineDefaultColor.withAlphaComponent(Self.outlineDefaultOpacity)
-                mat.transparencyMode = .default
-                mat.cullMode = .front
-                mat.lightingModel = .constant
-                mat.writesToDepthBuffer = false
-                mat.isDoubleSided = false
-                halo.geometry?.materials = [mat]
-                container.addChildNode(halo)
+                // Emprise au sol du modèle, dans le repère du conteneur.
+                let (lo, hi) = wrapper.boundingBox
+                var minimum = SIMD3<Float>(repeating: .greatestFiniteMagnitude)
+                var maximum = SIMD3<Float>(repeating: -.greatestFiniteMagnitude)
+                for x in [lo.x, hi.x] {
+                    for y in [lo.y, hi.y] {
+                        for z in [lo.z, hi.z] {
+                            let p = wrapper.convertPosition(SCNVector3(x, y, z), to: container)
+                            let v = SIMD3<Float>(p.x, p.y, p.z)
+                            minimum = simd_min(minimum, v)
+                            maximum = simd_max(maximum, v)
+                        }
+                    }
+                }
+                guard minimum.x.isFinite, maximum.x.isFinite else { return }
+                let footprint = max(maximum.x - minimum.x, maximum.z - minimum.z)
+                let radius = CGFloat(min(max(footprint * 0.5, 0.08), 0.75))
+                let pipe = max(radius * 0.035, 0.004)
+
+                let ring = SCNNode()
+                ring.name = Self.outlineHaloName
+                for (color, ringRadius, pipeRadius) in [
+                    (ARKitPalette.selectionRingEdge, radius, pipe * 1.9),
+                    (ARKitPalette.selectionRing, radius, pipe)
+                ] {
+                    let torus = SCNTorus(ringRadius: ringRadius, pipeRadius: pipeRadius)
+                    let material = SCNMaterial()
+                    material.diffuse.contents = color
+                    material.lightingModel = .constant
+                    material.writesToDepthBuffer = false
+                    torus.materials = [material]
+                    let node = SCNNode(geometry: torus)
+                    node.renderingOrder = Self.outlineRenderingOrder
+                    ring.addChildNode(node)
+                }
+                ring.simdPosition = SIMD3<Float>(
+                    (minimum.x + maximum.x) * 0.5,
+                    minimum.y + 0.004,
+                    (minimum.z + maximum.z) * 0.5
+                )
+                ring.opacity = 0  // masqué jusqu'à selectNode / applyOutline
+                container.addChildNode(ring)
             }
 
             private func applyOutline(to container: SCNNode,
                                        color: UIColor,
                                        opacity: CGFloat = Coordinator.outlineDefaultOpacity) {
-                guard let halo = container.childNode(withName: Self.outlineHaloName, recursively: false) else {
-                    return  // legacy node without cached halo — safe no-op
+                guard let ring = container.childNode(withName: Self.outlineHaloName, recursively: false) else {
+                    return  // ancien nœud sans anneau : rien à faire
                 }
-                halo.opacity = 1.0
-                halo.geometry?.firstMaterial?.diffuse.contents = color.withAlphaComponent(opacity)
+                // Sélectionnée : anneau plein. Sélectionnable (ajustement d'un
+                // jardin rouvert) : le même anneau, estompé.
+                ring.opacity = color === Self.outlineSelectedColor
+                    ? Self.outlineSelectedOpacity
+                    : Self.outlineDefaultOpacity
             }
 
             private func removeOutline(from container: SCNNode) {
                 container.childNode(withName: Self.outlineHaloName, recursively: false)?.opacity = 0
             }
 
-            /// Walks every plant in the scene and applies the default blue
-            /// outline. Called when entering .adjusting. Cheap enough to run
-            /// once per phase entry — for 100+ plants we'd want batching, but
-            /// in practice gardens have <30 instances.
             func applyOutlinesToAllPlants() {
                 guard let arView = arView else { return }
                 let plants: [SCNNode] = arView.scene.rootNode.childNodes.flatMap { rootChild -> [SCNNode] in
@@ -6367,10 +6418,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 for plant in plants {
                     applyOutline(to: plant, color: Self.outlineDefaultColor)
                 }
+                publishPlantCount()
             }
 
-            /// Strips outlines from every plant. Called on exit from
-            /// .adjusting (validate / cancel / dismiss).
             private func removeOutlinesFromAllPlants() {
                 guard let arView = arView else { return }
                 let plants: [SCNNode] = arView.scene.rootNode.childNodes.flatMap { rootChild -> [SCNNode] in
@@ -6381,8 +6431,6 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             }
 
             private func selectNode(_ node: SCNNode) {
-                // Restore the previously-selected plant to its phase-default
-                // outline state (blue in .adjusting, none elsewhere).
                 if let prev = selectedNode, prev !== node {
                     if parentProps?.relocationPhase == .adjusting {
                         applyOutline(to: prev, color: Self.outlineDefaultColor)
@@ -6390,10 +6438,20 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         removeOutline(from: prev)
                     }
                 }
+                let isNewSelection = selectedNode !== node
                 selectedNode = node
+                let name = plantName(of: node) ?? L10n.t("AR_EDIT_SELECTED_PLANT")
                 parentProps?.hasSelectedNode = true
-                parentProps?.selectedNodeName = plantName(of: node) ?? "Plante"
-                applyOutline(to: node, color: Self.outlineSelectedColor, opacity: 0.7)
+                parentProps?.selectedNodeName = name
+                parentProps?.visual.selectedPlantId = plantId(of: node)
+                applyOutline(to: node, color: Self.outlineSelectedColor)
+                // L'état sélectionné se voit à l'anneau : il s'entend aussi.
+                if isNewSelection {
+                    UIAccessibility.post(
+                        notification: .announcement,
+                        argument: L10n.f("AR_SELECTED_PLANT_ACCESSIBILITY_FORMAT", name)
+                    )
+                }
             }
 
             func deselectAll() {
@@ -6407,6 +6465,27 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 selectedNode = nil
                 parentProps?.hasSelectedNode = false
                 parentProps?.selectedNodeName = nil
+                parentProps?.visual.selectedPlantId = nil
+                publishPlantCount()
+            }
+
+            /// Nombre de plantes du jardin, pour « Tes N plantes sont à leur
+            /// place ». Compté sur les ancres : une plante dont le modèle
+            /// charge encore compte déjà.
+            private func publishPlantCount() {
+                let count = plantAnchorMap.count
+                if parentProps?.visual.plantCount != count {
+                    parentProps?.visual.plantCount = count
+                }
+            }
+
+            /// Appelée depuis le fil de rendu, au changement d'état seulement.
+            private func publishReticleState(_ state: ARReticleState) {
+                DispatchQueue.main.async { [weak self] in
+                    if self?.parentProps?.visual.reticle != state {
+                        self?.parentProps?.visual.reticle = state
+                    }
+                }
             }
             
             private func isPlantNode(_ node: SCNNode) -> Bool {

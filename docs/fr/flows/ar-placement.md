@@ -241,3 +241,25 @@ La pose se fait sous le cercle de visée, pas sous le doigt : le placement lui-m
 - Le détail mathématique du morphing MVC est dans `ManualReplacement/MeanValueCoordinates.swift` (math pure, testable isolément).
 - Le **per-screen spec** complet de `GardenARPlacementView` — inventaire de ses widgets internes et de ses overlays — est dans [`../screens/garden-ar-placement.md`](../screens/garden-ar-placement.md).
 - La spec backend du save (`PUT /gardens/:id`) est dans [`../architecture/03-components-backend.md`](../architecture/03-components-backend.md).
+
+## Repères visuels de la vue RA
+
+Habillage issu du UI Kit v0.16 (`docs/design-system/index.html`, « Vue RA · repères » et écrans « RA · … »). Aucune couleur de guidage n'est plus écrite en dur : la scène 3D prend les siennes dans `ARKitPalette`, lui-même tiré des jetons du design system (`ARGarden/ARReticleState.swift`).
+
+**Un seul réticule, trois états.** Le cercle ne change plus de couleur selon le type de surface. `ARReticleState.resolve` décide entre recherche, prêt et impossible, et `ARReticleStatusHint` le dit en mots sous le cercle :
+
+| État | Consigne (mode Sol) | Quand |
+|---|---|---|
+| Recherche | « Balaye lentement le sol » | pas de surface, ou surface encore instable |
+| Prêt | « Touche pour planter » | surface fiable et acceptée par le mode |
+| Impossible | « Surface trop inclinée » | surface présente mais refusée |
+
+En modes Mur et Plafond, la consigne nomme la surface cherchée. « Prêt » ne s'affiche que si une plante est choisie (ou pendant le retracé) : sans elle, toucher ne pose rien. Les consignes et panneaux sont en texte foncé sur verre clair (`arLightGlass`), lisibles devant un mur blanc.
+
+**Sélection.** Une plante sélectionnée n'est plus recolorée : un anneau, construit une fois à l'attache du modèle d'après son emprise au sol, apparaît à son pied. Pendant l'ajustement d'un jardin rouvert, les plantes sélectionnables portent le même anneau, estompé. Le dock devient `ARSelectedPlantCard` : nom, « type · exposition » lu sur la fiche de la plante (rien si la donnée manque), puis ✕, rotation et corbeille, seule en rouge plein.
+
+**Rouvrir un jardin.** Le retracé s'intitule « Retrace ton jardin », avec la consigne, l'ancien tracé en pointillés et le compteur « points · m² ». Annuler et Effacer sont sur verre clair, Valider en vert de marque ; l'aperçu du replacement suit la même règle.
+
+**Fin du replacement.** Valider l'ajustement ne ferme plus le jardin d'office : `ReplacementDoneSheet` annonce « Ton jardin est replacé » avec le nombre de plantes, et propose « Ajouter des plantes » (retour au placement ordinaire, dock et « + » compris) ou « Fermer le jardin ».
+
+**VoiceOver.** Les trois modes de pose ont un libellé (« Mode de pose : Sol ») et annoncent leur état sélectionné ; la sélection d'une plante est annoncée (« Abélia, sélectionnée ») ; les icônes décoratives sont masquées. Les libellés de la barre du haut (retour, annuler, rétablir) sont portés par le changement qui refait cette barre.

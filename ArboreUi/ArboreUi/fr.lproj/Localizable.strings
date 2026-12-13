@@ -1608,6 +1608,25 @@
 "AR_EDIT_SELECTED_PLANT" = "Plante sélectionnée";
 "AR_EDIT_EXIT" = "Quitter l'édition";
 "AR_EDIT_ROTATE" = "Tourner la plante";
+"AR_RETICLE_READY" = "Touche pour planter";
+"AR_RETICLE_SEARCHING_FLOOR" = "Balaye lentement le sol";
+"AR_RETICLE_SEARCHING_WALL" = "Balaye lentement le mur";
+"AR_RETICLE_SEARCHING_CEILING" = "Balaye lentement le plafond";
+"AR_RETICLE_IMPOSSIBLE_FLOOR" = "Surface trop inclinée";
+"AR_SELECTED_PLANT_ACCESSIBILITY_FORMAT" = "%@, sélectionnée";
+"AR_PLACEMENT_MODE_ACCESSIBILITY_FORMAT" = "Mode de pose : %@";
+"AR_REPLACEMENT_DONE_TITLE" = "Ton jardin est replacé";
+"AR_REPLACEMENT_DONE_SUBTITLE_NONE" = "Tu peux maintenant y ajouter des plantes.";
+"AR_REPLACEMENT_DONE_SUBTITLE_ONE" = "Ta plante est à sa place.";
+"AR_REPLACEMENT_DONE_SUBTITLE_MANY_FORMAT" = "Tes %d plantes sont à leur place.";
+"AR_REPLACEMENT_DONE_ADD_PLANTS" = "Ajouter des plantes";
+"AR_REPLACEMENT_DONE_CLOSE" = "Fermer le jardin";
+"AR_RETRACE_TITLE" = "Retrace ton jardin";
+"AR_RETRACE_SUBTITLE" = "Touche le sol à chaque coin. En pointillés : l'ancien tracé.";
+"AR_RETRACE_ERASE" = "Effacer";
+"AR_RETRACE_VALIDATE" = "Valider";
+"AR_RETRACE_AREA_FORMAT" = "%@ m²";
+"AR_MORPH_CONFIRM" = "Confirmer le placement";
 
 "SHOP_CATEGORY_PLANTS" = "Plantes";
 "SHOP_CATEGORY_SOIL" = "Terreau";

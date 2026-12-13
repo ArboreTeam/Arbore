@@ -116,7 +116,7 @@ extension GardenARPlacementContainerView.Coordinator {
 
         // Add a green sphere marker (same visual as the wizard's measurement view).
         let sphere = SCNSphere(radius: 0.025)
-        sphere.firstMaterial?.diffuse.contents = UIColor(hex: "#2BEE79")
+        sphere.firstMaterial?.diffuse.contents = ARKitPalette.ready
         sphere.firstMaterial?.lightingModel = .constant
         let node = SCNNode(geometry: sphere)
         node.simdPosition = p
@@ -350,7 +350,7 @@ extension GardenARPlacementContainerView.Coordinator {
         guard pts.count >= 2 else { return }
         GhostRenderer.drawBoundary(
             points: pts,
-            color: UIColor(hex: "#2BEE79"),
+            color: ARKitPalette.ready,
             opacity: 0.85,
             in: arView.scene,
             name: "manual_replacement_new_boundary_edges"
@@ -363,7 +363,7 @@ extension GardenARPlacementContainerView.Coordinator {
         // The name embeds the instance INDEX so multiple instances of
         // the same catalog plant get distinct, identifiable markers.
         let isWarn = mp.warning != nil
-        let color: UIColor = isWarn ? UIColor.systemOrange : UIColor(hex: "#FFD86F")
+        let color: UIColor = isWarn ? ARKitPalette.markerWarning : ARKitPalette.marker
         let sphere = SCNSphere(radius: 0.06)
         sphere.firstMaterial?.diffuse.contents = color
         sphere.firstMaterial?.emission.contents = color

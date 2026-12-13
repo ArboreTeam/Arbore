@@ -1581,6 +1581,25 @@
 "AR_EDIT_SELECTED_PLANT" = "Selected plant";
 "AR_EDIT_EXIT" = "Exit edit mode";
 "AR_EDIT_ROTATE" = "Rotate plant";
+"AR_RETICLE_READY" = "Tap to plant";
+"AR_RETICLE_SEARCHING_FLOOR" = "Slowly sweep the floor";
+"AR_RETICLE_SEARCHING_WALL" = "Slowly sweep the wall";
+"AR_RETICLE_SEARCHING_CEILING" = "Slowly sweep the ceiling";
+"AR_RETICLE_IMPOSSIBLE_FLOOR" = "Surface too steep";
+"AR_SELECTED_PLANT_ACCESSIBILITY_FORMAT" = "%@, selected";
+"AR_PLACEMENT_MODE_ACCESSIBILITY_FORMAT" = "Placement mode: %@";
+"AR_REPLACEMENT_DONE_TITLE" = "Your garden is back in place";
+"AR_REPLACEMENT_DONE_SUBTITLE_NONE" = "You can now add plants to it.";
+"AR_REPLACEMENT_DONE_SUBTITLE_ONE" = "Your plant is where it belongs.";
+"AR_REPLACEMENT_DONE_SUBTITLE_MANY_FORMAT" = "Your %d plants are where they belong.";
+"AR_REPLACEMENT_DONE_ADD_PLANTS" = "Add plants";
+"AR_REPLACEMENT_DONE_CLOSE" = "Close the garden";
+"AR_RETRACE_TITLE" = "Retrace your garden";
+"AR_RETRACE_SUBTITLE" = "Tap the floor at each corner. Dotted line: the previous outline.";
+"AR_RETRACE_ERASE" = "Erase";
+"AR_RETRACE_VALIDATE" = "Confirm";
+"AR_RETRACE_AREA_FORMAT" = "%@ m²";
+"AR_MORPH_CONFIRM" = "Confirm the placement";
 
 "SHOP_CATEGORY_PLANTS" = "Plants";
 "SHOP_CATEGORY_SOIL" = "Soil";

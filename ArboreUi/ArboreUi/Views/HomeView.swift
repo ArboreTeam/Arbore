@@ -85,6 +85,15 @@ struct HomeView: View {
 // MARK: - API
 private extension HomeView {
     func fetchGardens() async {
+        // Un jardin dont le dernier envoi a échoué pendant le placement est
+        // renvoyé ici, avant de relire la liste : l'accueil affiche alors le
+        // bon nombre de plantes.
+        await GardenPendingSync.retryAll { gardenId, plants in
+            try await GardenAPI.shared.updateGarden(
+                id: gardenId,
+                patch: GardenAPI.GardenPatch(plants: plants)
+            )
+        }
         do {
             let list = try await GardenAPI.shared.listGardens()
             await MainActor.run {

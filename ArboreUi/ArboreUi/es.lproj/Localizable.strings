@@ -1358,6 +1358,7 @@
 "AR_GARDEN_UNAVAILABLE_MESSAGE" = "Este jardín se creó en otro dispositivo o antes de una reinstalación. Los datos AR (mapa del entorno y colocación de plantas) solo se guardan localmente y se han eliminado.\n\nVuelve a crear el jardín para poder verlo de nuevo.";
 "AR_CAPTURE_GARDEN_PHOTO_ACCESSIBILITY" = "Tomar una foto del jardín";
 "AR_SAVING_GARDEN" = "Guardando jardín...";
+"AR_GARDEN_SAVED" = "Guardado";
 "AR_LUX_DIRECT" = "Sol directo";
 "AR_LUX_BRIGHT" = "Luz intensa";
 "AR_LUX_DIFFUSE" = "Luz difusa";

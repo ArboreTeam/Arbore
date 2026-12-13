@@ -1362,6 +1362,7 @@
 "AR_GARDEN_UNAVAILABLE_MESSAGE" = "Dieser Garten wurde auf einem anderen Gerät oder vor einer Neuinstallation erstellt. AR-Daten (Umgebungskarte und Pflanzenplatzierung) werden nur lokal gespeichert und wurden gelöscht.\n\nErstelle den Garten neu, um ihn wieder anzeigen zu können.";
 "AR_CAPTURE_GARDEN_PHOTO_ACCESSIBILITY" = "Gartenfoto aufnehmen";
 "AR_SAVING_GARDEN" = "Garten wird gespeichert...";
+"AR_GARDEN_SAVED" = "Gespeichert";
 "AR_LUX_DIRECT" = "Direkte Sonne";
 "AR_LUX_BRIGHT" = "Helles Licht";
 "AR_LUX_DIFFUSE" = "Diffuses Licht";

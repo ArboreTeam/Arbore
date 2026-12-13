@@ -1378,6 +1378,7 @@
 "AR_GARDEN_UNAVAILABLE_MESSAGE" = "This garden was created on another device or before a reinstall. AR data (environment map and plant placement) is stored locally only and has been deleted.\n\nRecreate the garden to view it again.";
 "AR_CAPTURE_GARDEN_PHOTO_ACCESSIBILITY" = "Take a garden photo";
 "AR_SAVING_GARDEN" = "Saving garden...";
+"AR_GARDEN_SAVED" = "Saved";
 "AR_LUX_DIRECT" = "Direct sun";
 "AR_LUX_BRIGHT" = "Bright light";
 "AR_LUX_DIFFUSE" = "Diffuse light";

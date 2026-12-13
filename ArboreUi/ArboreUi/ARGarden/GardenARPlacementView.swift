@@ -5503,38 +5503,25 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     // enregistré, donc la sauvegarde suivante ne le perd pas.
                     container.arborePot = pending.pot
 
-                    let wrapper = SCNNode()
-                    for child in scene.rootNode.childNodes { wrapper.addChildNode(child) }
-                    let effectiveAxis = pending.upAxis ?? plantUpAxisMap[pending.plantId]
-                    if effectiveAxis?.uppercased() == "Z" {
-                        wrapper.eulerAngles.x = -.pi / 2
-                    }
-                    container.addChildNode(wrapper)
-                    stripPotIfNeeded(from: container)
-
-                    let (minVec, maxVec) = container.boundingBox
+                    // Modèle, correction d'axe et pot : assemblés par
+                    // `PlantAssembler`, comme pour le passage en haute
+                    // définition et pour le fantôme de l'aperçu. Le pot est posé
+                    // partout, y compris dehors ; seuls les ANCIENS modèles
+                    // perdent leur pot intégré en extérieur.
+                    let assembly = PlantAssembler.assemble(
+                        scene: scene,
+                        into: container,
+                        upAxis: pending.upAxis ?? plantUpAxisMap[pending.plantId],
+                        pot: pending.pot,
+                        potScene: PlantAssembler.loadPotScene(at: pending.potModelURL),
+                        stripsBuiltInPot: plantsGoInOpenGround
+                    )
+                    let wrapper = assembly.wrapper
+                    let (minVec, maxVec) = (assembly.plantMin, assembly.plantMax)
                     // Hauteur de la PLANTE SEULE : `heightMeters` est relevée
-                    // depuis la terre, donc le pot ne doit pas entrer dans la
-                    // mesure. Il est attaché après, et il suit l'échelle du
-                    // conteneur puisqu'il en est l'enfant.
-                    let rawHeight = maxVec.y - minVec.y
-
-                    // Le pot est posé partout, y compris dehors, le temps de
-                    // juger le rendu. `stripPotIfNeeded` retire les pots des
-                    // ANCIENS modèles en extérieur, pour planter en pleine
-                    // terre ; les modèles recoupés n'en ont pas à retirer, et
-                    // les laisser nus dehors ne montrerait rien de plus. À
-                    // revoir quand le choix de pot existera.
-                    // Le bas de l'ensemble est RELU sur le conteneur après
-                    // l'attache, et non calculé : le pot vit dans le repère du
-                    // porteur, qui peut porter une correction Z-up. SceneKit
-                    // réunit les enfants en tenant compte de leur transformation,
-                    // donc la lecture reste juste quelle que soit la rotation.
-                    var basDeLEnsemble = minVec.y
-                    if let pot = pending.pot, let potURL = pending.potModelURL,
-                       attachPot(pot, modelURL: potURL, to: wrapper) {
-                        basDeLEnsemble = container.boundingBox.min.y
-                    }
+                    // depuis la terre, le pot n'entre pas dans la mesure.
+                    let rawHeight = assembly.rawHeight
+                    let basDeLEnsemble = assembly.baseY
                     // Hauteur intrinsèque (avant le halo) pour le LOD distance.
                     container.arboreModelRawHeight = Double(max(0, rawHeight))
 
@@ -5679,11 +5666,20 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         if Task.isCancelled { return }
                         let scene = try SCNScene(url: url, options: nil)
                         if Task.isCancelled { return }
+                        // Le pot d'une plante recoupée suit le changement de
+                        // modèle : sans lui, la plante passait en haute
+                        // définition en perdant son pot.
+                        let pot = await MainActor.run {
+                            parentNode?.childNodes.first(where: { $0.arboreInstanceId == instanceId })?.arborePot
+                        }
+                        let potScene = PlantAssembler.loadPotScene(at: await self?.potModelURL(pour: pot))
+                        if Task.isCancelled { return }
                         await MainActor.run {
                             guard let self else { return }
                             self.heavyUpgradeTasks[instanceId] = nil
                             guard let parentNode else { return }
-                            self.swapModel(scene: scene, instanceId: instanceId, upAxis: upAxis, parentNode: parentNode, to: lod)
+                            self.swapModel(scene: scene, potScene: potScene, instanceId: instanceId,
+                                           upAxis: upAxis, parentNode: parentNode, to: lod)
                         }
                     } catch {
                         await MainActor.run { self?.heavyUpgradeTasks[instanceId] = nil }
@@ -5698,7 +5694,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             /// modèle (robuste si les bbox light/heavy diffèrent légèrement).
             /// Hypothèse à valider on-device : même origine/échelle model-space et même
             /// up-axis entre les LOD (garanti par la même source de génération).
-            private func swapModel(scene: SCNScene, instanceId: UUID, upAxis: String?,
+            private func swapModel(scene: SCNScene, potScene: SCNScene?, instanceId: UUID, upAxis: String?,
                                    parentNode: SCNNode, to lod: PlantLODPolicy.LOD) {
                 // Le node a pu être supprimé entre-temps → on abandonne.
                 guard let current = parentNode.childNodes.first(where: { $0.arboreInstanceId == instanceId }) else { return }
@@ -5718,20 +5714,24 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 next.arboreCurrentLOD = lod.rawValue
                 next.arboreLODLockedUntil = CACurrentMediaTime() + PlantLODPolicy.swapDebounce
 
-                let wrapper = SCNNode()
-                for child in scene.rootNode.childNodes { wrapper.addChildNode(child) }
-                let effectiveAxis = upAxis ?? plantUpAxisMap[current.arborePlantId ?? ""]
-                if effectiveAxis?.uppercased() == "Z" { wrapper.eulerAngles.x = -.pi / 2 }
-                next.addChildNode(wrapper)
-                stripPotIfNeeded(from: next)
+                // Même assemblage que la plante posée, pot compris.
+                let assembly = PlantAssembler.assemble(
+                    scene: scene,
+                    into: next,
+                    upAxis: upAxis ?? plantUpAxisMap[current.arborePlantId ?? ""],
+                    pot: current.arborePot,
+                    potScene: potScene,
+                    stripsBuiltInPot: plantsGoInOpenGround
+                )
+                let wrapper = assembly.wrapper
 
                 next.simdTransform = current.simdTransform  // encode déjà T·R·S
-                let (minV, maxV) = next.boundingBox
+                let (minV, maxV) = (assembly.plantMin, assembly.plantMax)
                 if maxV.y - minV.y > 0 {
                     let attachByTop = ARPlacementMode.fromPersisted(next.arborePlacementMode) == .ceiling
                     next.pivot = SCNMatrix4MakeTranslation(
                         0,
-                        next.scale.y * (attachByTop ? maxV.y : minV.y),
+                        next.scale.y * (attachByTop ? maxV.y : assembly.baseY),
                         0
                     )
                     next.setValue(NSNumber(value: minV.y), forKey: "arboreOriginalMinY")
@@ -5742,9 +5742,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 // Hauteur intrinsèque mesurée AVANT le halo (pour le LOD distance).
                 next.arboreModelRawHeight = Double(max(0, maxV.y - minV.y))
 
-                // L'anneau suit le modèle d'origine : le reprendre tel quel. Le
-                // recalculer ici le mesurerait sans le pot, qui n'est pas
-                // rattaché au modèle de remplacement, et le décalerait du pied.
+                // L'anneau suit le modèle d'origine : le reprendre tel quel
+                // garde exactement la même place sous le pot. Sans anneau à
+                // reprendre, on le mesure, pot compris.
                 if let ring = current.childNode(withName: Self.outlineHaloName, recursively: false) {
                     let copy = ring.clone()
                     copy.opacity = 0
@@ -6228,117 +6228,10 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             // syncSceneUnderstanding + applySceneSnapshot moved to
             // GardenARPlacementView+SceneUnderstanding.swift (#188 P3.1).
 
-            /// Pose le pot sous une plante recoupée et rend le point le plus
-            /// bas de l'ensemble, dans le repère local du conteneur.
-            ///
-            /// La lèvre du pot s'aligne sur le socle mesuré, et le pot pend donc
-            /// SOUS la ligne de terre de la plante : le bas de l'ensemble n'est
-            /// plus celui de la plante, et le pivot doit s'y recaler, sinon le
-            /// pot s'enfonce dans le sol.
-            ///
-            /// La lèvre est lue sur la boîte englobante du modèle de pot plutôt
-            /// que déclarée : rien ne garantit où un pot place son origine.
-            @discardableResult
-            private func attachPot(_ pot: PersistedPot, modelURL: URL,
-                                   to porteur: SCNNode) -> Bool {
-                guard let pose = pot.pose,
-                      let scene = try? SCNScene(url: modelURL, options: nil) else {
-                    return false
-                }
-                let noeud = SCNNode()
-                for enfant in scene.rootNode.childNodes { noeud.addChildNode(enfant) }
-
-                let (potMin, potMax) = noeud.boundingBox
-                let e = Float(pose.scale)
-                noeud.scale = SCNVector3(e, e, e)
-                // Lèvre du pot sur le socle, centre du pot sur le centre du socle.
-                noeud.position = SCNVector3(Float(pose.x) - 0,
-                                            Float(pose.y) - potMax.y * e,
-                                            Float(pose.z) - 0)
-                noeud.name = "arbore_pot"
-
-                // Disque de terre, pour combler l'anneau de paroi nue.
-                // L'atelier ne garde la terre qu'à 75 % du rayon alors que le
-                // pot est posé à 100 % : voir `DisqueDeTerre`.
-                let rayonPose = Double(max(potMax.x, potMax.z)) * Double(e)
-                let hauteurPose = Double(potMax.y) * Double(e)
-                if let d = PlantPotComposer.disque(pose: pose,
-                                                   rayonExterieurPose: rayonPose,
-                                                   hauteurPose: hauteurPose) {
-                    let terre = SCNNode(geometry: SCNCylinder(
-                        radius: CGFloat(d.rayon), height: CGFloat(d.epaisseur)))
-                    let matiere = SCNMaterial()
-                    matiere.diffuse.contents = ArboreDesign.ARGuideStyle.soil
-                    matiere.roughness.contents = 0.95
-                    matiere.metalness.contents = 0.0
-                    terre.geometry?.materials = [matiere]
-                    terre.position = SCNVector3(Float(d.x), Float(d.y), Float(d.z))
-                    terre.name = "arbore_terre"
-                    porteur.addChildNode(terre)
-                }
-                // Attaché au porteur de la GEOMETRIE, pas au conteneur : le
-                // socle est mesuré dans le repère du modèle, et c'est le
-                // porteur qui subit la correction Z-up. Au conteneur, un modèle
-                // en Z-up verrait son pot rester à plat.
-                porteur.addChildNode(noeud)
-                _ = potMin   // le bas réel est relu sur le conteneur, voir ci-dessous
-                return true
-            }
-
-            private func stripPotIfNeeded(from root: SCNNode) {
-                guard let props = parentProps else { return }
-                let isOutdoor = props.wizard.spaceType == GardenSpaceType.garden.rawValue
-                guard isOutdoor else { return }
-
-                // --- keywords pot/support ---
-                let removeKeywords = ["pot", "planter", "cachepot", "vase", "container", "stand", "legs"]
-
-                func looksLikePot(_ node: SCNNode) -> Bool {
-                    let n = (node.name ?? "").lowercased()
-                    return removeKeywords.contains(where: { n.contains($0) })
-                }
-
-                // 1) Cas Livistona: ne pas supprimer le container, juste les sous-mesh planter
-                var planterTerraBase: SCNNode?
-                root.enumerateChildNodes { node, _ in
-                    if node.name == "PLANTER_TERRA_BASE" { planterTerraBase = node }
-                }
-                if let base = planterTerraBase {
-                    var toRemove: [SCNNode] = []
-                    base.enumerateChildNodes { node, _ in
-                        let n = (node.name ?? "").lowercased()
-                        if n.contains("livistona") { return }
-                        if n.contains("planter") && node.geometry != nil { toRemove.append(node) }
-                    }
-                    toRemove.forEach { $0.removeFromParentNode() }
-                    return
-                }
-
-                // 2) Collecte des nodes "pot-like"
-                var potNodes: [SCNNode] = []
-                root.enumerateChildNodes { node, _ in
-                    if looksLikePot(node) { potNodes.append(node) }
-                }
-
-                // 3) Pour chaque pot node:
-                // - si ça contient des enfants "non-pot" -> on remonte ces enfants (cas où la plante est dedans)
-                // - sinon -> on supprime juste le node (cas Pothos / pots classiques)
-                for pot in potNodes {
-                    guard let parent = pot.parent else { continue }
-
-                    let nonPotChildren = pot.childNodes.filter { !looksLikePot($0) }
-
-                    if !nonPotChildren.isEmpty {
-                        for child in nonPotChildren {
-                            let worldT = child.simdWorldTransform
-                            child.removeFromParentNode()
-                            parent.addChildNode(child)
-                            child.simdWorldTransform = worldT
-                        }
-                    }
-
-                    pot.removeFromParentNode()
-                }
+            /// Vrai pour un jardin extérieur : les anciens modèles y perdent
+            /// leur pot intégré, pour planter en pleine terre.
+            private var plantsGoInOpenGround: Bool {
+                parentProps?.wizard.spaceType == GardenSpaceType.garden.rawValue
             }
 
             // MARK: - Selection visuals (anneau au pied de la plante)
@@ -6374,7 +6267,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 // L'anneau se centre sous le pot et le dépasse à peine. Si le
                 // pot est un nœud à part (plante recoupée), on le mesure lui ;
                 // sinon on lit la base du modèle. Cf. `PlantFootprint`.
-                let pot = wrapper.childNode(withName: "arbore_pot", recursively: true)
+                let pot = wrapper.childNode(withName: PlantAssembler.potNodeName, recursively: true)
                 guard let footprint = pot.flatMap({ PlantFootprint.measurePot($0, in: container) })
                         ?? PlantFootprint.measure(wrapper, in: container) else { return }
                 let radius = CGFloat(max(footprint.ringRadius, 0.03))

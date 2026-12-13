@@ -57,6 +57,35 @@ enum GhostRenderer {
         return ring
     }
 
+    // MARK: - Fantôme d'une plante
+
+    static let ghostModelName = "ghost_model"
+    static let ghostRingName = "ghost_ring"
+
+    /// Fait d'une plante assemblée son fantôme : la même plante, pot compris,
+    /// rendue translucide, avec un anneau en pointillés au pied.
+    ///
+    /// Le fantôme n'ajoute rien à l'assemblage et n'en retire rien : il ne
+    /// fait que l'habiller. L'anneau est mesuré comme celui de la sélection,
+    /// sur le pot quand il y en a un.
+    static func makeGhost(from assembly: PlantAssembler.Assembly, scale: SCNVector3) -> SCNNode {
+        let container = assembly.container
+        let footprint = assembly.potNode.flatMap { PlantFootprint.measurePot($0, in: container) }
+            ?? PlantFootprint.measure(assembly.wrapper, in: container)
+        if let footprint {
+            let ring = dashedRing(radius: max(footprint.ringRadius, 0.04))
+            ring.name = ghostRingName
+            ring.simdPosition = footprint.center + SIMD3<Float>(0, 0.004, 0)
+            container.addChildNode(ring)
+        }
+        assembly.place(scale: scale)
+        // La transparence se pose sur le porteur : la plante ET son pot.
+        // L'anneau, enfant du conteneur, reste net.
+        assembly.wrapper.opacity = ArboreDesign.ARGuideStyle.ghostOpacity
+        container.name = ghostModelName
+        return container
+    }
+
     // MARK: - Ghost plant materials
 
     /// Turns a plant node translucent + tinted to indicate preview state.

@@ -108,6 +108,14 @@ The page makes it clear that **Arbore adaptation** remains active: light, availa
 
 To keep interaction responsive, every plant's textual and structured traits are indexed once outside SwiftUI's render path. The index stays in memory for fifteen minutes, garden-specific suitability is computed once when the catalog opens, and search and filters reuse the existing sort. Thumbnails check the disk cache first and then the remote render. A PNG without the current design signature is rejected: the catalog photo appears immediately as a preview while a corrected thumbnail is regenerated locally from the USDZ.
 
+### Scene lighting
+
+The AR scene no longer uses SceneKit's default lighting (`autoenablesDefaultLighting`), which attaches a light to the camera: lit head-on, a matte surface loses all relief, and the ceramic pot came out smooth and white. `ARSceneLighting` (`ARGarden/ARSceneLighting.swift`) instead adds a directional light fixed in the world, coming from above and slightly from the side. The ambient light estimated by ARKit (`automaticallyUpdatesLighting`) and `environmentTexturing` are unchanged: only the key light is replaced.
+
+The values (intensity, temperature, elevation, side offset) live in `ArboreDesign.ARLightingStyle` (`DesignSystem/ARLightingStyle.swift`) and nowhere else. The light casts no shadows: no extra render pass.
+
+With the `SHOW_DEBUG_TOOLS` compilation flag (Debug builds only), a switch toggles live between the old and the new lighting: a pill at the top of the AR view, and a row in the profile's Debug Tools. A long press on the pill shows SceneKit's frames per second; the current lighting and the thermal state are written to the console every five seconds (`AR.Session` category). None of this exists in a shipped build.
+
 ### Multi-surface modes
 
 The ARKit session now detects both horizontal and vertical planes (`planeDetection = [.horizontal, .vertical]`). The reticle chooses its raycast from the current placement mode:

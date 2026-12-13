@@ -140,6 +140,45 @@ class LaProseExigeUneSource(unittest.TestCase):
                     self.assertEqual("detail" in f, "evidence" in f)
 
 
+class LeTexteEstVerseEntier(unittest.TestCase):
+    """Un texte de sécurité ne se coupe pas : la fin porte souvent la condition
+    ou le conseil de précaution. Une limite à 900 caractères l'a tranché sur
+    198 champs avant d'être retirée.
+    """
+
+    LONG_PRINCIPE = ("Insoluble calcium oxalate crystals are present in every part of the plant. " * 14).strip()
+    PRECAUTION = ("Chewing causes drooling and swelling of the mouth. Clemson HGIC advises keeping "
+                  "the plant elevated and out of reach of children and pets.")
+
+    def test_un_texte_long_est_verse_entier(self):
+        entree = tox(True, True, toxicPrinciple=self.LONG_PRINCIPE, signs=self.PRECAUTION,
+                     toxicTo=["dogs", "cats"])
+        attendu = vt.detail(entree, False)
+        self.assertGreater(len(attendu), 900, "le cas d'essai doit dépasser l'ancienne limite")
+        f, motif = vt.fait(entree, NCSTATE, "2026-11-12", False)
+        self.assertIsNone(motif)
+        self.assertEqual(f["detail"], attendu)
+        self.assertEqual(len(f["detail"]), len(attendu))
+
+    def test_la_derniere_phrase_et_son_conseil_de_precaution_sont_la(self):
+        entree = tox(True, True, toxicPrinciple=self.LONG_PRINCIPE, signs=self.PRECAUTION)
+        for pour_enfant in (False, True):
+            f, _ = vt.fait(entree, NCSTATE, "2026-11-12", pour_enfant)
+            self.assertTrue(f["detail"].endswith("out of reach of children and pets."),
+                            "la fin du texte, donc la précaution, ne doit pas être perdue")
+
+    def test_un_texte_tres_long_n_est_pas_coupe_non_plus(self):
+        # Le plus long texte rédigé du corpus dépasse 2 500 caractères.
+        entree = tox(True, True, toxicPrinciple="A" * 3000 + " fin.", signs="")
+        f, _ = vt.fait(entree, NCSTATE, "2026-11-12", False)
+        self.assertTrue(f["detail"].endswith(" fin."))
+        self.assertGreaterEqual(len(f["detail"]), 3005)
+
+    def test_un_texte_court_reste_tel_quel(self):
+        f, _ = vt.fait(tox(True, True), NCSTATE, "2026-11-12", True)
+        self.assertEqual(f["detail"], "Saponines. Irritation digestive.")
+
+
 class LeChoixDeLaSource(unittest.TestCase):
 
     def test_la_source_de_toxicite_est_preferee_a_la_premiere(self):

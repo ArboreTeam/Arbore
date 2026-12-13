@@ -1,1 +1,1 @@
-Nouveautés à tester : nouvelles icônes dans toute l'app, pages de conseils (santé, lumière, eau, substrat, cycle, entretien) refaites, textes plus contrastés, l'app te tutoie, le texte suit la taille choisie dans les réglages d'iOS, écran de célébration quand ton jardin est enregistré, retours haptiques. Dis-nous si un texte est coupé, si une icône manque ou si quelque chose ne marche plus comme avant.
+Version de la seconde mesure : redesigns, habillage RA, éclairage.

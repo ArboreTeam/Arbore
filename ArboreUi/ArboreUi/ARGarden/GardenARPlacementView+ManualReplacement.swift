@@ -292,6 +292,9 @@ extension GardenARPlacementContainerView.Coordinator {
                 self.snapshotPreMorphAdjustment()
                 self.parentProps?.relocationPhase = .adjusting
                 self.applyOutlinesToAllPlants()
+                // Le replacement confirmé est le nouvel état du jardin : il
+                // s'enregistre dès que ses modèles sont dans la scène.
+                self.noteGardenChanged()
             }
         }
     }
@@ -311,6 +314,8 @@ extension GardenARPlacementContainerView.Coordinator {
             }
         }
         deselectAll()
+        // Revenir sur ses ajustements est une modification comme une autre.
+        noteGardenChanged()
     }
 
     // MARK: - Helpers

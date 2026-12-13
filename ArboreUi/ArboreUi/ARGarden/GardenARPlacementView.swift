@@ -4129,12 +4129,18 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             /// annulation.
             func noteGardenChanged() {
                 guard let props = parentProps else { return }
-                // Pendant la relocalisation et le replacement manuel, les
-                // plantes sont en transit : leur position n'est pas un choix
-                // de l'utilisateur, et l'enregistrer écraserait le jardin par
-                // un état intermédiaire. Ces phases ont leur propre validation.
-                guard !isRestoring, !props.isRelocating,
-                      !props.relocationPhase.isManualReplacement else { return }
+                // Pendant la relocalisation, le retracé et l'aperçu du
+                // replacement, les plantes sont en transit : leur position
+                // n'est pas un choix de l'utilisateur, et l'enregistrer
+                // écraserait le jardin par un état intermédiaire.
+                //
+                // L'ajustement, lui, s'enregistre comme la pose : l'aperçu a
+                // été confirmé, et chaque plante déplacée est un choix.
+                guard !isRestoring, !props.isRelocating else { return }
+                switch props.relocationPhase {
+                case .tracingBoundary, .morphingPreview: return
+                case .scanning, .adjusting, .completed: break
+                }
                 MainActor.assumeIsolated {
                     scheduler().noteChange()
                 }
@@ -5017,6 +5023,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         recordDraggedTransform(for: node)
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         deselectAll()
+                        noteGardenChanged()
                         return
                     }
                     deselectAll()

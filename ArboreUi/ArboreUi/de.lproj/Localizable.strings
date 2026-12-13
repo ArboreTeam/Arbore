@@ -1734,7 +1734,7 @@
 "AR_ADJUST_PLANTS_TITLE" = "Pflanzen bei Bedarf anpassen";
 "AR_ADJUST_PLANTS_SUBTITLE" = "Ziele mit dem Fadenkreuz auf eine Pflanze und tippe, um sie auszuwählen. Ziehe sie oder tippe auf eine neue Position, um sie zu bewegen.";
 "AR_ADJUST_CANCEL" = "Anpassungen abbrechen";
-"AR_ADJUST_VALIDATE_SAVE" = "Bestätigen und speichern";
+"AR_ADJUST_VALIDATE_SAVE" = "Bestätigen";
 "AR_BOUNDARY_TRACE_TITLE" = "Garten nachzeichnen";
 "AR_BOUNDARY_TRACE_SUBTITLE" = "Tippe auf den Boden an den Ecken deines Gartens";
 "AR_BOUNDARY_POINT_COUNT_FORMAT" = "%d Punkt(e)";

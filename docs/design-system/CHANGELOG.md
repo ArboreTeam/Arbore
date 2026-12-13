@@ -103,3 +103,15 @@
 
 - Icônes régénérées avec les deux nouveautés de la pipeline : variante sombre `__dark` de chaque SVG, utilisée automatiquement par le kit en thème sombre ; recadrage `--trim` (dessin sur 56 px de 64, sauf v3-tile).
 - 7 488 SVG dans `icons/sets/`. Le pack `presets/DA-icones-v2/` contient les paires claire et sombre de chaque icône retenue.
+
+## v0.17 · 13 décembre 2026
+
+- RA, à partir des tests sur iPhone du 13/12 (captures du build de dev en « avant ») :
+  - nouveaux écrans « mesurer l'exposition », « tracer le jardin à la création » (deux états), « toucher une plante », « confirmer le placement » ;
+  - « confirmer le placement » : fantômes translucides et états en mots (À sa place, À vérifier, Hors du nouveau tracé) à la place des sphères de couleur ; emplacement relatif, pas de points cardinaux ;
+  - couleur guide unique de la RA, #3D7749 avec liseré blanc, pour le réticule prêt, les tracés et leurs coins ; création et retracé ont le même rendu ;
+  - consigne sous le réticule selon ce qu'on vise (surface libre, plante visée, plante sélectionnée, tracé), en verre clair et texte foncé ;
+  - une seule action principale à la fois au tracé : « Ajouter un point » puis « Valider le tracé » ;
+  - carte de sélection : nom commun, jamais le nom produit ; anneau centré sous la base du pot, diamètre ≈ pot × 1,3.
+- Preset « DA icônes v2 » : fiche.temperature retiré (la tuile n'existe pas dans l'app).
+

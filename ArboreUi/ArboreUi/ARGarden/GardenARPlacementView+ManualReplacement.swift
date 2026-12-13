@@ -395,61 +395,52 @@ extension GardenARPlacementContainerView.Coordinator {
         let generation = ghostGeneration
         let persisted = mp.originalPlant
         Task { [weak self, weak holder] in
-            guard let url = try? await ModelCacheManager.shared.getModelURL(
-                for: persisted.modelURLString, forceDownload: false
-            ) else { return }
+            guard let self,
+                  let url = try? await ModelCacheManager.shared.getModelURL(
+                    for: persisted.modelURLString, forceDownload: false
+                  ) else { return }
+            // Le pot se résout et se charge comme pour une plante posée.
+            let potURL = await self.potModelURL(pour: persisted.pot)
             let loaded = await Task.detached(priority: .userInitiated) {
-                try? SCNScene(url: url, options: nil)
+                (plant: try? SCNScene(url: url, options: nil), pot: PlantAssembler.loadPotScene(at: potURL))
             }.value
             await MainActor.run {
                 // L'aperçu a pu être annulé, confirmé ou refait entre-temps.
-                guard let self, let holder, let loaded,
+                guard let holder, let plant = loaded.plant,
                       generation == self.ghostGeneration, holder.parent != nil else { return }
-                self.attachGhostModel(loaded, to: holder, persisted: persisted, status: status)
+                self.attachGhostModel(plant, potScene: loaded.pot, to: holder, persisted: persisted, status: status)
             }
         }
     }
 
-    /// Remplace le repère par le fantôme de la plante, posé comme le sera la
-    /// vraie plante : même échelle, base au sol, un anneau en pointillés au
-    /// pied, et son état dans une petite capsule au-dessus.
+    /// Remplace le repère par le fantôme de la plante. Le fantôme n'a pas
+    /// d'assemblage à lui : c'est la plante assemblée par `PlantAssembler`,
+    /// pot compris, sur laquelle `GhostRenderer` pose la transparence et
+    /// l'anneau en pointillés.
     private func attachGhostModel(
-        _ scene: SCNScene, to holder: SCNNode, persisted: PersistedPlant, status: ReplacedPlantStatus
+        _ scene: SCNScene, potScene: SCNScene?, to holder: SCNNode,
+        persisted: PersistedPlant, status: ReplacedPlantStatus
     ) {
-        let container = SCNNode()
-        let wrapper = SCNNode()
-        for child in scene.rootNode.childNodes { wrapper.addChildNode(child) }
-        if persisted.upAxis?.uppercased() == "Z" {
-            wrapper.eulerAngles.x = -.pi / 2
-        }
-        container.addChildNode(wrapper)
-
-        let (lo, hi) = container.boundingBox
-        let rawHeight = hi.y - lo.y
-        guard rawHeight > 0 else { return }
-
-        // Anneau mesuré avant la mise à l'échelle, dans le repère du conteneur.
-        if let footprint = PlantFootprint.measure(wrapper, in: container) {
-            let ring = GhostRenderer.dashedRing(radius: max(footprint.ringRadius, 0.04))
-            ring.simdPosition = footprint.center + SIMD3<Float>(0, 0.004, 0)
-            container.addChildNode(ring)
-        }
-
+        let assembly = PlantAssembler.assemble(
+            scene: scene,
+            upAxis: persisted.upAxis,
+            pot: persisted.pot,
+            potScene: potScene,
+            stripsBuiltInPot: parentProps?.wizard.spaceType == GardenSpaceType.garden.rawValue
+        )
+        guard assembly.rawHeight > 0 else { return }
         let scale = SCNVector3(persisted.scale[0], persisted.scale[1], persisted.scale[2])
-        container.scale = scale
-        container.pivot = SCNMatrix4MakeTranslation(0, scale.y * lo.y, 0)
-        wrapper.opacity = ArboreDesign.ARGuideStyle.ghostOpacity
-        container.name = "ghost_model"
+        let ghost = GhostRenderer.makeGhost(from: assembly, scale: scale)
 
         holder.childNode(withName: "ghost_marker", recursively: false)?.removeFromParentNode()
         holder.childNode(withName: "ghost_label", recursively: false)?.removeFromParentNode()
-        holder.addChildNode(container)
+        holder.addChildNode(ghost)
 
         // Le fantôme dit lui-même de quelle plante il s'agit : l'étiquette ne
         // porte plus que l'état, au-dessus du feuillage.
         let label = ReplacedPlantLabel.node(name: nil, status: status, in: arView)
         label.name = "ghost_label"
-        label.simdPosition = SIMD3<Float>(0, rawHeight * scale.y + 0.06, 0)
+        label.simdPosition = SIMD3<Float>(0, (assembly.plantMax.y - assembly.baseY) * scale.y + 0.06, 0)
         holder.addChildNode(label)
     }
 

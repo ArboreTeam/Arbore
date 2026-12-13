@@ -21,6 +21,13 @@ extension MockGarden {
         case planteViseeSansPlanteChoisie = "plante-visee-sans-choix"
         case planteSelectionnee = "plante-selectionnee"
         case trace = "trace"
+        /// Le réticule passe d'une plante à la surface et retour, sans arrêt :
+        /// sert à vérifier que le texte change sans que l'ancien et le nouveau
+        /// soient lisibles en même temps.
+        case alternance = "alternance"
+
+        /// Durée de chaque état de l'alternance, en secondes.
+        static let periodeAlternance: TimeInterval = 1.2
 
         var ecran: String { MockGarden.prefixeConsigneRA + rawValue }
     }

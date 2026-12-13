@@ -7,6 +7,9 @@ struct MorphedPlant {
     let originalPlant: PersistedPlant
     let newTransform: simd_float4x4
     let warning: DistortionWarning?  // nil if severity is .ok
+    /// Vrai si l'emplacement calculé tombait hors du nouveau tracé et a été
+    /// ramené sur son bord : l'interface le dit en clair.
+    var wasOutsideNewOutline: Bool = false
 }
 
 struct MorphResult {
@@ -80,8 +83,10 @@ enum GardenMorpher {
 
             // 3. If the morphed point fell outside the new polygon (degenerate cases),
             //    snap it onto the boundary at the closest edge point.
+            var wasOutside = false
             if !pointInPolygon(newPos2D, polygon: newPolygon2D) {
                 newPos2D = closestPointOnPolygonEdge(point: newPos2D, polygon: newPolygon2D)
+                wasOutside = true
             }
 
             // 4. Build the new 4x4 transform. We preserve the plant's elevation
@@ -127,7 +132,8 @@ enum GardenMorpher {
                 plantName: plant.plantName,
                 originalPlant: plant,
                 newTransform: newTransform,
-                warning: warning
+                warning: warning,
+                wasOutsideNewOutline: wasOutside
             )
         }
 

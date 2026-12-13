@@ -512,7 +512,7 @@ struct GardenARPlacementView: View {
                                     area: newBoundaryArea
                                 )
                             case .morphingPreview:
-                                MorphingPreviewHintBanner(warnings: distortionWarnings)
+                                MorphingPreviewHintBanner(items: visual.replacedPlants)
                             case .adjusting:
                                 AdjustingHintBanner()
                             default:
@@ -6513,6 +6513,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             // plantId — multiple instances of the same catalog plant must
             // each survive (dedup-by-id was a bug: 5 Arecas collapsed to 1).
             var pendingMorphedPlants: [MorphedPlant] = []
+            /// Change à chaque nouvel aperçu du replacement : un modèle de
+            /// fantôme arrivé en retard pour un aperçu précédent est ignoré.
+            var ghostGeneration = 0
 
             // Manual-replacement handlers moved to GardenARPlacementView+ManualReplacement.swift (#188 P3.1).
             // Identity readers — prefer KVC values stashed on the node

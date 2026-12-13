@@ -195,7 +195,7 @@ After the save, `pendingDragTransform` is purged and the view closes.
 
 | Gesture | Effect |
 |---|---|
-| Tap on a placed plant | Selects it: `handleTapToPlace` first tests the model under the finger (`ARTapSelectionRoute`, `ARGarden/ARTapSelection.swift`). Tapping another plant changes the selection; tapping elsewhere during a selection releases it without placing anything. Long press still selects. In `.adjusting`, selection stays reticle-based. After the first plant is placed, "Touche une plante pour la modifier" shows once. |
+| Tap on a placed plant | Selects it: `handleTapToPlace` first tests the model under the finger (`ARTapSelectionRoute`, `ARGarden/ARTapSelection.swift`). Tapping another plant changes the selection; tapping elsewhere releases it without placing anything, but only when the selection is deliberate (tap on the plant or long press). The plant selected automatically right after being placed keeps its ring as visual feedback, and the next tap on a surface places the next plant: placing several plants in a row stays at one tap per plant. Long press still selects. In `.adjusting`, selection stays reticle-based. When the first plant is placed, "Touche une plante pour la modifier" shows once. |
 | Tap on a compatible surface with a plant selected | Teleports the plant to the current mode's raycast position. |
 | Long-press + drag | Moves the plant continuously. |
 | Pinch | Scales (if allowed for the plant). |

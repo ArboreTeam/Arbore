@@ -195,7 +195,7 @@ Après la sauvegarde, `pendingDragTransform` est purgée et la vue se ferme.
 
 | Geste | Effet |
 |---|---|
-| Tap sur une plante posée | La sélectionne : `handleTapToPlace` teste d'abord le modèle sous le doigt (`ARTapSelectionRoute`, `ARGarden/ARTapSelection.swift`). Toucher une autre plante change la sélection ; toucher à côté pendant une sélection la relâche sans rien poser. La pression longue continue de sélectionner. En `.adjusting`, la sélection reste au réticule. Après la première plante posée, « Touche une plante pour la modifier » s'affiche une seule fois. |
+| Tap sur une plante posée | La sélectionne : `handleTapToPlace` teste d'abord le modèle sous le doigt (`ARTapSelectionRoute`, `ARGarden/ARTapSelection.swift`). Toucher une autre plante change la sélection ; toucher à côté la relâche sans rien poser, mais seulement si la sélection est volontaire (toucher sur la plante ou pression longue). La plante sélectionnée d'office juste après sa pose garde son anneau comme retour visuel, et le toucher suivant sur une surface pose la plante suivante : la pose en série reste à un toucher par plante. La pression longue continue de sélectionner. En `.adjusting`, la sélection reste au réticule. À la première plante posée, « Touche une plante pour la modifier » s'affiche une seule fois. |
 | Tap sur une surface compatible avec une plante sélectionnée | Téléporte la plante à la position raycast du mode courant. |
 | Long-press + drag | Déplace la plante en continu. |
 | Pinch | Met à l'échelle (si autorisé pour la plante). |

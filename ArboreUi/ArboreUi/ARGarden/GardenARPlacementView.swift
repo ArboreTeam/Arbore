@@ -1121,10 +1121,9 @@ struct GardenARPlacementView: View {
             }
         }
         .onChange(of: hasSelectedNode) { wasSelected, isSelected in
-            // La plante qu'on vient de poser est sélectionnée d'office : quand
-            // cette première sélection se referme, on dit une fois comment y
-            // revenir.
-            guard wasSelected, !isSelected, !tapToEditHintShown,
+            // La plante qu'on vient de poser est sélectionnée d'office : à ce
+            // moment-là, on dit une fois qu'un toucher permet d'y revenir.
+            guard !wasSelected, isSelected, !tapToEditHintShown,
                   selectedPlantForPlacement != nil, !relocationPhase.isManualReplacement else { return }
             tapToEditHintShown = true
             withAnimation(.easeOut(duration: 0.25)) { showTapToEditHint = true }
@@ -5114,10 +5113,18 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 let location = gesture.location(in: arView)
                 let hits = arView.hitTest(location, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
                 if let result = hits.first(where: { isPlantNode($0.node) }) {
-                    selectNode(findPlantRoot(result.node))
+                    let root = findPlantRoot(result.node)
+                    selectNode(root)
+                    voluntarilySelectedNode = root
                     UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
                 }
             }
+
+            /// Plante sélectionnée par un geste de l'utilisateur (toucher ou
+            /// pression longue), par opposition à celle que la pose
+            /// sélectionne d'office. Comparée par identité à `selectedNode` :
+            /// une désélection ou une nouvelle pose la rend caduque d'elle-même.
+            private weak var voluntarilySelectedNode: SCNNode?
 
             /// Sélection au toucher. Rend vrai si le toucher a été consommé par
             /// la sélection, faux s'il doit suivre son cours (pose, etc.).
@@ -5130,13 +5137,17 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 switch ARTapSelectionRoute.route(
                     tappedPlant: tapped != nil,
                     tappedPlantIsSelected: tapped != nil && tapped === selectedNode,
-                    hasSelection: selectedNode != nil
+                    hasVoluntarySelection: selectedNode != nil && selectedNode === voluntarilySelectedNode
                 ) {
                 case .select:
                     if let tapped { selectNode(tapped) }
+                    voluntarilySelectedNode = tapped
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     return true
                 case .keep:
+                    // Toucher la plante sélectionnée d'office en fait une
+                    // sélection voulue.
+                    voluntarilySelectedNode = tapped
                     return true
                 case .deselect:
                     deselectAll()

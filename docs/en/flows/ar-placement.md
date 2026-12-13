@@ -91,7 +91,7 @@ Entry happens from the wizard exit (see [`garden-creation.md`](garden-creation.m
 1. `ARSession` started fresh (no relocalization to attempt).
 2. The boundary is drawn on the ground as blue cylinders.
 3. The user chooses **Floor**, **Wall**, or **Ceiling**, opens the **catalog picker** via the **+** button, then taps on a compatible surface to place a plant. They can then drag/scale/rotate it.
-4. **Valider** button: the current WorldMap is archived, the `scene_{id}.json` is written, and `PUT /gardens/:id` sends the plant state to the backend.
+4. Every change (placing, moving, rotating, deleting, undo/redo) saves the garden with no action from the user: the current WorldMap is archived, the `scene_{id}.json` is written, and `PUT /gardens/:id` sends the plant state to the backend. The **Terminer** (Finish) button saves nothing more than one last state: it is the way out of the view. See "Automatic save".
 5. Back to Home with success feedback.
 
 At this stage, `RelocationPhase` stays at its initial value `.scanning`, but no manual-replace overlay appears — the machine is not relevant in `.create` mode.
@@ -166,9 +166,23 @@ At that point, two options for the user:
 
 Once manual replace is launched (`tracingBoundary` → `morphingPreview` → `adjusting`), the end of the flow rejoins the common save path.
 
-## Final save
+## Automatic save
 
-Whatever the origin of the flow (`create`, nominal `reopen`, `reopen` manual replace), the final validation calls `captureCurrentState`, which:
+The garden no longer depends on a button. The first round of usability measurement showed three participants out of five leaving the view without touching the green checkmark, and losing their garden: work already done depended on an action nothing announced.
+
+**When.** The coordinator calls `noteGardenChanged()` after every change made by the user: a plant whose model has just been attached to the scene, the end of a move, a rotation, a deletion, an undo or a redo. Nothing while a reopened garden is reloading, during relocalization or manual replace: plants are in transit there, and saving would overwrite the garden with an intermediate state. Those phases keep their own validation.
+
+**Batching.** `GardenAutosaveScheduler` (`ARGarden/GardenAutosave.swift`) waits for 1.5 s of silence after the last change, lets only one save run at a time, and defers while a model is still loading (the capture would not see its plant). A burst of gestures therefore produces a single `PUT`.
+
+**Network failure.** The local write always comes first, and it is what guarantees the garden: Garden > Care and the map read `scene_{id}.json`. A refused upload is retried after 5, 15 then 30 s while the view is open, then on the way out. If nothing got through, the garden id is recorded in `GardenPendingSync` and the plant list is sent again the next time Home loads, five attempts at most. A guest session is never retried: the server will refuse, and the "account required" alert only shows on **Terminer**.
+
+**Garden without an id.** In the wizard, the garden is created when the perimeter is traced: its first save is already a `PUT`. For a garden opened without an id, `GardenRemoteIdentity` creates it on the first save, once. If the response to a creation is lost, the next attempt reads `GET /gardens` again and adopts the garden already created instead of creating a second one; if the list cannot be read, it creates nothing.
+
+**Leaving.** **Terminer** forces one last save, then calls `onValidated`. The back arrow also writes the last pending change before closing: it no longer discards changes. A "Saved" pill shows briefly after each save.
+
+## What a save contains
+
+Whatever the origin of the flow (`create`, nominal `reopen`, `reopen` manual replace), every save calls `captureCurrentState`, which:
 
 1. Iterates over the plant nodes and reads their 4×4 transform. For each plant:
    - If a drag/teleport override is present in `pendingDragTransform[uuid]`, it is used (issue #138 — guarantees that the user's last gesture is persisted even if `rebaseAnchorAtCurrentPosition` fails silently).
@@ -179,7 +193,7 @@ Whatever the origin of the flow (`create`, nominal `reopen`, `reopen` manual rep
 4. Serializes the scene JSON (positions, models, scales) and writes it to disk (`scene_{id}.json`).
 5. Emits a `PUT /gardens/:id` with the updated positions (the `plants[]` field of the `gardens` document).
 
-After the save, `pendingDragTransform` is purged and the view closes.
+`pendingDragTransform` is only purged on **Terminer**, right before closing: an automatic save still needs it for the next one.
 
 ## Edge cases
 

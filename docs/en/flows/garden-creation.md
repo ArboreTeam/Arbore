@@ -48,7 +48,7 @@ flowchart TB
     update_garden -->|back to wizard| ai
     ai -->|tap Place my plants in AR| placement
     placement --> auto_place
-    auto_place -->|tap Validate and save| put_garden
+    auto_place -->|every change, then Terminer| put_garden
     put_garden --> home
     home -.->|save confirmed by the server| celebration
 
@@ -163,7 +163,7 @@ The primary CTA **"Place X plants in AR"**:
 1. Updates `aiSelectedPlants` from the accepted cards.
 2. Calls `startFinalPlacement()`, which opens `GardenARPlacementView` in `.create` mode with `existingGardenId = state.createdGardenId`, `measurementWorldMapId = state.createdGardenId`, and the measured boundary.
 3. The AR view loads the WorldMap from disk, starts a session, and auto-places the plants the moment tracking becomes stable.
-4. On final validation, **`PUT /gardens/:id`** updates the existing garden with the plant positions (`POST` is avoided because the garden already exists).
+4. On every change, then one last time on tapping **Terminer**, **`PUT /gardens/:id`** updates the existing garden with the plant positions (`POST` is avoided because the garden already exists). The user has nothing to save themselves, see "Automatic save" in `ar-placement.md`.
 5. Once the save is over, the AR view calls `onValidated`: the wizard closes the camera and goes straight back to Home. The celebration screen described below is only laid over it if the server confirms the save.
 
 ### "Your garden is ready!" screen
@@ -204,7 +204,7 @@ The historical `POST /gardens` happened **at the very end** of placement (in `Ga
 
 - The garden exists in the database as early as the `aiSuggestion` step, which would eventually enable an area-aware `aiSuggestion` step (issue #125).
 - A user who dismisses after the trace but before placing plants leaves an orphan garden with `plants: []`. It will be visible from the Home and can be deleted manually.
-- The save logic in `GardenARPlacementView.handleValidateNotif` picks `PUT` vs `POST` based on `existingGardenId` (and no longer based on `mode == .reopen`).
+- The save logic in `GardenARPlacementView` (`sendGardenSave`, through `GardenRemoteIdentity`) picks `PUT` vs `POST` based on `existingGardenId` (and no longer based on `mode == .reopen`).
 
 ## Persistence during the wizard
 

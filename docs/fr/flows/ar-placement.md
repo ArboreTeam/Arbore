@@ -91,7 +91,7 @@ L'entrée se fait depuis la sortie du wizard (cf. [`garden-creation.md`](garden-
 1. `ARSession` démarrée fraîchement (pas de relocalisation à tenter).
 2. La boundary est dessinée au sol en cylindres bleus.
 3. L'utilisateur choisit un mode **Sol**, **Mur** ou **Plafond**, ouvre le **picker catalogue** via le bouton **+**, puis tape sur une surface compatible pour placer une plante. Il peut ensuite drag/scale/rotate.
-4. Bouton **Valider** : la WorldMap actuelle est archivée, le `scene_{id}.json` est écrit, et `PUT /gardens/:id` envoie l'état des plantes au backend.
+4. Chaque modification (pose, déplacement, rotation, suppression, annuler/rétablir) enregistre le jardin sans action de l'utilisateur : la WorldMap actuelle est archivée, le `scene_{id}.json` est écrit, et `PUT /gardens/:id` envoie l'état des plantes au backend. Le bouton **Terminer** n'enregistre rien de plus qu'un dernier état : c'est la sortie de la vue. Cf. « Enregistrement automatique ».
 5. Retour Home avec feedback de succès.
 
 À ce stade, `RelocationPhase` reste à sa valeur initiale `.scanning` mais aucun overlay manual replace n'apparaît — la machine n'est pas pertinente en mode `.create`.
@@ -166,9 +166,23 @@ Si après quelques secondes la WorldMap reste en `.limited` (changement d'éclai
 
 Une fois le manual replace lancé (`tracingBoundary` → `morphingPreview` → `adjusting`), la fin du flow rejoint le chemin de sauvegarde commun.
 
-## Sauvegarde finale
+## Enregistrement automatique
 
-Quelle que soit l'origine du flow (`create`, `reopen` nominal, `reopen` manual replace), la validation finale appelle `captureCurrentState` qui :
+Le jardin ne dépend plus d'un bouton. Le tour initial de mesure d'utilisabilité a montré que trois participants sur cinq quittaient la vue sans toucher la coche verte, et perdaient leur jardin : le travail fait dépendait d'une action que rien n'annonçait.
+
+**Quand.** Le coordinateur appelle `noteGardenChanged()` après chaque modification faite par l'utilisateur : une plante dont le modèle vient d'être attaché à la scène, la fin d'un déplacement, une rotation, une suppression, un annuler ou un rétablir. Rien pendant le rechargement d'un jardin rouvert, la relocalisation ou le manual replace : les plantes y sont en transit, et enregistrer écraserait le jardin par un état intermédiaire. Ces phases gardent leur propre validation.
+
+**Regroupement.** `GardenAutosaveScheduler` (`ARGarden/GardenAutosave.swift`) attend 1,5 s de silence après la dernière modification, ne laisse tourner qu'un enregistrement à la fois, et reporte tant qu'un modèle charge encore (la capture ne verrait pas sa plante). Une rafale de gestes ne donne donc qu'un `PUT`.
+
+**Échec réseau.** L'écriture locale passe toujours en premier, et c'est elle qui garantit le jardin : Garden > Care et le plan lisent `scene_{id}.json`. Un envoi refusé est retenté après 5, 15 puis 30 s tant que la vue est ouverte, puis à la sortie. Si rien n'est passé, l'identifiant du jardin est noté dans `GardenPendingSync` et la liste des plantes est renvoyée au prochain chargement de l'accueil, cinq tentatives au plus. Une session invité n'est jamais retentée : le serveur refusera, et l'alerte « compte requis » n'apparaît qu'à **Terminer**.
+
+**Jardin sans identifiant.** Dans le wizard, le jardin est créé au tracé : son premier enregistrement est déjà un `PUT`. Pour un jardin ouvert sans identifiant, `GardenRemoteIdentity` le crée au premier enregistrement, une seule fois. Si la réponse d'une création se perd, la tentative suivante relit `GET /gardens` et adopte le jardin déjà créé au lieu d'en créer un second ; si la liste est illisible, elle ne crée rien.
+
+**Sortie.** **Terminer** force un dernier enregistrement puis appelle `onValidated`. La flèche retour écrit elle aussi la dernière modification en attente avant de fermer : elle ne sert plus à abandonner des changements. Une pastille « Enregistré » apparaît brièvement après chaque enregistrement.
+
+## Contenu d'un enregistrement
+
+Quelle que soit l'origine du flow (`create`, `reopen` nominal, `reopen` manual replace), chaque enregistrement appelle `captureCurrentState` qui :
 
 1. Itère sur les nodes de plante et lit leur transform 4×4. Pour chaque plante :
    - Si une override drag/teleport est présente dans `pendingDragTransform[uuid]`, l'utilise (issue #138 — garantit que le dernier geste utilisateur est persisté même si le `rebaseAnchorAtCurrentPosition` échoue silencieusement).
@@ -179,7 +193,7 @@ Quelle que soit l'origine du flow (`create`, `reopen` nominal, `reopen` manual r
 4. Sérialise le scene JSON (positions, modèles, scales) et l'écrit sur disque (`scene_{id}.json`).
 5. Émet un `PUT /gardens/:id` avec les positions actualisées (champ `plants[]` du document `gardens`).
 
-Après la sauvegarde, `pendingDragTransform` est purgée et la vue se ferme.
+`pendingDragTransform` n'est purgée qu'à **Terminer**, juste avant la fermeture : un enregistrement automatique en a encore besoin pour le suivant.
 
 ## Cas particuliers
 

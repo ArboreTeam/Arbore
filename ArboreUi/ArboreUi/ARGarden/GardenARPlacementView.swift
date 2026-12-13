@@ -5731,7 +5731,16 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 // Hauteur intrinsèque mesurée AVANT le halo (pour le LOD distance).
                 next.arboreModelRawHeight = Double(max(0, maxV.y - minV.y))
 
-                buildHaloCache(for: next, source: wrapper)
+                // L'anneau suit le modèle d'origine : le reprendre tel quel. Le
+                // recalculer ici le mesurerait sans le pot, qui n'est pas
+                // rattaché au modèle de remplacement, et le décalerait du pied.
+                if let ring = current.childNode(withName: Self.outlineHaloName, recursively: false) {
+                    let copy = ring.clone()
+                    copy.opacity = 0
+                    next.addChildNode(copy)
+                } else {
+                    buildHaloCache(for: next, source: wrapper)
+                }
                 if parentProps?.relocationPhase == .adjusting {
                     applyOutline(to: next, color: Self.outlineDefaultColor)
                 }

@@ -250,7 +250,7 @@ Styling taken from UI Kit v0.17 (`docs/design-system/index.html`, "Vue RA · rep
 
 **A single outline.** `GardenOutlineRenderer` (`ARGarden/GardenOutlineRenderer.swift`) is the only component that draws a garden's outline. It takes points and a kind, current outline or previous outline, and returns SceneKit nodes; it knows no screen and has no value of its own. Garden creation (`ARViewContainerMeasure`) and the retracing of a reopened garden both call it and draw nothing themselves: their rendering is identical by construction, and `GardenOutlineRendererTests` checks it. The current outline is a solid line in the guide colour, white rim, a small dot at each corner; the previous outline is dotted, with no corners. There is no big sphere for the current point any more: the reticle is enough.
 
-**One reticle, three states.** The circle no longer changes colour with the surface type. `ARReticleState.resolve` decides between searching, ready and impossible, and `ARReticleStatusHint` says it in words under the circle:
+**One reticle, three states.** The circle no longer changes colour with the surface type. `ARReticleState.resolve` decides between searching, ready and impossible, and the single pill under the circle (`ReticleHint`, driven by `ReticleHintState`) says it in words:
 
 | State | Hint (Floor mode) | When |
 |---|---|---|
@@ -258,7 +258,7 @@ Styling taken from UI Kit v0.17 (`docs/design-system/index.html`, "Vue RA · rep
 | Ready | "Touche pour planter" | reliable surface accepted by the mode |
 | Impossible | "Surface trop inclinée" | a surface is there but refused |
 
-In Wall and Ceiling modes, the hint names the surface being looked for. "Ready" only shows when a plant is chosen (or while retracing): without one, tapping places nothing. Hints and panels use dark text on light glass (`arLightGlass`), readable in front of a white wall.
+In Wall and Ceiling modes, the hint names the surface being looked for. On a ready surface, the hint depends on the chosen plant: "Touche pour planter" if there is one, "Surface prête · touche pour planter" otherwise, since tapping then opens the plant choice. These cases are added to `ReticleHintState` in priority order; the visual batch has no pill of its own. Hints and panels use dark text on light glass (`arLightGlass`), readable in front of a white wall.
 
 **Selection.** A selected plant is no longer recoloured: a ring, built once when the model is attached, appears at its foot. It is centred under the pot and barely wider than it (pot radius × 1.3), from `PlantFootprint`. When the pot is a separate node (trimmed plant, pot placed from `potBase`, often a few centimetres away from the model origin), the pot itself is measured. When the pot is part of the model, the centre comes from the slice touching the ground and the radius from the bottom slice, without drooping leaves. Neither the model origin nor the centre of its bounding box will do: leaning foliage shifts them away from the pot. While adjusting a reopened garden, selectable plants carry the same ring, faded. The dock becomes `ARSelectedPlantCard`: name stripped of the product's container code ("ABELIA EDWARD GOUCHER.C 5" becomes "Abelia Edward Goucher"), then "type · exposure" taken from two closed values of the record, the botanical kind and the exposure tolerances, translated by the app (never the catalogue prose, whose "type" field is a sentence; if one is missing the other shows alone), then ✕, rotate and bin, the only one in solid red.
 

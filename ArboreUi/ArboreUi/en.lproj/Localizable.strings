@@ -1600,6 +1600,11 @@
 "AR_RETRACE_VALIDATE" = "Confirm";
 "AR_RETRACE_AREA_FORMAT" = "%@ m²";
 "AR_MORPH_CONFIRM" = "Confirm the placement";
+"AR_RETICLE_READY_TRACE" = "Tap the floor to add a corner";
+"AR_ADJUST_REVERT" = "Undo the adjustments";
+"AR_PLANT_EXPOSURE_FULL_SUN" = "full sun";
+"AR_PLANT_EXPOSURE_SHADE" = "shade";
+"AR_PLANT_EXPOSURE_SUN_OR_SHADE" = "sun or shade";
 
 "SHOP_CATEGORY_PLANTS" = "Plants";
 "SHOP_CATEGORY_SOIL" = "Soil";

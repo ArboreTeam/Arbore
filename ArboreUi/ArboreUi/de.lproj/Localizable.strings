@@ -1584,6 +1584,11 @@
 "AR_RETRACE_VALIDATE" = "Bestätigen";
 "AR_RETRACE_AREA_FORMAT" = "%@ m²";
 "AR_MORPH_CONFIRM" = "Platzierung bestätigen";
+"AR_RETICLE_READY_TRACE" = "Tippe auf den Boden, um eine Ecke hinzuzufügen";
+"AR_ADJUST_REVERT" = "Anpassungen rückgängig machen";
+"AR_PLANT_EXPOSURE_FULL_SUN" = "volle Sonne";
+"AR_PLANT_EXPOSURE_SHADE" = "Schatten";
+"AR_PLANT_EXPOSURE_SUN_OR_SHADE" = "Sonne oder Schatten";
 
 "SHOP_CATEGORY_PLANTS" = "Pflanzen";
 "SHOP_CATEGORY_SOIL" = "Erde";

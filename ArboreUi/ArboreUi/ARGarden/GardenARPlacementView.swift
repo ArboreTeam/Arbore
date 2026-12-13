@@ -636,7 +636,11 @@ struct GardenARPlacementView: View {
             // L'état du cercle de visée, en mots. « Prêt » ne s'affiche que
             // si une plante est choisie : sans elle, toucher ne pose rien.
             if showsReticleStatusHint {
-                ARReticleStatusHint(state: visual.reticle, mode: placementMode)
+                ARReticleStatusHint(
+                    state: visual.reticle,
+                    mode: placementMode,
+                    tracing: relocationPhase == .tracingBoundary
+                )
                     .offset(y: 78)
                     .transition(.opacity)
             }
@@ -6348,23 +6352,11 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             /// Builds the cached halo node once, attached to `container`.
             /// Called from attachLoadedPlantScene right after pivot/scale setup.
             private func buildHaloCache(for container: SCNNode, source wrapper: SCNNode) {
-                // Emprise au sol du modèle, dans le repère du conteneur.
-                let (lo, hi) = wrapper.boundingBox
-                var minimum = SIMD3<Float>(repeating: .greatestFiniteMagnitude)
-                var maximum = SIMD3<Float>(repeating: -.greatestFiniteMagnitude)
-                for x in [lo.x, hi.x] {
-                    for y in [lo.y, hi.y] {
-                        for z in [lo.z, hi.z] {
-                            let p = wrapper.convertPosition(SCNVector3(x, y, z), to: container)
-                            let v = SIMD3<Float>(p.x, p.y, p.z)
-                            minimum = simd_min(minimum, v)
-                            maximum = simd_max(maximum, v)
-                        }
-                    }
-                }
-                guard minimum.x.isFinite, maximum.x.isFinite else { return }
-                let footprint = max(maximum.x - minimum.x, maximum.z - minimum.z)
-                let radius = CGFloat(min(max(footprint * 0.5, 0.08), 0.75))
+                // Emprise de la BASE du modèle, dans le repère du conteneur :
+                // l'anneau se centre sur le pied de la plante, pas sur le
+                // centre de sa boîte englobante qu'un feuillage penché décale.
+                guard let footprint = PlantFootprint.measure(wrapper, in: container) else { return }
+                let radius = CGFloat(min(max(footprint.radius * 1.15, 0.08), 0.75))
                 let pipe = max(radius * 0.035, 0.004)
 
                 let ring = SCNNode()
@@ -6383,11 +6375,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     node.renderingOrder = Self.outlineRenderingOrder
                     ring.addChildNode(node)
                 }
-                ring.simdPosition = SIMD3<Float>(
-                    (minimum.x + maximum.x) * 0.5,
-                    minimum.y + 0.004,
-                    (minimum.z + maximum.z) * 0.5
-                )
+                ring.simdPosition = footprint.center + SIMD3<Float>(0, 0.004, 0)
                 ring.opacity = 0  // masqué jusqu'à selectNode / applyOutline
                 container.addChildNode(ring)
             }

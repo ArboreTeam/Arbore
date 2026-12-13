@@ -21,7 +21,8 @@ struct ReplacementDoneSheet: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            ArboreIcon(ArboreIcons.maisonJardin, size: 56)
+            // Icône du preset DA v2 pour `ra-fin.ton-jardin-est-replace`.
+            ArboreIcon(ArboreIcons.reglePlate, size: 56)
                 .accessibilityHidden(true)
 
             VStack(spacing: 4) {

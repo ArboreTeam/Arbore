@@ -14,20 +14,26 @@ enum ARTapSelectionRoute: Equatable {
     case select
     /// Le toucher tombe sur la plante déjà sélectionnée : rien à changer.
     case keep
-    /// Le toucher tombe à côté alors qu'une plante est sélectionnée : la
-    /// désélectionner, sans rien poser.
+    /// Le toucher tombe à côté alors qu'une plante a été sélectionnée
+    /// volontairement : la désélectionner, sans rien poser.
     case deselect
-    /// Ni plante touchée ni sélection en cours : le toucher garde son
+    /// Ni plante touchée ni sélection volontaire : le toucher garde son
     /// comportement habituel (pose, ou choix de la plante).
     case passThrough
 
+    /// - Parameter hasVoluntarySelection: vrai si la sélection en cours vient
+    ///   d'un geste de l'utilisateur (toucher sur la plante, pression longue).
+    ///   La plante sélectionnée d'office juste après sa pose ne compte pas :
+    ///   son anneau n'est qu'un retour visuel, et le toucher suivant sur une
+    ///   surface doit poser la plante suivante. Poser plusieurs plantes
+    ///   d'affilée reste un toucher par plante.
     static func route(
         tappedPlant: Bool,
         tappedPlantIsSelected: Bool,
-        hasSelection: Bool
+        hasVoluntarySelection: Bool
     ) -> ARTapSelectionRoute {
         if tappedPlant { return tappedPlantIsSelected ? .keep : .select }
-        return hasSelection ? .deselect : .passThrough
+        return hasVoluntarySelection ? .deselect : .passThrough
     }
 }
 

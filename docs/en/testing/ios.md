@@ -9,6 +9,7 @@ These files only instantiate simple Swift types (`@testable import ArboreUi`, `X
 | File | Covers |
 |---|---|
 | `ArboreUi/ArboreUiTests/MarchingCubesTests.swift` | `MarchingCubes.extractMesh(...)`: empty grid, all-positive/all-negative corners, one negative corner (3 vertices), SDF plane, `minWeight` filtering. |
+| `ArboreUi/ArboreUiTests/ARTapSelectionTests.swift` | Tap selection in AR: tapping a plant selects it, tapping another changes the selection, tapping the selected plant changes nothing, tapping elsewhere during a selection deselects without placing, and with no selection the tap keeps its usual behaviour. |
 | `ArboreUi/ArboreUiTests/TSDFGridTests.swift` | Weighted-average SDF integration, truncation, outlier resistance, `maxWeight` cap, category voting, weighted carving, color, `snapshot()`/`clear()`, and **thread safety** (`test_concurrentIntegrate_isThreadSafe`). |
 | `ArboreUi/ArboreUiTests/VoxelGridTests.swift` | Insert/lookup, voxel quantization, `snapshot()` independence, FIFO eviction + tombstones, noise filters (`minObservations`/`minNeighbors`), majority voting, thread safety. |
 | `ArboreUi/ArboreUiTests/MeanValueCoordinatesTests.swift` | MVC coordinates for garden morphing: sums to 1, uniform weights at center, one-hot at a vertex, linear blend along an edge, numerical stability near a vertex, `signedArea`. |

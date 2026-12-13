@@ -1175,6 +1175,7 @@
 "AR_PLACEMENT_MODE_FLOOR" = "Sol";
 "AR_PLACEMENT_MODE_WALL" = "Mur";
 "AR_PLACEMENT_MODE_CEILING" = "Plafond";
+"AR_HINT_TAP_PLANT_TO_EDIT" = "Touche une plante pour la modifier";
 "AR_PLACEMENT_INCOMPATIBLE_WALL" = "Choisis une plante grimpante ou retombante pour le mur.";
 "AR_PLACEMENT_INCOMPATIBLE_HANGING" = "Choisis une plante retombante prévue pour le plafond.";
 "AR_PLACEMENT_SURFACE_NEEDS_FLOOR" = "Vise un sol, une table ou une étagère.";

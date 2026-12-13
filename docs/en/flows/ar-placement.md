@@ -209,7 +209,7 @@ Whatever the origin of the flow (`create`, nominal `reopen`, `reopen` manual rep
 
 | Gesture | Effect |
 |---|---|
-| Tap on a plant (`.adjusting` mode or normal editing) | Selects the plant, shows the pulsing green ring. |
+| Tap on a placed plant | Selects it: `handleTapToPlace` first tests the model under the finger (`ARTapSelectionRoute`, `ARGarden/ARTapSelection.swift`). Tapping another plant changes the selection; tapping elsewhere during a selection releases it without placing anything. Long press still selects. In `.adjusting`, selection stays reticle-based. After the first plant is placed, "Touche une plante pour la modifier" shows once. |
 | Tap on a compatible surface with a plant selected | Teleports the plant to the current mode's raycast position. |
 | Long-press + drag | Moves the plant continuously. |
 | Pinch | Scales (if allowed for the plant). |

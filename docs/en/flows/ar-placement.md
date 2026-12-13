@@ -214,6 +214,22 @@ Whatever the origin of the flow (`create`, nominal `reopen`, `reopen` manual rep
 | Long-press + drag | Moves the plant continuously. |
 | Pinch | Scales (if allowed for the plant). |
 | Two-finger rotate | Rotation around the Y axis. |
+| Tap anywhere, a surface under the aiming circle, with **no** plant selected | Opens the plant picker; the chosen plant is placed where the circle was at the time of the tap. |
+
+### Touching a surface opens the plant choice
+
+In the first round of usability measurement, all five participants tapped the aiming circle and got nothing: the app asked for the plant first (**+** button) and the surface second, while they pointed at the spot before wondering what to put there. The order is therefore accepted both ways.
+
+`handleTapToPlace` asks `SurfaceTapRouting.route` (`ARGarden/SurfaceTapRouting.swift`) for its decision:
+
+- no surface under the circle: nothing new, the usual message shows;
+- surface and a selected plant: places it, as before;
+- surface, no plant, an already placed plant being manipulated: the tap releases it, as before;
+- surface, no plant: the circle's hit and its reliability are kept (`TouchedSurfaceMemory`), and `onSurfaceTappedWithoutPlant` opens `PlantCatalogARView`.
+
+Once the plant is chosen and its models are downloaded, the view posts `.gardenARPlaceAtTouchedSurface` and the coordinator places the plant on the kept hit, through the same `place(...)` function and with the same checks (plant/surface compatibility, reliability) as an ordinary tap. The kept surface is used once: the plant stays selected, and the following taps place under the circle. Closing the picker without choosing forgets the surface.
+
+Placement happens under the aiming circle, not under the finger: placement itself has not changed. The circle's colour code, haptic feedback, the **+** button and the manipulation of a placed plant are unchanged.
 
 ## Out of scope for this flow
 

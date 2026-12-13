@@ -308,6 +308,16 @@ jobs:
       - name: 📥 Checkout code
         uses: actions/checkout@v7
 
+      # Les valeurs visuelles de la RA ont une seule source, ARGuideStyle :
+      # c'est ce qui donne le même tracé à la création d'un jardin et à son
+      # retracé. Échoue tôt, avant la compilation, si une couleur est écrite
+      # en dur dans le code de la RA.
+      - name: 🎨 Pas de couleur en dur dans la RA
+        working-directory: .
+        run: |
+          python3 scripts/check-ar-hardcoded-colors.py --self-test
+          python3 scripts/check-ar-hardcoded-colors.py
+
       - name: 🔧 Setup Xcode ${{ env.XCODE_VERSION }}
         uses: maxim-lobanov/setup-xcode@v1
         with:

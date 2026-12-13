@@ -32,13 +32,97 @@ final class ARSceneLightingTests: XCTestCase {
         XCTAssertEqual(lumiere.type, .directional)
     }
 
-    func testLesValeursViennentDuStyle() throws {
+    func testLaDirectionVientDuStyleEtLaLumierePartDesValeursDeBase() throws {
         let noeud = ARSceneLighting.makeKeyLight()
         let lumiere = try XCTUnwrap(noeud.light)
-        XCTAssertEqual(lumiere.intensity, Style.keyIntensity)
-        XCTAssertEqual(lumiere.temperature, Style.keyTemperature)
+        XCTAssertEqual(lumiere.intensity, Style.keyBaseIntensity)
+        XCTAssertEqual(lumiere.temperature, Style.neutralTemperature)
         XCTAssertEqual(noeud.eulerAngles.x, -Style.keyElevationDegrees * .pi / 180, accuracy: 1e-5)
         XCTAssertEqual(noeud.eulerAngles.y, Style.keyAzimuthDegrees * .pi / 180, accuracy: 1e-5)
+    }
+
+    // MARK: La lumière suit la pièce
+
+    func testDansUnePieceDeReferenceLaLumiereALesValeursDeBase() {
+        let valeurs = ARSceneLighting.keyValues(
+            ambientIntensity: Style.neutralAmbientIntensity, ambientColorTemperature: Style.neutralTemperature)
+        XCTAssertEqual(valeurs.intensity, Style.keyBaseIntensity)
+        XCTAssertEqual(valeurs.temperature, Style.neutralTemperature)
+    }
+
+    func testLIntensiteSuitLAmbianceEnProportion() {
+        let sombre = ARSceneLighting.keyValues(ambientIntensity: 600, ambientColorTemperature: nil)
+        XCTAssertEqual(sombre.intensity, Style.keyBaseIntensity * 0.6, accuracy: 0.01)
+        let claire = ARSceneLighting.keyValues(ambientIntensity: 1200, ambientColorTemperature: nil)
+        XCTAssertGreaterThan(claire.intensity, sombre.intensity)
+    }
+
+    func testLIntensiteResteEntreSesBornes() {
+        XCTAssertEqual(ARSceneLighting.keyValues(ambientIntensity: 0, ambientColorTemperature: nil).intensity,
+                       Style.keyMinIntensity)
+        XCTAssertEqual(ARSceneLighting.keyValues(ambientIntensity: 50_000, ambientColorTemperature: nil).intensity,
+                       Style.keyMaxIntensity)
+    }
+
+    func testLePlafondEstPlusBasQueLAncienneLumiereFixe() {
+        // 800 lumens et 6000 K fixes rendaient le feuillage jaune et brillant.
+        XCTAssertLessThan(Style.keyMaxIntensity, 800)
+        XCTAssertLessThan(Style.keyBaseIntensity, Style.keyMaxIntensity)
+        XCTAssertGreaterThan(Style.keyBaseIntensity, Style.keyMinIntensity)
+    }
+
+    func testLaTemperatureSuitLaPieceEntreSesBornes() {
+        func temperature(_ kelvins: CGFloat) -> CGFloat {
+            ARSceneLighting.keyValues(ambientIntensity: nil, ambientColorTemperature: kelvins).temperature
+        }
+        XCTAssertEqual(temperature(6000), 6000)
+        XCTAssertEqual(temperature(2700), Style.keyMinTemperature, "une ampoule chaude ne jaunit pas la plante")
+        XCTAssertEqual(temperature(12_000), Style.keyMaxTemperature)
+    }
+
+    func testSansEstimationOuAvecUneValeurAberranteCeSontLesValeursDeBase() {
+        for valeur in [nil, CGFloat.nan, CGFloat.infinity, -5] as [CGFloat?] {
+            let valeurs = ARSceneLighting.keyValues(ambientIntensity: valeur, ambientColorTemperature: valeur)
+            XCTAssertEqual(valeurs.intensity, Style.keyBaseIntensity)
+            XCTAssertEqual(valeurs.temperature, Style.neutralTemperature)
+        }
+    }
+
+    func testLaLumiereGlisseVersLaValeurEstimeeSansSauter() throws {
+        let vue = vue()
+        ARSceneLighting.apply(.directional, to: vue)
+        let scene = try XCTUnwrap(vue.scene)
+        let lumiere = try XCTUnwrap(lumieres(vue).first?.light)
+        let cible = ARSceneLighting.keyValues(ambientIntensity: 500, ambientColorTemperature: 5600)
+
+        ARSceneLighting.follow(ambientIntensity: 500, ambientColorTemperature: 5600, in: scene)
+        // Un pas : elle a bougé, sans atteindre la cible.
+        XCTAssertLessThan(lumiere.intensity, Style.keyBaseIntensity)
+        XCTAssertGreaterThan(lumiere.intensity, cible.intensity)
+
+        for _ in 0..<300 {
+            ARSceneLighting.follow(ambientIntensity: 500, ambientColorTemperature: 5600, in: scene)
+        }
+        XCTAssertEqual(lumiere.intensity, cible.intensity, accuracy: 0.5)
+        XCTAssertEqual(lumiere.temperature, cible.temperature, accuracy: 0.5)
+    }
+
+    func testLaDirectionNeBougePasQuandLaPieceChange() throws {
+        let vue = vue()
+        ARSceneLighting.apply(.directional, to: vue)
+        let noeud = try XCTUnwrap(lumieres(vue).first)
+        let avant = noeud.simdWorldFront
+        for _ in 0..<50 {
+            ARSceneLighting.follow(ambientIntensity: 300, ambientColorTemperature: 4000, in: try XCTUnwrap(vue.scene))
+        }
+        XCTAssertEqual(noeud.simdWorldFront, avant)
+    }
+
+    func testSousLAncienEclairageLeSuiviNeFaitRien() throws {
+        let vue = vue()
+        ARSceneLighting.apply(.cameraHeadlight, to: vue)
+        ARSceneLighting.follow(ambientIntensity: 500, ambientColorTemperature: 5000, in: try XCTUnwrap(vue.scene))
+        XCTAssertTrue(lumieres(vue).isEmpty)
     }
 
     func testLaLumiereVientDuHautEtDUnCote() {

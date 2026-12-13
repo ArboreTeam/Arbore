@@ -110,11 +110,13 @@ To keep interaction responsive, every plant's textual and structured traits are 
 
 ### Scene lighting
 
-The AR scene no longer uses SceneKit's default lighting (`autoenablesDefaultLighting`), which attaches a light to the camera: lit head-on, a matte surface loses all relief, and the ceramic pot came out smooth and white. `ARSceneLighting` (`ARGarden/ARSceneLighting.swift`) instead adds a directional light fixed in the world, coming from above and slightly from the side. The ambient light estimated by ARKit (`automaticallyUpdatesLighting`) and `environmentTexturing` are unchanged: only the key light is replaced.
+The AR scene no longer uses SceneKit's default lighting (`autoenablesDefaultLighting`), which attaches a light to the camera: lit head-on, a matte surface loses all relief, and the ceramic pot came out smooth and white. `ARSceneLighting` (`ARGarden/ARSceneLighting.swift`) instead adds a directional light coming from above and slightly from the side. The ambient light estimated by ARKit (`automaticallyUpdatesLighting`) and `environmentTexturing` are unchanged: only the key light is replaced.
 
-The values (intensity, temperature, elevation, side offset) live in `ArboreDesign.ARLightingStyle` (`DesignSystem/ARLightingStyle.swift`) and nowhere else. The light casts no shadows: no extra render pass.
+The direction of that light is fixed in the world: it is what gives relief. Its intensity and temperature follow the room: on every frame, `ARSceneLighting.follow` moves them towards what ARKit estimates (`ARLightEstimate.ambientIntensity` and `ambientColorTemperature`), in small steps so the light does not flicker, and within bounds. A fixed light, too strong and too warm, made foliage look yellow and glossy.
 
-With the `SHOW_DEBUG_TOOLS` compilation flag (Debug builds only), a switch toggles live between the old and the new lighting: a pill at the top of the AR view, and a row in the profile's Debug Tools. A long press on the pill shows SceneKit's frames per second; the current lighting and the thermal state are written to the console every five seconds (`AR.Session` category). None of this exists in a shipped build.
+The base values, the bounds, the direction and the follow step live in `ArboreDesign.ARLightingStyle` (`DesignSystem/ARLightingStyle.swift`) and nowhere else. The light casts no shadows: no extra render pass.
+
+With the `SHOW_DEBUG_TOOLS` compilation flag (Debug builds only), a row in the profile's Debug Tools restores the old lighting, for comparison. Nothing is displayed in the AR view. Every five seconds the console receives the current lighting, the frames per second, the thermal state and the light's values (`AR.Session` category). None of this exists in a shipped build.
 
 ### Multi-surface modes
 

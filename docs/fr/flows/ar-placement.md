@@ -110,11 +110,13 @@ Pour préserver la fluidité, les caractéristiques textuelles et structurées d
 
 ### Éclairage de la scène
 
-La scène RA n'utilise plus l'éclairage par défaut de SceneKit (`autoenablesDefaultLighting`), qui colle une lumière à la caméra : éclairée de face, une surface mate perd tout relief, et le pot en céramique ressortait lisse et blanc. `ARSceneLighting` (`ARGarden/ARSceneLighting.swift`) pose à la place une lumière directionnelle fixe dans le monde, venue du haut et légèrement de côté. L'ambiance estimée par ARKit (`automaticallyUpdatesLighting`) et l'`environmentTexturing` ne changent pas : seule la lumière principale est remplacée.
+La scène RA n'utilise plus l'éclairage par défaut de SceneKit (`autoenablesDefaultLighting`), qui colle une lumière à la caméra : éclairée de face, une surface mate perd tout relief, et le pot en céramique ressortait lisse et blanc. `ARSceneLighting` (`ARGarden/ARSceneLighting.swift`) pose à la place une lumière directionnelle venue du haut et légèrement de côté. L'ambiance estimée par ARKit (`automaticallyUpdatesLighting`) et l'`environmentTexturing` ne changent pas : seule la lumière principale est remplacée.
 
-Les valeurs (intensité, température, hauteur, écart latéral) vivent dans `ArboreDesign.ARLightingStyle` (`DesignSystem/ARLightingStyle.swift`), nulle part ailleurs. La lumière ne projette pas d'ombres : pas de passe de rendu supplémentaire.
+La direction de cette lumière est fixe dans le monde : c'est elle qui donne le relief. Son intensité et sa température suivent la pièce : à chaque image, `ARSceneLighting.follow` les rapproche de ce qu'ARKit estime (`ARLightEstimate.ambientIntensity` et `ambientColorTemperature`), par petits pas pour que la lumière ne clignote pas, et entre des bornes. Une lumière fixe, trop forte et trop chaude, rendait le feuillage jaune et brillant.
 
-Avec le drapeau de compilation `SHOW_DEBUG_TOOLS` (builds Debug uniquement), un interrupteur bascule en direct entre l'ancien et le nouvel éclairage : une pastille en haut de la vue RA, et une ligne dans les Debug Tools du profil. Un appui long sur la pastille affiche les images par seconde de SceneKit ; l'éclairage en cours et l'état thermique sont écrits dans la console toutes les cinq secondes (catégorie `AR.Session`). Rien de cela n'existe dans un build livré.
+Les valeurs de base, les bornes, la direction et le pas de suivi vivent dans `ArboreDesign.ARLightingStyle` (`DesignSystem/ARLightingStyle.swift`), nulle part ailleurs. La lumière ne projette pas d'ombres : pas de passe de rendu supplémentaire.
+
+Avec le drapeau de compilation `SHOW_DEBUG_TOOLS` (builds Debug uniquement), une ligne des Debug Tools du profil rétablit l'ancien éclairage, pour comparer. Rien ne s'affiche dans la vue RA. La console reçoit toutes les cinq secondes l'éclairage en cours, les images par seconde, l'état thermique et les valeurs de la lumière (catégorie `AR.Session`). Rien de cela n'existe dans un build livré.
 
 ### Modes multi-surfaces
 

@@ -22,6 +22,7 @@ enum GhostRenderer {
         points: [SIMD3<Float>],
         color: UIColor,
         opacity: Float = 0.6,
+        dashed: Bool = false,
         in scene: SCNScene,
         name: String = boundaryNodeName
     ) -> SCNNode {
@@ -38,12 +39,10 @@ enum GhostRenderer {
             return parent
         }
 
-        // Vertex spheres
+        // Coins : un petit anneau posé au sol, de la famille du cercle de
+        // visée, et non plus une sphère pleine de 5 cm qui masquait le sol.
         for p in points {
-            let sphere = SCNSphere(radius: 0.025)
-            sphere.firstMaterial?.diffuse.contents = color
-            sphere.firstMaterial?.lightingModel = .constant
-            let node = SCNNode(geometry: sphere)
+            let node = cornerMarker(color: color)
             node.opacity = CGFloat(opacity)
             node.simdPosition = p
             node.name = boundarySphereName
@@ -57,15 +56,53 @@ enum GhostRenderer {
             for i in 0..<lastIndex {
                 let a = points[i]
                 let b = points[(i + 1) % count]
-                if let edge = makeEdgeNode(from: a, to: b, color: color) {
-                    edge.opacity = CGFloat(opacity)
-                    parent.addChildNode(edge)
+                for (from, to) in dashed ? dashes(from: a, to: b) : [(a, b)] {
+                    if let edge = makeEdgeNode(from: from, to: to, color: color) {
+                        edge.opacity = CGFloat(opacity)
+                        parent.addChildNode(edge)
+                    }
                 }
             }
         }
 
         scene.rootNode.addChildNode(parent)
         return parent
+    }
+
+    /// Repère d'un coin du contour : un anneau fin à plat, avec un point au
+    /// centre pour marquer l'endroit exact.
+    static func cornerMarker(color: UIColor) -> SCNNode {
+        let marker = SCNNode()
+        let ring = SCNTorus(ringRadius: cornerRingRadius, pipeRadius: 0.0035)
+        let dot = SCNSphere(radius: 0.006)
+        for geometry in [ring, dot] as [SCNGeometry] {
+            geometry.firstMaterial?.diffuse.contents = color
+            geometry.firstMaterial?.lightingModel = .constant
+            marker.addChildNode(SCNNode(geometry: geometry))
+        }
+        return marker
+    }
+
+    static let cornerRingRadius: CGFloat = 0.028
+
+    /// Découpe un segment en tirets : 6 cm tracés, 5 cm de vide.
+    static func dashes(
+        from a: SIMD3<Float>,
+        to b: SIMD3<Float>,
+        dash: Float = 0.06,
+        gap: Float = 0.05
+    ) -> [(SIMD3<Float>, SIMD3<Float>)] {
+        let length = simd_length(b - a)
+        guard length > 1e-4, dash > 0, gap >= 0 else { return [] }
+        let direction = (b - a) / length
+        var result: [(SIMD3<Float>, SIMD3<Float>)] = []
+        var start: Float = 0
+        while start < length {
+            let end = min(start + dash, length)
+            result.append((a + direction * start, a + direction * end))
+            start += dash + gap
+        }
+        return result
     }
 
     /// Removes any previously-drawn boundary node by name.

@@ -32,7 +32,17 @@ enum ARReticleState: Equatable {
     }
 
     /// La consigne en mots, selon le mode de pose.
-    func message(for mode: ARPlacementMode) -> String {
+    ///
+    /// Pendant le retracé d'un jardin rouvert, on ne plante pas : toucher
+    /// ajoute un coin au contour, toujours au sol, et la consigne le dit.
+    func message(for mode: ARPlacementMode, tracing: Bool = false) -> String {
+        if tracing {
+            switch self {
+            case .ready: return L10n.t("AR_RETICLE_READY_TRACE")
+            case .searching: return L10n.t("AR_RETICLE_SEARCHING_FLOOR")
+            case .impossible: return L10n.t("AR_RETICLE_IMPOSSIBLE_FLOOR")
+            }
+        }
         switch (self, mode) {
         case (.ready, _):
             return L10n.t("AR_RETICLE_READY")
@@ -49,6 +59,15 @@ enum ARReticleState: Equatable {
         case (.impossible, .ceiling):
             return L10n.t("AR_PLACEMENT_SURFACE_NEEDS_HANGING_SUPPORT")
         }
+    }
+}
+
+extension L10n {
+    /// Texte accordé en nombre, lu dans `Localizable.stringsdict` : « 1 point »,
+    /// « 3 points ». Les règles de pluriel sont celles de chaque langue, pas un
+    /// « (s) » collé au mot.
+    static func plural(_ key: String, _ count: Int) -> String {
+        String.localizedStringWithFormat(NSLocalizedString(key, comment: ""), count)
     }
 }
 
@@ -73,6 +92,8 @@ enum ARKitPalette {
     static var selectionRing: UIColor { UIColor(ArboreDesign.Colors.cardLight) }
     static var selectionRingEdge: UIColor { UIColor(ArboreDesign.Colors.primaryGreenDark) }
     /// Repère d'une plante replacée, et repère à vérifier.
+    /// Ancien tracé, en pointillés : neutre et effacé.
+    static var formerOutline: UIColor { UIColor(ArboreDesign.Colors.cardLight) }
     static var marker: UIColor { UIColor(ArboreDesign.Colors.accentGold) }
     static var markerWarning: UIColor { UIColor(ArboreDesign.Colors.danger) }
 
@@ -108,6 +129,8 @@ extension View {
 struct ARReticleStatusHint: View {
     let state: ARReticleState
     let mode: ARPlacementMode
+    /// Vrai pendant le retracé du contour : la consigne parle de coins.
+    var tracing: Bool = false
 
     var body: some View {
         HStack(spacing: 7) {
@@ -123,7 +146,7 @@ struct ARReticleStatusHint: View {
             case .searching:
                 EmptyView()
             }
-            Text(state.message(for: mode))
+            Text(state.message(for: mode, tracing: tracing))
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(ArboreDesign.Colors.textPrimary)
                 .lineLimit(2)

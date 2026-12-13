@@ -55,6 +55,19 @@ struct HomeView: View {
                 if MockGarden.ouvreLeQuestionnaire { goToQuestionnaire = true }
                 #endif
             }
+            #if DEBUG
+            // Jardin factice : ouvre la vue RA dans une situation donnée, pour
+            // vérifier la consigne sous le réticule (`MockGardenRA.swift`).
+            .fullScreenCover(isPresented: .constant(MockGarden.scenarioRA != nil)) {
+                GardenARPlacementView(
+                    selectedPlants: [], uid: MockGarden.uid, wizard: MockGarden.questionnaire,
+                    gardenName: MockGarden.nomJardin, thumbnailKey: nil, existingGardenId: nil,
+                    mode: MockGarden.scenarioRA == .trace ? .reopen : .create,
+                    boundaryPoints: [], area: 0, perimeter: 0, measurementWorldMapId: nil,
+                    onValidated: {}
+                )
+            }
+            #endif
             .fullScreenCover(item: $gardenToOpen) { g in
                 GardenARPlacementView(
                     selectedPlants: [],

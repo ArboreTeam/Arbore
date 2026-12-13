@@ -36,34 +36,3 @@ enum ARTapSelectionRoute: Equatable {
         return hasVoluntarySelection ? .deselect : .passThrough
     }
 }
-
-/// Consigne montrée une seule fois, après la première plante posée.
-struct ARTapToEditHint: View {
-    static let shownKey = "arTapToEditHintShown"
-
-    var body: some View {
-        HStack(spacing: 7) {
-            Image(systemName: "hand.tap.fill")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(ArboreDesign.Colors.primaryGreen)
-                .accessibilityHidden(true)
-            Text(L10n.t("AR_HINT_TAP_PLANT_TO_EDIT"))
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(ArboreDesign.Colors.textPrimary)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(
-            Capsule()
-                .fill(ArboreDesign.Colors.card.opacity(0.82))
-                .background(Capsule().fill(.ultraThinMaterial))
-        )
-        .overlay(Capsule().stroke(ArboreDesign.Colors.border.opacity(0.82), lineWidth: 1))
-        .shadow(color: Color.black.opacity(0.14), radius: 8, x: 0, y: 3)
-        .accessibilityElement(children: .combine)
-        .allowsHitTesting(false)
-    }
-}

@@ -124,7 +124,7 @@ struct ARReticleStatusHint: View {
             switch state {
             case .ready:
                 Circle()
-                    .fill(ArboreDesign.Colors.primaryGreen)
+                    .fill(Color(ArboreDesign.ARGuideStyle.guide))
                     .frame(width: 8, height: 8)
             case .impossible:
                 Image(systemName: "xmark")

@@ -200,6 +200,22 @@ Après la sauvegarde, `pendingDragTransform` est purgée et la vue se ferme.
 | Long-press + drag | Déplace la plante en continu. |
 | Pinch | Met à l'échelle (si autorisé pour la plante). |
 | Two-finger rotate | Rotation autour de l'axe Y. |
+| Tap n'importe où, une surface sous le cercle de visée, **sans** plante sélectionnée | Ouvre le sélecteur de plantes ; la plante choisie est posée là où le cercle se trouvait au moment du tap. |
+
+### Toucher une surface ouvre le choix de la plante
+
+Au tour initial de mesure d'utilisabilité, les cinq participants ont tapé sur le cercle de visée sans rien obtenir : l'app demandait de choisir la plante d'abord (bouton **+**) et la surface ensuite, alors qu'ils désignaient l'endroit avant de se demander quoi y mettre. L'ordre est donc accepté dans les deux sens.
+
+`handleTapToPlace` demande sa décision à `SurfaceTapRouting.route` (`ARGarden/SurfaceTapRouting.swift`) :
+
+- pas de surface sous le cercle : rien de nouveau, le message habituel s'affiche ;
+- surface et plante sélectionnée : pose, comme avant ;
+- surface, pas de plante, une plante déjà posée en cours de manipulation : le tap la relâche, comme avant ;
+- surface, pas de plante : le hit du cercle et sa fiabilité sont retenus (`TouchedSurfaceMemory`), et `onSurfaceTappedWithoutPlant` ouvre `PlantCatalogARView`.
+
+Une fois la plante choisie et ses modèles téléchargés, la vue poste `.gardenARPlaceAtTouchedSurface` et le coordinateur pose la plante sur le hit retenu, par la même fonction `place(...)` et avec les mêmes contrôles (compatibilité plante/surface, fiabilité) qu'un tap ordinaire. La surface retenue ne sert qu'une fois : la plante reste sélectionnée, et les taps suivants posent sous le cercle. Fermer le sélecteur sans choisir oublie la surface.
+
+La pose se fait sous le cercle de visée, pas sous le doigt : le placement lui-même n'a pas changé. Le code couleur du cercle, les retours haptiques, le bouton **+** et la manipulation d'une plante posée sont inchangés.
 
 ## Hors-scope de ce flux
 

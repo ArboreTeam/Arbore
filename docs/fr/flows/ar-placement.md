@@ -108,6 +108,14 @@ La page rappelle que l'**adaptation Arbore** reste active : lumière, climat dis
 
 Pour préserver la fluidité, les caractéristiques textuelles et structurées de chaque plante sont indexées une seule fois hors du rendu SwiftUI. L'index est conservé quinze minutes en mémoire, les scores adaptés au jardin sont calculés une fois à l'ouverture et le tri est réutilisé par la recherche et les filtres. Les miniatures utilisent d'abord le cache disque puis le rendu distant. Un PNG dépourvu de la signature du design courant est écarté : la photo catalogue s'affiche immédiatement comme aperçu pendant qu'une miniature corrigée est régénérée localement depuis l'USDZ.
 
+### Éclairage de la scène
+
+La scène RA n'utilise plus l'éclairage par défaut de SceneKit (`autoenablesDefaultLighting`), qui colle une lumière à la caméra : éclairée de face, une surface mate perd tout relief, et le pot en céramique ressortait lisse et blanc. `ARSceneLighting` (`ARGarden/ARSceneLighting.swift`) pose à la place une lumière directionnelle fixe dans le monde, venue du haut et légèrement de côté. L'ambiance estimée par ARKit (`automaticallyUpdatesLighting`) et l'`environmentTexturing` ne changent pas : seule la lumière principale est remplacée.
+
+Les valeurs (intensité, température, hauteur, écart latéral) vivent dans `ArboreDesign.ARLightingStyle` (`DesignSystem/ARLightingStyle.swift`), nulle part ailleurs. La lumière ne projette pas d'ombres : pas de passe de rendu supplémentaire.
+
+Avec le drapeau de compilation `SHOW_DEBUG_TOOLS` (builds Debug uniquement), un interrupteur bascule en direct entre l'ancien et le nouvel éclairage : une pastille en haut de la vue RA, et une ligne dans les Debug Tools du profil. Un appui long sur la pastille affiche les images par seconde de SceneKit ; l'éclairage en cours et l'état thermique sont écrits dans la console toutes les cinq secondes (catégorie `AR.Session`). Rien de cela n'existe dans un build livré.
+
 ### Modes multi-surfaces
 
 La session ARKit détecte maintenant les plans horizontaux et verticaux (`planeDetection = [.horizontal, .vertical]`). Le réticule utilise le mode courant pour choisir son raycast :

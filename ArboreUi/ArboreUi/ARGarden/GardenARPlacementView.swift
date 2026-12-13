@@ -645,6 +645,15 @@ struct GardenARPlacementView: View {
                 )
             }
         }
+        #if DEBUG && SHOW_DEBUG_TOOLS
+        .overlay(alignment: .top) {
+            // Debug Tools : bascule en direct entre l'ancien et le nouvel
+            // éclairage, pour les comparer sur l'appareil. Absent des builds
+            // livrés.
+            ARLightingDebugSwitch()
+                .padding(.top, 58)
+        }
+        #endif
         .onAppear {
             loadPersistedShareCaptures()
             disableBetaDebugVisualizations()
@@ -1761,7 +1770,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
         let mapId = self.measurementWorldMapId ?? "nil"
         AppLog.gardenLoad.notice("🤖 [makeUIView] boundaryPoints=\(self.boundaryPoints.count) isCreate=\(isCreate) mapId=\(mapId) plantsCount=\(self.plantsToAutoPlace.count)")
         let sceneView = ARSCNView(frame: .zero)
-        sceneView.autoenablesDefaultLighting = true
+        // L'éclairage est posé plus bas par `ARSceneLightingController` : pas de
+        // lumière collée à la caméra.
         sceneView.delegate = context.coordinator
         sceneView.session.delegate = context.coordinator
         
@@ -1820,6 +1830,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
         [tap, longPress, pan].forEach { sceneView.addGestureRecognizer($0) }
 
         context.coordinator.arView = sceneView
+        context.coordinator.lighting.attach(to: sceneView)
         context.coordinator.updateCachedBounds()
         context.coordinator.setupReticle()
         context.coordinator.parentProps = self
@@ -2037,6 +2048,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             // anchor.identifier → pending visual to attach when ARKit creates the anchor's node.
             private var anchorPendingPlacements: [UUID: PendingPlantPlacement] = [:]
             private let shareVideoRecorder = GardenARShareVideoRecorder()
+            /// Éclairage de la scène : une lumière principale venue du haut, à
+            /// la place de celle que SceneKit colle à la caméra.
+            let lighting = ARSceneLightingController()
             // anchor.identifier → world transform set by the most recent drag /
             // tap-teleport. captureCurrentState reads this in priority over
             // anchor.transform so saves persist the user's final position even

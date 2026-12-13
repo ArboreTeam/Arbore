@@ -26,7 +26,7 @@ struct MorphingPreviewHintBanner: View {
                 return ("checkmark.seal.fill",
                         L10n.t("AR_MORPH_RELIABLE_TITLE"),
                         L10n.t("AR_MORPH_RELIABLE_SUBTITLE"),
-                        Color(hex: "#2BEE79"))
+                        ArboreDesign.Colors.successText)
             } else if severeCount > 0 {
                 let total = severeCount + moderateCount
                 // Le pluriel vit dans les fichiers de langue : l'ajout d'un « s »
@@ -34,12 +34,12 @@ struct MorphingPreviewHintBanner: View {
                 return ("exclamationmark.triangle.fill",
                         L10n.f(total > 1 ? "AR_MORPH_CHECK_TITLE_PLURAL" : "AR_MORPH_CHECK_TITLE", total),
                         L10n.t("AR_MORPH_CHECK_SUBTITLE"),
-                        .orange)
+                        ArboreDesign.Colors.dangerText)
             } else {
                 return ("info.circle.fill",
                         L10n.f(moderateCount > 1 ? "AR_MORPH_WATCH_TITLE_PLURAL" : "AR_MORPH_WATCH_TITLE", moderateCount),
                         L10n.t("AR_MORPH_WATCH_SUBTITLE"),
-                        .yellow)
+                        ArboreDesign.Colors.accentGold)
             }
         }()
 
@@ -49,24 +49,18 @@ struct MorphingPreviewHintBanner: View {
                 .foregroundStyle(color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(ArboreDesign.Colors.textPrimary)
                 Text(subtitle)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.75))
+                    .font(.system(size: 12, design: .rounded))
+                    .foregroundStyle(ArboreDesign.Colors.textPrimary)
             }
             Spacer()
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(.ultraThinMaterial)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14)
-                        .strokeBorder(color.opacity(0.45), lineWidth: 1)
-                )
-        )
+        .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -78,29 +72,26 @@ struct MorphingPreviewHintBanner: View {
             ForEach(displayed) { w in
                 HStack(spacing: 8) {
                     Circle()
-                        .fill(w.severity == .severe ? Color.orange : Color.yellow)
+                        .fill(w.severity == .severe ? ArboreDesign.Colors.dangerText : ArboreDesign.Colors.accentGold)
                         .frame(width: 8, height: 8)
                     Text(w.plantName)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.white)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(ArboreDesign.Colors.textPrimary)
                     Text(w.zone)
                         .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(ArboreDesign.Colors.textSecondary)
                     Spacer()
                 }
             }
             if extra > 0 {
                 Text(L10n.f("AR_MORPHING_EXTRA_COUNT_FORMAT", extra))
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(ArboreDesign.Colors.textSecondary)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(.black.opacity(0.45))
-        )
+        .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
     }
 }
 
@@ -111,45 +102,52 @@ struct MorphingPreviewActionButtons: View {
     let onConfirm: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             actionButton(
-                title: "Annuler",
-                icon: "xmark",
-                tint: .red.opacity(0.85),
+                title: L10n.t("COMMON_CANCEL"),
+                icon: nil,
+                isPrimary: false,
                 action: onCancel
             )
             actionButton(
-                title: "Confirmer le placement",
-                icon: "checkmark.circle.fill",
-                tint: Color(hex: "#2BEE79"),
+                title: L10n.t("AR_MORPH_CONFIRM"),
+                icon: "checkmark",
+                isPrimary: true,
                 action: onConfirm
             )
         }
         .padding(.bottom, 16)
     }
 
+    /// Une seule action principale, en vert de marque ; Annuler sur verre
+    /// clair, plus de rouge plein hors suppression.
     @ViewBuilder
-    private func actionButton(title: String, icon: String, tint: Color, action: @escaping () -> Void) -> some View {
+    private func actionButton(title: String, icon: String?, isPrimary: Bool, action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 15, weight: .semibold))
+                if let icon {
+                    Image(systemName: icon)
+                        .font(.system(size: 14, weight: .bold))
+                        .accessibilityHidden(true)
+                }
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 13)
-            .background(
-                RoundedRectangle(cornerRadius: 13)
-                    .fill(tint)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 13)
-                            .strokeBorder(.white.opacity(0.2), lineWidth: 1)
-                    )
-            )
+            .foregroundStyle(isPrimary ? ArboreDesign.Colors.cardLight : ArboreDesign.Colors.textPrimary)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background {
+                if isPrimary {
+                    shape.fill(ArboreDesign.Colors.primaryButton)
+                } else {
+                    shape.fill(ArboreDesign.Colors.card.opacity(0.82))
+                        .background(shape.fill(.ultraThinMaterial))
+                        .overlay(shape.strokeBorder(ArboreDesign.Colors.border.opacity(0.82), lineWidth: 1))
+                }
+            }
         }
+        .buttonStyle(.plain)
     }
 }

@@ -255,12 +255,17 @@ struct GardenARPlacementView: View {
         case .scanning, .tracingBoundary: phaseOccupied = false
         }
         return ReticleHintState.resolve(ReticleHintState.Input(
-            isSuppressed: hasSelectedNode || showPicker || isShareCameraMode || isRelocating
+            // Une plante sélectionnée ne masque plus la consigne : volontaire,
+            // elle a la sienne ; d'office après une pose, le toucher suivant
+            // pose encore, et la consigne le dit.
+            isSuppressed: showPicker || isShareCameraMode || isRelocating
                 || isAutoPlacing || phaseOccupied || placementFeedback != nil,
             reticle: visual.reticle,
             mode: placementMode,
             isTracing: relocationPhase == .tracingBoundary,
-            hasChosenPlant: selectedPlantForPlacement != nil
+            hasChosenPlant: selectedPlantForPlacement != nil,
+            hasVoluntarySelection: hasSelectedNode && visual.selectionIsVoluntary,
+            aimsAtPlant: visual.aimsAtPlant
         ))
     }
 
@@ -293,11 +298,6 @@ struct GardenARPlacementView: View {
     
     // 💡 Lux widget
     @State private var currentLux: Int = 0
-
-    /// « Touche une plante pour la modifier » : montrée une seule fois, après
-    /// la première plante posée.
-    @AppStorage(ARTapToEditHint.shownKey) private var tapToEditHintShown = false
-    @State private var showTapToEditHint = false
 
     var body: some View {
         if gardenUnavailable {
@@ -785,6 +785,9 @@ struct GardenARPlacementView: View {
                 relocationPhase = .scanning
                 NotificationCenter.default.post(name: .gardenARLoadOldData, object: id)
             }
+            #if DEBUG
+            appliquerScenarioFactice()
+            #endif
             if selectedPlantForPlacement == nil {
                 selectedPlantForPlacement = selectedPlants.first
                 if let first = selectedPlants.first {
@@ -802,6 +805,43 @@ struct GardenARPlacementView: View {
             }
         }
     }
+
+    #if DEBUG
+    /// Jardin factice : met la vue dans la situation demandée par
+    /// `-mockScreen ra-consigne-<cas>`. Sans caméra, rien d'autre ne le ferait.
+    private func appliquerScenarioFactice() {
+        guard let scenario = MockGarden.scenarioRA else { return }
+        let plante = MockGarden.plante()
+        switch scenario {
+        case .recherche:
+            visual.reticle = .searching
+        case .surfaceImpossible:
+            visual.reticle = .impossible
+            selectedPlantForPlacement = plante
+        case .surfacePreteSansPlante:
+            visual.reticle = .ready
+        case .surfacePreteAvecPlante:
+            visual.reticle = .ready
+            selectedPlantForPlacement = plante
+        case .planteVisee:
+            visual.reticle = .ready
+            selectedPlantForPlacement = plante
+            visual.aimsAtPlant = true
+        case .planteViseeSansPlanteChoisie:
+            visual.reticle = .ready
+            visual.aimsAtPlant = true
+        case .planteSelectionnee:
+            visual.reticle = .ready
+            visual.aimsAtPlant = true
+            hasSelectedNode = true
+            selectedNodeName = plante?.displayName
+            visual.selectionIsVoluntary = true
+        case .trace:
+            visual.reticle = .ready
+            relocationPhase = .tracingBoundary
+        }
+    }
+    #endif
 
     // MARK: - Composants UI
 
@@ -1113,24 +1153,6 @@ struct GardenARPlacementView: View {
         .padding(.bottom, 14)
         .animation(.spring(response: 0.28, dampingFraction: 0.88), value: hasSelectedNode)
         .animation(.spring(response: 0.28, dampingFraction: 0.88), value: isPlacementDockExpanded)
-        .overlay(alignment: .top) {
-            if showTapToEditHint {
-                ARTapToEditHint()
-                    .offset(y: -44)
-                    .transition(.opacity)
-            }
-        }
-        .onChange(of: hasSelectedNode) { wasSelected, isSelected in
-            // La plante qu'on vient de poser est sélectionnée d'office : à ce
-            // moment-là, on dit une fois qu'un toucher permet d'y revenir.
-            guard !wasSelected, isSelected, !tapToEditHintShown,
-                  selectedPlantForPlacement != nil, !relocationPhase.isManualReplacement else { return }
-            tapToEditHintShown = true
-            withAnimation(.easeOut(duration: 0.25)) { showTapToEditHint = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 4.5) {
-                withAnimation(.easeOut(duration: 0.35)) { showTapToEditHint = false }
-            }
-        }
         .onAppear {
             schedulePlacementDockCollapse()
         }
@@ -3234,6 +3256,11 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     }
                 }
 
+                if time - lastAimCheckAt >= 0.15 {
+                    lastAimCheckAt = time
+                    DispatchQueue.main.async { [weak self] in self?.refreshAimedPlant() }
+                }
+
                 if parentProps?.isShareCameraMode == true {
                     reticle.opacity = 0
                     lastReticleHit = nil
@@ -5115,7 +5142,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 if let result = hits.first(where: { isPlantNode($0.node) }) {
                     let root = findPlantRoot(result.node)
                     selectNode(root)
-                    voluntarilySelectedNode = root
+                    markSelectionVoluntary(root)
                     UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
                 }
             }
@@ -5126,13 +5153,52 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             /// une désélection ou une nouvelle pose la rend caduque d'elle-même.
             private weak var voluntarilySelectedNode: SCNNode?
 
+            private func markSelectionVoluntary(_ node: SCNNode?) {
+                voluntarilySelectedNode = node
+                parentProps?.visual.selectionIsVoluntary = node != nil
+            }
+
+            /// La plante posée que vise le centre de l'écran, s'il y en a une.
+            private func plantUnderReticle() -> SCNNode? {
+                guard let arView = arView else { return nil }
+                let hits = arView.hitTest(cachedViewCenter, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
+                return hits.first(where: { isPlantNode($0.node) }).map { findPlantRoot($0.node) }
+            }
+
+            /// Dit à l'interface si le réticule est sur une plante, pour la
+            /// consigne « Touche pour modifier ». Appelée à faible cadence.
+            private func refreshAimedPlant() {
+                guard let props = parentProps else { return }
+                let inPlacement = !props.isRelocating && props.relocationPhase == .scanning
+                    && !props.isShareCameraMode
+                let aimed = inPlacement && plantUnderReticle() != nil
+                guard aimed != lastPublishedAimsAtPlant else { return }
+                lastPublishedAimsAtPlant = aimed
+                props.visual.aimsAtPlant = aimed
+                // Réticule « visée » : anneau blanc, liseré en couleur guide.
+                let style = ArboreDesign.ARGuideStyle.self
+                if aimed {
+                    reticleNode?.geometry?.firstMaterial?.diffuse.contents = style.neutral
+                    reticleNode?.childNodes.first?.geometry?.firstMaterial?.diffuse.contents = style.guide
+                } else {
+                    reticleNode?.childNodes.first?.geometry?.firstMaterial?.diffuse.contents = style.halo
+                    // Laisser la boucle de rendu reposer la couleur d'état.
+                    lastReticleColorKey = ""
+                }
+            }
+            private var lastPublishedAimsAtPlant = false
+            private var lastAimCheckAt: TimeInterval = 0
+
             /// Sélection au toucher. Rend vrai si le toucher a été consommé par
             /// la sélection, faux s'il doit suivre son cours (pose, etc.).
             private func handleTapSelection(_ gesture: UITapGestureRecognizer) -> Bool {
                 guard let arView = arView else { return false }
                 let location = gesture.location(in: arView)
                 let hits = arView.hitTest(location, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
+                // La plante sous le doigt, sinon celle que vise le réticule :
+                // la consigne « Touche pour modifier » vaut où que l'on touche.
                 let tapped = hits.first(where: { isPlantNode($0.node) }).map { findPlantRoot($0.node) }
+                    ?? plantUnderReticle()
 
                 switch ARTapSelectionRoute.route(
                     tappedPlant: tapped != nil,
@@ -5141,13 +5207,13 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 ) {
                 case .select:
                     if let tapped { selectNode(tapped) }
-                    voluntarilySelectedNode = tapped
+                    markSelectionVoluntary(tapped)
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     return true
                 case .keep:
                     // Toucher la plante sélectionnée d'office en fait une
                     // sélection voulue.
-                    voluntarilySelectedNode = tapped
+                    markSelectionVoluntary(tapped)
                     return true
                 case .deselect:
                     deselectAll()
@@ -6184,6 +6250,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 parentProps?.hasSelectedNode = true
                 parentProps?.selectedNodeName = name
                 parentProps?.visual.selectedPlantId = plantId(of: node)
+                parentProps?.visual.selectionIsVoluntary = false
                 applyOutline(to: node, color: Self.outlineSelectedColor)
                 // L'état sélectionné se voit à l'anneau : il s'entend aussi.
                 if isNewSelection {
@@ -6206,6 +6273,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 parentProps?.hasSelectedNode = false
                 parentProps?.selectedNodeName = nil
                 parentProps?.visual.selectedPlantId = nil
+                parentProps?.visual.selectionIsVoluntary = false
                 publishPlantCount()
             }
 

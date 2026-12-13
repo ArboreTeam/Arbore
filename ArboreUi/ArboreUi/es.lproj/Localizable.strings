@@ -1128,7 +1128,8 @@
 "AR_PLACEMENT_MODE_FLOOR" = "Suelo";
 "AR_PLACEMENT_MODE_WALL" = "Pared";
 "AR_PLACEMENT_MODE_CEILING" = "Techo";
-"AR_HINT_TAP_PLANT_TO_EDIT" = "Toca una planta para modificarla";
+"AR_HINT_TAP_TO_EDIT" = "Toca para modificar";
+"AR_HINT_TAP_ELSEWHERE_TO_RELEASE" = "Toca en otro sitio para soltarla";
 "AR_PLACEMENT_INCOMPATIBLE_WALL" = "Elige una planta trepadora o colgante para la pared.";
 "AR_PLACEMENT_INCOMPATIBLE_HANGING" = "Elige una planta colgante prevista para el techo.";
 "AR_PLACEMENT_SURFACE_NEEDS_FLOOR" = "Apunta a un suelo, mesa o estante.";

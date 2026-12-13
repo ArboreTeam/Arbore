@@ -1148,7 +1148,8 @@
 "AR_PLACEMENT_MODE_FLOOR" = "Floor";
 "AR_PLACEMENT_MODE_WALL" = "Wall";
 "AR_PLACEMENT_MODE_CEILING" = "Ceiling";
-"AR_HINT_TAP_PLANT_TO_EDIT" = "Tap a plant to edit it";
+"AR_HINT_TAP_TO_EDIT" = "Tap to edit";
+"AR_HINT_TAP_ELSEWHERE_TO_RELEASE" = "Tap elsewhere to release it";
 "AR_PLACEMENT_INCOMPATIBLE_WALL" = "Choose a climbing or trailing plant for the wall.";
 "AR_PLACEMENT_INCOMPATIBLE_HANGING" = "Choose a trailing plant intended for ceiling placement.";
 "AR_PLACEMENT_SURFACE_NEEDS_FLOOR" = "Aim at a floor, table, or shelf.";

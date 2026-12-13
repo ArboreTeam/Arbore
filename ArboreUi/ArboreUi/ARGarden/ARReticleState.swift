@@ -83,6 +83,11 @@ struct ARVisualState: Equatable {
     var reticle: ARReticleState = .searching
     /// Identifiant catalogue de la plante sélectionnée, pour sa carte.
     var selectedPlantId: String? = nil
+    /// Vrai quand le réticule est sur une plante posée.
+    var aimsAtPlant: Bool = false
+    /// Vrai quand la sélection en cours vient d'un geste de l'utilisateur, et
+    /// non de la pose qui sélectionne d'office.
+    var selectionIsVoluntary: Bool = false
     /// Nombre de plantes du jardin, relevé à la fin d'un replacement.
     var plantCount: Int = 0
     /// Les plantes de l'aperçu du replacement, avec leur état et leur place.

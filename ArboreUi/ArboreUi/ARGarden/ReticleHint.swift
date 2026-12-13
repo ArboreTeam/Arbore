@@ -12,6 +12,10 @@ import SwiftUI
 enum ReticleHintState: Equatable {
     /// Une autre interface occupe l'écran.
     case hidden
+    /// Une plante a été sélectionnée volontairement : toucher ailleurs la relâche.
+    case releaseSelection
+    /// Le réticule est sur une plante posée : toucher la sélectionne.
+    case editPlant
     /// Une surface est prête et aucune plante n'est choisie : toucher ouvre le
     /// choix de la plante.
     case surfaceReadyChoosePlant
@@ -37,15 +41,24 @@ enum ReticleHintState: Equatable {
         var isTracing = false
         /// Vrai quand une plante est choisie pour être posée.
         var hasChosenPlant = false
+        /// Vrai quand une plante posée a été sélectionnée par un geste de
+        /// l'utilisateur. Celle que la pose sélectionne d'office ne compte
+        /// pas : le toucher suivant pose la plante suivante.
+        var hasVoluntarySelection = false
+        /// Vrai quand le réticule est sur une plante posée.
+        var aimsAtPlant = false
     }
 
     /// Le seul endroit où se décide la consigne. Les cas sont examinés par
     /// ordre de priorité ; le premier qui s'applique l'emporte.
     ///
     /// 1. le retracé, où l'on ne plante pas : toucher ajoute un coin ;
-    /// 2. une surface prête sans plante choisie : toucher ouvre le choix ;
-    /// 3. une surface prête avec une plante choisie : toucher la pose ;
-    /// 4. la recherche, ou une surface refusée.
+    /// 2. une plante sélectionnée volontairement : toucher ailleurs la relâche ;
+    /// 3. une plante visée : toucher la sélectionne (elle prime sur la
+    ///    surface qui est derrière elle) ;
+    /// 4. une surface prête sans plante choisie : toucher ouvre le choix ;
+    /// 5. une surface prête avec une plante choisie : toucher la pose ;
+    /// 6. la recherche, ou une surface refusée.
     static func resolve(_ input: Input) -> ReticleHintState {
         if input.isSuppressed { return .hidden }
         if input.isTracing {
@@ -56,6 +69,8 @@ enum ReticleHintState: Equatable {
             case .impossible: return .impossible(.floor)
             }
         }
+        if input.hasVoluntarySelection { return .releaseSelection }
+        if input.aimsAtPlant { return .editPlant }
         switch input.reticle {
         case .ready: return input.hasChosenPlant ? .readyToPlant : .surfaceReadyChoosePlant
         case .searching: return .searching(input.mode)
@@ -67,6 +82,8 @@ enum ReticleHintState: Equatable {
     var text: String? {
         switch self {
         case .hidden: return nil
+        case .releaseSelection: return L10n.t("AR_HINT_TAP_ELSEWHERE_TO_RELEASE")
+        case .editPlant: return L10n.t("AR_HINT_TAP_TO_EDIT")
         case .surfaceReadyChoosePlant: return L10n.t("AR_HINT_SURFACE_READY_TAP")
         case .readyToPlant: return ARReticleState.ready.message(for: .floor)
         case .searching(let mode): return ARReticleState.searching.message(for: mode)
@@ -78,7 +95,8 @@ enum ReticleHintState: Equatable {
     /// Le signe devant le texte.
     var symbol: ReticleHintSymbol {
         switch self {
-        case .hidden, .searching: return .none
+        case .hidden, .searching, .releaseSelection: return .none
+        case .editPlant: return .systemImage("pencil")
         case .surfaceReadyChoosePlant, .readyToPlant, .traceCorner: return .readyDot
         case .impossible: return .refused
         }

@@ -143,6 +143,10 @@ struct GardenARPlacementView: View {
     @State private var hasSelectedNode = false
     @State private var selectedNodeName: String? = nil
     @State private var isSaving = false
+    /// Date du dernier enregistrement automatique : fait apparaître la
+    /// pastille « Enregistré », puis la laisse s'effacer.
+    @State private var lastAutosavedAt: Date? = nil
+    @State private var showSavedPill = false
     @State private var shouldCaptureSharePhoto = false
     @State private var capturedShareImage: UIImage?
     @State private var capturedShareVideoURL: URL?
@@ -341,6 +345,7 @@ struct GardenARPlacementView: View {
                 hasSelectedNode: $hasSelectedNode,
                 selectedNodeName: $selectedNodeName,
                 isSaving: $isSaving,
+                lastAutosavedAt: $lastAutosavedAt,
                 relocationPhase: $relocationPhase,
                 newBoundaryPoints: $newBoundaryPoints,
                 newBoundaryArea: $newBoundaryArea,
@@ -756,14 +761,32 @@ struct GardenARPlacementView: View {
             if !topBarShouldShowOnlyBack {
                 undoRedoControl
 
+                // Le jardin s'enregistre tout seul à chaque modification : ce
+                // bouton n'est plus le moyen d'enregistrer, c'est la sortie de
+                // la vue. Il force un dernier enregistrement avant de fermer.
                 Button {
                     NotificationCenter.default.post(name: .gardenARValidate, object: nil)
                 } label: {
-                    Image(systemName: "checkmark").modifier(GlassButtonStyle(isGreen: true))
+                    Text(L10n.t("COMMON_FINISH"))
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .padding(.horizontal, 16)
+                        .frame(height: 42)
+                        .background(
+                            RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+                                .fill(ArboreDesign.Colors.primaryGreen)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+                                .stroke(.white.opacity(0.16), lineWidth: 1)
+                        )
+                        .shadow(color: Color.black.opacity(0.16), radius: 10, x: 0, y: 4)
                 }
                 .disabled(isSaving)
                 .opacity(isSaving ? 0.5 : 1)
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("ar.finish")
             } else {
                 // Keep the trailing slot at the same width so the back button
                 // stays visually anchored on the left, no bar reflow.
@@ -772,6 +795,40 @@ struct GardenARPlacementView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+        .overlay(alignment: .bottomTrailing) {
+            // Hors du flux de la barre : la pastille ne déplace rien.
+            if showSavedPill, !topBarShouldShowOnlyBack {
+                savedPill
+                    .padding(.trailing, 16)
+                    .offset(y: 34)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
+        }
+        .onChange(of: lastAutosavedAt) { _, date in
+            guard let date else { return }
+            withAnimation(.easeOut(duration: 0.2)) { showSavedPill = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                // Un enregistrement plus récent garde la pastille affichée.
+                guard lastAutosavedAt == date else { return }
+                withAnimation(.easeOut(duration: 0.3)) { showSavedPill = false }
+            }
+        }
+    }
+
+    /// Confirmation brève et discrète qu'une modification est enregistrée.
+    private var savedPill: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 10, weight: .bold))
+            Text(L10n.t("AR_GARDEN_SAVED"))
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+        }
+        .foregroundColor(.white)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(Capsule().fill(.black.opacity(0.45)))
+        .accessibilityElement(children: .combine)
     }
 
     private var undoRedoControl: some View {
@@ -1692,6 +1749,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     @Binding var hasSelectedNode: Bool
     @Binding var selectedNodeName: String?
     @Binding var isSaving: Bool
+    /// Posée par le coordinateur après chaque enregistrement automatique.
+    @Binding var lastAutosavedAt: Date?
 
     // Manual replacement state (Issue #111)
     @Binding var relocationPhase: RelocationPhase
@@ -1902,6 +1961,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     /// to avoid leaks across repeated open/close cycles.
     static func dismantleUIView(_ uiView: ARSCNView, coordinator: Coordinator) {
         AppLog.arSession.notice("dismantle — pausing session, removing observers")
+        // Avant la pause : la dernière modification peut encore attendre son
+        // regroupement, et la flèche retour ne doit pas la faire perdre.
+        coordinator.flushAutosaveOnExit()
         uiView.session.pause()
         uiView.session.delegate = nil
         uiView.delegate = nil
@@ -1963,6 +2025,14 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
 
             private var undoStack: [[PersistedPlant]] = []
             private var redoStack: [[PersistedPlant]] = []
+
+            // Enregistrement automatique : créés à la première modification.
+            private var autosaveScheduler: GardenAutosaveScheduler?
+            private var remoteIdentity: GardenRemoteIdentity?
+            /// Vrai pendant qu'annuler / rétablir reconstruit la scène.
+            private var sceneRebuildInFlight = false
+            /// Nom des fichiers locaux tant que le serveur n'a pas donné d'id.
+            private lazy var localDraftId: String = parentProps?.existingGardenId ?? UUID().uuidString
             // Cached on main thread to avoid UIKit access from SceneKit render queue
             private var cachedViewCenter: CGPoint = .zero
             // Tracks upAxis per planted plant ID for capture/restore
@@ -3996,126 +4066,230 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
 
             // MARK: - SAUVEGARDE ET VALIDATION
             @objc func handleValidateNotif() {
-                        guard let arView = arView, let props = parentProps else { return }
-                        props.isSaving = true
-                        
-                        let plantsForSave = captureCurrentState()
-                        
-                        // 1. Sauvegarde TEMPORAIRE avec l'ID qu'on connait actuellement
-                        let tempID = props.existingGardenId ?? UUID().uuidString
-                        AppLog.gardenSave.notice("local save tempID=\(tempID, privacy: .public) plants=\(plantsForSave.count, privacy: .public)")
-                        self.saveToDisk(id: tempID, plants: plantsForSave, arView: arView)
-                        let measurementsForSave = self.measurementsForSave(id: tempID, props: props)
-                        
-                        let placedDTOs = plantsForSave.map { p in
-                            PlacedPlantDTO(plantId: p.plantID, x: Double(p.position[0]), y: Double(p.position[1]), z: Double(p.position[2]), note: p.plantName)
-                        }
-                        
-                        Task {
-                            var finalServerID: String = tempID
+                // « Terminer » : la scène est déjà enregistrée au fil des
+                // modifications. On force un dernier enregistrement, pour ne
+                // pas dépendre du regroupement en cours, puis on sort.
+                guard arView != nil, let props = parentProps else { return }
+                props.isSaving = true
+                Task { @MainActor in
+                    let result = await self.scheduler().flush()
 
-                            // 2. Appel API — la décision POST vs PUT repose
-                            //    désormais sur la présence de `existingGardenId`,
-                            //    pas sur `mode == .reopen`. Le wizard pré-crée
-                            //    le jardin au step `scanMethod` et passe son id
-                            //    ici, même en `mode = .create`.
-                            do {
-                                if let existingId = props.existingGardenId {
-                                    // Mise à jour d'un jardin existant (.reopen
-                                    // OU .create avec id pré-créé au tracé).
-                                    try await GardenAPI.shared.updateGarden(
-                                        id: existingId,
-                                        patch: GardenAPI.GardenPatch(
-                                            name: props.gardenName,
-                                            wizard: props.wizard,
-                                            plants: placedDTOs,
-                                            thumbnailKey: props.thumbnailKey,
-                                            measurements: measurementsForSave
-                                        )
-                                    )
-                                    finalServerID = existingId
-                                    AppLog.gardenSave.notice("api updated garden id=\(existingId, privacy: .public)")
-                                } else {
-                                    // Création d'un nouveau jardin — chemin
-                                    // legacy quand la view est ouverte hors
-                                    // wizard. Le wizard moderne fournit
-                                    // toujours un `existingGardenId`.
-                                    let created = try await GardenAPI.shared.createGarden(
-                                        GardenCreateDTO(
-                                            name: props.gardenName,
-                                            wizard: props.wizard,
-                                            plants: placedDTOs,
-                                            thumbnailKey: props.thumbnailKey,
-                                            measurements: measurementsForSave
-                                        )
-                                    )
-
-                                    if let newId = created.id {
-                                        finalServerID = newId
-                                    }
-                                    AppLog.gardenSave.notice("api created garden id=\(finalServerID, privacy: .public)")
-                                }
-                            } catch {
-                                AppLog.gardenSave.error("api save failed — keeping local tempID error=\(String(describing: error), privacy: .public)")
-
-                                // #391 — une session invité n'a pas accès à
-                                // /gardens. Le reste du `catch` conservait
-                                // l'enregistrement local et poursuivait jusqu'à
-                                // `onValidated()`, ce qui annonçait un succès
-                                // alors que rien n'était parti sur le serveur.
-                                // Pour un invité ce n'est pas une panne mais une
-                                // limite connue : on l'annonce au lieu de la
-                                // masquer.
-                                if error.isAccountRequired {
-                                    await MainActor.run {
-                                        props.isSaving = false
-                                        props.onAccountRequired()
-                                    }
-                                    return
-                                }
-                            }
-                            
-                            // 3. SYNCHRONISATION FICHIERS
-                            // Si le serveur a changé l'ID (ex: 67 -> 68), on doit copier les fichiers
-                            if finalServerID != tempID {
-                                AppLog.gardenSave.notice("migrating files temp=\(tempID, privacy: .public) → server=\(finalServerID, privacy: .public)")
-                                
-                                // A. Réécriture du JSON avec le bon nom
-                                self.saveToDisk(id: finalServerID, plants: plantsForSave, arView: arView)
-                                
-                                // B. Copie de la Map vers le bon nom
-                                let oldMap = GardenLocalStore.worldMapURL(for: tempID)
-                                let newMap = GardenLocalStore.worldMapURL(for: finalServerID)
-                                
-                                if FileManager.default.fileExists(atPath: oldMap.path) {
-                                    do {
-                                        if FileManager.default.fileExists(atPath: newMap.path) {
-                                            try FileManager.default.removeItem(at: newMap)
-                                        }
-                                        try FileManager.default.copyItem(at: oldMap, to: newMap)
-                                        AppLog.gardenSave.notice("files migrated to id=\(finalServerID, privacy: .public)")
-
-                                        // Supprimer les fichiers temporaires pour éviter les doublons
-                                        try? FileManager.default.removeItem(at: oldMap)
-                                        try? FileManager.default.removeItem(at: GardenLocalStore.sceneURL(for: tempID))
-
-                                    } catch {
-                                        AppLog.gardenSave.error("worldmap copy failed error=\(String(describing: error), privacy: .public)")
-                                    }
-                                } else {
-                                    // Pas de WorldMap à migrer, supprimer quand même le JSON temp
-                                    try? FileManager.default.removeItem(at: GardenLocalStore.sceneURL(for: tempID))
-                                }
-                            }
-                            
-                            DispatchQueue.main.async {
-                                self.pendingDragTransform.removeAll()
-                                self.removeOutlinesFromAllPlants()
-                                props.isSaving = false
-                                props.onValidated()
-                            }
-                        }
+                    // #391 — une session invité n'a pas accès à /gardens.
+                    // Sortir ici annoncerait un succès alors que rien n'est
+                    // parti sur le serveur. Pour un invité ce n'est pas une
+                    // panne mais une limite connue : on l'annonce au lieu de
+                    // la masquer. Le jardin, lui, reste sur l'appareil.
+                    if case .localOnly(accountRequired: true) = result {
+                        props.isSaving = false
+                        props.onAccountRequired()
+                        return
                     }
+
+                    self.pendingDragTransform.removeAll()
+                    self.removeOutlinesFromAllPlants()
+                    props.isSaving = false
+                    props.onValidated()
+                }
+            }
+
+            // MARK: - Enregistrement automatique
+
+            /// Ce qu'un enregistrement doit envoyer, capturé d'un seul tenant
+            /// sur le fil principal : la scène peut changer pendant l'envoi.
+            private struct PreparedGardenSave {
+                let localId: String
+                let plants: [PersistedPlant]
+                let measurements: GardenMeasurementsDTO?
+                let name: String
+                let wizard: GardenWizardDTO
+                let thumbnailKey: String?
+            }
+
+            @MainActor
+            private func scheduler() -> GardenAutosaveScheduler {
+                if let autosaveScheduler { return autosaveScheduler }
+                let created = GardenAutosaveScheduler { [weak self] force in
+                    // Vue fermée : il n'y a plus de scène à lire, et rendre
+                    // « pas prête » relancerait l'attente sans fin.
+                    guard let self, self.arView != nil else { return .synced }
+                    guard let prepared = self.prepareGardenSave(force: force) else { return nil }
+                    return await self.sendGardenSave(prepared)
+                }
+                created.onSaved = { [weak self] _ in
+                    self?.parentProps?.lastAutosavedAt = Date()
+                }
+                autosaveScheduler = created
+                return created
+            }
+
+            @MainActor
+            private func identity() -> GardenRemoteIdentity {
+                if let remoteIdentity { return remoteIdentity }
+                let created = GardenRemoteIdentity(existingId: parentProps?.existingGardenId)
+                remoteIdentity = created
+                return created
+            }
+
+            /// À appeler après toute modification du jardin faite par
+            /// l'utilisateur : pose, déplacement, rotation, suppression,
+            /// annulation.
+            func noteGardenChanged() {
+                guard let props = parentProps else { return }
+                // Pendant la relocalisation et le replacement manuel, les
+                // plantes sont en transit : leur position n'est pas un choix
+                // de l'utilisateur, et l'enregistrer écraserait le jardin par
+                // un état intermédiaire. Ces phases ont leur propre validation.
+                guard !isRestoring, !props.isRelocating,
+                      !props.relocationPhase.isManualReplacement else { return }
+                MainActor.assumeIsolated {
+                    scheduler().noteChange()
+                }
+            }
+
+            /// La flèche retour ferme la vue sans passer par « Terminer » : la
+            /// dernière modification, encore en attente, est écrite tout de
+            /// suite sur l'appareil, et l'envoi part sans retenir la fermeture.
+            func flushAutosaveOnExit() {
+                MainActor.assumeIsolated {
+                    guard let scheduler = autosaveScheduler else { return }
+                    let unsaved = scheduler.hasUnsavedChanges
+                    scheduler.cancel()
+                    guard unsaved, let prepared = prepareGardenSave(force: true) else { return }
+                    Task { @MainActor in
+                        _ = await self.sendGardenSave(prepared)
+                    }
+                }
+            }
+
+            /// Vrai quand chaque plante posée a son modèle dans la scène. Tant
+            /// qu'un modèle charge, la capture ne verrait pas sa plante et
+            /// l'enregistrement la ferait disparaître du jardin.
+            private var sceneIsSettled: Bool {
+                guard !isRestoring, !sceneRebuildInFlight, anchorPendingPlacements.isEmpty, let arView else { return false }
+                var attached = Set<UUID>()
+                for rootChild in arView.scene.rootNode.childNodes {
+                    for node in [rootChild] + rootChild.childNodes
+                    where node.name?.hasPrefix("plant_") == true {
+                        if let uuid = instanceId(of: node) { attached.insert(uuid) }
+                    }
+                }
+                return plantAnchorMap.keys.allSatisfy { attached.contains($0) }
+            }
+
+            /// Capture la scène et l'écrit sur l'appareil. Rend `nil` si la
+            /// scène n'est pas prête et que `force` est faux.
+            @MainActor
+            private func prepareGardenSave(force: Bool) -> PreparedGardenSave? {
+                guard let arView = arView, let props = parentProps else { return nil }
+                if !force && !sceneIsSettled { return nil }
+
+                let plants = captureCurrentState()
+                let localId = identity().gardenId ?? localDraftId
+                AppLog.gardenSave.notice("local save id=\(localId, privacy: .public) plants=\(plants.count, privacy: .public)")
+                // L'écriture locale passe toujours en premier : c'est elle qui
+                // garantit que le jardin survit à une panne de réseau.
+                saveToDisk(id: localId, plants: plants, arView: arView)
+
+                return PreparedGardenSave(
+                    localId: localId,
+                    plants: plants,
+                    measurements: measurementsForSave(id: localId, props: props),
+                    name: props.gardenName,
+                    wizard: props.wizard,
+                    thumbnailKey: props.thumbnailKey
+                )
+            }
+
+            /// Envoie au serveur une scène déjà écrite sur l'appareil.
+            @MainActor
+            private func sendGardenSave(_ save: PreparedGardenSave) async -> GardenSaveResult {
+                let identity = identity()
+                let placedDTOs = GardenPendingSync.placedPlants(from: save.plants)
+                do {
+                    // La décision créer / mettre à jour repose sur la présence
+                    // d'un identifiant serveur. Le questionnaire pré-crée le
+                    // jardin au tracé et passe son id ici : c'est alors une
+                    // mise à jour dès le premier enregistrement.
+                    let resolved = try await identity.resolve(
+                        name: save.name,
+                        create: {
+                            try await GardenAPI.shared.createGarden(
+                                GardenCreateDTO(
+                                    name: save.name,
+                                    wizard: save.wizard,
+                                    plants: placedDTOs,
+                                    thumbnailKey: save.thumbnailKey,
+                                    measurements: save.measurements
+                                )
+                            ).id
+                        },
+                        list: { try await GardenAPI.shared.listGardens() }
+                    )
+                    if resolved.created {
+                        AppLog.gardenSave.notice("api created garden id=\(resolved.id, privacy: .public)")
+                    } else {
+                        try await GardenAPI.shared.updateGarden(
+                            id: resolved.id,
+                            patch: GardenAPI.GardenPatch(
+                                name: save.name,
+                                wizard: save.wizard,
+                                plants: placedDTOs,
+                                thumbnailKey: save.thumbnailKey,
+                                measurements: save.measurements
+                            )
+                        )
+                        AppLog.gardenSave.notice("api updated garden id=\(resolved.id, privacy: .public)")
+                    }
+                    if resolved.id != save.localId {
+                        migrateLocalFiles(from: save.localId, to: resolved.id, plants: save.plants)
+                        localDraftId = resolved.id
+                    }
+                    GardenPendingSync.clear(resolved.id)
+                    return .synced
+                } catch {
+                    AppLog.gardenSave.error("api save failed — scene kept on device error=\(String(describing: error), privacy: .public)")
+                    let accountRequired = error.isAccountRequired
+                    // À renvoyer plus tard, quand la vue sera fermée et qu'il
+                    // n'y aura plus personne pour réessayer.
+                    if !accountRequired, let id = identity.gardenId {
+                        GardenPendingSync.mark(id)
+                    }
+                    return .localOnly(accountRequired: accountRequired)
+                }
+            }
+
+            /// Le serveur vient de donner son identifiant à un jardin jusque-là
+            /// enregistré sous un nom provisoire : les fichiers locaux suivent.
+            private func migrateLocalFiles(from tempID: String, to finalServerID: String, plants: [PersistedPlant]) {
+                AppLog.gardenSave.notice("migrating files temp=\(tempID, privacy: .public) → server=\(finalServerID, privacy: .public)")
+
+                // A. Réécriture du JSON avec le bon nom
+                let oldScene = GardenLocalStore.sceneURL(for: tempID)
+                if let arView = arView {
+                    saveToDisk(id: finalServerID, plants: plants, arView: arView)
+                } else {
+                    try? FileManager.default.copyItem(at: oldScene, to: GardenLocalStore.sceneURL(for: finalServerID))
+                    LocalDataOwnership.claim(finalServerID)
+                }
+
+                // B. Copie de la Map vers le bon nom
+                let oldMap = GardenLocalStore.worldMapURL(for: tempID)
+                let newMap = GardenLocalStore.worldMapURL(for: finalServerID)
+                if FileManager.default.fileExists(atPath: oldMap.path) {
+                    do {
+                        if FileManager.default.fileExists(atPath: newMap.path) {
+                            try FileManager.default.removeItem(at: newMap)
+                        }
+                        try FileManager.default.copyItem(at: oldMap, to: newMap)
+                        AppLog.gardenSave.notice("files migrated to id=\(finalServerID, privacy: .public)")
+                        // Supprimer les fichiers temporaires pour éviter les doublons
+                        try? FileManager.default.removeItem(at: oldMap)
+                    } catch {
+                        AppLog.gardenSave.error("worldmap copy failed error=\(String(describing: error), privacy: .public)")
+                    }
+                }
+                try? FileManager.default.removeItem(at: oldScene)
+            }
             
             // Fonction d'écriture disque
             private func saveToDisk(id: String, plants: [PersistedPlant], arView: ARSCNView) {
@@ -4423,6 +4597,10 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 }
 
                 if clearExisting {
+                    // La scène est vide le temps que les modèles reviennent :
+                    // l'enregistrement automatique attend la fin (annuler,
+                    // rétablir).
+                    sceneRebuildInFlight = true
                     // Undo/redo + legacy load paths : wipe everything before
                     // recreating. The fresh-from-disk load path passes
                     // `clearExisting: false` to preserve the WorldMap-restored
@@ -4583,6 +4761,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
 
                     await MainActor.run {
                         self.isRestoring = false
+                        self.sceneRebuildInFlight = false
                     }
                 }
             }
@@ -4691,6 +4870,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 let currentState = captureCurrentState()
                 redoStack.append(currentState)
                 restoreScene(from: previousState)
+                noteGardenChanged()
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             }
             
@@ -4699,6 +4879,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 let currentState = captureCurrentState()
                 undoStack.append(currentState)
                 restoreScene(from: nextState)
+                noteGardenChanged()
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             }
 
@@ -4706,6 +4887,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 guard let node = selectedNode else { return }
                 saveStateForUndo()
                 node.runAction(SCNAction.rotateBy(x: 0, y: .pi/4, z: 0, duration: 0.2))
+                noteGardenChanged()
             }
 
             // Les commandes « agrandir » et « réduire » ont été retirées : la
@@ -4777,6 +4959,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     plantUpAxisMap.removeValue(forKey: pid)
                 }
                 deselectAll()
+                noteGardenChanged()
             }
 
             @objc func handleTapToPlace(_ gesture: UITapGestureRecognizer) {
@@ -4955,6 +5138,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     // Re-apply pivot offset in case the plant has been scaled
                     // and the new surface differs in height (Y-5 in audit).
                     refreshPivotForScale(node: node)
+                    noteGardenChanged()
                 }
             }
 
@@ -5244,6 +5428,12 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     // skipped — autoSelect is meaningless during reload.
                     if !pending.isRestore && pending.autoSelect {
                         selectNode(container)
+                    }
+                    // Une plante posée n'existe dans la scène qu'ici, une fois
+                    // son modèle chargé : c'est donc ici qu'on l'enregistre, et
+                    // non au toucher. Les plantes rechargées ne comptent pas.
+                    if !pending.isRestore {
+                        noteGardenChanged()
                     }
 
                     // LOD adaptatif : le modèle LÉGER est posé immédiatement. L'upgrade

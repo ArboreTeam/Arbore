@@ -40,6 +40,25 @@ enum ReplacedPlantStatus: Equatable {
     }
 
     var needsAttention: Bool { self != .inPlace }
+
+    /// Signe qui double le mot, pour qui ne distingue pas les couleurs :
+    /// ✓ à sa place, ! à vérifier, ↘ hors du nouveau tracé.
+    var glyph: String {
+        switch self {
+        case .inPlace: return "✓"
+        case .toCheck: return "!"
+        case .outsideNewOutline: return "↘"
+        }
+    }
+
+    /// Couleur de l'état : vert, doré foncé, rouge (UI Kit v0.17).
+    var tint: UIColor {
+        switch self {
+        case .inPlace: return ArboreDesign.ARGuideStyle.statusInPlace
+        case .toCheck: return ArboreDesign.ARGuideStyle.statusToCheck
+        case .outsideNewOutline: return ArboreDesign.ARGuideStyle.statusOutside
+        }
+    }
 }
 
 /// Où se trouve une plante dans le jardin, vu d'où se tient l'utilisateur :
@@ -125,60 +144,98 @@ enum ReplacementSummary {
     }
 }
 
-/// Étiquette flottante au-dessus d'un fantôme : le nom de la plante, et son
-/// état s'il demande un regard. Toujours tournée vers la caméra.
+/// Étiquette posée au-dessus d'un fantôme : une petite capsule qui dit son état.
+///
+/// Elle garde la même taille à l'écran quelle que soit la distance, fait
+/// toujours face à l'utilisateur et ne sort pas de l'écran : une étiquette
+/// fixée dans l'espace grossissait jusqu'à déborder dès qu'on s'approchait.
 enum ReplacedPlantLabel {
 
-    static func text(name: String, status: ReplacedPlantStatus) -> String {
-        status.needsAttention ? name + " · " + status.label : name
+    /// Texte de l'étiquette. Au-dessus d'un fantôme, l'état seul, comme dans
+    /// le kit ; sur un repère sans modèle, le nom d'abord, puisque rien d'autre
+    /// ne dit de quelle plante il s'agit.
+    static func text(name: String?, status: ReplacedPlantStatus) -> String {
+        guard let name else { return status.label }
+        return name + " · " + status.label
     }
 
-    static func node(name: String, status: ReplacedPlantStatus) -> SCNNode {
-        let image = render(text: text(name: name, status: status), needsAttention: status.needsAttention)
-        // 5,5 cm de haut : lisible à un mètre sans masquer le jardin.
-        let height: CGFloat = 0.055
-        let plane = SCNPlane(width: height * image.size.width / image.size.height, height: height)
+    /// - Parameters:
+    ///   - name: nom à afficher, ou `nil` pour l'état seul.
+    ///   - view: la vue qui rend la scène, pour mesurer l'écran.
+    static func node(name: String?, status: ReplacedPlantStatus, in view: SCNView?) -> SCNNode {
+        let image = render(text: text(name: name, status: status), status: status)
+        let aspect = image.size.width / image.size.height
+        // Hauteur unitaire : la contrainte ci-dessous fixe l'échelle réelle.
+        let plane = SCNPlane(width: aspect, height: 1)
         let material = SCNMaterial()
         material.diffuse.contents = image
         material.lightingModel = .constant
         material.isDoubleSided = true
+        material.readsFromDepthBuffer = false
         material.writesToDepthBuffer = false
         plane.materials = [material]
         let node = SCNNode(geometry: plane)
         node.renderingOrder = 200
-        node.constraints = [SCNBillboardConstraint()]
+        node.constraints = [screenFixed(aspect: aspect, in: view)]
         return node
     }
 
-    private static func render(text: String, needsAttention: Bool) -> UIImage {
-        let font = UIFont.systemFont(ofSize: 34, weight: .bold)
-        let ink = UIColor(ArboreDesign.Colors.textPrimaryLight)
-        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink]
-        let textSize = (text as NSString).size(withAttributes: attributes)
-        let dot: CGFloat = needsAttention ? 22 : 0
-        let gap: CGFloat = needsAttention ? 12 : 0
-        let padding = CGSize(width: 26, height: 16)
+    /// Garde l'étiquette à taille fixe à l'écran, face à la caméra, dans l'écran.
+    private static func screenFixed(aspect: CGFloat, in view: SCNView?) -> SCNConstraint {
+        let height = ArboreDesign.ARGuideStyle.labelScreenHeight
+        return SCNTransformConstraint(inWorldSpace: true) { [weak view] node, transform in
+            guard let view, let camera = view.pointOfView, let parent = node.parent else { return transform }
+            // Point d'ancrage : là où le parent a posé l'étiquette.
+            let anchor = parent.convertPosition(node.position, to: nil)
+            let projected = view.projectPoint(anchor)
+            guard projected.z > 0, projected.z < 1 else { return transform }
+
+            // Ce que vaut un point d'écran, en mètres, à cette profondeur.
+            let origin = view.unprojectPoint(projected)
+            let above = view.unprojectPoint(SCNVector3(projected.x, projected.y - 1, projected.z))
+            let unit = simd_length(SIMD3<Float>(above.x - origin.x, above.y - origin.y, above.z - origin.z))
+            guard unit.isFinite, unit > 0 else { return transform }
+
+            // Ramener l'étiquette dans l'écran si elle en sort.
+            let size = view.bounds.size
+            let halfWidth = Float(height * aspect / 2) + 8
+            let halfHeight = Float(height / 2) + 8
+            let x = min(max(projected.x, halfWidth), Float(size.width) - halfWidth)
+            let y = min(max(projected.y, halfHeight + 50), Float(size.height) - halfHeight)
+            let position = view.unprojectPoint(SCNVector3(x, y, projected.z))
+
+            var matrix = camera.simdWorldTransform
+            let scale = unit * Float(height)
+            matrix.columns.0 *= scale
+            matrix.columns.1 *= scale
+            matrix.columns.2 *= scale
+            matrix.columns.3 = SIMD4<Float>(position.x, position.y, position.z, 1)
+            return SCNMatrix4(matrix)
+        }
+    }
+
+    private static func render(text: String, status: ReplacedPlantStatus) -> UIImage {
+        let style = ArboreDesign.ARGuideStyle.self
+        let font = UIFont.systemFont(ofSize: 33, weight: .bold)
+        let glyph = status.glyph as NSString
+        let glyphAttributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: status.tint]
+        let textAttributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: style.labelText]
+        let glyphSize = glyph.size(withAttributes: glyphAttributes)
+        let textSize = (text as NSString).size(withAttributes: textAttributes)
+        let gap: CGFloat = 10
+        let padding = CGSize(width: 26, height: 14)
         let size = CGSize(
-            width: ceil(textSize.width + dot + gap + padding.width * 2),
-            height: ceil(textSize.height + padding.height * 2)
+            width: ceil(glyphSize.width + gap + textSize.width + padding.width * 2),
+            height: ceil(max(glyphSize.height, textSize.height) + padding.height * 2)
         )
         return UIGraphicsImageRenderer(size: size).image { _ in
             let rect = CGRect(origin: .zero, size: size)
-            UIColor(ArboreDesign.Colors.cardLight).withAlphaComponent(0.92).setFill()
+            style.labelBackground.setFill()
             UIBezierPath(roundedRect: rect, cornerRadius: size.height / 2).fill()
-            UIColor(ArboreDesign.Colors.borderLight).setStroke()
-            let outline = UIBezierPath(roundedRect: rect.insetBy(dx: 1, dy: 1), cornerRadius: size.height / 2)
-            outline.lineWidth = 2
-            outline.stroke()
-            if needsAttention {
-                UIColor(ArboreDesign.Colors.danger).setFill()
-                UIBezierPath(ovalIn: CGRect(
-                    x: padding.width, y: (size.height - dot) / 2, width: dot, height: dot
-                )).fill()
-            }
+            glyph.draw(at: CGPoint(x: padding.width, y: padding.height), withAttributes: glyphAttributes)
             (text as NSString).draw(
-                at: CGPoint(x: padding.width + dot + gap, y: padding.height),
-                withAttributes: attributes
+                at: CGPoint(x: padding.width + glyphSize.width + gap, y: padding.height),
+                withAttributes: textAttributes
             )
         }
     }

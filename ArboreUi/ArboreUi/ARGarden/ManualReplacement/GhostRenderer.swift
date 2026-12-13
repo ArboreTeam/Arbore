@@ -3,86 +3,27 @@ import SwiftUI
 import SceneKit
 import simd
 
-/// SceneKit helpers used during the manual replacement flow:
-/// - Drawing dotted boundary outlines on the floor
-/// - Applying / removing a translucent "ghost" appearance to plant nodes
+/// Aides SceneKit de l'aperçu du replacement : repères et anneaux posés au
+/// pied des fantômes, et l'apparence translucide d'une plante.
+///
+/// Le contour du jardin n'est plus dessiné ici : c'est le rôle de
+/// `GardenOutlineRenderer`. Toutes les valeurs visuelles viennent
+/// d'`ArboreDesign.ARGuideStyle`.
 enum GhostRenderer {
 
     static let ghostNodeName = "ghost_overlay_material"
-    static let boundaryNodeName = "manual_replacement_boundary"
-    static let boundarySphereName = "manual_replacement_boundary_sphere"
 
-    // MARK: - Boundary visualization
-
-    /// Returns a parent node that draws the polygon as floor lines + small spheres
-    /// at each vertex. Caller is responsible for adding it to the scene and
-    /// removing it via `removeBoundary`.
-    @discardableResult
-    static func drawBoundary(
-        points: [SIMD3<Float>],
-        color: UIColor,
-        opacity: Float = 0.6,
-        dashed: Bool = false,
-        in scene: SCNScene,
-        name: String = boundaryNodeName
-    ) -> SCNNode {
-        // Remove a previous instance with the same name to keep things clean.
-        scene.rootNode.childNodes
-            .filter { $0.name == name }
-            .forEach { $0.removeFromParentNode() }
-
-        let parent = SCNNode()
-        parent.name = name
-
-        guard !points.isEmpty else {
-            scene.rootNode.addChildNode(parent)
-            return parent
-        }
-
-        // Coins : un petit point, et non plus une sphère de 5 cm qui masquait
-        // le sol. L'ancien tracé, en pointillés, n'en porte pas.
-        for p in points where !dashed {
-            let node = cornerDot(color: color)
-            node.opacity = CGFloat(opacity)
-            node.simdPosition = p
-            node.name = boundarySphereName
-            parent.addChildNode(node)
-        }
-
-        // Edges: only if 2+ points; close polygon if 3+.
-        if points.count >= 2 {
-            let count = points.count
-            let lastIndex = count >= 3 ? count : count - 1
-            for i in 0..<lastIndex {
-                let a = points[i]
-                let b = points[(i + 1) % count]
-                for (from, to) in dashed ? dashes(from: a, to: b) : [(a, b)] {
-                    if let edge = makeEdgeNode(from: from, to: to, color: color) {
-                        edge.opacity = CGFloat(opacity)
-                        parent.addChildNode(edge)
-                    }
-                }
-            }
-        }
-
-        scene.rootNode.addChildNode(parent)
-        return parent
-    }
-
-    /// Point d'un coin du contour : 2,4 cm de diamètre, de la couleur du trait.
-    static func cornerDot(color: UIColor) -> SCNNode {
-        let dot = SCNSphere(radius: 0.012)
-        dot.firstMaterial?.diffuse.contents = color
-        dot.firstMaterial?.lightingModel = .constant
-        return SCNNode(geometry: dot)
-    }
+    // MARK: - Repères au pied des fantômes
 
     /// Repère au sol d'une plante de l'aperçu, tant que son fantôme n'est pas
     /// là : un anneau fin à plat, avec un point au centre.
     static func cornerMarker(color: UIColor) -> SCNNode {
+        let style = ArboreDesign.ARGuideStyle.self
         let marker = SCNNode()
-        let ring = SCNTorus(ringRadius: cornerRingRadius, pipeRadius: 0.0035)
-        let dot = SCNSphere(radius: 0.006)
+        let ring = SCNTorus(
+            ringRadius: CGFloat(style.cornerDiameter) * 2.4,
+            pipeRadius: CGFloat(style.outlineTubeDiameter) / 2)
+        let dot = SCNSphere(radius: CGFloat(style.cornerDiameter) / 2)
         for geometry in [ring, dot] as [SCNGeometry] {
             geometry.firstMaterial?.diffuse.contents = color
             geometry.firstMaterial?.lightingModel = .constant
@@ -91,33 +32,29 @@ enum GhostRenderer {
         return marker
     }
 
-    static let cornerRingRadius: CGFloat = 0.028
-
-    /// Découpe un segment en tirets : 6 cm tracés, 5 cm de vide.
-    static func dashes(
-        from a: SIMD3<Float>,
-        to b: SIMD3<Float>,
-        dash: Float = 0.06,
-        gap: Float = 0.05
-    ) -> [(SIMD3<Float>, SIMD3<Float>)] {
-        let length = simd_length(b - a)
-        guard length > 1e-4, dash > 0, gap >= 0 else { return [] }
-        let direction = (b - a) / length
-        var result: [(SIMD3<Float>, SIMD3<Float>)] = []
-        var start: Float = 0
-        while start < length {
-            let end = min(start + dash, length)
-            result.append((a + direction * start, a + direction * end))
-            start += dash + gap
+    /// Anneau en pointillés posé au pied d'un fantôme (UI Kit v0.17, « RA ·
+    /// confirmer le placement »). Il dit que la plante n'est pas encore posée.
+    static func dashedRing(radius: Float) -> SCNNode {
+        let style = ArboreDesign.ARGuideStyle.self
+        let ring = SCNNode()
+        let dashCount = max(10, Int((2 * Float.pi * radius) / (style.dashLength + style.dashGap)))
+        let step = 2 * Float.pi / Float(dashCount)
+        let sweep = step * style.dashLength / (style.dashLength + style.dashGap)
+        for index in 0..<dashCount {
+            let start = Float(index) * step
+            let a = SIMD3<Float>(cos(start) * radius, 0, sin(start) * radius)
+            let b = SIMD3<Float>(cos(start + sweep) * radius, 0, sin(start + sweep) * radius)
+            let length = simd_length(b - a)
+            guard length > 1e-4 else { continue }
+            let tube = SCNCylinder(radius: CGFloat(style.formerTubeDiameter) / 2, height: CGFloat(length))
+            tube.firstMaterial?.diffuse.contents = style.ghostRing
+            tube.firstMaterial?.lightingModel = .constant
+            let node = SCNNode(geometry: tube)
+            node.simdPosition = (a + b) / 2
+            node.simdOrientation = simd_quatf(from: SIMD3<Float>(0, 1, 0), to: (b - a) / length)
+            ring.addChildNode(node)
         }
-        return result
-    }
-
-    /// Removes any previously-drawn boundary node by name.
-    static func removeBoundary(named name: String = boundaryNodeName, from scene: SCNScene) {
-        scene.rootNode.childNodes
-            .filter { $0.name == name }
-            .forEach { $0.removeFromParentNode() }
+        return ring
     }
 
     // MARK: - Ghost plant materials
@@ -164,38 +101,5 @@ enum GhostRenderer {
                 }
             }
         }
-    }
-
-    // MARK: - Private
-
-    private static func makeEdgeNode(from a: SIMD3<Float>, to b: SIMD3<Float>, color: UIColor) -> SCNNode? {
-        let v = b - a
-        let len = simd_length(v)
-        guard len > 1e-4 else { return nil }
-
-        let cylinder = SCNCylinder(radius: 0.006, height: CGFloat(len))
-        cylinder.firstMaterial?.diffuse.contents = color
-        cylinder.firstMaterial?.lightingModel = .constant
-        let node = SCNNode(geometry: cylinder)
-
-        // SCNCylinder is aligned along Y. Rotate so that its main axis matches v.
-        let mid = (a + b) * 0.5
-        node.simdPosition = mid
-
-        let yAxis = SIMD3<Float>(0, 1, 0)
-        let dir = v / len
-        let dot = simd_dot(yAxis, dir)
-        if abs(dot - 1) < 1e-5 {
-            // Already aligned.
-        } else if abs(dot + 1) < 1e-5 {
-            // Opposite — rotate 180° around X.
-            node.simdOrientation = simd_quatf(angle: .pi, axis: SIMD3<Float>(1, 0, 0))
-        } else {
-            let axis = simd_normalize(simd_cross(yAxis, dir))
-            let angle = acos(simd_clamp(dot, -1, 1))
-            node.simdOrientation = simd_quatf(angle: angle, axis: axis)
-        }
-
-        return node
     }
 }

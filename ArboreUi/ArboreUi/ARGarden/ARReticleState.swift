@@ -5,8 +5,8 @@ import UIKit
 //
 // Un seul réticule, trois états, et chaque état se lit aussi en mots : la
 // couleur seule ne suffit ni devant une pelouse, ni pour qui distingue mal le
-// vert de l'ambre (audit A1). Les couleurs viennent des jetons du design
-// system : plus de vert vif ni d'ambre en dur.
+// vert de l'ambre (audit A1). Les couleurs de la scène viennent toutes
+// d'`ArboreDesign.ARGuideStyle` : plus de vert vif ni d'ambre en dur.
 
 /// Ce que le cercle de visée dit à l'utilisateur.
 enum ARReticleState: Equatable {
@@ -29,6 +29,12 @@ enum ARReticleState: Equatable {
         // Suivi limité, surface instable ou peu sûre : continuer à balayer
         // suffit, ce n'est pas un refus.
         return (reason == .ready && isPlaceable) ? .ready : .searching
+    }
+
+    /// Couleur du cercle dans la scène : la couleur guide quand il est prêt,
+    /// neutre sinon. Elle ne dit plus le type de surface.
+    var reticleColor: UIColor {
+        self == .ready ? ArboreDesign.ARGuideStyle.guide : ArboreDesign.ARGuideStyle.neutral
     }
 
     /// La consigne en mots, selon le mode de pose.
@@ -81,31 +87,6 @@ struct ARVisualState: Equatable {
     var plantCount: Int = 0
     /// Les plantes de l'aperçu du replacement, avec leur état et leur place.
     var replacedPlants: [ReplacedPlantItem] = []
-}
-
-/// Couleurs de la scène 3D, tirées des jetons du design system.
-enum ARKitPalette {
-    /// Cercle de visée prêt.
-    static var ready: UIColor { UIColor(ArboreDesign.Colors.secondaryGreen) }
-    /// Tracé du jardin et points de ses coins : trait plein, vert de marque
-    /// (UI Kit, « RA · rouvrir un jardin, retracer »). La teinte la plus
-    /// claire du vert de marque, pour rester lisible sur un sol sombre.
-    static var outline: UIColor { UIColor(ArboreDesign.Colors.primaryGreenDark) }
-    /// Cercle en recherche ou sur une surface refusée : neutre, l'état est
-    /// dit par la consigne.
-    static var neutral: UIColor { UIColor(ArboreDesign.Colors.cardLight) }
-    /// Anneau au pied de la plante sélectionnée.
-    static var selectionRing: UIColor { UIColor(ArboreDesign.Colors.cardLight) }
-    static var selectionRingEdge: UIColor { UIColor(ArboreDesign.Colors.primaryGreenDark) }
-    /// Repère d'une plante replacée, et repère à vérifier.
-    /// Ancien tracé, en pointillés gris.
-    static var formerOutline: UIColor { UIColor(ArboreDesign.Colors.textMutedDark) }
-    static var marker: UIColor { UIColor(ArboreDesign.Colors.accentGold) }
-    static var markerWarning: UIColor { UIColor(ArboreDesign.Colors.danger) }
-
-    static func reticle(_ state: ARReticleState) -> UIColor {
-        state == .ready ? ready : neutral
-    }
 }
 
 /// Fond « verre clair » des consignes et panneaux de la RA : texte foncé,

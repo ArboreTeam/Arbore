@@ -1086,7 +1086,7 @@ struct GardenARPlacementView: View {
         TimelineView(.periodic(from: startedAt, by: 0.25)) { timeline in
             HStack(spacing: 8) {
                 Circle()
-                    .fill(Color(hex: "#E5484D"))
+                    .fill(ArboreDesign.Colors.danger)
                     .frame(width: 8, height: 8)
 
                 Text(formattedRecordingDuration(from: startedAt, to: timeline.date))
@@ -1115,7 +1115,7 @@ struct GardenARPlacementView: View {
                     .stroke(.white.opacity(0.82), lineWidth: 6)
                     .frame(width: 78, height: 78)
                 Circle()
-                    .fill(shareCaptureMode == .video ? Color(hex: "#E5484D") : .white)
+                    .fill(shareCaptureMode == .video ? ArboreDesign.Colors.danger : .white)
                     .frame(width: isRecordingShareVideo ? 30 : 62, height: isRecordingShareVideo ? 30 : 62)
                     .clipShape(
                         RoundedRectangle(
@@ -1151,7 +1151,7 @@ struct GardenARPlacementView: View {
                 } label: {
                     Text(mode.label.uppercased())
                         .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundStyle(shareCaptureMode == mode ? Color(hex: "#F5D84B") : .white.opacity(0.82))
+                        .foregroundStyle(shareCaptureMode == mode ? ArboreDesign.Colors.accentGold : .white.opacity(0.82))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(
@@ -2344,9 +2344,20 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             }
             
             func setupReticle() {
-                let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.005))
-                ring.geometry?.firstMaterial?.diffuse.contents = ARKitPalette.reticle(.searching)
+                let style = ArboreDesign.ARGuideStyle.self
+                let ring = SCNNode(geometry: SCNTorus(
+                    ringRadius: style.reticleRingRadius, pipeRadius: style.reticlePipeRadius))
+                ring.geometry?.firstMaterial?.diffuse.contents = ARReticleState.searching.reticleColor
                 ring.geometry?.firstMaterial?.lightingModel = .constant
+                // Liseré blanc autour du cercle : c'est lui qui garde la couleur
+                // guide lisible sur un sol sombre comme sur un sol clair.
+                let halo = SCNTorus(
+                    ringRadius: style.reticleRingRadius,
+                    pipeRadius: style.reticlePipeRadius + CGFloat(style.haloThickness))
+                halo.firstMaterial?.diffuse.contents = style.halo
+                halo.firstMaterial?.lightingModel = .constant
+                halo.firstMaterial?.cullMode = .front
+                ring.addChildNode(SCNNode(geometry: halo))
                 ring.opacity = 0
                 reticleNode = ring
                 arView?.scene.rootNode.addChildNode(ring)
@@ -3419,7 +3430,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                             reason: reliability.reason,
                             isPlaceable: reliability.isPlaceable
                         )
-                        reticle.geometry?.firstMaterial?.diffuse.contents = ARKitPalette.reticle(state)
+                        reticle.geometry?.firstMaterial?.diffuse.contents = state.reticleColor
                         publishReticleState(state)
                     }
                 } else {
@@ -6257,8 +6268,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     let terre = SCNNode(geometry: SCNCylinder(
                         radius: CGFloat(d.rayon), height: CGFloat(d.epaisseur)))
                     let matiere = SCNMaterial()
-                    matiere.diffuse.contents = UIColor(red: 0.21, green: 0.15,
-                                                       blue: 0.10, alpha: 1)
+                    matiere.diffuse.contents = ArboreDesign.ARGuideStyle.soil
                     matiere.roughness.contents = 0.95
                     matiere.metalness.contents = 0.0
                     terre.geometry?.materials = [matiere]
@@ -6345,8 +6355,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             // même partout (UI Kit, « Une seule sélection », frictions 35 et 49).
             // Les deux constantes ne servent plus qu'à distinguer « sélectionnée »
             // de « sélectionnable » chez les appelants.
-            private static let outlineDefaultColor = ARKitPalette.selectionRingEdge
-            private static let outlineSelectedColor = ARKitPalette.selectionRing
+            private static let outlineDefaultColor = ArboreDesign.ARGuideStyle.selectionRingEdge
+            private static let outlineSelectedColor = ArboreDesign.ARGuideStyle.selectionRing
             private static let outlineDefaultOpacity: CGFloat = 0.45
             private static let outlineSelectedOpacity: CGFloat = 1.0
             private static let outlineRenderingOrder: Int = 100
@@ -6373,8 +6383,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 let ring = SCNNode()
                 ring.name = Self.outlineHaloName
                 for (color, ringRadius, pipeRadius) in [
-                    (ARKitPalette.selectionRingEdge, radius, pipe * 1.9),
-                    (ARKitPalette.selectionRing, radius, pipe)
+                    (ArboreDesign.ARGuideStyle.selectionRingEdge, radius, pipe * 1.9),
+                    (ArboreDesign.ARGuideStyle.selectionRing, radius, pipe)
                 ] {
                     let torus = SCNTorus(ringRadius: ringRadius, pipeRadius: pipeRadius)
                     let material = SCNMaterial()
@@ -7093,7 +7103,9 @@ private extension GardenARShareComposer {
         if let logo = UIImage(named: "arbore_logo") {
             logo.draw(in: logoRect)
         } else {
-            UIColor(red: 0.13, green: 0.27, blue: 0.19, alpha: 1).setFill()
+            // Vert de marque, dans sa teinte claire quel que soit le thème.
+            UIColor(ArboreDesign.Colors.primaryGreen)
+                .resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).setFill()
             UIBezierPath(roundedRect: logoRect, cornerRadius: logoSize * 0.22).fill()
         }
         cgContext.restoreGState()

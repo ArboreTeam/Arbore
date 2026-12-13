@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { environnement } from '@/lib/generator/config';
 import { prendreVignette } from '@/lib/generator/depot';
-import { bonHote, introuvable } from '@/lib/generator/http';
+import { bonHote, introuvable, sessionValide, nonAuthentifie } from '@/lib/generator/http';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -23,6 +23,7 @@ export const runtime = 'nodejs';
  */
 export async function POST(req: NextRequest) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   // L'ouvrier annonce l'environnement qu'il sert. Sans ce filtre il
   // réserverait une tâche de production qu'il n'a pas de quoi publier, et la
   // tâche reviendrait en attente 20 minutes plus tard.

@@ -3,7 +3,7 @@
 // La route des artefacts lit un fichier d'après deux segments d'URL. C'est le
 // seul endroit de l'atelier où une valeur venue du réseau désigne un chemin,
 // donc les cas hostiles sont la moitié de ces tests.
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach, afterAll, beforeAll } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,8 +11,18 @@ import { join } from 'node:path';
 const BAC = mkdtempSync(join(tmpdir(), 'artefacts-'));
 process.env.GENERATOR_DATA_DIR = BAC;
 process.env.GENERATOR_HOST = 'generator.arbore.app';
+process.env.GENERATOR_SESSION_SECRET = 'secret-de-test-des-routes';
 
 import { NextRequest } from 'next/server';
+
+import { COOKIE_SESSION, emettre } from '@/lib/generator/session';
+
+// Les routes qui écrivent ou suppriment vérifient elles-mêmes la session :
+// toutes les requêtes de ce fichier en portent une.
+let SESSION = '';
+beforeAll(async () => {
+  SESSION = `${COOKIE_SESSION}=${await emettre('secret-de-test-des-routes')}`;
+});
 
 import { GET, PUT } from './artefacts/[plante]/[fichier]/route';
 
@@ -22,7 +32,7 @@ const HOTE = 'generator.arbore.app';
 const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
 
 function req(chemin: string, hote = HOTE) {
-  return new NextRequest(`https://${hote}${chemin}`, { headers: { host: hote } });
+  return new NextRequest(`https://${hote}${chemin}`, { headers: { host: hote, cookie: SESSION } });
 }
 const params = (plante: string, fichier: string) =>
   ({ params: Promise.resolve({ plante, fichier }) });
@@ -121,7 +131,7 @@ describe('téléversement d un artefact', () => {
         // d'erreur n'est nécessaire ici. Ne pas en remettre une — devenue
         // inutile, elle fait échouer `next build`, qui la signale comme telle
         // alors que vitest l'ignore.
-        method: 'PUT', headers: { host: hote }, body: corps, duplex: 'half',
+        method: 'PUT', headers: { host: hote, cookie: SESSION }, body: corps, duplex: 'half',
       },
     );
   }

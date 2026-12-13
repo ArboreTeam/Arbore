@@ -12,7 +12,7 @@ import { Readable } from 'node:stream';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { cheminPot, noterPot, supprimerPot } from '@/lib/generator/depot';
-import { bonHote, introuvable } from '@/lib/generator/http';
+import { bonHote, introuvable, sessionValide, nonAuthentifie } from '@/lib/generator/http';
 import { mesurerRebord } from '@/lib/generator/pot';
 import { profilerPot } from '@/lib/generator/profil';
 import { recevoirMorceau } from '@/lib/generator/televersement';
@@ -26,6 +26,7 @@ const MAX_OCTETS = 64 * 1024 * 1024;
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ fichier: string }> }) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   let chemin: string;
   try {
     chemin = cheminPot(decodeURIComponent((await ctx.params).fichier));
@@ -57,6 +58,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ fichier: st
 
 export async function PUT(req: NextRequest, ctx: { params: Promise<{ fichier: string }> }) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const nom = decodeURIComponent((await ctx.params).fichier);
   let chemin: string;
   try {
@@ -99,6 +101,7 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ fichier: st
 
 export async function DELETE(req: NextRequest, ctx: { params: Promise<{ fichier: string }> }) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const ok = await supprimerPot(decodeURIComponent((await ctx.params).fichier));
   return ok ? NextResponse.json({ ok: true }) : introuvable();
 }

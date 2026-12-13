@@ -73,25 +73,10 @@ struct ARSelectedPlantCard: View {
         .accessibilityLabel(label)
     }
 
-    /// Le nom à montrer pour une plante posée.
-    ///
-    /// Le catalogue porte parfois le nom du produit tel qu'il est vendu, en
-    /// capitales et suivi du code du conteneur : « ABELIA EDWARD GOUCHER.C 5 »
-    /// (C 5 = pot de 5 litres). Ce code ne dit rien de la plante. On le retire,
-    /// et un nom tout en capitales reprend une casse de nom propre. Un nom déjà
-    /// propre n'est pas touché.
+    /// Le nom à montrer pour une plante posée : celui de toute l'app, cf.
+    /// `PlantDisplayName`.
     static func displayName(_ raw: String) -> String {
-        var name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Code de conteneur en fin de nom : « .C 5 », « C5 », « C 7,5L », « P 12 ».
-        let code = #"[\s.,;-]+(?:C|P)\.?\s?\d+(?:[.,]\d+)?\s?(?:L|CM)?\s*$"#
-        if let range = name.range(of: code, options: [.regularExpression, .caseInsensitive]),
-           range.lowerBound > name.startIndex {
-            name.removeSubrange(range)
-        }
-        name = name.trimmingCharacters(in: CharacterSet(charactersIn: " .,;-"))
-        guard !name.isEmpty else { return raw }
-        let hasLowercase = name.contains { $0.isLetter && $0.isLowercase }
-        return hasLowercase ? name : name.capitalized(with: Locale.current)
+        PlantDisplayName.clean(raw)
     }
 
     /// Ordre de préférence quand une plante a plusieurs natures : la plus

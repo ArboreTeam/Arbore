@@ -105,6 +105,27 @@ extension Notification.Name {
     static let gardenARConfirmMorphedPlacement = Notification.Name("gardenARConfirmMorphedPlacement")
     static let gardenARRevertToMorphed = Notification.Name("gardenARRevertToMorphed")
     static let gardenARLoadOldData = Notification.Name("gardenARLoadOldData")
+    /// La plante choisie après avoir touché une surface est prête à être posée.
+    static let gardenARPlaceAtTouchedSurface = Notification.Name("gardenARPlaceAtTouchedSurface")
+    /// Le sélecteur ouvert par un toucher a été fermé sans choix.
+    static let gardenARForgetTouchedSurface = Notification.Name("gardenARForgetTouchedSurface")
+}
+
+/// Ce qu'il faut pour poser la plante choisie à l'endroit touché : la plante et
+/// ses modèles déjà téléchargés. Transmis tel quel au coordinateur, sans
+/// attendre que SwiftUI lui ait repassé ses propriétés.
+final class TouchedSurfacePlacementRequest {
+    let plant: Plant
+    let modelURL: URL?
+    let pot: PersistedPot?
+    let potModelURL: URL?
+
+    init(plant: Plant, modelURL: URL?, pot: PersistedPot?, potModelURL: URL?) {
+        self.plant = plant
+        self.modelURL = modelURL
+        self.pot = pot
+        self.potModelURL = potModelURL
+    }
 }
 
 // MARK: - 2. Vue Principale SwiftUI
@@ -135,6 +156,9 @@ struct GardenARPlacementView: View {
     
     @Environment(\.dismiss) private var dismiss
     @State private var showPicker = false
+    /// Vrai quand le sélecteur a été ouvert en touchant une surface, et non
+    /// par le bouton « + » : la plante choisie sera posée à l'endroit touché.
+    @State private var pickerOpenedFromSurface = false
     @State private var selectedPlantForPlacement: Plant? = nil
     @State private var placementMode: ARPlacementMode = .floor
     @State private var placementFeedback: String? = nil
@@ -391,7 +415,11 @@ struct GardenARPlacementView: View {
                 // La session invité reste sur place : le jardin est en local,
                 // seule la synchronisation serveur a été refusée. Fermer la vue
                 // donnerait l'impression d'une perte (#391).
-                onAccountRequired: { showAccountRequired = true }
+                onAccountRequired: { showAccountRequired = true },
+                onSurfaceTappedWithoutPlant: {
+                    pickerOpenedFromSurface = true
+                    showPicker = true
+                }
             )
             .ignoresSafeArea()
 
@@ -563,8 +591,19 @@ struct GardenARPlacementView: View {
             // ARQualityObserver, se masque sur .arboreThermalRecovered.
             ThermalStateBanner()
         }
-        .fullScreenCover(isPresented: $showPicker) {
+        .fullScreenCover(isPresented: $showPicker, onDismiss: {
+            // Fermé sans choix : la surface touchée n'attend plus de plante.
+            // Après un choix, le drapeau est déjà retombé et ceci ne fait rien.
+            if pickerOpenedFromSurface {
+                pickerOpenedFromSurface = false
+                NotificationCenter.default.post(name: .gardenARForgetTouchedSurface, object: nil)
+            }
+        }) {
             PlantCatalogARView(placementMode: placementMode, wizard: wizard) { plant in
+                // Relevé tout de suite : le « + » doit garder son comportement
+                // même si un toucher sur une surface a précédé.
+                let placeAtTouchedSurface = pickerOpenedFromSurface
+                pickerOpenedFromSurface = false
                 selectedPlantForPlacement = plant
                 // Pré-télécharger le modèle 3D de la plante sélectionnée
                 Task {
@@ -594,6 +633,17 @@ struct GardenARPlacementView: View {
                         }
                     }
                     isDownloadingModel = false
+                    if placeAtTouchedSurface {
+                        NotificationCenter.default.post(
+                            name: .gardenARPlaceAtTouchedSurface,
+                            object: TouchedSurfacePlacementRequest(
+                                plant: plant,
+                                modelURL: downloadedModelURL,
+                                pot: pendingPot,
+                                potModelURL: downloadedPotURL
+                            )
+                        )
+                    }
                 }
             }
         }
@@ -1808,6 +1858,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     /// `onValidated` pour que l'appelant ne puisse pas confondre les deux : le
     /// jardin reste en local, mais rien n'est parti sur le serveur.
     var onAccountRequired: () -> Void = {}
+    /// Appelé quand l'utilisateur touche l'écran, une surface sous le cercle
+    /// de visée, sans avoir choisi de plante : la vue ouvre le sélecteur.
+    var onSurfaceTappedWithoutPlant: () -> Void = {}
 
     func makeUIView(context: Context) -> ARSCNView {
         let isCreate = self.mode == .create
@@ -1977,6 +2030,13 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             private var lastReticleTransform: simd_float4x4?
             private var lastReticleHit: SurfaceRaycastHit?
             private var currentReticleReliability: PlacementReliability = .unavailable
+            /// Surface sous le cercle au moment d'un toucher sans plante
+            /// choisie, gardée le temps du choix dans le sélecteur.
+            private struct TouchedSurface {
+                let hit: SurfaceRaycastHit
+                let reliability: PlacementReliability
+            }
+            private var touchedSurface = TouchedSurfaceMemory<TouchedSurface>()
             private var reticleStabilityKey: String?
             private var reticleStableSince: TimeInterval?
             private var reticleLastPosition: SIMD3<Float>?
@@ -2182,6 +2242,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 nc.addObserver(self, selector: #selector(handleCancelManualReplacement), name: .gardenARCancelManualReplacement, object: nil)
                 nc.addObserver(self, selector: #selector(handleBoundaryUndoLast), name: .gardenARBoundaryUndoLast, object: nil)
                 nc.addObserver(self, selector: #selector(handleValidateNewBoundary), name: .gardenARValidateNewBoundary, object: nil)
+                nc.addObserver(self, selector: #selector(handlePlaceAtTouchedSurface(_:)), name: .gardenARPlaceAtTouchedSurface, object: nil)
+                nc.addObserver(self, selector: #selector(handleForgetTouchedSurface), name: .gardenARForgetTouchedSurface, object: nil)
                 nc.addObserver(self, selector: #selector(handleConfirmMorphedPlacement), name: .gardenARConfirmMorphedPlacement, object: nil)
                 nc.addObserver(self, selector: #selector(handleRevertToMorphed), name: .gardenARRevertToMorphed, object: nil)
                 nc.addObserver(self, selector: #selector(handleLoadOldData(_:)), name: .gardenARLoadOldData, object: nil)
@@ -5030,18 +5092,71 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     return
                 }
 
-                guard let hit = lastReticleHit else {
+                let route = SurfaceTapRouting.route(
+                    hasSurfaceUnderReticle: lastReticleHit != nil,
+                    hasSelectedPlant: parentProps?.selectedPlant != nil,
+                    isEditingPlacedPlant: selectedNode != nil
+                )
+                guard let hit = lastReticleHit, route != .noSurface else {
                     AppLog.plants.debug("tap ignored — no surface under reticle")
                     pushPlacementFeedback(noSurfaceMessage(for: activePlacementMode()))
                     deselectAll()
                     return
                 }
-                guard let plant = parentProps?.selectedPlant else {
-                    AppLog.plants.debug("tap ignored — no plant selected from picker")
+                guard let plant = parentProps?.selectedPlant, route == .place else {
                     deselectAll()
+                    if route == .openPicker {
+                        // Aucune plante choisie : on retient l'endroit visé et
+                        // on ouvre le sélecteur. La plante choisie y sera posée.
+                        AppLog.plants.debug("tap on surface without plant — opening picker")
+                        touchedSurface.arm(TouchedSurface(hit: hit, reliability: currentReticleReliability))
+                        parentProps?.onSurfaceTappedWithoutPlant()
+                    } else {
+                        AppLog.plants.debug("tap released the edited plant — no plant selected from picker")
+                    }
                     return
                 }
 
+                place(
+                    plant,
+                    at: hit,
+                    reliability: currentReticleReliability,
+                    modelURL: parentProps?.downloadedModelURL,
+                    pot: parentProps?.pendingPot,
+                    potModelURL: parentProps?.downloadedPotURL
+                )
+            }
+
+            /// La plante choisie dans le sélecteur, après un toucher sur une
+            /// surface, est prête : on la pose là où le cercle se trouvait.
+            @objc func handlePlaceAtTouchedSurface(_ note: Notification) {
+                guard let request = note.object as? TouchedSurfacePlacementRequest,
+                      let touched = touchedSurface.consume() else { return }
+                place(
+                    request.plant,
+                    at: touched.hit,
+                    reliability: touched.reliability,
+                    modelURL: request.modelURL,
+                    pot: request.pot,
+                    potModelURL: request.potModelURL
+                )
+            }
+
+            @objc func handleForgetTouchedSurface() {
+                touchedSurface.cancel()
+            }
+
+            /// Pose une plante sur une surface, avec les mêmes contrôles quel
+            /// que soit le chemin : toucher avec une plante déjà choisie, ou
+            /// plante choisie après avoir touché.
+            private func place(
+                _ plant: Plant,
+                at hit: SurfaceRaycastHit,
+                reliability: PlacementReliability,
+                modelURL: URL?,
+                pot: PersistedPot?,
+                potModelURL: URL?
+            ) {
                 if let blocked = placementBlockedMessage(for: hit, plant: plant) {
                     AppLog.plants.notice("""
                         tap placement blocked mode=\(hit.placementMode.rawValue, privacy: .public) \
@@ -5052,7 +5167,6 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     return
                 }
 
-                let reliability = currentReticleReliability
                 guard reliability.isPlaceable else {
                     AppLog.plants.notice("""
                         tap placement blocked reliability score=\(reliability.score, format: .fixed(precision: 2), privacy: .public) \
@@ -5066,7 +5180,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 }
 
                 // Utiliser l'URL pré-téléchargée si disponible, sinon fallback au bundle
-                guard let url = parentProps?.downloadedModelURL ?? plant.bundleModelURL else {
+                guard let url = modelURL ?? plant.bundleModelURL else {
                     AppLog.plants.error("model URL nil plant=\(plant.name, privacy: .public) modelURL=\(plant.modelURL ?? "nil", privacy: .public)")
                     deselectAll()
                     return
@@ -5087,8 +5201,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     surfaceAnchor: persistedSurfaceAnchor(for: hit, reliability: reliability),
                     hasHeavy: plant.hasHeavy == true,
                     heightMeters: plant.heightMeters,
-                    pot: parentProps?.pendingPot,
-                    potModelURL: parentProps?.downloadedPotURL
+                    pot: pot,
+                    potModelURL: potModelURL
                 )
             }
 

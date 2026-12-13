@@ -1562,6 +1562,25 @@
 "AR_EDIT_SELECTED_PLANT" = "Ausgewählte Pflanze";
 "AR_EDIT_EXIT" = "Bearbeitung beenden";
 "AR_EDIT_ROTATE" = "Pflanze drehen";
+"AR_RETICLE_READY" = "Tippe zum Pflanzen";
+"AR_RETICLE_SEARCHING_FLOOR" = "Fahre langsam über den Boden";
+"AR_RETICLE_SEARCHING_WALL" = "Fahre langsam über die Wand";
+"AR_RETICLE_SEARCHING_CEILING" = "Fahre langsam über die Decke";
+"AR_RETICLE_IMPOSSIBLE_FLOOR" = "Fläche zu stark geneigt";
+"AR_SELECTED_PLANT_ACCESSIBILITY_FORMAT" = "%@, ausgewählt";
+"AR_PLACEMENT_MODE_ACCESSIBILITY_FORMAT" = "Platzierungsmodus: %@";
+"AR_REPLACEMENT_DONE_TITLE" = "Dein Garten ist wieder an seinem Platz";
+"AR_REPLACEMENT_DONE_SUBTITLE_NONE" = "Du kannst jetzt Pflanzen hinzufügen.";
+"AR_REPLACEMENT_DONE_SUBTITLE_ONE" = "Deine Pflanze steht an ihrem Platz.";
+"AR_REPLACEMENT_DONE_SUBTITLE_MANY_FORMAT" = "Deine %d Pflanzen stehen an ihrem Platz.";
+"AR_REPLACEMENT_DONE_ADD_PLANTS" = "Pflanzen hinzufügen";
+"AR_REPLACEMENT_DONE_CLOSE" = "Garten schließen";
+"AR_RETRACE_TITLE" = "Zeichne deinen Garten neu";
+"AR_RETRACE_SUBTITLE" = "Tippe an jeder Ecke auf den Boden. Gestrichelt: der alte Umriss.";
+"AR_RETRACE_ERASE" = "Löschen";
+"AR_RETRACE_VALIDATE" = "Bestätigen";
+"AR_RETRACE_AREA_FORMAT" = "%@ m²";
+"AR_MORPH_CONFIRM" = "Platzierung bestätigen";
 
 "SHOP_CATEGORY_PLANTS" = "Pflanzen";
 "SHOP_CATEGORY_SOIL" = "Erde";

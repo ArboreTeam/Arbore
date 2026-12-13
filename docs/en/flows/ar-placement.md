@@ -227,3 +227,25 @@ Placement happens under the aiming circle, not under the finger: placement itsel
 - The mathematical details of MVC morphing are in `ManualReplacement/MeanValueCoordinates.swift` (pure math, testable in isolation).
 - The complete **per-screen spec** of `GardenARPlacementView` — the inventory of its internal widgets and overlays — is in [`../screens/garden-ar-placement.md`](../screens/garden-ar-placement.md).
 - The backend spec for the save (`PUT /gardens/:id`) is in [`../architecture/03-components-backend.md`](../architecture/03-components-backend.md).
+
+## Visual cues of the AR view
+
+Styling taken from UI Kit v0.16 (`docs/design-system/index.html`, "Vue RA · repères" and the "RA · …" screens). No guidance colour is hard-coded any more: the 3D scene takes its colours from `ARKitPalette`, itself derived from the design system tokens (`ARGarden/ARReticleState.swift`).
+
+**One reticle, three states.** The circle no longer changes colour with the surface type. `ARReticleState.resolve` decides between searching, ready and impossible, and `ARReticleStatusHint` says it in words under the circle:
+
+| State | Hint (Floor mode) | When |
+|---|---|---|
+| Searching | "Balaye lentement le sol" | no surface, or a surface that is still unstable |
+| Ready | "Touche pour planter" | reliable surface accepted by the mode |
+| Impossible | "Surface trop inclinée" | a surface is there but refused |
+
+In Wall and Ceiling modes, the hint names the surface being looked for. "Ready" only shows when a plant is chosen (or while retracing): without one, tapping places nothing. Hints and panels use dark text on light glass (`arLightGlass`), readable in front of a white wall.
+
+**Selection.** A selected plant is no longer recoloured: a ring, built once when the model is attached from its footprint, appears at its foot. While adjusting a reopened garden, selectable plants carry the same ring, faded. The dock becomes `ARSelectedPlantCard`: name, "type · exposure" read from the plant's record (nothing if the data is missing), then ✕, rotate and bin, the only one in solid red.
+
+**Reopening a garden.** Retracing is titled "Retrace ton jardin", with the instruction, the previous outline as a dotted line and the "points · m²" counter. Cancel and Erase are on light glass, Validate in brand green; the replacement preview follows the same rule.
+
+**End of replacement.** Validating the adjustment no longer closes the garden automatically: `ReplacementDoneSheet` announces "Ton jardin est replacé" with the plant count, and offers "Ajouter des plantes" (back to ordinary placement, dock and "+" included) or "Fermer le jardin".
+
+**VoiceOver.** The three placement modes have a label ("Mode de pose : Sol") and announce their selected state; selecting a plant is announced ("Abélia, sélectionnée"); decorative icons are hidden. The labels of the top bar (back, undo, redo) come with the change that rebuilds that bar.

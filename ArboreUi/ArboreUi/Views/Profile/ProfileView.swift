@@ -218,7 +218,7 @@ struct ProfileView: View {
                 .buttonStyle(.plain)
 
                 // Éclairage de la RA : revient à l'ancienne lumière collée à la
-                // caméra, pour comparer. Le même interrupteur est dans la vue RA.
+                // caméra, pour comparer. Rien ne s'affiche dans la vue RA elle-même.
                 Toggle(isOn: $arDebugLegacyLighting) {
                     Label("Ancien éclairage RA (lumière caméra)", systemImage: "flashlight.on.fill")
                         .font(ArboreDesign.Typography.body)

@@ -11,7 +11,7 @@ import { Readable } from 'node:stream';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { cheminSource, marquerSansPot, supprimerSource } from '@/lib/generator/depot';
-import { bonHote, corps, introuvable } from '@/lib/generator/http';
+import { bonHote, corps, introuvable, sessionValide, nonAuthentifie } from '@/lib/generator/http';
 import { recevoirMorceau } from '@/lib/generator/televersement';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +42,7 @@ function resoudre(fichier: string): { chemin: string; type: string } | null {
 /** Sert l'image. L'ouvrier la télécharge, l'atelier l'affiche en vignette. */
 export async function GET(req: NextRequest, ctx: { params: Promise<{ fichier: string }> }) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const r = resoudre((await ctx.params).fichier);
   if (!r) return introuvable();
 
@@ -71,6 +72,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ fichier: st
 
 export async function PUT(req: NextRequest, ctx: { params: Promise<{ fichier: string }> }) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const r = resoudre((await ctx.params).fichier);
   if (!r) return introuvable();
   return recevoirMorceau(req, r.chemin, MAX_OCTETS);
@@ -88,6 +90,7 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ fichier: st
  */
 export async function DELETE(req: NextRequest, ctx: { params: Promise<{ fichier: string }> }) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const { fichier } = await ctx.params;
   const r = await supprimerSource(decodeURIComponent(fichier));
   if (r.ok) return NextResponse.json({ ok: true, tachesRetirees: r.tachesRetirees });
@@ -109,6 +112,7 @@ export async function DELETE(req: NextRequest, ctx: { params: Promise<{ fichier:
  */
 export async function PATCH(req: NextRequest, ctx: { params: Promise<{ fichier: string }> }) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const nom = decodeURIComponent((await ctx.params).fichier);
   try {
     cheminSource(nom);

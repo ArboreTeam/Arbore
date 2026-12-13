@@ -41,6 +41,15 @@ Deux propriétés tiennent tout le reste :
   l'aval est du CPU rejouable. Le jour où le retrait du pot s'améliore, on le
   repasse sans régénérer.
 
+## Qui peut entrer
+
+L'atelier est protégé par une seule clé d'accès, échangée contre un cookie de session signé. La session est vérifiée à deux endroits :
+
+- dans `web/middleware.ts`, pour toute requête sur l'hôte de l'atelier. Son `matcher` n'exclut que les fichiers compilés par Next (`_next/static`, `_next/image`). Il n'y a aucune exclusion par extension : un chemin d'API finit par le nom du fichier déposé, donc par `.png` ou `.jpg`, et une règle par extension l'ouvrirait ;
+- dans chaque route qui écrit ou supprime, et dans les lectures des routes à nom de fichier (`sessionValide`, `web/lib/generator/http.ts`). Une route qui échapperait un jour au middleware ne serait donc pas ouverte pour autant.
+
+Les fichiers servis sans session sur cet hôte sont une liste explicite de chemins dans le middleware (`FICHIERS_PUBLICS`) : aujourd'hui, la seule icône de l'onglet.
+
 ## Où vivent les choses
 
 | | chemin | contenu |

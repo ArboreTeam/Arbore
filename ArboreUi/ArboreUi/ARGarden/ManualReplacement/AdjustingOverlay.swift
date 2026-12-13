@@ -39,7 +39,7 @@ struct AdjustingActionButtons: View {
     var body: some View {
         HStack(spacing: 10) {
             actionButton(
-                title: L10n.t("AR_ADJUST_CANCEL"),
+                title: L10n.t("AR_ADJUST_REVERT"),
                 icon: "arrow.uturn.backward",
                 isPrimary: false,
                 action: onRevert

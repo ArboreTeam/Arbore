@@ -5,7 +5,8 @@ import SwiftUI
 ///
 /// Le rouge plein est réservé à la corbeille. La ligne « type · exposition »
 /// vient de la fiche de la plante, chargée à la sélection : tant qu'elle
-/// manque, la carte n'affiche que le nom, jamais une valeur supposée.
+/// manque, la carte n'affiche que le nom, jamais une valeur supposée ni un
+/// bout de description.
 struct ARSelectedPlantCard: View {
     let name: String
     let plantId: String?
@@ -72,19 +73,45 @@ struct ARSelectedPlantCard: View {
         .accessibilityLabel(label)
     }
 
+    /// Ordre de préférence quand une plante a plusieurs natures : la plus
+    /// structurante d'abord (« Arbuste » dit plus que « Plante fleurie »).
+    static let kindPriority: [PlantCatalogKind] = [
+        .tree, .conifer, .palm, .shrub, .climbing, .fern, .orchid, .cactusSucculent,
+        .grass, .groundcover, .perennial, .annual, .aromaticEdible, .floweringPlant, .greenPlant
+    ]
+
     /// « Arbuste · plein soleil », dans la langue de l'app.
-    static func subtitle(for plant: Plant, locale: String) -> String? {
-        let translation = plant.translations[locale]
-            ?? plant.translations["fr"]
-            ?? plant.translations["en"]
-            ?? plant.translations.values.first
-        let parts = [translation?.plantType, translation?.sun?.lightType]
-            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-        guard !parts.isEmpty else { return nil }
-        let first = parts[0]
-        let rest = parts.dropFirst().map { $0.prefix(1).lowercased() + $0.dropFirst() }
-        return ([first] + rest).joined(separator: " · ")
+    ///
+    /// Les deux moitiés viennent de valeurs CLOSES de la fiche (nature
+    /// botanique, tolérances d'exposition), traduites par l'app. Jamais de la
+    /// prose du catalogue : son champ « type » est une phrase descriptive, et
+    /// la couper donnait un bout de description à la place du type. Si l'une
+    /// des deux manque, l'autre s'affiche seule ; sans aucune, pas de ligne.
+    static func subtitle(
+        kinds: Set<PlantCatalogKind>,
+        sun: PlantCatalogTraits.SunlightTolerances
+    ) -> String? {
+        let type = kindPriority.first(where: kinds.contains).map { L10n.t($0.titleKey) }
+        let exposure: String?
+        switch (sun.fullSun, sun.shade) {
+        case (true, true): exposure = L10n.t("AR_PLANT_EXPOSURE_SUN_OR_SHADE")
+        case (true, false): exposure = L10n.t("AR_PLANT_EXPOSURE_FULL_SUN")
+        case (false, true): exposure = L10n.t("AR_PLANT_EXPOSURE_SHADE")
+        case (false, false): exposure = nil
+        }
+        switch (type, exposure) {
+        case let (type?, exposure?): return type + " · " + exposure
+        case let (type?, nil): return type
+        case let (nil, exposure?): return exposure.prefix(1).uppercased() + exposure.dropFirst()
+        case (nil, nil): return nil
+        }
+    }
+
+    static func subtitle(for plant: Plant) -> String? {
+        subtitle(
+            kinds: PlantCatalogTraits.kinds(for: plant),
+            sun: PlantCatalogTraits.sunlightTolerances(for: plant)
+        )
     }
 
     private static func loadSubtitle(plantId: String) async -> String? {
@@ -93,8 +120,7 @@ struct ARSelectedPlantCard: View {
                 endpoint: "/plants/\(plantId)",
                 method: .GET
             )
-            let locale = Locale.current.language.languageCode?.identifier ?? "fr"
-            return subtitle(for: plant, locale: locale)
+            return subtitle(for: plant)
         } catch {
             return nil
         }

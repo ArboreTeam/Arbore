@@ -73,8 +73,9 @@ extension GardenARPlacementContainerView.Coordinator {
         if !oldBoundaryPoints.isEmpty {
             GhostRenderer.drawBoundary(
                 points: oldBoundaryPoints,
-                color: UIColor.lightGray,
-                opacity: 0.3,
+                color: ARKitPalette.formerOutline,
+                opacity: 0.55,
+                dashed: true,
                 in: arView.scene,
                 name: "manual_replacement_old_boundary"
             )
@@ -114,11 +115,8 @@ extension GardenARPlacementContainerView.Coordinator {
         let p = SIMD3<Float>(transform.columns.3.x, transform.columns.3.y, transform.columns.3.z)
         guard let arView = arView else { return }
 
-        // Add a green sphere marker (same visual as the wizard's measurement view).
-        let sphere = SCNSphere(radius: 0.025)
-        sphere.firstMaterial?.diffuse.contents = ARKitPalette.ready
-        sphere.firstMaterial?.lightingModel = .constant
-        let node = SCNNode(geometry: sphere)
+        // Un repère discret par coin, de la famille du cercle de visée.
+        let node = GhostRenderer.cornerMarker(color: ARKitPalette.ready)
         node.simdPosition = p
         node.name = "manual_replacement_new_boundary_point"
         arView.scene.rootNode.addChildNode(node)

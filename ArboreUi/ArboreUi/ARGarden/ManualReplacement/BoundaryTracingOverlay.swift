@@ -11,7 +11,7 @@ struct BoundaryTracingHintBanner: View {
     let area: Float  // m²
 
     private var meta: String {
-        let points = L10n.f("AR_BOUNDARY_POINT_COUNT_FORMAT", pointCount)
+        let points = L10n.plural("AR_RETRACE_POINT_COUNT", pointCount)
         guard pointCount >= 3 else { return points }
         let surface = area.formatted(.number.precision(.fractionLength(1)))
         return points + " · " + L10n.f("AR_RETRACE_AREA_FORMAT", surface)

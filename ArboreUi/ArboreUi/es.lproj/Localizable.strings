@@ -1577,6 +1577,11 @@
 "AR_RETRACE_VALIDATE" = "Validar";
 "AR_RETRACE_AREA_FORMAT" = "%@ m²";
 "AR_MORPH_CONFIRM" = "Confirmar la colocación";
+"AR_RETICLE_READY_TRACE" = "Toca el suelo para añadir una esquina";
+"AR_ADJUST_REVERT" = "Deshacer los ajustes";
+"AR_PLANT_EXPOSURE_FULL_SUN" = "pleno sol";
+"AR_PLANT_EXPOSURE_SHADE" = "sombra";
+"AR_PLANT_EXPOSURE_SUN_OR_SHADE" = "sol o sombra";
 
 "SHOP_CATEGORY_PLANTS" = "Plantas";
 "SHOP_CATEGORY_SOIL" = "Sustrato";

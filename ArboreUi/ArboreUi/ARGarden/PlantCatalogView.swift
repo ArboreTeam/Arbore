@@ -3,6 +3,9 @@ import SwiftUI
 struct PlantCatalogARView: View {
     let placementMode: ARPlacementMode
     let wizard: GardenWizardDTO
+    /// Hauteur de la feuille quand le catalogue est présenté dans une feuille
+    /// à deux hauteurs (vue RA). `nil` : présentation plein écran, inchangée.
+    var sheetDetent: Binding<PresentationDetent>? = nil
     let onSelect: (Plant) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -17,6 +20,14 @@ struct PlantCatalogARView: View {
     @State private var scope: PlantCatalogScope = .adapted
     @State private var filters = PlantCatalogFilters()
     @State private var showFilters = false
+    /// Vrai dès que l'utilisateur a choisi lui-même un onglet : la feuille ne
+    /// le change alors plus à sa place.
+    @State private var userPickedScope = false
+
+    /// À mi-hauteur, la feuille montre l'essentiel : la RA reste visible.
+    private var isCompactSheet: Bool {
+        sheetDetent?.wrappedValue == .medium
+    }
 
     private let columns: [GridItem] = [
         GridItem(.flexible(), spacing: 16),
@@ -117,6 +128,13 @@ struct PlantCatalogARView: View {
                         fetchPlants()
                     }
                 }
+                .onChange(of: sheetDetent?.wrappedValue) { previous, current in
+                    // Tirée en haut depuis la mi-hauteur : c'est le catalogue
+                    // complet qu'on est venu chercher, sauf choix explicite.
+                    if previous == .medium, current == .large, !userPickedScope {
+                        scope = .all
+                    }
+                }
         }
     }
 
@@ -129,7 +147,8 @@ struct PlantCatalogARView: View {
             VStack(spacing: 0) {
                 catalogHeader
                     .padding(.horizontal, 20)
-                    .padding(.top, 6)
+                    // En feuille, laisser la place de la poignée.
+                    .padding(.top, sheetDetent == nil ? 6 : 22)
                     .padding(.bottom, 12)
 
                 searchBar
@@ -140,19 +159,30 @@ struct PlantCatalogARView: View {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 10)
 
-                quickFilterBar
-                    .padding(.bottom, 12)
-
-                HStack {
-                    modeBadge
-                    Spacer(minLength: 10)
-                    Text(resultsTitle(count: displayedEntries.count))
-                        .font(.caption)
-                        .fontWeight(.medium)
+                if isCompactSheet {
+                    // Mi-hauteur : pas de filtres rapides ni de compteur, mais
+                    // la piste pour les trouver.
+                    Text(L10n.t("AR_CATALOG_SHEET_PULL_UP_HINT"))
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 10)
+                } else {
+                    quickFilterBar
+                        .padding(.bottom, 12)
+
+                    HStack {
+                        modeBadge
+                        Spacer(minLength: 10)
+                        Text(resultsTitle(count: displayedEntries.count))
+                            .font(.caption)
+                            .fontWeight(.medium)
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 16)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 16)
 
                 content(entries: displayedEntries)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -164,7 +194,7 @@ struct PlantCatalogARView: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.t("AR_PLANT_CATALOG_TITLE"))
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .font(.system(size: isCompactSheet ? 20 : 28, weight: .bold, design: .rounded))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.78)
@@ -256,7 +286,10 @@ struct PlantCatalogARView: View {
     }
 
     private var scopePicker: some View {
-        Picker(L10n.t("AR_CATALOG_SCOPE_ACCESSIBILITY"), selection: $scope) {
+        Picker(L10n.t("AR_CATALOG_SCOPE_ACCESSIBILITY"), selection: Binding(
+            get: { scope },
+            set: { userPickedScope = true; scope = $0 }
+        )) {
             Text(L10n.t("AR_CATALOG_SCOPE_ADAPTED")).tag(PlantCatalogScope.adapted)
             Text(L10n.t("AR_CATALOG_SCOPE_ALL")).tag(PlantCatalogScope.all)
         }

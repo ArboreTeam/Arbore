@@ -159,6 +159,11 @@ struct GardenARPlacementView: View {
     /// Vrai quand le sélecteur a été ouvert en touchant une surface, et non
     /// par le bouton « + » : la plante choisie sera posée à l'endroit touché.
     @State private var pickerOpenedFromSurface = false
+    /// Hauteur de la feuille du sélecteur : mi-hauteur après un toucher sur
+    /// une surface (la RA reste visible), pleine hauteur par le « + ».
+    @State private var pickerDetent: PresentationDetent = .large
+    /// Vrai quand une surface est détectée sous le cercle de visée.
+    @State private var surfaceReadyForTap = false
     @State private var selectedPlantForPlacement: Plant? = nil
     @State private var placementMode: ARPlacementMode = .floor
     @State private var placementFeedback: String? = nil
@@ -236,6 +241,19 @@ struct GardenARPlacementView: View {
 
     private var latestShareCapture: GardenShareCapture? {
         shareCaptures.first
+    }
+
+    /// La consigne « Surface prête · touche pour planter » ne s'affiche que
+    /// lorsque toucher ouvre réellement le choix de la plante.
+    private var showsSurfaceReadyHint: Bool {
+        surfaceReadyForTap
+            && selectedPlantForPlacement == nil
+            && !hasSelectedNode
+            && !showPicker
+            && !isShareCameraMode
+            && !isRelocating
+            && !relocationPhase.isManualReplacement
+            && !isAutoPlacing
     }
 
     private var shareCaptureStorageKey: String {
@@ -413,10 +431,20 @@ struct GardenARPlacementView: View {
                 onAccountRequired: { showAccountRequired = true },
                 onSurfaceTappedWithoutPlant: {
                     pickerOpenedFromSurface = true
+                    pickerDetent = .medium
                     showPicker = true
-                }
+                },
+                surfaceReadyForTap: $surfaceReadyForTap
             )
             .ignoresSafeArea()
+
+            // Sous le cercle de visée : dit en mots que toucher fait quelque
+            // chose, tant qu'aucune plante n'est choisie.
+            if showsSurfaceReadyHint {
+                ARGuidanceHint(text: L10n.t("AR_HINT_SURFACE_READY_TAP"))
+                    .offset(y: 78)
+                    .transition(.opacity)
+            }
 
             // --- Phase-based overlays (Issue #111) ---
             if mode == .reopen {
@@ -586,7 +614,7 @@ struct GardenARPlacementView: View {
             // ARQualityObserver, se masque sur .arboreThermalRecovered.
             ThermalStateBanner()
         }
-        .fullScreenCover(isPresented: $showPicker, onDismiss: {
+        .sheet(isPresented: $showPicker, onDismiss: {
             // Fermé sans choix : la surface touchée n'attend plus de plante.
             // Après un choix, le drapeau est déjà retombé et ceci ne fait rien.
             if pickerOpenedFromSurface {
@@ -594,7 +622,7 @@ struct GardenARPlacementView: View {
                 NotificationCenter.default.post(name: .gardenARForgetTouchedSurface, object: nil)
             }
         }) {
-            PlantCatalogARView(placementMode: placementMode, wizard: wizard) { plant in
+            PlantCatalogARView(placementMode: placementMode, wizard: wizard, sheetDetent: $pickerDetent) { plant in
                 // Relevé tout de suite : le « + » doit garder son comportement
                 // même si un toucher sur une surface a précédé.
                 let placeAtTouchedSurface = pickerOpenedFromSurface
@@ -641,7 +669,12 @@ struct GardenARPlacementView: View {
                     }
                 }
             }
+            // Version A du UI Kit : un seul composant, le catalogue, dans une
+            // feuille à deux hauteurs. À mi-hauteur la RA reste visible.
+            .presentationDetents([.medium, .large], selection: $pickerDetent)
+            .presentationDragIndicator(.visible)
         }
+        .animation(.easeOut(duration: 0.2), value: showsSurfaceReadyHint)
         .onChange(of: capturedShareImage) { _, image in
             guard let image else { return }
             let capture = GardenShareCaptureStore.savePhoto(
@@ -1089,6 +1122,7 @@ struct GardenARPlacementView: View {
 
             Button {
                 wakePlacementDock()
+                pickerDetent = .large
                 showPicker = true
             } label: {
                 ZStack {
@@ -1808,6 +1842,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     /// Appelé quand l'utilisateur touche l'écran, une surface sous le cercle
     /// de visée, sans avoir choisi de plante : la vue ouvre le sélecteur.
     var onSurfaceTappedWithoutPlant: () -> Void = {}
+    /// Vrai quand une surface est détectée sous le cercle de visée ; sert à
+    /// afficher la consigne « Surface prête · touche pour planter ».
+    var surfaceReadyForTap: Binding<Bool> = .constant(false)
 
     func makeUIView(context: Context) -> ARSCNView {
         let isCreate = self.mode == .create
@@ -1981,6 +2018,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 let reliability: PlacementReliability
             }
             private var touchedSurface = TouchedSurfaceMemory<TouchedSurface>()
+            /// Dernière valeur publiée de « surface détectée sous le cercle » :
+            /// on ne réveille SwiftUI qu'au changement, pas à chaque image.
+            private var publishedSurfaceReady = false
             private var reticleStabilityKey: String?
             private var reticleStableSince: TimeInterval?
             private var reticleLastPosition: SIMD3<Float>?
@@ -3190,6 +3230,16 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
 
                 lastReticleHit = currentHit
                 lastReticleTransform = currentHit?.placementTransform
+                // « Prête » au sens du cercle : une surface acceptée par le
+                // mode et jugée fiable à l'image précédente.
+                let surfaceReady = currentHit.map { surfaceAccepted($0) } == true
+                    && currentReticleReliability.isPlaceable
+                if surfaceReady != publishedSurfaceReady {
+                    publishedSurfaceReady = surfaceReady
+                    DispatchQueue.main.async { [weak self] in
+                        self?.parentProps?.surfaceReadyForTap.wrappedValue = surfaceReady
+                    }
+                }
                 if let hit = currentHit {
                     let t = hit.placementTransform
                     let newQuality = hit.quality

@@ -6352,12 +6352,14 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             /// Builds the cached halo node once, attached to `container`.
             /// Called from attachLoadedPlantScene right after pivot/scale setup.
             private func buildHaloCache(for container: SCNNode, source wrapper: SCNNode) {
-                // Emprise de la BASE du modèle, dans le repère du conteneur :
-                // l'anneau se centre sur le pied de la plante, pas sur le
-                // centre de sa boîte englobante qu'un feuillage penché décale.
-                guard let footprint = PlantFootprint.measure(wrapper, in: container) else { return }
-                let radius = CGFloat(min(max(footprint.radius * 1.15, 0.08), 0.75))
-                let pipe = max(radius * 0.035, 0.004)
+                // L'anneau se centre sous le pot et le dépasse à peine. Si le
+                // pot est un nœud à part (plante recoupée), on le mesure lui ;
+                // sinon on lit la base du modèle. Cf. `PlantFootprint`.
+                let pot = wrapper.childNode(withName: "arbore_pot", recursively: true)
+                guard let footprint = pot.flatMap({ PlantFootprint.measurePot($0, in: container) })
+                        ?? PlantFootprint.measure(wrapper, in: container) else { return }
+                let radius = CGFloat(max(footprint.ringRadius, 0.03))
+                let pipe = max(radius * 0.035, 0.003)
 
                 let ring = SCNNode()
                 ring.name = Self.outlineHaloName
@@ -6428,7 +6430,10 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 }
                 let isNewSelection = selectedNode !== node
                 selectedNode = node
-                let name = plantName(of: node) ?? L10n.t("AR_EDIT_SELECTED_PLANT")
+                // Le nom du produit, avec son code de conteneur, n'est jamais
+                // montré tel quel.
+                let name = plantName(of: node).map(ARSelectedPlantCard.displayName)
+                    ?? L10n.t("AR_EDIT_SELECTED_PLANT")
                 parentProps?.hasSelectedNode = true
                 parentProps?.selectedNodeName = name
                 parentProps?.visual.selectedPlantId = plantId(of: node)

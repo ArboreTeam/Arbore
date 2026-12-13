@@ -1,5 +1,1 @@
-El escaneo de salud ya no cierra la aplicación en iPad.
-
-• Al tomar la foto, la aplicación pedía el flash sin comprobar que existiera. Los iPad no lo tienen en la parte trasera, y la aplicación se cerraba. Ahora el flash solo se activa en los dispositivos que lo tienen.
-
-El resto de la aplicación no cambia desde la versión 1.0.3.
+Novedades para probar: iconos nuevos en toda la app, páginas de consejos (salud, luz, agua, sustrato, ciclo, cuidados) rehechas, textos con más contraste, la app te tutea, el texto sigue el tamaño elegido en los ajustes de iOS, pantalla de celebración cuando guardas tu jardín y respuestas hápticas. Dinos si algún texto aparece cortado, si falta un icono o si algo ya no funciona como antes.

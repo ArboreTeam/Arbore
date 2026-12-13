@@ -33,10 +33,22 @@ final class ReplacedPlantStatusTests: XCTestCase {
         for libelle in libelles { XCTAssertFalse(libelle.hasPrefix("AR_"), libelle) }
     }
 
-    func testLEtiquetteNeDitLEtatQueSIlDemandeUnRegard() {
-        XCTAssertEqual(ReplacedPlantLabel.text(name: "Lavande", status: .inPlace), "Lavande")
+    func testAuDessusDUnFantomeLEtiquetteNeDitQueLEtat() {
+        // Le fantôme montre déjà de quelle plante il s'agit.
+        XCTAssertEqual(ReplacedPlantLabel.text(name: nil, status: .inPlace), ReplacedPlantStatus.inPlace.label)
+    }
+
+    func testSurUnRepereSansModeleLEtiquettePorteLeNom() {
         XCTAssertEqual(ReplacedPlantLabel.text(name: "Lavande", status: .toCheck),
                        "Lavande · " + ReplacedPlantStatus.toCheck.label)
+    }
+
+    func testChaqueEtatASonSigneEtSaCouleur() {
+        // Le signe double le mot, la couleur double le signe.
+        let etats: [ReplacedPlantStatus] = [.inPlace, .toCheck, .outsideNewOutline]
+        XCTAssertEqual(etats.map(\.glyph), ["✓", "!", "↘"])
+        XCTAssertEqual(Set(etats.map(\.tint)).count, 3)
+        XCTAssertEqual(ReplacedPlantStatus.inPlace.tint, ArboreDesign.ARGuideStyle.statusInPlace)
     }
 
     func testUnePlanteResteeDansLeTraceNEstPasDiteHorsTrace() throws {

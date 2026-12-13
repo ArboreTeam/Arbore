@@ -361,71 +361,15 @@ struct ARViewContainerGarden: UIViewRepresentable {
             return nil
         }
 
+        /// Le contour n'est pas dessiné ici : `GardenOutlineRenderer` le fait,
+        /// le même que pour le retracé d'un jardin rouvert. Cet écran ne garde
+        /// que sa logique, le bouton « Ajouter un point ».
         private func renderBoundary(_ points: [SIMD3<Float>]) {
             guard let arView else { return }
-            arView.scene.rootNode.childNode(withName: boundaryRootName, recursively: false)?.removeFromParentNode()
-
-            let root = SCNNode()
-            root.name = boundaryRootName
-            arView.scene.rootNode.addChildNode(root)
-
-            for (index, point) in points.enumerated() {
-                let sphere = SCNSphere(radius: index == 0 ? 0.045 : 0.035)
-                sphere.firstMaterial?.diffuse.contents = index == 0 ? UIColor.white : Self.arboreGreen
-                sphere.firstMaterial?.emission.contents = index == 0
-                    ? UIColor.white.withAlphaComponent(0.5)
-                    : Self.arboreGreen.withAlphaComponent(0.45)
-
-                let node = SCNNode(geometry: sphere)
-                node.simdPosition = point + SIMD3<Float>(0, 0.035, 0)
-                root.addChildNode(node)
-
-                if index == 0 {
-                    let ring = SCNTorus(ringRadius: 0.075, pipeRadius: 0.006)
-                    ring.firstMaterial?.diffuse.contents = Self.arboreGreen
-                    ring.firstMaterial?.emission.contents = Self.arboreGreen.withAlphaComponent(0.5)
-                    let ringNode = SCNNode(geometry: ring)
-                    ringNode.simdPosition = point + SIMD3<Float>(0, 0.012, 0)
-                    root.addChildNode(ringNode)
-                }
-            }
-
-            guard points.count >= 2 else { return }
-            for index in 0..<(points.count - 1) {
-                root.addChildNode(makeSegment(from: points[index], to: points[index + 1]))
-            }
-            if points.count >= 3 {
-                root.addChildNode(makeSegment(from: points[points.count - 1], to: points[0]))
-            }
+            GardenOutlineRenderer.render(
+                points: points, kind: .current, named: boundaryRootName, in: arView.scene
+            )
         }
-
-        private func makeSegment(from start: SIMD3<Float>, to end: SIMD3<Float>) -> SCNNode {
-            let raisedStart = start + SIMD3<Float>(0, 0.018, 0)
-            let raisedEnd = end + SIMD3<Float>(0, 0.018, 0)
-            let vector = raisedEnd - raisedStart
-            let length = simd_length(vector)
-
-            let cylinder = SCNCylinder(radius: 0.009, height: CGFloat(max(length, 0.001)))
-            cylinder.firstMaterial?.diffuse.contents = Self.arboreGreen
-            cylinder.firstMaterial?.emission.contents = Self.arboreGreen.withAlphaComponent(0.6)
-
-            let node = SCNNode(geometry: cylinder)
-            node.simdPosition = (raisedStart + raisedEnd) / 2
-            if length > 0.0001 {
-                node.simdOrientation = simd_quatf(
-                    from: SIMD3<Float>(0, 1, 0),
-                    to: simd_normalize(vector)
-                )
-            }
-            return node
-        }
-
-        private static let arboreGreen = UIColor(
-            red: 46 / 255,
-            green: 125 / 255,
-            blue: 80 / 255,
-            alpha: 1
-        )
 
         func renderer(_ renderer: SCNSceneRenderer, updateAtTime time: TimeInterval) {
             guard time - lastTargetingUpdate >= 0.12, let arView else { return }

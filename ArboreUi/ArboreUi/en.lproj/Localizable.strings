@@ -1426,7 +1426,7 @@
 "AR_SHARE_MESSAGE_TOGGLE" = "Arbore message";
 "AR_SHARE_PLANT_COUNT_FORMAT" = "%d plants";
 "AR_SHARE_DEFAULT_MESSAGE" = "Created with Arbore";
-"AR_PLANT_CATALOG_TITLE" = "Select a plant";
+"AR_PLANT_CATALOG_TITLE" = "Choose a plant";
 "AR_PLANT_CATALOG_SEARCH_PLACEHOLDER" = "Search for monstera, palm…";
 "AR_PLANT_CATALOG_PLACE" = "Place";
 "AR_PLANT_CATALOG_VIEW_DETAILS" = "View details";
@@ -1434,7 +1434,9 @@
 "AR_PLANT_CATALOG_MODE_BADGE_FORMAT" = "%@ mode";
 "AR_PLANT_CATALOG_NO_COMPATIBLE_PLANTS" = "No plants are compatible with this mode.";
 "AR_CATALOG_SCOPE_ACCESSIBILITY" = "Catalog selection";
-"AR_CATALOG_SCOPE_ADAPTED" = "Suited";
+"AR_CATALOG_SCOPE_ADAPTED" = "For this spot";
+"AR_CATALOG_SHEET_PULL_UP_HINT" = "Swipe up for the full catalogue and its filters";
+"AR_HINT_SURFACE_READY_TAP" = "Surface ready · tap to plant";
 "AR_CATALOG_SCOPE_ALL" = "All";
 "AR_CATALOG_FILTERS_TITLE" = "Filters";
 "AR_CATALOG_FILTER_MORE" = "More";

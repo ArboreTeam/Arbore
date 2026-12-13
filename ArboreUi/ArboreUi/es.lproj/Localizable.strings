@@ -1406,7 +1406,7 @@
 "AR_SHARE_MESSAGE_TOGGLE" = "Mensaje Arbore";
 "AR_SHARE_PLANT_COUNT_FORMAT" = "%d plantas";
 "AR_SHARE_DEFAULT_MESSAGE" = "Creado con Arbore";
-"AR_PLANT_CATALOG_TITLE" = "Seleccionar una planta";
+"AR_PLANT_CATALOG_TITLE" = "Elige una planta";
 "AR_PLANT_CATALOG_SEARCH_PLACEHOLDER" = "Buscar monstera, palmera…";
 "AR_PLANT_CATALOG_PLACE" = "Colocar";
 "AR_PLANT_CATALOG_VIEW_DETAILS" = "Ver ficha";
@@ -1414,7 +1414,9 @@
 "AR_PLANT_CATALOG_MODE_BADGE_FORMAT" = "Modo %@";
 "AR_PLANT_CATALOG_NO_COMPATIBLE_PLANTS" = "No hay plantas compatibles con este modo.";
 "AR_CATALOG_SCOPE_ACCESSIBILITY" = "Selección del catálogo";
-"AR_CATALOG_SCOPE_ADAPTED" = "Adaptadas";
+"AR_CATALOG_SCOPE_ADAPTED" = "Para este lugar";
+"AR_CATALOG_SHEET_PULL_UP_HINT" = "Desliza hacia arriba para ver todo el catálogo y sus filtros";
+"AR_HINT_SURFACE_READY_TAP" = "Superficie lista · toca para plantar";
 "AR_CATALOG_SCOPE_ALL" = "Todas";
 "AR_CATALOG_FILTERS_TITLE" = "Filtros";
 "AR_CATALOG_FILTER_MORE" = "Más";

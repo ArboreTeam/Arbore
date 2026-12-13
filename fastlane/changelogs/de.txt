@@ -1,5 +1,1 @@
-Der Gesundheits-Scan beendet die App auf dem iPad nicht mehr.
-
-• Beim Auslösen des Fotos forderte die App den Blitz an, ohne zu prüfen, ob er vorhanden ist. iPads haben auf der Rückseite keinen, und die App wurde beendet. Der Blitz wird jetzt nur auf Geräten gesetzt, die einen haben.
-
-Der Rest der App bleibt seit Version 1.0.3 unverändert.
+Neu zum Testen: neue Symbole in der ganzen App, überarbeitete Ratgeberseiten (Gesundheit, Licht, Wasser, Substrat, Lebenszyklus, Pflege), kontrastreichere Texte, die App duzt dich, der Text folgt der in den iOS-Einstellungen gewählten Größe, ein Feierbildschirm, wenn dein Garten gespeichert ist, und haptisches Feedback. Sag uns, wenn ein Text abgeschnitten ist, ein Symbol fehlt oder etwas nicht mehr so funktioniert wie vorher.

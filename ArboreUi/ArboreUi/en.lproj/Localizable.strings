@@ -1621,6 +1621,9 @@
 "AR_ZONE_FRONT_LEFT" = "front left";
 "AR_ZONE_FRONT" = "at the front";
 "AR_ZONE_FRONT_RIGHT" = "front right";
+"MEASURE_TRACE_INSTRUCTION" = "Aim at a corner of the floor, then add a point. Repeat at each corner.";
+"MEASURE_PERIMETER_AROUND_FORMAT" = "%@ m around";
+"MEASURE_HINT_READY" = "Floor detected · add a corner";
 
 "SHOP_CATEGORY_PLANTS" = "Plants";
 "SHOP_CATEGORY_SOIL" = "Soil";
@@ -1866,7 +1869,7 @@
 "MEASURE_UNDO_POINT" = "Undo";
 "MEASURE_RESTART" = "Start over";
 "MEASURE_PLAN" = "Plan";
-"MEASURE_VALIDATE_BOUNDARY" = "Confirm boundary";
+"MEASURE_VALIDATE_BOUNDARY" = "Confirm the outline";
 "MEASURE_SAVE_ERROR" = "Unable to save the garden. Check your connection and try again.";
 
 // Contextual permissions before space analysis
@@ -1885,7 +1888,7 @@
 "GARDEN_EXPOSURE_BALCONY_TITLE" = "Aim out from the balcony";
 "GARDEN_EXPOSURE_TERRACE_TITLE" = "Aim at the most open side";
 "GARDEN_EXPOSURE_DESCRIPTION" = "Keep the phone upright and point it toward the main light source.";
-"GARDEN_EXPOSURE_CAPTURE" = "Set this exposure";
+"GARDEN_EXPOSURE_CAPTURE" = "Keep this exposure";
 "GARDEN_LOCATION_EYEBROW" = "Garden location";
 "GARDEN_LOCATION_TITLE" = "Where is this space?";
 "GARDEN_LOCATION_DESCRIPTION" = "Arbore gets a fresh location for every new garden so climate and the sun path match the correct place.";

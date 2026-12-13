@@ -100,6 +100,7 @@ final class PlantAssemblerTests: XCTestCase {
 
     func testLeFantomeNAjouteQueLaTransparenceEtLAnneau() throws {
         let posee = planteAssemblee()
+        posee.place(scale: SCNVector3(1, 1, 1))
         let fantome = GhostRenderer.makeGhost(from: planteAssemblee(), scale: SCNVector3(1, 1, 1))
 
         func noms(_ racine: SCNNode) -> [String] {
@@ -214,5 +215,89 @@ final class PlantAssemblerTests: XCTestCase {
         XCTAssertTrue(une.hasPot)
         XCTAssertTrue(deux.hasPot)
         XCTAssertEqual(deux.baseY, une.baseY, accuracy: 0.001)
+    }
+
+    // MARK: L'ombre au sol
+
+    private func ombreDe(_ conteneur: SCNNode) -> SCNNode? {
+        conteneur.childNode(withName: PlantAssembler.groundShadowNodeName, recursively: false)
+    }
+
+    func testUnePlantePoseeAUnPlanQuiNeMontreQueSonOmbre() throws {
+        let plante = planteAssemblee()
+        plante.place(scale: SCNVector3(1, 1, 1))
+        let ombre = try XCTUnwrap(ombreDe(plante.container))
+        let matiere = try XCTUnwrap(ombre.geometry?.firstMaterial)
+        XCTAssertEqual(matiere.lightingModel, .shadowOnly, "le plan est invisible : il n'affiche que l'ombre")
+        XCTAssertTrue(matiere.writesToDepthBuffer, "sans profondeur écrite, l'ombre différée n'apparaît pas")
+        XCTAssertFalse(ombre.castsShadow, "il reçoit l'ombre, il n'en projette pas")
+    }
+
+    func testLePlanDOmbreEstAPlatAuPiedDeLEnsemblePotCompris() throws {
+        let plante = planteAssemblee()
+        plante.place(scale: SCNVector3(1, 1, 1))
+        let ombre = try XCTUnwrap(ombreDe(plante.container))
+        // Sa normale pointe vers le haut.
+        XCTAssertEqual(ombre.simdConvertVector(SIMD3<Float>(0, 0, 1), to: plante.container).y, 1, accuracy: 1e-4)
+        // Il est au fond du pot, soulevé d'un rien.
+        XCTAssertEqual(ombre.position.y, plante.baseY + ArboreDesign.ARLightingStyle.shadowPlaneLift, accuracy: 1e-5)
+        XCTAssertLessThan(plante.baseY, plante.plantMin.y, "le pot pend sous la plante : l'ombre est sous le pot")
+    }
+
+    func testLePlanCouvreLOmbreLaPlusLongue() throws {
+        let style = ArboreDesign.ARLightingStyle.self
+        let plante = planteAssemblee()
+        let (bas, haut) = plante.container.boundingBox
+        plante.place(scale: SCNVector3(1, 1, 1))
+        let plan = try XCTUnwrap(ombreDe(plante.container)?.geometry as? SCNPlane)
+        // L'ombre s'allonge de hauteur / tan(hauteur de la lumière).
+        let portee = (haut.y - plante.baseY) / tan(style.keyElevationDegrees * .pi / 180)
+        let besoin = max(haut.x - bas.x, haut.z - bas.z) / 2 + portee
+        XCTAssertGreaterThan(Float(plan.width) / 2, besoin, "le bord flou de l'ombre ne doit pas être coupé par le plan")
+        XCTAssertEqual(plan.width, plan.height)
+    }
+
+    func testLeFantomeALaMemeOmbreQueLaPlantePosee() throws {
+        let posee = planteAssemblee()
+        posee.place(scale: SCNVector3(1, 1, 1))
+        let fantome = GhostRenderer.makeGhost(from: planteAssemblee(), scale: SCNVector3(1, 1, 1))
+        let a = try XCTUnwrap(ombreDe(posee.container)), b = try XCTUnwrap(ombreDe(fantome))
+        let pa = try XCTUnwrap(a.geometry as? SCNPlane), pb = try XCTUnwrap(b.geometry as? SCNPlane)
+        XCTAssertEqual(pa.width, pb.width, accuracy: 1e-4)
+        XCTAssertEqual(a.position.y, b.position.y, accuracy: 1e-5)
+        XCTAssertEqual(b.opacity, 1, "la transparence du fantôme ne s'applique pas au plan d'ombre")
+    }
+
+    func testUnePlanteSuspendueNAPasDOmbreAuSol() {
+        let plante = planteAssemblee()
+        plante.place(scale: SCNVector3(1, 1, 1), attachByTop: true)
+        XCTAssertNil(ombreDe(plante.container))
+    }
+
+    func testPoserDeuxFoisNeDoublePasLePlan() {
+        let plante = planteAssemblee()
+        plante.place(scale: SCNVector3(1, 1, 1))
+        plante.place(scale: SCNVector3(2, 2, 2))
+        let plans = plante.container.childNodes.filter { $0.name == PlantAssembler.groundShadowNodeName }
+        XCTAssertEqual(plans.count, 1)
+    }
+
+    func testLePlanDOmbreNEstPasTouchable() throws {
+        // Il déborde de la plante : touchable, il la ferait sélectionner en
+        // touchant le sol à côté.
+        let plante = planteAssemblee()
+        plante.place(scale: SCNVector3(1, 1, 1))
+        let ombre = try XCTUnwrap(ombreDe(plante.container))
+        let masque = try XCTUnwrap(PlantAssembler.hitTestOptions[.categoryBitMask] as? Int)
+        XCTAssertEqual(ombre.categoryBitMask & masque, 0, "le plan est hors des catégories testées au toucher")
+        XCTAssertNotEqual(SCNNode().categoryBitMask & masque, 0, "les plantes, elles, restent touchables")
+    }
+
+    func testLePlanGardeSaHauteurReelleQuelleQueSoitLEchelle() throws {
+        let plante = planteAssemblee()
+        plante.place(scale: SCNVector3(3, 3, 3))
+        let ombre = try XCTUnwrap(ombreDe(plante.container))
+        let ecartLocal = ombre.position.y - plante.baseY
+        XCTAssertEqual(ecartLocal * 3, ArboreDesign.ARLightingStyle.shadowPlaneLift, accuracy: 1e-5)
     }
 }

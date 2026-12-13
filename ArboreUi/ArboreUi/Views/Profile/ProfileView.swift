@@ -12,6 +12,7 @@ struct ProfileView: View {
     @State private var userNameFetchError: String? = nil
     #if DEBUG && SHOW_DEBUG_TOOLS
     @AppStorage(ARSceneLighting.debugLegacyKey) private var arDebugLegacyLighting = false
+    @AppStorage(ARSceneLighting.debugNoShadowKey) private var arDebugNoGroundShadow = false
     #endif
 
     #if DEBUG
@@ -221,6 +222,16 @@ struct ProfileView: View {
                 // caméra, pour comparer. Rien ne s'affiche dans la vue RA elle-même.
                 Toggle(isOn: $arDebugLegacyLighting) {
                     Label("Ancien éclairage RA (lumière caméra)", systemImage: "flashlight.on.fill")
+                        .font(ArboreDesign.Typography.body)
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
+                }
+                .tint(ArboreDesign.Colors.primaryGreen)
+                .padding(.horizontal, ArboreDesign.Spacing.md)
+
+                // Ombre au sol de la RA : la coupe, pour comparer les images
+                // par seconde et l'état thermique avec et sans elle.
+                Toggle(isOn: $arDebugNoGroundShadow) {
+                    Label("Sans ombre au sol en RA", systemImage: "shadow")
                         .font(ArboreDesign.Typography.body)
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
                 }

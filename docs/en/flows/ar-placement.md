@@ -114,7 +114,7 @@ The AR scene no longer uses SceneKit's default lighting (`autoenablesDefaultLigh
 
 The direction of that light is fixed in the world: it is what gives relief. Its intensity and temperature follow the room: on every frame, `ARSceneLighting.follow` moves them towards what ARKit estimates (`ARLightEstimate.ambientIntensity` and `ambientColorTemperature`), in small steps so the light does not flicker, and within bounds. A fixed light, too strong and too warm, made foliage look yellow and glossy.
 
-The base values, the bounds, the direction and the follow step live in `ArboreDesign.ARLightingStyle` (`DesignSystem/ARLightingStyle.swift`) and nowhere else. The light casts no shadows: no extra render pass.
+The base values, the bounds, the direction and the follow step live in `ArboreDesign.ARLightingStyle` (`DesignSystem/ARLightingStyle.swift`) and nowhere else. It casts the plants' shadow, see "Ground shadow".
 
 With the `SHOW_DEBUG_TOOLS` compilation flag (Debug builds only), a row in the profile's Debug Tools restores the old lighting, for comparison. Nothing is displayed in the AR view. Every five seconds the console receives the current lighting, the frames per second, the thermal state and the light's values (`AR.Session` category). None of this exists in a shipped build.
 
@@ -131,6 +131,18 @@ The plants checked in the suggested garden reach AR as a "to place" queue above 
 - VoiceOver announces "To place, 4 of 7, hibiscus". The `plantePosee` token plays on each placement, nothing more.
 
 Auto-placement stays off (`automaticSuggestionPlacementEnabled = false`).
+
+### Ground shadow
+
+Every placed plant casts a soft shadow on the ground, consistent with the key light. The real floor is a camera image, not geometry: it cannot receive a shadow. `PlantAssembler` therefore puts an invisible plane (`arbore_ombre`) under each plant, whose material only shows the shadow it receives (`lightingModel = .shadowOnly`), and the key light casts a deferred shadow (`ARSceneLighting.configureShadow`).
+
+- The plane is added by `Assembly.place`: the placed plant, its high-definition replacement and its ghost have the same shadow. A hanging plant has none.
+- Its size covers the plant's footprint plus its height laid down by the light, so the blurred edge is never cut.
+- It writes its depth, otherwise the deferred shadow does not appear, and it is lifted by 2 mm to avoid flickering against the floor.
+- It cannot be tapped: it extends well beyond the plant, and the AR view's hit tests exclude it (`PlantAssembler.hitTestOptions`).
+- Opacity, blur, sample count, shadow map size, range and plane size live in `ArboreDesign.ARLightingStyle`.
+
+Cost: one 1024-pixel shadow map and a single cascade for the whole scene. With `SHOW_DEBUG_TOOLS`, a row in the Debug Tools turns the shadow off for comparison, and the `AR.Session` log shows `ombre=oui` or `ombre=non` next to the frames per second and the thermal state.
 
 ### Multi-surface modes
 

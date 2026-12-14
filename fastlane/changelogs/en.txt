@@ -1,1 +1,12 @@
-Redesigned vibrations: every action has its own feedback, with a Vibrations setting in Profile > Accessibility.
+Version 1.1.0
+
+New look and redesigned AR:
+- Garden outline, exposure choice and hints under the viewfinder redesigned; more natural lighting on the plants.
+- The plants you tick arrive in a "To place" queue, placed one by one, with a soft shadow on the ground.
+- New garden plan: circles at adult size, "plants too close" alert, "Recenter" after zooming.
+
+Also to test:
+- Suggested garden: nothing is ticked by default, animated loading, "Back" button.
+- Watering reminders: the suggested interval comes from the plant card; default setting in Profile > Notifications.
+- Redesigned vibrations, setting in Profile > Accessibility.
+- Dates in the app language, thumbnails up to date everywhere.

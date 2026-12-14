@@ -217,6 +217,36 @@ struct AISuggestionStepView: View {
                 }
                 .padding(.top, 12)
 
+                // « Tout sélectionner » sous le texte, avant les plantes (UI Kit
+                // v0.19, « Jardin suggéré »).
+                HStack(spacing: 12) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            if acceptedPlantIds.count == suggestion.plants.count {
+                                acceptedPlantIds.removeAll()
+                            } else {
+                                acceptedPlantIds = Set(suggestion.plants.map(\.plant.id))
+                            }
+                        }
+                    } label: {
+                        let allSelected = acceptedPlantIds.count == suggestion.plants.count
+                        HStack(spacing: 6) {
+                            Image(systemName: allSelected ? "checkmark.circle.fill" : "circle")
+                                .font(ArboreFont.scaled(size: 16))
+                            Text(L10n.t(allSelected ? "AI_SUGGESTION_DESELECT_ALL" : "AI_SUGGESTION_SELECT_ALL"))
+                                .font(ArboreFont.scaled(size: 14, weight: .medium))
+                        }
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                    }
+
+                    Spacer()
+
+                    Text(L10n.f("AI_SUGGESTION_SELECTED_COUNT_FORMAT", acceptedPlantIds.count))
+                        .font(ArboreFont.scaled(size: 13, weight: .medium))
+                        .foregroundColor(subtitleColor)
+                }
+                .padding(.horizontal, 4)
+
                 // Confidence badge
                 confidenceBadge(score: suggestion.confidenceScore)
 
@@ -261,34 +291,6 @@ struct AISuggestionStepView: View {
                     }
                 }
 
-                // Accept all / Deselect all
-                HStack(spacing: 12) {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            if acceptedPlantIds.count == suggestion.plants.count {
-                                acceptedPlantIds.removeAll()
-                            } else {
-                                acceptedPlantIds = Set(suggestion.plants.map(\.plant.id))
-                            }
-                        }
-                    } label: {
-                        let allSelected = acceptedPlantIds.count == suggestion.plants.count
-                        HStack(spacing: 6) {
-                            Image(systemName: allSelected ? "checkmark.circle.fill" : "circle")
-                                .font(ArboreFont.scaled(size: 16))
-                            Text(L10n.t(allSelected ? "AI_SUGGESTION_DESELECT_ALL" : "AI_SUGGESTION_SELECT_ALL"))
-                                .font(ArboreFont.scaled(size: 14, weight: .medium))
-                        }
-                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                    }
-
-                    Spacer()
-
-                    Text(L10n.f("AI_SUGGESTION_SELECTED_COUNT_FORMAT", acceptedPlantIds.count))
-                        .font(ArboreFont.scaled(size: 13, weight: .medium))
-                        .foregroundColor(subtitleColor)
-                }
-                .padding(.horizontal, 4)
 
                 Spacer(minLength: 120)
             }
@@ -348,23 +350,27 @@ struct AISuggestionStepView: View {
 
     private var bottomBar: some View {
         VStack(spacing: 12) {
-            Button(action: {
-                let plantsForPlacement = acceptedPlantsForPlacement()
-                selectedPlants = plantsForPlacement
-                onPlaceInAR(plantsForPlacement)
-            }) {
-                HStack {
-                    Text(acceptedPlantIds.isEmpty
-                         ? L10n.t("AI_SUGGESTION_PLACE_EMPTY")
-                         : L10n.f("AI_SUGGESTION_PLACE_COUNT_FORMAT", acceptedPlantIds.count))
-                    Image(systemName: "arkit")
+            // Le bouton principal compte les plantes cochées. Sans plante
+            // cochée, il disparaît : « Continuer sans plantes » reste seul
+            // (UI Kit v0.19, « Jardin suggéré »).
+            if !acceptedPlantIds.isEmpty {
+                Button(action: { continueToAR(with: acceptedPlantsForPlacement()) }) {
+                    HStack {
+                        Text(L10n.plural("AI_SUGGESTION_PLACE_PLANTS", acceptedPlantIds.count))
+                        Image(systemName: "arkit")
+                    }
                 }
+                .buttonStyle(PrimaryWizardButtonStyle(isEnabled: true))
+                .transition(.opacity)
             }
-            .buttonStyle(PrimaryWizardButtonStyle(isEnabled: true))
+
+            Button(L10n.t("AI_SUGGESTION_CONTINUE_WITHOUT_PLANTS")) { continueToAR(with: []) }
+                .buttonStyle(GhostWizardButtonStyle())
 
             Button(L10n.t("COMMON_BACK")) { onBack() }
                 .buttonStyle(SecondaryWizardButtonStyle())
         }
+        .animation(.easeInOut(duration: 0.2), value: acceptedPlantIds.isEmpty)
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 32)
@@ -452,6 +458,11 @@ struct AISuggestionStepView: View {
                 ArboreFeedback.shared.play(.suggestionCochee)
             }
         }
+    }
+
+    private func continueToAR(with plants: [Plant]) {
+        selectedPlants = plants
+        onPlaceInAR(plants)
     }
 
     private func acceptedPlantsForPlacement() -> [Plant] {

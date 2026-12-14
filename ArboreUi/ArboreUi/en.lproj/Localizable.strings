@@ -1192,8 +1192,6 @@
 "AI_SUGGESTION_COMPATIBILITY_EXCELLENT" = "Excellent fit with your criteria";
 "AI_SUGGESTION_COMPATIBILITY_GOOD" = "Good fit";
 "AI_SUGGESTION_COMPATIBILITY_MODERATE" = "Moderate compatibility";
-"AI_SUGGESTION_PLACE_EMPTY" = "Place the garden without plants";
-"AI_SUGGESTION_PLACE_COUNT_FORMAT" = "Place %d plant(s) in AR";
 "CELEBRATION_TITLE" = "Your garden is ready!";
 "CELEBRATION_VIEW_GARDEN" = "View my garden";
 "CELEBRATION_SUMMARY_INTERIOR_SINGULAR" = "%d plant placed in your room.";
@@ -2223,3 +2221,4 @@
 "AI_SUGGESTION_LOADING_STEP_RANKING" = "Picking the best matches…";
 "AI_SUGGESTION_SELECT_ALL" = "Select all";
 "AI_SUGGESTION_DESELECT_ALL" = "Deselect all";
+"AI_SUGGESTION_CONTINUE_WITHOUT_PLANTS" = "Continue without plants";

@@ -1172,8 +1172,6 @@
 "AI_SUGGESTION_COMPATIBILITY_EXCELLENT" = "Excelente ajuste con tus criterios";
 "AI_SUGGESTION_COMPATIBILITY_GOOD" = "Buen ajuste";
 "AI_SUGGESTION_COMPATIBILITY_MODERATE" = "Compatibilidad moderada";
-"AI_SUGGESTION_PLACE_EMPTY" = "Colocar el jardín sin plantas";
-"AI_SUGGESTION_PLACE_COUNT_FORMAT" = "Colocar %d planta(s) en AR";
 "CELEBRATION_TITLE" = "¡Tu jardín está listo!";
 "CELEBRATION_VIEW_GARDEN" = "Ver mi jardín";
 "CELEBRATION_SUMMARY_INTERIOR_SINGULAR" = "%d planta colocada en tu habitación.";
@@ -2203,3 +2201,4 @@
 "AI_SUGGESTION_LOADING_STEP_RANKING" = "Eligiendo las más adecuadas…";
 "AI_SUGGESTION_SELECT_ALL" = "Seleccionar todo";
 "AI_SUGGESTION_DESELECT_ALL" = "Deseleccionar todo";
+"AI_SUGGESTION_CONTINUE_WITHOUT_PLANTS" = "Continuar sin plantas";

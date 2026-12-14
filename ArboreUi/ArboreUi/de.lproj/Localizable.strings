@@ -195,6 +195,7 @@
 "NOTIF_WATERING_FREQUENCY_TITLE" = "Häufigkeit";
 "NOTIF_WATERING_FREQUENCY_FORMAT_SINGULAR" = "Alle %d Tag";
 "NOTIF_WATERING_FREQUENCY_FORMAT_PLURAL" = "Alle %d Tage";
+"NOTIF_WATERING_FREQUENCY_HINT" = "Wird beim Erstellen einer Erinnerung vorgeschlagen, wenn das Pflanzenprofil kein Intervall angibt. Du kannst es jederzeit ändern.";
 "NOTIF_WATERING_MIN_LABEL" = "1 T";
 "NOTIF_WATERING_MAX_LABEL" = "14 T";
 

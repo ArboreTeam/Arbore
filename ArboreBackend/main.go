@@ -293,24 +293,25 @@ type LanguageData struct {
 }
 
 type Plant struct {
-	ID               primitive.ObjectID      `bson:"_id,omitempty" json:"id"`
-	Name             string                  `json:"name" bson:"name"`
-	Type             string                  `json:"type" bson:"type"`
-	ImageURLs        []string                `json:"imageURLs" bson:"imageURLs"`
-	Description      string                  `json:"description" bson:"description"`
-	ModelURL         string                  `json:"modelURL" bson:"modelURL"`
-	Translations     map[string]LanguageData `json:"translations" bson:"translations"`
-	Generated        *bool                   `json:"generated,omitempty" bson:"generated,omitempty"`
-	UpAxis           *string                 `json:"upAxis,omitempty" bson:"upAxis,omitempty"`
-	Source           *string                 `json:"source,omitempty" bson:"source,omitempty"`                     // libellé de provenance optionnel (catalogue curé) ; nil/"" = legacy/beta
-	SourceURL        *string                 `json:"sourceUrl,omitempty" bson:"sourceUrl,omitempty"`               // URL d'origine optionnelle (conservée pour mise à jour ultérieure)
-	Flags            *PlantFlags             `json:"flags,omitempty" bson:"flags,omitempty"`                       // drapeaux structurés pour la reco wizard (fiables, vs matching mots-clés)
-	BotanicalProfile *PlantBotanicalProfile  `json:"botanicalProfile,omitempty" bson:"botanicalProfile,omitempty"` // contraintes horticoles sourcées ; nil = fiche non auditée
-	HasHeavy         *bool                   `json:"hasHeavy,omitempty" bson:"hasHeavy,omitempty"`                 // true = une version haute définition existe (servie via /models/<file>?lod=heavy)
-	Potless          *bool                   `json:"potless,omitempty" bson:"potless,omitempty"`                   // true = le maillage ne contient PAS son pot (sortie d'atelier recoupée) ; nil/false = pot inclus, comportement historique
-	PotBase          *PotBase                `json:"potBase,omitempty" bson:"potBase,omitempty"`                   // socle mesuré où poser le pot ; nil = pose non calculable, aucun pot n'est servi
-	HeightMeters     *float64                `json:"heightMeters,omitempty" bson:"heightMeters,omitempty"`         // hauteur réelle de l'exemplaire, mesurée DEPUIS LA TERRE ; nil = le client retombe sur sa constante
-	Versions         *AssetVersions          `json:"versions,omitempty" bson:"versions,omitempty"`                 // empreintes du contenu des fichiers servis ; pilote l'invalidation du cache de l'appareil (#294)
+	ID               primitive.ObjectID           `bson:"_id,omitempty" json:"id"`
+	Name             string                       `json:"name" bson:"name"`
+	Type             string                       `json:"type" bson:"type"`
+	ImageURLs        []string                     `json:"imageURLs" bson:"imageURLs"`
+	Description      string                       `json:"description" bson:"description"`
+	ModelURL         string                       `json:"modelURL" bson:"modelURL"`
+	Translations     map[string]LanguageData      `json:"translations" bson:"translations"`
+	Generated        *bool                        `json:"generated,omitempty" bson:"generated,omitempty"`
+	UpAxis           *string                      `json:"upAxis,omitempty" bson:"upAxis,omitempty"`
+	Source           *string                      `json:"source,omitempty" bson:"source,omitempty"`                     // libellé de provenance optionnel (catalogue curé) ; nil/"" = legacy/beta
+	SourceURL        *string                      `json:"sourceUrl,omitempty" bson:"sourceUrl,omitempty"`               // URL d'origine optionnelle (conservée pour mise à jour ultérieure)
+	Flags            *PlantFlags                  `json:"flags,omitempty" bson:"flags,omitempty"`                       // drapeaux structurés pour la reco wizard (fiables, vs matching mots-clés)
+	BotanicalProfile *PlantBotanicalProfile       `json:"botanicalProfile,omitempty" bson:"botanicalProfile,omitempty"` // contraintes horticoles sourcées ; nil = fiche non auditée
+	HasHeavy         *bool                        `json:"hasHeavy,omitempty" bson:"hasHeavy,omitempty"`                 // true = une version haute définition existe (servie via /models/<file>?lod=heavy)
+	Potless          *bool                        `json:"potless,omitempty" bson:"potless,omitempty"`                   // true = le maillage ne contient PAS son pot (sortie d'atelier recoupée) ; nil/false = pot inclus, comportement historique
+	PotBase          *PotBase                     `json:"potBase,omitempty" bson:"potBase,omitempty"`                   // socle mesuré où poser le pot ; nil = pose non calculable, aucun pot n'est servi
+	HeightMeters     *float64                     `json:"heightMeters,omitempty" bson:"heightMeters,omitempty"`         // hauteur réelle de l'exemplaire, mesurée DEPUIS LA TERRE ; nil = le client retombe sur sa constante
+	Versions         *AssetVersions               `json:"versions,omitempty" bson:"versions,omitempty"`                 // empreintes du contenu des fichiers servis ; pilote l'invalidation du cache de l'appareil (#294)
+	Display          map[string]map[string]string `json:"-" bson:"display,omitempty"`                                   // textes courts d'affichage, cle -> langue -> texte ; jamais servi tel quel, voir display.go
 }
 
 // PlantFlags : drapeaux booléens structurés alimentant la reco du
@@ -1362,6 +1363,10 @@ func createPlant(c *gin.Context) {
 }
 
 func getPlants(c *gin.Context) {
+	lang, ok := langueAffichage(c)
+	if !ok {
+		return
+	}
 	collection := getDatabaseForRequest(c).Collection("plants")
 
 	cursor, err := collection.Find(context.Background(), bson.M{})
@@ -1393,18 +1398,18 @@ func getPlants(c *gin.Context) {
 	if err != nil {
 		// La bibliothèque indisponible ne doit pas emporter le catalogue.
 		log.Println("pots indisponibles, catalogue servi sans pots:", err)
-		c.JSON(http.StatusOK, plants)
+		c.JSON(http.StatusOK, composerCatalogue(plants, nil, false, lang))
 		return
 	}
 
-	reponses := make([]plantResponse, 0, len(plants))
-	for _, p := range plants {
-		reponses = append(reponses, composerPlante(p, pots, ""))
-	}
-	c.JSON(http.StatusOK, reponses)
+	c.JSON(http.StatusOK, composerCatalogue(plants, pots, true, lang))
 }
 
 func getPlantByID(c *gin.Context) {
+	lang, ok := langueAffichage(c)
+	if !ok {
+		return
+	}
 	idParam := c.Param("id")
 
 	objectID, err := primitive.ObjectIDFromHex(idParam)
@@ -1436,14 +1441,14 @@ func getPlantByID(c *gin.Context) {
 			// La bibliothèque indisponible ne doit pas emporter la fiche : on
 			// sert la plante seule plutôt que de rendre une erreur.
 			log.Println("pots indisponibles, plante servie sans pot:", err)
-			c.JSON(http.StatusOK, plantResponse{Plant: plant})
+			c.JSON(http.StatusOK, avecCourts(plantResponse{Plant: plant}, lang))
 			return
 		}
-		c.JSON(http.StatusOK, composerPlante(plant, pots, c.Query("pot")))
+		c.JSON(http.StatusOK, avecCourts(composerPlante(plant, pots, c.Query("pot")), lang))
 		return
 	}
 
-	c.JSON(http.StatusOK, plant)
+	c.JSON(http.StatusOK, avecCourts(plantResponse{Plant: plant}, lang))
 }
 
 // ---------- AI GENERATION : single ----------

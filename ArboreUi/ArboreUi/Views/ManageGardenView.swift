@@ -823,6 +823,7 @@ struct GardenDetailsPage: View {
                             .clipShape(Capsule())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("care.plan")
                     }
                 }
 

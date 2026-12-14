@@ -127,7 +127,10 @@ enum MockGardenReseau {
             return json(200, Data(#"{"status":"ok"}"#.utf8))
         case ("plants", "GET"):
             if ressource.count == 1 { return json(200, MockGarden.donneesPlantes()) }
-            if let fiche = MockGarden.donneesPlante(id: ressource[1]) { return json(200, fiche) }
+            if let fiche = MockGarden.donneesPlante(id: ressource[1]) {
+                if MockGarden.delaiFiche > 0 { Thread.sleep(forTimeInterval: MockGarden.delaiFiche) }
+                return json(200, fiche)
+            }
             return json(404, Data(#"{"error":"plante factice inconnue"}"#.utf8))
         case ("models", "GET"):
             // `/models/thumbnails/<id>.png` : la vignette que les cartes demandent d'abord.

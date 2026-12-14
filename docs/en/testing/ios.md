@@ -79,6 +79,7 @@ plant disappear.
 | `ArboreUi/ArboreUiUITests/ArboreUiUITestsLaunchTests.swift` | Xcode-generated launch test (`testLaunch()` + "Launch Screen" screenshot). |
 | `ArboreUi/ArboreUiUITests/VerificationAffichageUITests.swift` | Screen capture for `scripts/verify-display.sh`: photographs every screen of the mock garden and records its accessibility tree. **Skipped** without `ARBORE_VERIFY_DISPLAY=1`, so the `ios_ui` job never runs it. |
 | `ArboreUi/ArboreUiUITests/PanneauPlanteUITests.swift` | Quick check of the plan's plant panel: taps a plant in the mock garden, photographs the panel, checks that it shows no unknown health status and that the zoom buttons stay reachable. **Skipped** without `ARBORE_VERIFY_DISPLAY=1`, so the `ios_ui` job never runs it. |
+| `ArboreUi/ArboreUiUITests/RappelArrosageUITests.swift` | Watering reminders on the mock garden: interval taken from `wateringIntervalDays` (2 to 4 days gives 2, 7 to 14 gives weekly), in Spanish and German, 7 days without data, user setting reused, user's choice kept when the plant card arrives later (`-mockDelaiFiche`). One screenshot per step. No environment variable needed. |
 
 > `ArboreUi/ArboreUiTests/ArboreUiTests.swift` is a placeholder using the new `Testing` framework; the substantive tests use XCTest. The `ArboreARkit` project also has test targets (placeholders) built in CI with `continue-on-error`.
 

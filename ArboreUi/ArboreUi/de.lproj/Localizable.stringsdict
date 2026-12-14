@@ -98,5 +98,21 @@
 			<string>Deine %d Pflanzen sind platziert</string>
 		</dict>
 	</dict>
+	<key>GARDEN_PLAN_CROWDED_TITLE</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d Pflanze zu eng</string>
+			<key>other</key>
+			<string>%d Pflanzen zu eng</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

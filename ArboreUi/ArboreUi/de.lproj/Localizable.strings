@@ -2214,3 +2214,12 @@
 "AR_QUEUE_PROMOTE_ACCESSIBILITY_FORMAT" = "%@ zuerst pflanzen";
 "AR_QUEUE_SKIP" = "Überspringen";
 "AR_QUEUE_SKIP_HINT" = "Setzt diese Pflanze ans Ende der Liste";
+
+// Plan du jardin avec plusieurs plantes (UI Kit v0.20)
+"GARDEN_PLAN_PLANT_HINT" = "Zeigt den Namen und die Kurzinfo";
+"GARDEN_PLAN_SCALE_ACCESSIBILITY_FORMAT" = "Maßstab: %@";
+"GARDEN_PLAN_FIT_ACCESSIBILITY" = "Zurück zum ganzen Garten";
+"GARDEN_PLAN_CROWDED_BODY_FORMAT" = "Ausgewachsen berühren sich %1$@ und %2$@. Rücke sie etwa %3$d cm auseinander.";
+"GARDEN_PLAN_ADJUST_IN_AR" = "In AR anpassen";
+"GARDEN_PLAN_ADULT_FORMAT" = "Ausgewachsen: %@";
+"GARDEN_PLAN_ADULT_HEIGHT_FORMAT" = "%@ hoch";

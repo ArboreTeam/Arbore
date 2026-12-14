@@ -1,1 +1,1 @@
-Version für die zweite Messung: Redesigns, AR-Gestaltung, Beleuchtung.
+Neu gestaltete Vibrationen: Jede Aktion hat ihre eigene Rückmeldung, mit der Einstellung Vibrationen unter Profil > Bedienungshilfen.

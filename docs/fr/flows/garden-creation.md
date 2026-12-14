@@ -155,10 +155,14 @@ Symétrique au flow perimeter, dans `LiDARScanWizardView` :
 
 Composant `AISuggestionStepView`. L'étape **finale** du wizard. Utilise `GardenSuggestionEngine` pour proposer une sélection de plantes adaptée au profil construit (et potentiellement à la surface mesurée — enrichissement en cours, cf. issue #125). L'utilisateur peut :
 
-- Accepter la suggestion telle quelle.
-- Ajouter / retirer des plantes manuellement depuis le catalogue.
+- Cocher les plantes qu'elle veut, une par une ou avec « Tout sélectionner ».
+- N'en cocher aucune : le bouton devient « Placer le jardin sans plantes ».
 
-Cocher une plante suggérée donne un retour haptique léger (`.sensoryFeedback(.impact(weight: .light))`). La décocher n'en donne pas, pas plus que « Tout sélectionner » ou la sélection initiale : le retour signale un ajout fait à la main, et un seul retour par action.
+**Aucune plante n'est cochée d'office** (`AISuggestionStepView.initialSelection`) : la recommandation est facultative (UI Kit, « Jardin suggéré »).
+
+**Le chargement qui précède** est un calcul local, sans appel serveur : `GardenSuggestionEngine` classe le catalogue d'après les réponses du questionnaire, hors du fil principal. Il dure au moins 1,2 s (`generationAnimationFloor`), et environ 2 s mesurées sur un iPhone 17 Pro pour tout le catalogue (#499). Pendant ce temps, l'anneau tourne et un texte dit l'étape en cours (lecture de l'espace, tri des plantes, choix des plus adaptées). Avec « Réduire les animations », l'anneau est fixe mais le texte change toujours.
+
+Cocher une plante suggérée donne un retour haptique léger (`.sensoryFeedback(.impact(weight: .light))`). La décocher n'en donne pas, pas plus que « Tout sélectionner » : le retour signale un ajout fait à la main, et un seul retour par action.
 
 Le CTA primaire **« Placer X plantes en AR »** :
 

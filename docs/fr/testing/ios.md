@@ -72,6 +72,7 @@ faire disparaître une plante.
 | `ArboreUi/ArboreUiTests/ARSceneLightingTests.swift` | Éclairage de la scène RA : la lumière directionnelle remplace celle de la caméra, sa direction fixe vient de `ARLightingStyle`, elle vient du haut et d'un côté, sans ombres portées ; son intensité et sa température suivent l'estimation de la pièce, en proportion, entre leurs bornes et par petits pas ; valeurs de base sans estimation ; l'appliquer plusieurs fois ne la double pas ; la bascule vers l'ancien éclairage et retour. |
 | `ArboreUi/ArboreUiTests/ArboreFeedbackTests.swift` | Retours haptiques, point central `ArboreFeedback` (UI Kit v0.18, section 8) : chaque jeton donne le retour du barème ; délais minimums (50 ms pour un choix, 1 s pour un refus) ; le jardin créé ne vibre qu'une fois par jardin ; réglage « Vibrations » coupé, rien n'est joué ni préparé ; le motif `jardinCree.ahap` est dans l'app. |
 | `scripts/check-feedback-central.py` | Contrôle de la CI (job `ios_ui`) : aucun générateur haptique, `.sensoryFeedback`, moteur Core Haptics ni son système hors d'`ArboreFeedback`, sauf les 5 lignes du code inactif, marquées et plafonnées. |
+| `ArboreUi/ArboreUiTests/AISuggestionLoadingTests.swift` | Chargement du jardin suggéré : l'étape affichée avance avec le temps, reste sur la dernière si le calcul dure, ne sort jamais de la liste ; chaque étape est traduite. Avec `GardenSuggestionCategoryTests`, aucune plante suggérée n'est cochée d'office. |
 
 ## Tests UI (XCUITest)
 

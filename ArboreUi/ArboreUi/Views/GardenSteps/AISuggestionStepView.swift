@@ -61,6 +61,11 @@ struct AISuggestionStepView: View {
         return min(loadingStepKeys.count - 1, Int(elapsed / loadingStepDuration))
     }
 
+    /// La sélection de départ des plantes suggérées : AUCUNE. La personne
+    /// choisit les siennes, une par une ou avec « Tout sélectionner »
+    /// (UI Kit, « Jardin suggéré »).
+    static func initialSelection(for suggestion: GardenSuggestion) -> Set<String> { [] }
+
     // MARK: - Colors
 
     private var cardBg: Color {
@@ -431,8 +436,8 @@ struct AISuggestionStepView: View {
 
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
                 self.suggestion = result
-                // Auto-accept all plants initially
-                self.acceptedPlantIds = Set(result.plants.map(\.plant.id))
+                // Rien n'est coché d'office : c'est à la personne de choisir.
+                self.acceptedPlantIds = Self.initialSelection(for: result)
                 self.isGenerating = false
             }
         }

@@ -155,10 +155,14 @@ Symmetrical to the perimeter flow, in `LiDARScanWizardView`:
 
 `AISuggestionStepView` component. The **final** step of the wizard. Uses `GardenSuggestionEngine` to propose a plant selection tailored to the profile built up (and potentially to the measured surface — enrichment in progress, see issue #125). The user can:
 
-- Accept the suggestion as is.
-- Add / remove plants manually from the catalog.
+- Check the plants they want, one by one or with "Select all".
+- Check none: the button becomes "Place the garden without plants".
 
-Checking a suggested plant gives a light haptic (`.sensoryFeedback(.impact(weight: .light))`). Unchecking it gives none, nor do "Select all" or the initial selection: the feedback signals an addition made by hand, and there is one feedback per action.
+**No plant is checked by default** (`AISuggestionStepView.initialSelection`): the recommendation is optional (UI Kit, "Suggested garden").
+
+**The loading screen before it** is a local computation, with no server call: `GardenSuggestionEngine` ranks the catalogue from the questionnaire answers, off the main thread. It lasts at least 1.2 s (`generationAnimationFloor`), and about 2 s measured on an iPhone 17 Pro for the whole catalogue (#499). Meanwhile the ring turns and a line of text says the current step (reading the space, sorting the plants, picking the best matches). With "Reduce Motion", the ring stays still but the text still changes.
+
+Checking a suggested plant gives a light haptic (`.sensoryFeedback(.impact(weight: .light))`). Unchecking it gives none, nor does "Select all": the feedback signals a manual addition, and one feedback per action.
 
 The primary CTA **"Place X plants in AR"**:
 

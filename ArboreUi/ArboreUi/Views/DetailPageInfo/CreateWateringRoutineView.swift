@@ -484,6 +484,7 @@ struct CreateWateringRoutineView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("routine.plant")
             }
         }
     }
@@ -546,6 +547,7 @@ struct CreateWateringRoutineView: View {
                     Text("\(customDays)")
                         .font(ArboreFont.scaled(size: 48, weight: .bold))
                         .foregroundColor(primaryTextColor)
+                        .accessibilityIdentifier("routine.customDays")
 
                     Text(NSLocalizedString("ROUTINE_DAYS_UNIT", comment: ""))
                         .font(ArboreFont.scaled(size: 14))
@@ -1085,6 +1087,8 @@ private struct FrequencyCard: View {
                 y: 4
             )
         }
+        .accessibilityIdentifier("routine.frequency.\(frequency.rawValue)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .buttonStyle(PlainButtonStyle())
     }
 }

@@ -30,6 +30,27 @@ enum MockGarden {
 
     static let estActif = ProcessInfo.processInfo.arguments.contains("-mockGarden")
 
+    // MARK: Réglages des tests d'interface
+
+    /// `-mockSansIntervalle` : les fiches n'ont pas de `wateringIntervalDays`,
+    /// pour tester l'intervalle proposé par défaut.
+    static let sansIntervalle = ProcessInfo.processInfo.arguments.contains("-mockSansIntervalle")
+
+    /// `-mockFicheRang N` : la fiche ouverte par les écrans du catalogue
+    /// (`fiche`, `guide-eau`…), 0 par défaut.
+    static var ficheRang: Int { entier(apres: "-mockFicheRang") ?? 0 }
+
+    /// `-mockDelaiFiche S` : la lecture d'UNE fiche (`/plants/<id>`) répond
+    /// après S secondes, pour tester une fiche qui arrive après un choix de
+    /// l'utilisateur.
+    static var delaiFiche: Double { Double(entier(apres: "-mockDelaiFiche") ?? 0) }
+
+    private static func entier(apres option: String) -> Int? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: option), a.indices.contains(i + 1) else { return nil }
+        return Int(a[i + 1])
+    }
+
     static let journal = Logger(subsystem: "com.arboreteam.arbore", category: "MockGarden")
 
     /// Dossier des traces du jardin factice, dans le conteneur de l'app :

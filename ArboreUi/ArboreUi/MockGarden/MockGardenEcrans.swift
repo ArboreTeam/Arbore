@@ -70,7 +70,8 @@ extension MockGarden {
 
     /// Écran à pousser sur la pile du catalogue, ou `nil`.
     static var ecranDuCatalogue: AnyView? {
-        guard let ecran = ecranDemande, ecransDuCatalogue.contains(ecran), let plante = plante() else { return nil }
+        guard let ecran = ecranDemande, ecransDuCatalogue.contains(ecran),
+              let plante = plante(MockGarden.ficheRang) else { return nil }
         let textes = traduction(de: plante)
 
         switch ecran {
@@ -81,7 +82,8 @@ extension MockGarden {
         case "guide-lumiere":
             return AnyView(SoleilDetailView(sun: textes?.sun))
         case "guide-eau":
-            return AnyView(EauDetailView(water: textes?.water, plantName: plante.name))
+            return AnyView(EauDetailView(water: textes?.water, plantName: plante.name,
+                                         wateringIntervalDays: plante.botanicalProfile?.wateringIntervalDays))
         case "guide-sol":
             return AnyView(TerreDetailView(soil: textes?.soilAndPot, plantName: plante.name))
         case "guide-securite":

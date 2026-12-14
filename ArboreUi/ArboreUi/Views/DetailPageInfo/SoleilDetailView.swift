@@ -7,6 +7,8 @@ struct SoleilDetailView: View {
 
     /// Infos "Soleil" de la plante courante
     let sun: SunInfo?
+    /// Textes courts de la langue demandée ; nil = texte long seul.
+    var display: [String: String]? = nil
 
     var body: some View {
         ZStack {
@@ -85,7 +87,7 @@ struct SoleilDetailView: View {
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         let defaultSubtitle = NSLocalizedString("SUNDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
-                        let subtitle = sun?.lightType ?? defaultSubtitle
+                        let subtitle = PlantDisplayText.resolve(key: "sunLightType", display: display, long: sun?.lightType) ?? defaultSubtitle
                         Text(subtitle)
                             .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
@@ -121,14 +123,14 @@ struct SoleilDetailView: View {
 
     private func headerTiles(sun: SunInfo) -> [GuideHeaderTile] {
         var tiles: [GuideHeaderTile] = []
-        if let duration = sun.durationPerDay, !duration.isEmpty {
+        if let duration = PlantDisplayText.resolve(key: "sunDurationPerDay", display: display, long: sun.durationPerDay) {
             tiles.append(GuideHeaderTile(
                 icon: ArboreIcons.sablierSoleil,
                 title: NSLocalizedString("SUNDETAIL_LIGHT_DURATION_LABEL", comment: ""),
                 value: duration
             ))
         }
-        if let orientation = sun.orientation, !orientation.isEmpty {
+        if let orientation = PlantDisplayText.resolve(key: "sunOrientation", display: display, long: sun.orientation) {
             tiles.append(GuideHeaderTile(
                 icon: ArboreIcons.boussoleNord,
                 title: NSLocalizedString("SUNDETAIL_HEADER_EXPOSURE_LABEL", comment: ""),

@@ -12,6 +12,8 @@ struct SanteDetailView: View {
     @Environment(\.colorScheme) private var colorScheme
     let health: HealthInfo?
     var plantName: String?
+    /// Textes courts de la langue demandée ; nil = texte long seul.
+    var display: [String: String]? = nil
     @State private var showScanner = false
 
     var body: some View {
@@ -61,7 +63,7 @@ struct SanteDetailView: View {
     private var primaryTextColor: Color { colorScheme == .dark ? .white : .black }
     private var secondaryTextColor: Color { colorScheme == .dark ? .white.opacity(0.7) : .black.opacity(0.7) }
     private var headerSubtitle: String {
-        if let first = health?.commonProblems?.first, !first.isEmpty { return first }
+        if let first = PlantDisplayText.resolve(key: "healthHeadline", display: display, long: health?.commonProblems?.first) { return first }
         if let first = health?.pests?.first, !first.isEmpty { return first }
         return NSLocalizedString("HEALTHDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
     }

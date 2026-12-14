@@ -703,7 +703,8 @@ struct GeneralInfoGridView: View {
                     title: L10n.t("PLANTDETAIL_WATER_TITLE"),
                     description: L10n.t("PLANTDETAIL_WATER_SUBTITLE"),
                     color: ArboreDesign.Colors.primaryGreen,
-                    destination: EauDetailView(water: translation?.water, plantName: plantName, display: display),
+                    destination: EauDetailView(water: translation?.water, plantName: plantName, display: display,
+                                               wateringIntervalDays: botanicalProfile?.wateringIntervalDays),
                     daIcon: ArboreIcons.gouttesDuo
                 )
                 GeneralInfoCard(

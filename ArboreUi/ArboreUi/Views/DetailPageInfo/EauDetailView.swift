@@ -9,6 +9,8 @@ struct EauDetailView: View {
     let plantName: String
     /// Textes courts de la langue demandée ; nil = texte long seul.
     var display: [String: String]? = nil
+    /// Intervalle d'arrosage structuré de la fiche, pour pré-remplir le rappel.
+    var wateringIntervalDays: PlantRangeFact? = nil
     
     @State private var showingRoutineCreation = false
 
@@ -302,7 +304,8 @@ struct EauDetailView: View {
         .sheet(isPresented: $showingRoutineCreation) {
             CreateWateringRoutineView(
                 plantName: plantName,
-                waterInfo: water
+                waterInfo: water,
+                wateringIntervalDays: wateringIntervalDays
             )
             .environmentObject(themeManager)
         }

@@ -177,6 +177,10 @@ struct CreateWateringRoutineView: View {
     // Props from parent
     let plantName: String
     let waterInfo: WaterInfo?
+    /// Intervalle d'arrosage de la fiche (`botanicalProfile.wateringIntervalDays`),
+    /// s'il est déjà connu de l'écran appelant. Sinon il est lu sur la fiche de
+    /// la plante choisie.
+    var wateringIntervalDays: PlantRangeFact?
     var gardenId: String?
     var plantId: String?
     var availablePlants: [PersistedPlant]
@@ -189,6 +193,9 @@ struct CreateWateringRoutineView: View {
     @State private var selectedPlantId: String
     @State private var selectedFrequency: WateringFrequency
     @State private var customDays: Int
+    /// Vrai dès que l'utilisateur choisit lui-même une fréquence : la fiche,
+    /// chargée après coup, ne l'écrase plus.
+    @State private var frequencyChosenByUser = false
     @State private var firstActionDate = Date()
     @State private var reminderTime = Date()
     @State private var detailValue: String = ""
@@ -207,6 +214,7 @@ struct CreateWateringRoutineView: View {
     init(
         plantName: String,
         waterInfo: WaterInfo?,
+        wateringIntervalDays: PlantRangeFact? = nil,
         gardenId: String? = nil,
         plantId: String? = nil,
         availablePlants: [PersistedPlant] = [],
@@ -222,6 +230,7 @@ struct CreateWateringRoutineView: View {
 
         self.plantName = plantName
         self.waterInfo = waterInfo
+        self.wateringIntervalDays = wateringIntervalDays
         self.gardenId = gardenId
         self.plantId = plantId
         self.availablePlants = availablePlants
@@ -322,7 +331,13 @@ struct CreateWateringRoutineView: View {
                 prefillFromWaterInfo()
             }
         }
+        .onChange(of: selectedPlantId) { _, _ in
+            // Une autre plante du jardin : sa propre fiche donne l'intervalle,
+            // tant que l'utilisateur n'a rien choisi.
+            if selectedAction.isWatering { prefillFromWaterInfo() }
+        }
         .onChange(of: selectedAction) { _, newAction in
+            frequencyChosenByUser = false
             selectedFrequency = newAction.defaultFrequency
             customDays = newAction.defaultCustomDays
             detailValue = ""
@@ -491,6 +506,7 @@ struct CreateWateringRoutineView: View {
                         tint: actionTint
                     ) {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            frequencyChosenByUser = true
                             selectedFrequency = freq
                             if freq != .custom {
                                 customDays = freq.days
@@ -515,6 +531,7 @@ struct CreateWateringRoutineView: View {
             HStack {
                 Button(action: {
                     if customDays > 1 {
+                        frequencyChosenByUser = true
                         customDays -= 1
                     }
                 }) {
@@ -539,6 +556,7 @@ struct CreateWateringRoutineView: View {
 
                 Button(action: {
                     if customDays < 365 {
+                        frequencyChosenByUser = true
                         customDays += 1
                     }
                 }) {
@@ -820,27 +838,42 @@ struct CreateWateringRoutineView: View {
 
     // MARK: - Actions
 
+    /// Pré-remplit la fréquence depuis la donnée structurée de la fiche
+    /// (`WateringIntervalSuggestion`), et la quantité depuis le texte, qui
+    /// n'est qu'une valeur d'affichage. Plus aucune lecture de la fréquence par
+    /// mots-clés dans le texte traduit.
     private func prefillFromWaterInfo() {
-        guard let waterInfo else { return }
+        applySuggestedInterval(wateringIntervalDays)
 
-        if let frequency = waterInfo.frequency?.lowercased() {
-            if frequency.contains("jour") || frequency.contains("day") || frequency.contains("daily") {
-                selectedFrequency = .daily
-            } else if frequency.contains("semaine") || frequency.contains("week") {
-                if frequency.contains("2") || frequency.contains("deux") || frequency.contains("twice") {
-                    selectedFrequency = .twiceWeekly
-                } else {
-                    selectedFrequency = .weekly
-                }
-            } else if frequency.contains("mois") || frequency.contains("month") {
-                selectedFrequency = .monthly
-            }
-
-            customDays = selectedFrequency.resolvedDays(customDays: customDays)
+        if let waterAmount = waterInfo?.amount, !waterAmount.isEmpty {
+            detailValue = waterAmount
         }
 
-        if let waterAmount = waterInfo.amount, !waterAmount.isEmpty {
-            detailValue = waterAmount
+        // L'écran appelant ne connaît pas toujours la fiche (le jardin ne garde
+        // que l'identifiant de la plante posée) : on la lit alors.
+        if wateringIntervalDays == nil, !selectedPlantId.isEmpty {
+            let plantID = selectedPlantId
+            Task { await loadIntervalFromCatalog(plantID: plantID) }
+        }
+    }
+
+    private func applySuggestedInterval(_ fact: PlantRangeFact?) {
+        guard selectedAction.isWatering, !frequencyChosenByUser else { return }
+        let jours = WateringIntervalSuggestion.days(
+            from: fact, fallback: WateringIntervalSuggestion.settingsDefault())
+        let suggestion = WateringIntervalSuggestion.frequency(for: jours)
+        selectedFrequency = suggestion.frequency
+        customDays = suggestion.customDays
+    }
+
+    private func loadIntervalFromCatalog(plantID: String) async {
+        guard let fiche: Plant = try? await NetworkManager.shared.request(
+            endpoint: "/plants/\(plantID)", method: .GET
+        ) else { return }
+        await MainActor.run {
+            guard selectedPlantId == plantID, let fait = fiche.botanicalProfile?.wateringIntervalDays,
+                  fait.hasValue else { return }
+            applySuggestedInterval(fait)
         }
     }
 

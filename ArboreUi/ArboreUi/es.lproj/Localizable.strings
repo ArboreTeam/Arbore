@@ -1165,7 +1165,6 @@
 "SUGGESTION_SUMMARY_QUALITY_MODERATE" = "Compatibilidad moderada: algunas plantas son compromisos.";
 "SUGGESTION_SUMMARY_COUNT_FORMAT" = "%d plantas seleccionadas.";
 "AI_SUGGESTION_LOADING_TITLE" = "Analizando…";
-"AI_SUGGESTION_LOADING_SUBTITLE" = "Nuestra IA selecciona las plantas\nmás adecuadas para tu jardín";
 "AI_SUGGESTION_RESULT_TITLE" = "Jardín sugerido";
 "AI_SUGGESTION_SEE_OTHERS_FORMAT" = "Ver las otras %d";
 "AI_SUGGESTION_SELECTED_COUNT_FORMAT" = "%d planta(s) seleccionada(s)";
@@ -2197,3 +2196,10 @@
 "MEASURE_CORNER_TOO_CLOSE" = "Demasiado cerca de otra esquina";
 "MEASURE_CORNER_NO_SURFACE" = "No hay suelo bajo el círculo: recorre el suelo despacio";
 "AR_GARDEN_SYNC_GAVE_UP" = "Sin conexión: tu jardín se queda en este teléfono y se enviará más tarde";
+// Jardin suggéré : chargement et sélection
+"AI_SUGGESTION_LOADING_SUBTITLE_FORMAT" = "Comparamos tus respuestas con las %d plantas del catálogo";
+"AI_SUGGESTION_LOADING_STEP_PROFILE" = "Leyendo tu espacio y su exposición…";
+"AI_SUGGESTION_LOADING_STEP_CATALOG" = "Separando las plantas que se dan bien allí…";
+"AI_SUGGESTION_LOADING_STEP_RANKING" = "Eligiendo las más adecuadas…";
+"AI_SUGGESTION_SELECT_ALL" = "Seleccionar todo";
+"AI_SUGGESTION_DESELECT_ALL" = "Deseleccionar todo";

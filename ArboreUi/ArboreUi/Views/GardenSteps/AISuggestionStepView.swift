@@ -22,8 +22,15 @@ struct AISuggestionStepView: View {
 
     @Environment(\.colorScheme) private var colorScheme
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Lance l'animation du chargement. Elle doit CHANGER après l'affichage :
+    /// liée à `isGenerating`, déjà vrai au premier rendu, elle ne démarrait
+    /// jamais, et l'écran paraissait figé.
+    @State private var loadingAnimates = false
     @State private var suggestion: GardenSuggestion?
     @State private var isGenerating = true
+    @State private var loadingStartedAt = Date()
     @State private var acceptedPlantIds: Set<String> = []
     @State private var showAllPlants = false
     /// Avance d'un cran à chaque plante cochée à la main : c'est le déclencheur
@@ -37,6 +44,22 @@ struct AISuggestionStepView: View {
     /// The "AI is thinking" animation has a floor, not an added delay: the
     /// computation runs during it, and we only wait out whatever is left.
     private let generationAnimationFloor: TimeInterval = 1.2
+
+    /// Les étapes dites pendant le chargement. Le calcul est local (aucun
+    /// appel serveur) : il compare les réponses du questionnaire au catalogue.
+    static let loadingStepKeys = [
+        "AI_SUGGESTION_LOADING_STEP_PROFILE",
+        "AI_SUGGESTION_LOADING_STEP_CATALOG",
+        "AI_SUGGESTION_LOADING_STEP_RANKING"
+    ]
+    static let loadingStepDuration: TimeInterval = 0.7
+
+    /// L'étape affichée à un instant donné : elle avance, puis reste sur la
+    /// dernière tant que le calcul n'a pas fini.
+    static func loadingStep(at date: Date, since start: Date) -> Int {
+        let elapsed = max(0, date.timeIntervalSince(start))
+        return min(loadingStepKeys.count - 1, Int(elapsed / loadingStepDuration))
+    }
 
     // MARK: - Colors
 
@@ -106,10 +129,10 @@ struct AISuggestionStepView: View {
                         style: StrokeStyle(lineWidth: 3, lineCap: .round)
                     )
                     .frame(width: 100, height: 100)
-                    .rotationEffect(.degrees(isGenerating ? 360 : 0))
+                    .rotationEffect(.degrees(loadingAnimates && !reduceMotion ? 360 : 0))
                     .animation(
-                        .linear(duration: 1.5).repeatForever(autoreverses: false),
-                        value: isGenerating
+                        reduceMotion ? nil : .linear(duration: 1.5).repeatForever(autoreverses: false),
+                        value: loadingAnimates
                     )
 
                 // Center icon
@@ -122,24 +145,42 @@ struct AISuggestionStepView: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                    .scaleEffect(isGenerating ? 1.1 : 0.9)
+                    .scaleEffect(loadingAnimates && !reduceMotion ? 1.1 : 0.95)
                     .animation(
-                        .easeInOut(duration: 0.8).repeatForever(autoreverses: true),
-                        value: isGenerating
+                        reduceMotion ? nil : .easeInOut(duration: 0.8).repeatForever(autoreverses: true),
+                        value: loadingAnimates
                     )
             }
+            .accessibilityHidden(true)
+            .onAppear { loadingAnimates = true }
 
             VStack(spacing: 10) {
                 Text(L10n.t("AI_SUGGESTION_LOADING_TITLE"))
                     .font(ArboreFont.scaled(size: 24, weight: .bold))
                     .foregroundColor(colorScheme == .dark ? .white : .primary)
 
-                Text(L10n.t("AI_SUGGESTION_LOADING_SUBTITLE"))
+                Text(L10n.f("AI_SUGGESTION_LOADING_SUBTITLE_FORMAT", allPlants.count))
                     .font(ArboreFont.scaled(size: 15))
                     .foregroundColor(subtitleColor)
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
+
+                // Ce qui se passe, étape par étape. Le texte change même quand
+                // « Réduire les animations » fige l'anneau : l'écran ne paraît
+                // jamais bloqué.
+                TimelineView(.periodic(from: .now, by: Self.loadingStepDuration)) { context in
+                    let step = Self.loadingStep(at: context.date, since: loadingStartedAt)
+                    Text(L10n.t(Self.loadingStepKeys[step]))
+                        .font(ArboreFont.scaled(size: 14, weight: .medium))
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                        .multilineTextAlignment(.center)
+                        .id(step)
+                        .transition(.opacity)
+                        .animation(.easeInOut(duration: 0.25), value: step)
+                }
+                .padding(.top, 4)
             }
+            .accessibilityElement(children: .combine)
 
             Spacer()
         }
@@ -230,7 +271,7 @@ struct AISuggestionStepView: View {
                         HStack(spacing: 6) {
                             Image(systemName: allSelected ? "checkmark.circle.fill" : "circle")
                                 .font(ArboreFont.scaled(size: 16))
-                            Text(allSelected ? "Tout désélectionner" : "Tout sélectionner")
+                            Text(L10n.t(allSelected ? "AI_SUGGESTION_DESELECT_ALL" : "AI_SUGGESTION_SELECT_ALL"))
                                 .font(ArboreFont.scaled(size: 14, weight: .medium))
                         }
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
@@ -345,6 +386,7 @@ struct AISuggestionStepView: View {
     @MainActor
     private func generateSuggestion() {
         isGenerating = true
+        loadingStartedAt = Date()
 
         // Build the wizard DTO from current state
         let dto = GardenSiteProfileResolver.wizardByPersistingResolvedProfile(GardenWizardDTO(

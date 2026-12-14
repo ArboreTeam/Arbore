@@ -695,13 +695,26 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
 .expocard .btn { margin:8px 0 0; height:46px; font-size:14px; }
 .rstates.ctx .rstate img.pl { position:absolute; left:50%; top:18%; width:62px; margin-left:-31px; z-index:2; }
 .rstates.ctx .rstate .ring { position:absolute; left:50%; top:58%; width:58px; height:18px; margin-left:-29px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 3px rgba(35,70,50,.55); z-index:1; }
+
+/* ===== v0.19 · file à placer, chargement ===== */
+.queue{position:absolute;left:10px;right:10px;bottom:84px;z-index:3;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:8px 10px;display:flex;align-items:center;gap:8px;color:#1B1F1A}
+.queue .lbl{font-size:11px;font-weight:700;white-space:nowrap}.queue .lbl small{display:block;font-weight:500;color:#565C53}
+.queue .thumbs{display:flex;gap:5px;flex:1;overflow:hidden}
+.qt{position:relative;width:30px;height:30px;border-radius:10px;background:#E3EBDF;display:flex;align-items:center;justify-content:center;flex:none}
+.qt img{width:22px;height:22px}.qt.cur{box-shadow:0 0 0 2.5px #3D7749}.qt.done{opacity:.45}.qt.done::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:#3D7749;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+.qt.dl::before{content:"";position:absolute;inset:-3px;border-radius:12px;border:2px solid rgba(61,119,73,.25);border-top-color:#3D7749}
+.queue .skip{font-size:11px;font-weight:700;color:#234632;white-space:nowrap}
+.analyse{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:90px 22px 0}
+.analyse .ring{width:96px;height:96px;border-radius:50%;border:5px solid #E3EBDF;border-top-color:#234632;display:flex;align-items:center;justify-content:center;font-size:34px}
+.analyse b{font-size:19px}.analyse .stepline{color:#3D7749;font-weight:600;font-size:13px}.analyse small{color:#565C53;font-size:12px}
+.selall{font-size:12px;font-weight:700;color:#234632;margin:2px 0 6px}
 </style>
 </head>
 <body data-tab="kit">
 <div class="wrap">
 <nav class="toc" aria-label="Sommaire">
   <h1>Arbore UI Kit</h1>
-  <div class="ver">v0.18 · 13 décembre 2026</div>
+  <div class="ver">v0.19 · 14 décembre 2026</div>
   <div class="toc-kit">
   <a href="#principes">1. Principes</a>
   <a href="#couleurs">2. Couleurs</a>
@@ -718,7 +731,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
   <a href="#journal">13. Journal</a>
   </div>
   <div class="toc-screens">
-  <a href="#s-accueil">Accueil</a><a href="#s-catalogue">Catalogue</a><a href="#s-fiche">Fiche plante</a><a href="#s-sante">Page santé</a><a href="#s-g-lumiere">Guide · Lumière</a><a href="#s-g-eau">Guide · Eau</a><a href="#s-g-sol">Guide · Sol et pot</a><a href="#s-g-securite">Guide · Sécurité</a><a href="#s-g-cycle">Guide · Cycle de vie</a><a href="#s-g-entretien">Guide · Entretien</a><a href="#s-profil">Profil</a><a href="#s-questionnaire">Questionnaire</a><a href="#s-suggere">Jardin suggéré</a><a href="#s-plan">Jardin · Plan</a><a href="#s-soins">Jardin · Soins</a><a href="#s-ra-exposition">RA · exposition</a><a href="#s-ra-tracer">RA · tracer</a><a href="#s-ra-placer">RA · placer</a><a href="#s-ra-choix">RA · choisir (A / B)</a><a href="#s-ra-selection">RA · sélection</a><a href="#s-ra-toucher">RA · toucher une plante</a><a href="#s-ra-retracer">RA · retracer</a><a href="#s-ra-confirmer">RA · confirmer</a><a href="#s-ra-fin">RA · fin du replacement</a><a href="#s-celebration">Célébration</a>
+  <a href="#s-accueil">Accueil</a><a href="#s-catalogue">Catalogue</a><a href="#s-fiche">Fiche plante</a><a href="#s-sante">Page santé</a><a href="#s-g-lumiere">Guide · Lumière</a><a href="#s-g-eau">Guide · Eau</a><a href="#s-g-sol">Guide · Sol et pot</a><a href="#s-g-securite">Guide · Sécurité</a><a href="#s-g-cycle">Guide · Cycle de vie</a><a href="#s-g-entretien">Guide · Entretien</a><a href="#s-profil">Profil</a><a href="#s-questionnaire">Questionnaire</a><a href="#s-analyse">Recherche des plantes</a><a href="#s-suggere">Jardin suggéré</a><a href="#s-plan">Jardin · Plan</a><a href="#s-soins">Jardin · Soins</a><a href="#s-ra-exposition">RA · exposition</a><a href="#s-ra-tracer">RA · tracer</a><a href="#s-ra-placer">RA · placer</a><a href="#s-ra-file">RA · plantes à placer</a><a href="#s-ra-choix">RA · choisir (A / B)</a><a href="#s-ra-selection">RA · sélection</a><a href="#s-ra-toucher">RA · toucher une plante</a><a href="#s-ra-retracer">RA · retracer</a><a href="#s-ra-confirmer">RA · confirmer</a><a href="#s-ra-fin">RA · fin du replacement</a><a href="#s-celebration">Célébration</a>
   </div>
   <button type="button" id="themeBtn">Basculer clair / sombre</button>
 </nav>
@@ -1358,6 +1371,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
   <h2>13. Journal</h2>
   <div class="tablewrap"><table>
     <tr><th>Version</th><th>Date</th><th>Changements</th></tr>
+    <tr><td>v0.19</td><td>14 décembre 2026</td><td>Parcours après le questionnaire : écran « recherche des plantes » animé avec texte d'étape (#915) ; suggestions décochées au départ avec « Tout sélectionner » ; nouvel écran « RA · plantes à placer » : file des plantes cochées au-dessus du dock, pose une à une, entrée en RA dès le premier modèle prêt.</td></tr>
     <tr><td>v0.18</td><td>13 décembre 2026</td><td>Section 8 refaite : barème des retours en cinq niveaux (rien, sélection et pose, validation, refus, jalon), un jeton par événement, à partir de l'inventaire du code (20 vibrations dispersées, aucun son). Architecture d'un point central, réglages « Vibrations » et « Sons », règles d'accessibilité (jamais d'information portée par la seule vibration). Retrait de la récompense de série.</td></tr>
     <tr><td>v0.17</td><td>13 décembre 2026</td><td>RA, à partir des tests sur iPhone du 13/12 : nouveaux écrans « mesurer l'exposition », « tracer le jardin à la création », « toucher une plante », « confirmer le placement » (fantômes et états en mots à la place des sphères). Couleur guide unique de la RA (#3D7749 avec liseré blanc) pour le réticule et les tracés ; création et retracé ont le même rendu. Consigne sous le réticule selon ce qu'on vise. Carte de sélection : nom commun, anneau centré sous le pot. Captures du build de dev en « avant ».</td></tr>
     <tr><td>v0.16</td><td>12 décembre 2026</td><td>Icônes de la pipeline régénérées avec ses deux nouveautés : variante sombre <code>__dark</code> de chaque SVG (le kit bascule dessus automatiquement en thème sombre, dans les écrans comme dans le panneau de choix) et recadrage <code>--trim</code> (le dessin occupe 56 px sur 64, sauf les variantes « avec sa pastille »). 7 488 SVG. Le pack du preset « DA icônes v2 » contient les paires claire et sombre.</td></tr>
@@ -1721,6 +1735,24 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
 </section>
 
 <!-- ================= JARDIN SUGGÉRÉ ================= -->
+<section class="screen" id="s-analyse">
+  <h3>Questionnaire · recherche des plantes <span class="status s-prop">v0.19 · à valider</span> <span class="src code">#915</span></h3>
+  <div class="srow">
+    <div class="phone scr">
+      <div class="sbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="qtop"><span class="roundbtn hi">✕</span><span class="step">Étape 8 sur 8</span><span style="width:42px"></span></div>
+      <div class="progress"><span style="width:100%"></span></div>
+      <div class="analyse"><div class="ring"><img src="icons/sets/p2b-sticker-organic/seedling__idea-4-nursery-cup__v4-expressive.svg" alt="" style="width:54px;height:54px"></div><b>On cherche tes plantes</b><span class="stepline">Tri des plantes qui s'y plaisent…</span><small>On compare tes réponses aux 274 plantes du catalogue</small></div>
+    </div>
+    <ul class="snotes">
+      <li>Au centre, l'icône de la DA : <code>seedling__idea-4-nursery-cup__v4-expressive</code> (p2b, variante sombre en mode sombre), qui pulse doucement pendant que l'anneau tourne.</li>
+      <li>Aujourd'hui l'anneau ne tourne pas : l'écran paraît figé pendant 1,2 à 2 s.</li>
+      <li>L'anneau tourne et la feuille pulse dès l'apparition. Avec « Réduire les animations », rien ne bouge mais le texte d'étape change quand même : « Lecture de ton espace et de son exposition… », « Tri des plantes qui s'y plaisent… », « Choix des plus adaptées… ».</li>
+      <li>Plus de « Notre IA sélectionne » : c'est un calcul par règles, on le dit.</li>
+    </ul>
+  </div>
+</section>
+
 <section class="screen" id="s-suggere">
   <h3>Questionnaire · jardin suggéré</h3>
   <div class="srow">
@@ -1730,6 +1762,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
       <div class="progress"><span style="width:100%"></span></div>
       <div class="h2">Des idées pour ta terrasse</div>
       <p class="sub">Coche celles que tu veux placer. C'est facultatif : tu pourras en ajouter depuis le catalogue.</p>
+      <div class="selall">Tout sélectionner</div>
       <div class="sugg"><span class="rcheck"></span><div class="thumb"><img src="icons/herb.png" alt=""></div><div class="t"><b>Miscanthus</b><small>Aime le plein soleil</small></div><div class="score hi">92</div></div>
       <div class="sugg on"><span class="rcheck on"></span><div class="thumb"><img src="icons/tulip.png" alt=""></div><div class="t"><b>Lavande</b><small>Résiste au vent</small></div><div class="score hi">88</div></div>
       <div class="sugg on"><span class="rcheck on"></span><div class="thumb"><img src="icons/potted_plant.png" alt=""></div><div class="t"><b>Agave</b><small>Peu d'arrosage</small></div><div class="score mid">74</div></div>
@@ -1739,7 +1772,8 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
     <img class="before" src="screens/avant/jardin-suggere.jpg" alt="Jardin suggéré, version 1.0.4">
     <ul class="snotes">
       <li><code>SuggestedPlantCard</code> tel quel : case ronde, filet vert à 40 % quand elle est retenue, anneau de score 32.</li>
-      <li><b>Rien n'est coché au départ</b> (décision du 7/12). Sur la maquette, l'utilisateur a coché 2 plantes.</li>
+      <li><b>v0.19</b> · « Tout sélectionner » sous le texte, traduit. Le bouton principal compte les plantes (« Placer 2 plantes ») ; sans plante cochée, il disparaît et « Continuer sans plantes » reste seul.</li>
+      <li><b>Rien n'est coché au départ</b> (décision du 7/12, enfin appliquée par #915). Sur la maquette, l'utilisateur a coché 2 plantes.</li>
       <li>Le bouton suit la sélection ; « Continuer sans plantes » en ghost.</li>
     </ul>
   </div>
@@ -1871,6 +1905,39 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
       <li>Toucher une surface prête ouvre le choix d'une plante (redesign 2) : voir les deux versions ci-dessous. « + » reste disponible.</li>
       <li>Plus de coche : le jardin s'enregistre seul, « Terminer » ne fait que sortir (redesign 1).</li>
       <li>Le réticule dit son état en mots (règle « Un seul réticule »).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="screen" id="s-ra-file">
+  <h3>RA · plantes à placer <span class="status s-prop">v0.19 · à valider</span></h3>
+  <div class="srow">
+    <div class="phone ar"><div class="arbg"></div>
+      <div class="top"><span class="glass">←</span><span class="sp"></span><span class="glass">↶ ↷</span><span class="glass green">Terminer</span></div>
+      <div class="reticle ready"></div>
+      <div class="hint"><span class="dot">●</span> Touche pour planter le cactus</div><div class="queue"><span class="lbl">À placer · 1/7<small>Cactus</small></span><span class="thumbs"><span class="qt cur"><img src="icons/potted_plant.png" alt=""></span><span class="qt dl"><img src="icons/herb.png" alt=""></span><span class="qt dl"><img src="icons/tulip.png" alt=""></span><span class="qt dl"><img src="icons/hibiscus.png" alt=""></span><span class="qt dl"><img src="icons/potted_plant.png" alt=""></span><span class="qt" style="font-size:11px;font-weight:700">+2</span></span><span class="skip">Passer</span></div>
+      <div class="bottom"><div class="seg"><span class="on">Sol</span><span>Mur</span><span>Plafond</span></div><span class="sq">⌾</span><span class="sq green">+</span></div>
+    </div>
+    <div class="phone ar"><div class="arbg"></div>
+      <div class="top"><span class="glass">←</span><span class="sp"></span><span class="glass">↶ ↷</span><span class="glass green">Terminer</span></div><div class="toast">✓ Jardin enregistré automatiquement</div><div class="placed" style="top:36%;left:22%;width:70px"><img src="icons/potted_plant.png" alt=""></div><div class="placed" style="top:40%;left:62%;width:60px"><img src="icons/herb.png" alt=""></div>
+      <div class="reticle ready"></div>
+      <div class="hint"><span class="dot">●</span> Touche pour planter l'hibiscus</div><div class="queue"><span class="lbl">À placer · 4/7<small>Hibiscus</small></span><span class="thumbs"><span class="qt done"><img src="icons/potted_plant.png" alt=""></span><span class="qt done"><img src="icons/herb.png" alt=""></span><span class="qt done"><img src="icons/tulip.png" alt=""></span><span class="qt cur"><img src="icons/hibiscus.png" alt=""></span><span class="qt"><img src="icons/potted_plant.png" alt=""></span><span class="qt" style="font-size:11px;font-weight:700">+2</span></span><span class="skip">Passer</span></div>
+      <div class="bottom"><div class="seg"><span class="on">Sol</span><span>Mur</span><span>Plafond</span></div><span class="sq">⌾</span><span class="sq green">+</span></div>
+    </div>
+    <div class="phone ar"><div class="arbg"></div>
+      <div class="top"><span class="glass">←</span><span class="sp"></span><span class="glass">↶ ↷</span><span class="glass green">Terminer</span></div><div class="toast">✓ Tes 7 plantes sont posées</div><div class="placed" style="top:34%;left:16%;width:62px"><img src="icons/potted_plant.png" alt=""></div><div class="placed" style="top:38%;left:58%;width:58px"><img src="icons/hibiscus.png" alt=""></div>
+      <div class="reticle ready"></div>
+      <div class="hint"><span class="dot">●</span> Surface prête · touche pour planter</div>
+      <div class="bottom"><div class="seg"><span class="on">Sol</span><span>Mur</span><span>Plafond</span></div><span class="sq">⌾</span><span class="sq green">+</span></div>
+    </div>
+    <ul class="snotes">
+      <li>Aujourd'hui seule la première plante cochée arrive en RA ; les autres sont perdues. Le placement automatique est coupé depuis juillet.</li>
+      <li><b>File « à placer »</b> au-dessus du dock, en verre clair : compteur (« 1/7 »), nom de la plante en tête, vignettes. <b>Les vignettes sont les photos des plantes</b>, les mêmes que sur les cartes du jardin suggéré (les icônes de la maquette ne sont là que pour l'exemple). Chaque toucher sur une surface pose la plante en tête, puis passe à la suivante.</li>
+      <li>La consigne du réticule nomme la plante : « Touche pour planter le cactus ». Toucher une vignette la met en tête ; « Passer » la renvoie en fin de file.</li>
+      <li>On entre en RA dès que le <b>premier modèle</b> est prêt ; les autres se téléchargent pendant la pose (anneau sur leur vignette). Une plante encore en téléchargement ne peut pas être en tête.</li>
+      <li>File vide : elle disparaît, toast « Tes N plantes sont posées », le « + » et le sélecteur reprennent leur rôle. Sélectionner une plante posée suspend la file sans la vider.</li>
+      <li>La file est enregistrée avec le jardin : en rouvrant, les plantes non posées sont encore là.</li>
+      <li>VoiceOver : « À placer, 4 sur 7, hibiscus ». Le jeton <code>plantePosee</code> joue à chaque pose, rien de plus.</li>
     </ul>
   </div>
 </section>

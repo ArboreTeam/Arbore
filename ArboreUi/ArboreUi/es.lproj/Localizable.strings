@@ -195,6 +195,7 @@
 "NOTIF_WATERING_FREQUENCY_TITLE" = "Frecuencia";
 "NOTIF_WATERING_FREQUENCY_FORMAT_SINGULAR" = "Cada %d día";
 "NOTIF_WATERING_FREQUENCY_FORMAT_PLURAL" = "Cada %d días";
+"NOTIF_WATERING_FREQUENCY_HINT" = "Se propone al crear un recordatorio cuando la ficha de la planta no da intervalo. Siempre puedes cambiarlo.";
 "NOTIF_WATERING_MIN_LABEL" = "1d";
 "NOTIF_WATERING_MAX_LABEL" = "14d";
 

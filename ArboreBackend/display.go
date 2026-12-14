@@ -8,7 +8,7 @@ import (
 
 // Bloc `display` : textes courts pour l'affichage, écrits en base sous
 // `display.<cle>.<langue>`. Les textes longs (`translations`) restent la source
-// de l'assistant, des recommandations et des pages détaillées.
+// de l'assistant, des suggestions et des pages détaillées.
 
 // languesAffichage : les valeurs acceptées par `?lang=`.
 var languesAffichage = map[string]bool{"fr": true, "en": true, "es": true, "de": true}

@@ -156,7 +156,7 @@ Symétrique au flow perimeter, dans `LiDARScanWizardView` :
 Composant `AISuggestionStepView`. L'étape **finale** du wizard. Utilise `GardenSuggestionEngine` pour proposer une sélection de plantes adaptée au profil construit (et potentiellement à la surface mesurée — enrichissement en cours, cf. issue #125). L'utilisateur peut :
 
 - Cocher les plantes qu'elle veut, une par une ou avec « Tout sélectionner ».
-- N'en cocher aucune : le bouton devient « Placer le jardin sans plantes ».
+- N'en cocher aucune : le bouton principal disparaît et « Continuer sans plantes » reste seul. Avec des plantes cochées, le bouton principal les compte (« Placer 2 plantes »), et « Continuer sans plantes » reste dessous, sans fond. « Tout sélectionner » est sous le texte, avant les plantes (UI Kit v0.19).
 
 **Aucune plante n'est cochée d'office** (`AISuggestionStepView.initialSelection`) : la recommandation est facultative (UI Kit, « Jardin suggéré »).
 

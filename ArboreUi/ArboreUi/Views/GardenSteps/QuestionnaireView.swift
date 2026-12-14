@@ -1094,6 +1094,20 @@ struct SecondaryWizardButtonStyle: ButtonStyle {
     }
 }
 
+/// Bouton sans fond, en vert de marque : une action possible mais pas
+/// principale (UI Kit, bouton « ghost »).
+struct GhostWizardButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(ArboreDesign.Typography.button)
+            .foregroundColor(ArboreDesign.Colors.primaryGreen)
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.5 : 1.0)
+    }
+}
+
 // MARK: - Improved Selectable Card
 
 struct ImprovedSelectableCard: View {

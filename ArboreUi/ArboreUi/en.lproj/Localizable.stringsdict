@@ -66,5 +66,21 @@
 			<string>+ %d more</string>
 		</dict>
 	</dict>
+	<key>AI_SUGGESTION_PLACE_PLANTS</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Place %d plant</string>
+			<key>other</key>
+			<string>Place %d plants</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

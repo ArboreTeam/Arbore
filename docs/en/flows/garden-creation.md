@@ -156,7 +156,7 @@ Symmetrical to the perimeter flow, in `LiDARScanWizardView`:
 `AISuggestionStepView` component. The **final** step of the wizard. Uses `GardenSuggestionEngine` to propose a plant selection tailored to the profile built up (and potentially to the measured surface — enrichment in progress, see issue #125). The user can:
 
 - Check the plants they want, one by one or with "Select all".
-- Check none: the button becomes "Place the garden without plants".
+- Check none: the main button disappears and "Continue without plants" stays alone. With plants checked, the main button counts them ("Place 2 plants"), and "Continue without plants" stays below, without background. "Select all" sits under the text, before the plants (UI Kit v0.19).
 
 **No plant is checked by default** (`AISuggestionStepView.initialSelection`): the recommendation is optional (UI Kit, "Suggested garden").
 

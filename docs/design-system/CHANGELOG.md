@@ -124,3 +124,9 @@
   - architecture : point central ArboreFeedback, prepare() au début du geste, déclenchement dans l'action, délai minimum par jeton, Core Haptics avec repli, journal en debug ;
   - réglages « Vibrations » et « Sons » dans Profil › Accessibilité ;
   - retiré : la récompense de série, annuler/rétablir qui vibraient ; un refus n'est plus une erreur.
+
+## v0.19 · 14 décembre 2026
+
+- Questionnaire : écran « recherche des plantes » animé, avec un texte d'étape qui change même quand les animations sont réduites (#915) ; « Notre IA » remplacé par une phrase exacte (calcul par règles).
+- Jardin suggéré : « Tout sélectionner », rien de coché au départ (décision du 7/12), bouton principal qui compte les plantes.
+- Nouvel écran « RA · plantes à placer » : file des plantes cochées au-dessus du dock, pose une à une avec consigne nommée, « Passer », entrée en RA dès le premier modèle prêt, file enregistrée avec le jardin.

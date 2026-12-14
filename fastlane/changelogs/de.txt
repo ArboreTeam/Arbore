@@ -1,5 +1,1 @@
-Der Gesundheits-Scan beendet die App auf dem iPad nicht mehr.
-
-• Beim Auslösen des Fotos forderte die App den Blitz an, ohne zu prüfen, ob er vorhanden ist. iPads haben auf der Rückseite keinen, und die App wurde beendet. Der Blitz wird jetzt nur auf Geräten gesetzt, die einen haben.
-
-Der Rest der App bleibt seit Version 1.0.3 unverändert.
+Neu gestaltete Vibrationen: Jede Aktion hat ihre eigene Rückmeldung, mit der Einstellung Vibrationen unter Profil > Bedienungshilfen.

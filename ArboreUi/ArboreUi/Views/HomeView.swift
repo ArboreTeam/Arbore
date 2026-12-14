@@ -41,11 +41,33 @@ struct HomeView: View {
                     .navigationDestination(isPresented: $goToAllGardens) {
                         AllGardensView()
                     }
+                    // Ouvrir la liste des jardins, c'est passer à autre chose :
+                    // une célébration encore en attente de confirmation ne
+                    // doit plus venir se poser par-dessus.
+                    .onChange(of: goToAllGardens) { _, isOpen in
+                        if isOpen { GardenCelebrationCoordinator.shared.userStartedSomethingElse() }
+                    }
             }
             .navigationBarHidden(true)
             .onAppear {
                 Task { await fetchGardens() }
+                #if DEBUG
+                if MockGarden.ouvreLeQuestionnaire { goToQuestionnaire = true }
+                #endif
             }
+            #if DEBUG
+            // Jardin factice : ouvre la vue RA dans une situation donnée, pour
+            // vérifier la consigne sous le réticule (`MockGardenRA.swift`).
+            .fullScreenCover(isPresented: .constant(MockGarden.scenarioRA != nil)) {
+                GardenARPlacementView(
+                    selectedPlants: [], uid: MockGarden.uid, wizard: MockGarden.questionnaire,
+                    gardenName: MockGarden.nomJardin, thumbnailKey: nil, existingGardenId: nil,
+                    mode: MockGarden.scenarioRA == .trace ? .reopen : .create,
+                    boundaryPoints: [], area: 0, perimeter: 0, measurementWorldMapId: nil,
+                    onValidated: {}
+                )
+            }
+            #endif
             .fullScreenCover(item: $gardenToOpen) { g in
                 GardenARPlacementView(
                     selectedPlants: [],
@@ -76,6 +98,15 @@ struct HomeView: View {
 // MARK: - API
 private extension HomeView {
     func fetchGardens() async {
+        // Un jardin dont le dernier envoi a échoué pendant le placement est
+        // renvoyé ici, avant de relire la liste : l'accueil affiche alors le
+        // bon nombre de plantes.
+        await GardenPendingSync.retryAll { gardenId, plants in
+            try await GardenAPI.shared.updateGarden(
+                id: gardenId,
+                patch: GardenAPI.GardenPatch(plants: plants)
+            )
+        }
         do {
             let list = try await GardenAPI.shared.listGardens()
             await MainActor.run {
@@ -100,7 +131,7 @@ private extension HomeView {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
             HStack(alignment: .center, spacing: ArboreDesign.Spacing.md) {
                 Text("Arbore")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .font(ArboreFont.scaled(size: 34, weight: .bold, design: .rounded))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 Spacer(minLength: ArboreDesign.Spacing.sm)
@@ -145,10 +176,7 @@ private extension HomeView {
     }
 
     var chatButtonLabel: some View {
-        Image(systemName: "bubble.left.and.text.bubble.right.fill")
-            .font(.system(size: 17, weight: .semibold))
-            .frame(width: 28, height: 28)
-            .accessibilityLabel("Ouvrir le Chat")
+        ArboreIcon(ArboreIcons.bulleChat, size: 30)
     }
 }
 
@@ -157,7 +185,7 @@ private extension HomeView {
     var createGardenHero: some View {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.md) {
             HStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
-                SettingsIconBadge(systemImage: "leaf.fill", tint: ArboreDesign.Colors.primaryGreen, size: 44)
+                SettingsIconBadge(icon: ArboreIcons.semisGodet, size: 44)
 
                 VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                     Text(L10n.t("HOME_CREATE_GARDEN_TITLE"))
@@ -189,7 +217,7 @@ private extension HomeView {
                     Text(L10n.t("COMMON_START"))
                         .font(ArboreDesign.Typography.button)
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(ArboreFont.scaled(size: 14, weight: .bold))
                 }
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
@@ -201,6 +229,12 @@ private extension HomeView {
 
             Color.clear
                 .frame(width: 0, height: 0)
+                // Même raison que pour la liste des jardins : un nouveau
+                // parcours lancé avant la confirmation annule la célébration
+                // du précédent.
+                .onChange(of: goToQuestionnaire) { _, isOpen in
+                    if isOpen { GardenCelebrationCoordinator.shared.userStartedSomethingElse() }
+                }
                 .navigationDestination(isPresented: $goToQuestionnaire) {
                     GardenWizardView(
                         uid: currentUID,
@@ -235,7 +269,7 @@ private extension HomeView {
                 Button(L10n.t("COMMON_SEE_ALL")) {
                     goToAllGardens = true
                 }
-                .font(.system(size: 13, weight: .bold))
+                .font(ArboreFont.scaled(size: 13, weight: .bold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
             }
         }
@@ -320,7 +354,7 @@ private extension HomeView {
                     Spacer()
 
                     Text(L10n.t("COMMON_OPEN"))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 12, weight: .semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 12)
                         .frame(height: 30)

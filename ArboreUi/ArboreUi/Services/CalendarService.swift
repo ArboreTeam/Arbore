@@ -108,7 +108,7 @@ final class CalendarService {
         }
 
         return try createRoutineEvent(
-            title: "💧 \(L10n.f("CALENDAR_WATER_TITLE_FORMAT", plantName))",
+            title: "💧 \(L10n.f("CALENDAR_WATER_TITLE_FORMAT", PlantDisplayName.clean(plantName)))",
             frequency: frequency,
             customDays: customDays,
             reminderTime: reminderTime,
@@ -138,7 +138,7 @@ final class CalendarService {
         }
 
         return try createRoutineEvent(
-            title: "🌱 \(L10n.f("CALENDAR_CARE_TITLE_FORMAT", actionTitle, plantName))",
+            title: "🌱 \(L10n.f("CALENDAR_CARE_TITLE_FORMAT", actionTitle, PlantDisplayName.clean(plantName)))",
             frequency: frequency,
             customDays: customDays,
             reminderTime: reminderTime,

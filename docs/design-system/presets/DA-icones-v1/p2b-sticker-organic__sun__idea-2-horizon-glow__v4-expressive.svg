@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Lumière / Soleil — Soleil levant sur horizon" data-icon="sun" data-style="p2b-sticker-organic" data-idea="idea-2-horizon-glow" data-variant="v4-expressive">
+  <g class="v4-art" transform="rotate(-4 32 32)">
+<g transform="translate(1.6 2.3)" fill="#234632" stroke="#234632" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"><path d="M 17 39 A 15 15 0 0 1 47 39 Z"/><path d="M 9 43 C 17 37 26 36.5 35 40 C 43.5 43 50 40.5 55 39 C 56 47.5 52 53.5 45 53.5 H 19 C 12 53.5 8 48.5 9 43 Z"/><path d="M 32 10 V 18 M 19 15 L 23 20 M 45 15 L 41 20" stroke-width="7.5" fill="none"/></g>
+  <g fill="#234632" stroke="#234632" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M 17 39 A 15 15 0 0 1 47 39 Z"/><path d="M 9 43 C 17 37 26 36.5 35 40 C 43.5 43 50 40.5 55 39 C 56 47.5 52 53.5 45 53.5 H 19 C 12 53.5 8 48.5 9 43 Z"/><path d="M 32 10 V 18 M 19 15 L 23 20 M 45 15 L 41 20" stroke-width="7.5" fill="none"/></g>
+<defs><clipPath id="cp_sun_p2bstickerorganic_idea2horizonglow_v4expressive_hz"><rect x="10" y="10" width="44" height="31"/></clipPath></defs>
+<path d="M 32 10 V 17.5 M 19 15 L 23 20 M 45 15 L 41 20 M 12 26 L 16.5 28.5 M 52 26 L 47.5 28.5" stroke="#DFA64B" stroke-width="3.6" stroke-linecap="round"/>
+<g clip-path="url(#cp_sun_p2bstickerorganic_idea2horizonglow_v4expressive_hz)">
+  <circle cx="32" cy="37" r="14.5" fill="#F4B669" stroke="#234632" stroke-width="1.8"/>
+  <path d="M 24 31 A 9 9 0 0 1 31 26.5" stroke="#FFF6E0" stroke-width="2.6" stroke-linecap="round"/>
+</g>
+<path d="M 9 43 C 17 37 26 36.5 35 40 C 43.5 43 50 40.5 55 39 C 56 47.5 52 53.5 45 53.5 H 19 C 12 53.5 8 48.5 9 43 Z" fill="#4A9158" stroke="#234632" stroke-width="1.8"/>
+<path d="M 16 45 C 22 42.5 28 42.5 33 44" stroke="#72BC7E" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g class="v4-expressive">
+<path d="M 52 8.8 Q 53.05 11.95 56.2 13 Q 53.05 14.05 52 17.2 Q 50.95 14.05 47.8 13 Q 50.95 11.95 52 8.8 Z" fill="#F8D87C" stroke="#234632" stroke-width="1.2"/>
+  </g>
+</svg>

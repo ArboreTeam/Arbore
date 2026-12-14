@@ -1,0 +1,26 @@
+{
+  "images": [
+    {
+      "filename": "p2b-sticker-organic__thermometer__idea-3-comfort-dial__v4-expressive.svg",
+      "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "p2b-sticker-organic__thermometer__idea-3-comfort-dial__v4-expressive__dark.svg",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "original"
+  }
+}

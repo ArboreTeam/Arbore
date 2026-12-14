@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { deposer, lire, sources } from '@/lib/generator/depot';
-import { bonHote, corps, introuvable } from '@/lib/generator/http';
+import { bonHote, corps, introuvable, sessionValide, nonAuthentifie } from '@/lib/generator/http';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -33,6 +33,7 @@ export async function GET(req: NextRequest) {
  */
 export async function POST(req: NextRequest) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const c = await corps<{ plante?: string; image?: string; raison?: string; graine?: number }>(req);
   if (!c?.plante) {
     return NextResponse.json({ error: 'plante requise' }, { status: 400 });

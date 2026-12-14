@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Alerte / Problème — Panneau octogonal" data-icon="warning" data-style="p2b-sticker-organic" data-idea="idea-3-alert-octagon" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_warning_p2bstickerorganic_idea3alertoctagon_v4expressive_oct"><path d="M 23 11 H 41 L 53 23 V 41 L 41 53 H 23 L 11 41 V 23 Z"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 23 11 H 41 L 53 23 V 41 L 41 53 H 23 L 11 41 V 23 Z" stroke-width="8.5"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 23 11 H 41 L 53 23 V 41 L 41 53 H 23 L 11 41 V 23 Z" stroke-width="8.5"/>
+  </g>
+  <g class="icon-art" transform="rotate(6 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 23 11 H 41 L 53 23 V 41 L 41 53 H 23 L 11 41 V 23 Z" fill="#D9534F" stroke="#D9534F" stroke-width="4" stroke-linejoin="round"/>
+    <g clip-path="url(#cp_warning_p2bstickerorganic_idea3alertoctagon_v4expressive_oct)">
+      <rect x="32" y="9" width="24" height="46" fill="#AD3B37" opacity="0.47"/>
+    </g>
+    <path d="M 21 15.5 H 31" stroke="#FFF6E0" stroke-width="2.28" stroke-linecap="round" opacity="0.74"/>
+    <rect x="29" y="20" width="6" height="15" rx="3" fill="#FFF6E0"/>
+    <circle cx="32" cy="42" r="3.4" fill="#FFF6E0"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 53 7.8 Q 54.09 10.91 57.2 12 Q 54.09 13.09 53 16.2 Q 51.91 13.09 48.8 12 Q 51.91 10.91 53 7.8 Z" fill="#DFA64B"/>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Température — Thermomètre &amp; soleil" data-icon="thermometer" data-style="p2b-sticker-organic" data-idea="idea-2-sun-gauge" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_thermometer_p2bstickerorganic_idea2sungauge_v4expressive_bulb"><circle cx="25" cy="45" r="7.5"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 19 15 A 6 6 0 0 1 31 15 V 36 A 11 11 0 1 1 19 36 Z"/>
+      <circle cx="45" cy="24" r="9.5"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 19 15 A 6 6 0 0 1 31 15 V 36 A 11 11 0 1 1 19 36 Z"/>
+    <circle cx="45" cy="24" r="9.5"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <circle cx="45" cy="24" r="9.2" fill="#F4B669" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 45 10.5 V 12.8 M 45 35.2 V 37.5 M 55.5 24 H 57.8 M 52.5 16.5 L 54.2 14.8 M 52.5 31.5 L 54.2 33.2" stroke="#DFA64B" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M 19 15 A 6 6 0 0 1 31 15 V 36 A 11 11 0 1 1 19 36 Z" fill="#FFFFFF" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="22.4" y="21" width="5.2" height="21" rx="2.6" fill="#D9534F" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="25" cy="45" r="7.5" fill="#D9534F" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#cp_thermometer_p2bstickerorganic_idea2sungauge_v4expressive_bulb)"><path d="M 30 39 A 8 8 0 0 1 19 52 L 35 54 V 39 Z" fill="#AD3B37"/></g>
+    <circle cx="22.2" cy="42.5" r="1.8" fill="#FFF6E0"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 50 42 Q 51.04 44.96 54 46 Q 51.04 47.04 50 50 Q 48.96 47.04 46 46 Q 48.96 44.96 50 42 Z" fill="#DFA64B"/>
+  </g>
+</svg>

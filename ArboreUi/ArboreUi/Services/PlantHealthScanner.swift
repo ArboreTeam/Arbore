@@ -85,15 +85,15 @@ enum PlantScanError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .lowBrightness:
-            return NSLocalizedString("SCAN_ERROR_LOW_BRIGHTNESS", value: "Éclairage insuffisant. Rapprochez-vous d'une source de lumière.", comment: "")
+            return NSLocalizedString("SCAN_ERROR_LOW_BRIGHTNESS", value: "Éclairage insuffisant. Rapproche-toi d'une source de lumière.", comment: "")
         case .blurryImage:
-            return NSLocalizedString("SCAN_ERROR_BLURRY", value: "Image trop floue. Stabilisez l'appareil et réessayez.", comment: "")
+            return NSLocalizedString("SCAN_ERROR_BLURRY", value: "Image trop floue. Stabilise l'appareil et réessaie.", comment: "")
         case .noPlantDetected:
-            return NSLocalizedString("SCAN_ERROR_NO_PLANT", value: "Aucune plante détectée. Cadrez bien le feuillage.", comment: "")
+            return NSLocalizedString("SCAN_ERROR_NO_PLANT", value: "Aucune plante détectée. Cadre bien le feuillage.", comment: "")
         case .cameraUnavailable:
             return NSLocalizedString("SCAN_ERROR_CAMERA", value: "Caméra indisponible.", comment: "")
         case .analysisTimeout:
-            return NSLocalizedString("SCAN_ERROR_TIMEOUT", value: "L'analyse a pris trop de temps. Réessayez.", comment: "")
+            return NSLocalizedString("SCAN_ERROR_TIMEOUT", value: "L'analyse a pris trop de temps. Réessaie.", comment: "")
         case .llmError(let msg):
             return String(format: NSLocalizedString("SCAN_ERROR_AI_FORMAT", value: "Erreur d'analyse IA : %@", comment: ""), msg)
         }
@@ -518,7 +518,7 @@ actor RemoteDiagnosticService {
         
         guard let payloadData = try? JSONEncoder().encode(payload),
               let payloadDict = try? JSONSerialization.jsonObject(with: payloadData) as? [String: Any] else {
-            throw PlantScanError.llmError("Impossible de sérialiser les données d'analyse")
+            throw PlantScanError.llmError(NSLocalizedString("SCAN_ERROR_SERIALIZATION", comment: ""))
         }
         
         do {
@@ -544,7 +544,18 @@ actor RemoteDiagnosticService {
 final class PlantHealthScanner: ObservableObject {
 
     /// Phase courante du scan, publiée pour l'UI.
-    @Published var phase: ScanPhase = .preview
+    @Published var phase: ScanPhase = .preview {
+        didSet {
+            // Joué au passage, une fois, dans le fil du scan : le résultat ou
+            // le message d'erreur s'affichent en même temps (barème v0.18).
+            guard phase != oldValue else { return }
+            switch phase {
+            case .result: ArboreFeedback.shared.play(.enregistre)
+            case .error: ArboreFeedback.shared.play(.echec)
+            default: break
+            }
+        }
+    }
     /// Résultat du scan, disponible une fois terminé.
     @Published var result: PlantHealthScanResult?
     /// Erreur du scan, si applicable.
@@ -610,7 +621,7 @@ final class PlantHealthScanner: ObservableObject {
             }
         } catch {
             self.plantDetected = false
-            warnings.append("Plante non détectée localement, analyse renforcée par l'IA en cours.")
+            warnings.append(NSLocalizedString("SCAN_WARNING_PLANT_NOT_DETECTED", comment: ""))
         }
         #endif
 
@@ -757,19 +768,19 @@ final class PlantHealthScanner: ObservableObject {
         var recommendations: [String] = []
         if colorimetry.yellowRatio > 0.08 {
             recommendations.append(NSLocalizedString("SCAN_ADVICE_CHLOROSIS",
-                value: "Jaunissement détecté → vérifiez l'arrosage et l'apport en azote.", comment: ""))
+                value: "Jaunissement détecté → vérifie l'arrosage et l'apport en azote.", comment: ""))
         }
         if colorimetry.brownRatio > 0.05 {
             recommendations.append(NSLocalizedString("SCAN_ADVICE_NECROSIS",
-                value: "Taches brunes → surveillez les maladies fongiques ou les brûlures.", comment: ""))
+                value: "Taches brunes → surveille les maladies fongiques ou les brûlures.", comment: ""))
         }
         if recommendations.isEmpty {
             if colorimetry.healthScore > 0.75 {
                 recommendations.append(NSLocalizedString("SCAN_ADVICE_HEALTHY",
-                    value: "Votre plante semble en bonne santé. Continuez vos soins.", comment: ""))
+                    value: "Ta plante semble en bonne santé. Continue tes soins.", comment: ""))
             } else {
                 recommendations.append(NSLocalizedString("SCAN_ADVICE_GENERAL",
-                    value: "Ajustez les soins : lumière, arrosage, engrais.", comment: ""))
+                    value: "Ajuste les soins : lumière, arrosage, engrais.", comment: ""))
             }
         }
 

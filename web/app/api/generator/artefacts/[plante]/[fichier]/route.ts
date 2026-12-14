@@ -8,7 +8,7 @@ import { Readable } from 'node:stream';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { cheminArtefact } from '@/lib/generator/depot';
-import { bonHote, introuvable } from '@/lib/generator/http';
+import { bonHote, introuvable, sessionValide, nonAuthentifie } from '@/lib/generator/http';
 import { recevoirMorceau } from '@/lib/generator/televersement';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +27,7 @@ export async function GET(
   ctx: { params: Promise<{ plante: string; fichier: string }> },
 ) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const { plante, fichier } = await ctx.params;
 
   const nom = decodeURIComponent(fichier);
@@ -91,6 +92,7 @@ export async function PUT(
   ctx: { params: Promise<{ plante: string; fichier: string }> },
 ) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const { plante, fichier } = await ctx.params;
 
   const nom = decodeURIComponent(fichier);

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Eau / Arrosage — Feuille &amp; goutte de rosée" data-icon="droplet" data-style="p2b-sticker-organic" data-idea="idea-3-dew-leaf" data-variant="v4-expressive">
+  <g class="v4-art" transform="rotate(6 32 32)">
+<g transform="translate(1.6 2.3)" fill="#234632" stroke="#234632" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"><path d="M 10.5 46 C 10.5 24 25.5 11.5 52 12 C 51.5 37.5 39 53 17.5 53 C 13 53 10.5 50 10.5 46 Z"/><path d="M 42.5 25 C 45 30.5 52 37.5 52 44 C 52 49.5 47.5 53.5 42 53.5 C 36.5 53.5 32.5 49.5 33 44 C 33.5 37.5 40 30.5 42.5 25 Z"/></g>
+  <g fill="#234632" stroke="#234632" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M 10.5 46 C 10.5 24 25.5 11.5 52 12 C 51.5 37.5 39 53 17.5 53 C 13 53 10.5 50 10.5 46 Z"/><path d="M 42.5 25 C 45 30.5 52 37.5 52 44 C 52 49.5 47.5 53.5 42 53.5 C 36.5 53.5 32.5 49.5 33 44 C 33.5 37.5 40 30.5 42.5 25 Z"/></g>
+<defs><clipPath id="cp_droplet_p2bstickerorganic_idea3dewleaf_v4expressive_dl"><path d="M 10.5 46 C 10.5 24 25.5 11.5 52 12 C 51.5 37.5 39 53 17.5 53 C 13 53 10.5 50 10.5 46 Z"/></clipPath></defs>
+<path d="M 10.5 46 C 10.5 24 25.5 11.5 52 12 C 51.5 37.5 39 53 17.5 53 C 13 53 10.5 50 10.5 46 Z" fill="#72BC7E"/>
+<g clip-path="url(#cp_droplet_p2bstickerorganic_idea3dewleaf_v4expressive_dl)"><path d="M 52 12 C 38 28 24 41 10 50 L 55 56 Z" fill="#2F6B46"/></g>
+<path d="M 15 47 C 24 37 35 26 46 17" stroke="#FFF6E0" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 42.5 25 C 45 30.5 52 37.5 52 44 C 52 49.5 47.5 53.5 42 53.5 C 36.5 53.5 32.5 49.5 33 44 C 33.5 37.5 40 30.5 42.5 25 Z" fill="#7EB9DF" stroke="#234632" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 43.5 27 C 47.5 35 48 45 39.5 51.5 C 46 52.5 51 48.5 51 43.5 C 51 37.5 46 31.5 43.5 27 Z" fill="#437DA8"/>
+<path d="M 37.2 42.5 C 37 39.5 38.5 36.2 40.4 33.8" stroke="#FFF6E0" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <g class="v4-expressive">
+<path d="M 15 11.6 Q 16.1 14.9 19.4 16 Q 16.1 17.1 15 20.4 Q 13.9 17.1 10.6 16 Q 13.9 14.9 15 11.6 Z" fill="#F8D87C" stroke="#234632" stroke-width="1.2"/>
+  </g>
+</svg>

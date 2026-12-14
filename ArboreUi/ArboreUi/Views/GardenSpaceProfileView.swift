@@ -16,7 +16,7 @@ struct GardenSpaceProfileCard: View {
             HStack(alignment: .top, spacing: ArboreDesign.Spacing.sm) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.t("GARDEN_PROFILE_TITLE"))
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(ArboreFont.scaled(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                     Text(L10n.t("GARDEN_PROFILE_DESCRIPTION"))
@@ -29,7 +29,7 @@ struct GardenSpaceProfileCard: View {
 
                 Button(action: onEdit) {
                     Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(ArboreFont.scaled(size: 15, weight: .bold))
                         .foregroundColor(.white)
                         .frame(width: 38, height: 38)
                         .background(ArboreDesign.Colors.primaryButton)
@@ -41,7 +41,7 @@ struct GardenSpaceProfileCard: View {
 
             VStack(spacing: 0) {
                 GardenProfileRow(
-                    icon: "square.grid.2x2",
+                    icon: ArboreIcons.transat,
                     title: L10n.t("GARDEN_PROFILE_SPACE"),
                     value: GardenSiteProfileResolver.spaceTitle(wizard.spaceType),
                     metadata: wizard.spaceType.isEmpty ? nil : .declaredHigh
@@ -70,7 +70,7 @@ struct GardenSpaceProfileCard: View {
                 Divider().overlay(ArboreDesign.Colors.border)
 
                 GardenProfileRow(
-                    icon: "location.north.line.fill",
+                    icon: ArboreIcons.boussoleNord,
                     title: L10n.t("GARDEN_PROFILE_ORIENTATION"),
                     value: profile.orientation.map { GardenSiteProfileResolver.orientationText($0.degrees) },
                     metadata: profile.orientation?.metadata,
@@ -90,7 +90,7 @@ struct GardenSpaceProfileCard: View {
                 Divider().overlay(ArboreDesign.Colors.border)
 
                 GardenProfileRow(
-                    icon: "mountain.2",
+                    icon: ArboreIcons.semisPousseOrganique,
                     title: L10n.t("GARDEN_PROFILE_SOIL"),
                     value: wizard.soil.flatMap { SoilType(rawValue: $0)?.title ?? $0 },
                     metadata: wizard.soil == nil ? nil : .declaredHigh,
@@ -156,7 +156,7 @@ struct GardenSpaceProfileCard: View {
 
             Button(action: onRemeasure) {
                 Label(L10n.t("GARDEN_PROFILE_REDO_DIMENSIONS"), systemImage: "viewfinder")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(ArboreFont.scaled(size: 15, weight: .bold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
@@ -167,7 +167,7 @@ struct GardenSpaceProfileCard: View {
 
             Button(action: onEdit) {
                 Label(L10n.t("GARDEN_PROFILE_REVIEW"), systemImage: "pencil")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(ArboreFont.scaled(size: 15, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
@@ -198,20 +198,29 @@ private struct GardenProfileRow: View {
             action?()
         } label: {
             HStack(spacing: ArboreDesign.Spacing.sm) {
-                Image(systemName: icon)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                    .frame(width: 32, height: 32)
-                    .background(ArboreDesign.Colors.primaryGreen.opacity(0.10))
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                // Les noms de la DA v2 commencent par leur patte (`p2…`),
+                // un symbole SF jamais : même partage que dans les cartes
+                // du questionnaire. Les lignes que le CSV des icônes couvre
+                // (type d'espace, type de sol) portent leur icône illustrée,
+                // sans pastille teintée : elle a déjà ses couleurs.
+                if icon.hasPrefix("p2") {
+                    ArboreIcon(icon, size: 32)
+                } else {
+                    Image(systemName: icon)
+                        .font(ArboreFont.scaled(size: 14, weight: .semibold))
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                        .frame(width: 32, height: 32)
+                        .background(ArboreDesign.Colors.primaryGreen.opacity(0.10))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 12, weight: .semibold))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
 
                     Text(value ?? L10n.t("GARDEN_PROFILE_UNAVAILABLE"))
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(ArboreFont.scaled(size: 15, weight: .bold, design: .rounded))
                         .foregroundColor(value == nil ? ArboreDesign.Colors.textSecondary : ArboreDesign.Colors.textPrimary)
                         .multilineTextAlignment(.leading)
 
@@ -222,7 +231,7 @@ private struct GardenProfileRow: View {
                         }
                     } else {
                         Text(L10n.t("GARDEN_PROFILE_ADD_MANUALLY"))
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 10, weight: .semibold))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     }
                 }
@@ -231,7 +240,7 @@ private struct GardenProfileRow: View {
 
                 if action != nil {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(ArboreFont.scaled(size: 11, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.textSecondary.opacity(0.7))
                 }
             }
@@ -249,7 +258,7 @@ private struct GardenMetadataBadge: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 9, weight: .bold))
+            .font(ArboreFont.scaled(size: 9, weight: .bold))
             .foregroundColor(ArboreDesign.Colors.textSecondary)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)

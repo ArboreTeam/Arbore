@@ -20,19 +20,19 @@ struct SafetyStepView: View {
     
     var body: some View {
         ZStack {
-            Color.gardenBackground
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
             
             VStack(spacing: 24) {
                 // Header
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_SAFETY_TITLE"))
-                        .font(.system(size: 26, weight: .bold))
+                        .font(ArboreFont.scaled(size: 26, weight: .bold))
                         .fixedSize(horizontal: false, vertical: true)
                     
                     Text(L10n.t("WIZARD_SAFETY_SUBTITLE"))
-                        .font(.system(size: 15))
-                        .foregroundColor(.secondary)
+                        .font(ArboreFont.scaled(size: 15))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)

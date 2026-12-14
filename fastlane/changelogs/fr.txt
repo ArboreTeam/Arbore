@@ -1,5 +1,1 @@
-Le scan santé ne ferme plus l'application sur iPad.
-
-• Au moment de déclencher la photo, l'application demandait le flash sans vérifier qu'il existe. Les iPad n'en ont pas à l'arrière, et l'application se fermait. Le flash n'est désormais réglé que sur les appareils qui en ont un.
-
-Le reste de l'application est inchangé depuis la 1.0.3.
+Vibrations repensées : chaque action a son retour, réglage Vibrations dans Profil > Accessibilité.

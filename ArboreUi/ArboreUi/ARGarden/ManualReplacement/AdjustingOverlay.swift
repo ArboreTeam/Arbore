@@ -10,27 +10,22 @@ struct AdjustingHintBanner: View {
             HStack(spacing: 10) {
                 Image(systemName: "hand.tap.fill")
                     .font(.system(size: 14))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(ArboreDesign.Colors.primaryGreen)
+                    .accessibilityHidden(true)
                 Text(L10n.t("AR_ADJUST_PLANTS_TITLE"))
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white)
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(ArboreDesign.Colors.textPrimary)
                 Spacer()
             }
             Text(L10n.t("AR_ADJUST_PLANTS_SUBTITLE"))
-                .font(.system(size: 11, weight: .regular, design: .rounded))
-                .foregroundStyle(.white.opacity(0.75))
+                .font(.system(size: 12, weight: .regular, design: .rounded))
+                .foregroundStyle(ArboreDesign.Colors.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 9)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(.ultraThinMaterial)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(.white.opacity(0.12), lineWidth: 1)
-                )
-        )
+        .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -44,43 +39,49 @@ struct AdjustingActionButtons: View {
     var body: some View {
         HStack(spacing: 10) {
             actionButton(
-                title: L10n.t("AR_ADJUST_CANCEL"),
+                title: L10n.t("AR_ADJUST_REVERT"),
                 icon: "arrow.uturn.backward",
-                tint: .gray.opacity(0.85),
+                isPrimary: false,
                 action: onRevert
             )
             actionButton(
                 title: L10n.t("AR_ADJUST_VALIDATE_SAVE"),
                 icon: "checkmark.seal.fill",
-                tint: Color(hex: "#2BEE79"),
+                isPrimary: true,
                 action: onValidate
             )
         }
         .padding(.bottom, 16)
     }
 
+    /// Une seule action principale, en vert de marque ; l'autre sur verre
+    /// clair (UI Kit, « Vue RA · repères »).
     @ViewBuilder
-    private func actionButton(title: String, icon: String, tint: Color, action: @escaping () -> Void) -> some View {
+    private func actionButton(title: String, icon: String, isPrimary: Bool, action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
                     .font(.system(size: 15, weight: .semibold))
+                    .accessibilityHidden(true)
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .minimumScaleFactor(0.7)
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 13)
-            .background(
-                RoundedRectangle(cornerRadius: 13)
-                    .fill(tint)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 13)
-                            .strokeBorder(.white.opacity(0.2), lineWidth: 1)
-                    )
-            )
+            .foregroundStyle(isPrimary ? ArboreDesign.Colors.cardLight : ArboreDesign.Colors.textPrimary)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background {
+                if isPrimary {
+                    shape.fill(ArboreDesign.Colors.primaryButton)
+                } else {
+                    shape.fill(ArboreDesign.Colors.card.opacity(0.82))
+                        .background(shape.fill(.ultraThinMaterial))
+                        .overlay(shape.strokeBorder(ArboreDesign.Colors.border.opacity(0.82), lineWidth: 1))
+                }
+            }
         }
+        .buttonStyle(.plain)
     }
 }

@@ -148,6 +148,7 @@ struct PrivacySettingsView: View {
         .fullScreenCover(isPresented: $showPrivacyPolicy) {
             PrivacyPolicyView()
                 .environmentObject(themeManager)
+                .environment(\.settingsPageIsPushed, false)
                 .interactiveDismissDisabled()
         }
         .onAppear {

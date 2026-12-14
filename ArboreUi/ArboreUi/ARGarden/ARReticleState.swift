@@ -1,0 +1,118 @@
+import SwiftUI
+import UIKit
+
+// Repères de la vue RA (UI Kit v0.16, « Vue RA · repères »).
+//
+// Un seul réticule, trois états, et chaque état se lit aussi en mots : la
+// couleur seule ne suffit ni devant une pelouse, ni pour qui distingue mal le
+// vert de l'ambre (audit A1). Les couleurs de la scène viennent toutes
+// d'`ArboreDesign.ARGuideStyle` : plus de vert vif ni d'ambre en dur.
+
+/// Ce que le cercle de visée dit à l'utilisateur.
+enum ARReticleState: Equatable {
+    /// Aucune surface utilisable sous le cercle, ou surface encore instable.
+    case searching
+    /// La surface convient : toucher pose la plante.
+    case ready
+    /// Une surface est là, mais on ne peut pas y planter dans ce mode.
+    case impossible
+
+    /// Décide de l'état à partir de ce que le suivi sait de la surface visée.
+    static func resolve(
+        hasSurface: Bool,
+        surfaceAccepted: Bool,
+        reason: PlacementReliabilityReason,
+        isPlaceable: Bool
+    ) -> ARReticleState {
+        guard hasSurface else { return .searching }
+        if reason == .incompatibleSurface || !surfaceAccepted { return .impossible }
+        // Suivi limité, surface instable ou peu sûre : continuer à balayer
+        // suffit, ce n'est pas un refus.
+        return (reason == .ready && isPlaceable) ? .ready : .searching
+    }
+
+    /// Couleur du cercle dans la scène : la couleur guide quand il est prêt,
+    /// neutre sinon. Elle ne dit plus le type de surface.
+    var reticleColor: UIColor {
+        self == .ready ? ArboreDesign.ARGuideStyle.guide : ArboreDesign.ARGuideStyle.neutral
+    }
+
+    /// La consigne en mots, selon le mode de pose.
+    ///
+    /// Pendant le retracé d'un jardin rouvert, on ne plante pas : toucher
+    /// ajoute un coin au contour, toujours au sol, et la consigne le dit.
+    func message(for mode: ARPlacementMode, tracing: Bool = false) -> String {
+        if tracing {
+            switch self {
+            case .ready: return L10n.t("AR_RETICLE_READY_TRACE")
+            case .searching: return L10n.t("AR_RETICLE_SEARCHING_FLOOR")
+            case .impossible: return L10n.t("AR_RETICLE_IMPOSSIBLE_FLOOR")
+            }
+        }
+        switch (self, mode) {
+        case (.ready, _):
+            return L10n.t("AR_RETICLE_READY")
+        case (.searching, .floor):
+            return L10n.t("AR_RETICLE_SEARCHING_FLOOR")
+        case (.searching, .wall):
+            return L10n.t("AR_RETICLE_SEARCHING_WALL")
+        case (.searching, .ceiling):
+            return L10n.t("AR_RETICLE_SEARCHING_CEILING")
+        case (.impossible, .floor):
+            return L10n.t("AR_RETICLE_IMPOSSIBLE_FLOOR")
+        case (.impossible, .wall):
+            return L10n.t("AR_PLACEMENT_SURFACE_NEEDS_WALL")
+        case (.impossible, .ceiling):
+            return L10n.t("AR_PLACEMENT_SURFACE_NEEDS_HANGING_SUPPORT")
+        }
+    }
+}
+
+extension L10n {
+    /// Texte accordé en nombre, lu dans `Localizable.stringsdict` : « 1 point »,
+    /// « 3 points ». Les règles de pluriel sont celles de chaque langue, pas un
+    /// « (s) » collé au mot.
+    static func plural(_ key: String, _ count: Int) -> String {
+        String.localizedStringWithFormat(NSLocalizedString(key, comment: ""), count)
+    }
+}
+
+/// Ce que le coordinateur de la RA fait remonter pour l'habillage : l'état du
+/// cercle, la plante sélectionnée et le nombre de plantes replacées.
+struct ARVisualState: Equatable {
+    var reticle: ARReticleState = .searching
+    /// Identifiant catalogue de la plante sélectionnée, pour sa carte.
+    var selectedPlantId: String? = nil
+    /// Vrai quand le réticule est sur une plante posée.
+    var aimsAtPlant: Bool = false
+    /// Vrai quand la sélection en cours vient d'un geste de l'utilisateur, et
+    /// non de la pose qui sélectionne d'office.
+    var selectionIsVoluntary: Bool = false
+    /// Nombre de plantes du jardin, relevé à la fin d'un replacement.
+    var plantCount: Int = 0
+    /// Les plantes de l'aperçu du replacement, avec leur état et leur place.
+    var replacedPlants: [ReplacedPlantItem] = []
+}
+
+/// Fond « verre clair » des consignes et panneaux de la RA : texte foncé,
+/// lisible sur un mur blanc comme sur une pelouse (friction 51).
+struct ARLightGlass<S: InsettableShape>: ViewModifier {
+    let shape: S
+
+    func body(content: Content) -> some View {
+        content
+            .background(
+                shape
+                    .fill(ArboreDesign.Colors.card.opacity(0.82))
+                    .background(shape.fill(.ultraThinMaterial))
+            )
+            .overlay(shape.strokeBorder(ArboreDesign.Colors.border.opacity(0.82), lineWidth: 1))
+            .shadow(color: Color.black.opacity(0.14), radius: 8, x: 0, y: 3)
+    }
+}
+
+extension View {
+    func arLightGlass<S: InsettableShape>(_ shape: S) -> some View {
+        modifier(ARLightGlass(shape: shape))
+    }
+}

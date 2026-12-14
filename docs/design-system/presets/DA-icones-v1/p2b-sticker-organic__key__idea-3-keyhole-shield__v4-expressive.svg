@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Clé / Mot de passe — Écu à serrure" data-icon="key" data-style="p2b-sticker-organic" data-idea="idea-3-keyhole-shield" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_key_p2bstickerorganic_idea3keyholeshield_v4expressive_sh"><path d="M 32 9 L 51 16.5 V 33 C 51 45 42.5 52.5 32 56.5 C 21.5 52.5 13 45 13 33 V 16.5 Z"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 32 9 L 51 16.5 V 33 C 51 45 42.5 52.5 32 56.5 C 21.5 52.5 13 45 13 33 V 16.5 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 32 9 L 51 16.5 V 33 C 51 45 42.5 52.5 32 56.5 C 21.5 52.5 13 45 13 33 V 16.5 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 32 9 L 51 16.5 V 33 C 51 45 42.5 52.5 32 56.5 C 21.5 52.5 13 45 13 33 V 16.5 Z" fill="#DFA64B" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#cp_key_p2bstickerorganic_idea3keyholeshield_v4expressive_sh)"><rect x="32" y="8" width="22" height="50" fill="#B87E2A" opacity="0.47"/></g>
+    <circle cx="32" cy="28" r="6" fill="#234632" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 29.5 31 L 28.2 42 C 28 43.3 29 44.5 30.3 44.5 H 33.7 C 35 44.5 36 43.3 35.8 42 L 34.5 31 Z" fill="#234632" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 19 20.5 L 28 16.5" stroke="#FFF6E0" stroke-width="2.09" stroke-linecap="round" opacity="0.58"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 52 8.8 Q 53.05 11.95 56.2 13 Q 53.05 14.05 52 17.2 Q 50.95 14.05 47.8 13 Q 50.95 11.95 52 8.8 Z" fill="#DFA64B"/>
+  </g>
+</svg>

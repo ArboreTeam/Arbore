@@ -27,6 +27,13 @@ const PAGES_AUTH = ['/login', '/signup'];
 // ─────────────────────────────────────────────────────────────────────────────
 const OUVERTES = new Set(['/generator/login', '/api/generator/login', '/api/generator/logout']);
 
+// Les seuls fichiers servis sans session sur l'hôte de l'atelier : l'icône de
+// l'onglet, que le navigateur demande avant toute connexion. Liste explicite de
+// chemins complets, jamais une règle par extension : un chemin d'API peut finir
+// par `.png` (c'est le nom du fichier déposé), et une règle par extension
+// l'ouvrirait.
+const FICHIERS_PUBLICS = new Set(['/icon.svg']);
+
 function hoteAtelier(): string {
   return (process.env.GENERATOR_HOST || 'generator.arbore.app').toLowerCase();
 }
@@ -37,6 +44,10 @@ function introuvable() {
 
 async function atelier(req: NextRequest): Promise<NextResponse> {
   const { pathname } = req.nextUrl;
+
+  if (FICHIERS_PUBLICS.has(pathname)) {
+    return NextResponse.next();
+  }
 
   if (OUVERTES.has(pathname)) {
     // Déjà connecté : on n'affiche pas un formulaire de clé pour rien.
@@ -107,8 +118,13 @@ export async function middleware(req: NextRequest) {
 }
 
 // Le middleware doit voir TOUTES les requêtes : le filtrage se fait par hôte,
-// pas par chemin, et un chemin oublié dans cette liste serait un chemin non
-// protégé. On n'exclut que ce qui ne peut rien exposer.
+// pas par chemin, et un chemin exclu ici serait un chemin non protégé.
+//
+// On n'exclut que les fichiers compilés par Next (`_next/static`, `_next/image`),
+// qui ne portent aucune donnée de l'atelier. AUCUNE exclusion par extension :
+// l'ancienne règle laissait passer tout chemin finissant par `.png`, `.jpg`,
+// `.jpeg` ou `.webp`, donc `/api/generator/sources/<nom>.png`, en lecture, en
+// dépôt et en suppression, sans session.
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)'],
+  matcher: ['/((?!_next/static|_next/image).*)'],
 };

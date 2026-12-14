@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { prendre } from '@/lib/generator/depot';
-import { bonHote, introuvable } from '@/lib/generator/http';
+import { bonHote, introuvable, sessionValide, nonAuthentifie } from '@/lib/generator/http';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -19,6 +19,7 @@ export const runtime = 'nodejs';
  */
 export async function POST(req: NextRequest) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const tache = await prendre();
   if (!tache) return new NextResponse(null, { status: 204 });
   return NextResponse.json(tache);

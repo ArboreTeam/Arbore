@@ -3,6 +3,9 @@ import SwiftUI
 struct PlantCatalogARView: View {
     let placementMode: ARPlacementMode
     let wizard: GardenWizardDTO
+    /// Hauteur de la feuille quand le catalogue est présenté dans une feuille
+    /// à deux hauteurs (vue RA). `nil` : présentation plein écran, inchangée.
+    var sheetDetent: Binding<PresentationDetent>? = nil
     let onSelect: (Plant) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -17,6 +20,14 @@ struct PlantCatalogARView: View {
     @State private var scope: PlantCatalogScope = .adapted
     @State private var filters = PlantCatalogFilters()
     @State private var showFilters = false
+    /// Vrai dès que l'utilisateur a choisi lui-même un onglet : la feuille ne
+    /// le change alors plus à sa place.
+    @State private var userPickedScope = false
+
+    /// À mi-hauteur, la feuille montre l'essentiel : la RA reste visible.
+    private var isCompactSheet: Bool {
+        sheetDetent?.wrappedValue == .medium
+    }
 
     private let columns: [GridItem] = [
         GridItem(.flexible(), spacing: 16),
@@ -117,6 +128,13 @@ struct PlantCatalogARView: View {
                         fetchPlants()
                     }
                 }
+                .onChange(of: sheetDetent?.wrappedValue) { previous, current in
+                    // Tirée en haut depuis la mi-hauteur : c'est le catalogue
+                    // complet qu'on est venu chercher, sauf choix explicite.
+                    if previous == .medium, current == .large, !userPickedScope {
+                        scope = .all
+                    }
+                }
         }
     }
 
@@ -124,12 +142,13 @@ struct PlantCatalogARView: View {
         let displayedEntries = filteredEntries
 
         return ZStack {
-            themeManager.backgroundColor.ignoresSafeArea()
+            ArboreDesign.Colors.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 catalogHeader
                     .padding(.horizontal, 20)
-                    .padding(.top, 6)
+                    // En feuille, laisser la place de la poignée.
+                    .padding(.top, sheetDetent == nil ? 6 : 22)
                     .padding(.bottom, 12)
 
                 searchBar
@@ -140,19 +159,30 @@ struct PlantCatalogARView: View {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 10)
 
-                quickFilterBar
-                    .padding(.bottom, 12)
+                if isCompactSheet {
+                    // Mi-hauteur : pas de filtres rapides ni de compteur, mais
+                    // la piste pour les trouver.
+                    Text(L10n.t("AR_CATALOG_SHEET_PULL_UP_HINT"))
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 10)
+                } else {
+                    quickFilterBar
+                        .padding(.bottom, 12)
 
-                HStack {
-                    modeBadge
-                    Spacer(minLength: 10)
-                    Text(resultsTitle(count: displayedEntries.count))
-                        .font(.caption)
-                        .fontWeight(.medium)
-                        .foregroundColor(themeManager.secondaryTextColor)
+                    HStack {
+                        modeBadge
+                        Spacer(minLength: 10)
+                        Text(resultsTitle(count: displayedEntries.count))
+                            .font(.caption)
+                            .fontWeight(.medium)
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 16)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 16)
 
                 content(entries: displayedEntries)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -164,8 +194,8 @@ struct PlantCatalogARView: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.t("AR_PLANT_CATALOG_TITLE"))
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundColor(themeManager.textColor)
+                    .font(.system(size: isCompactSheet ? 20 : 28, weight: .bold, design: .rounded))
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.78)
             }
@@ -175,13 +205,13 @@ struct PlantCatalogARView: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(themeManager.textColor)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
                     .frame(width: 42, height: 42)
-                    .background(themeManager.cardBackgroundColor)
+                    .background(ArboreDesign.Colors.card)
                     .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous)
-                            .stroke(themeManager.separatorColor.opacity(0.85), lineWidth: 1)
+                            .stroke(ArboreDesign.Colors.border.opacity(0.85), lineWidth: 1)
                     )
                     .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
             }
@@ -192,14 +222,14 @@ struct PlantCatalogARView: View {
     private var modeBadge: some View {
         Label(L10n.f("AR_PLANT_CATALOG_MODE_BADGE_FORMAT", placementMode.label), systemImage: placementMode.icon)
             .font(.system(size: 12, weight: .bold, design: .rounded))
-            .foregroundColor(themeManager.brandPrimary)
+            .foregroundColor(ArboreDesign.Colors.primaryGreen)
             .padding(.horizontal, 12)
             .frame(height: 34)
-            .background(themeManager.brandPrimary.opacity(0.10))
+            .background(ArboreDesign.Colors.primaryGreen.opacity(0.10))
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
-                    .stroke(themeManager.brandPrimary.opacity(0.22), lineWidth: 1)
+                    .stroke(ArboreDesign.Colors.primaryGreen.opacity(0.22), lineWidth: 1)
             )
     }
 
@@ -207,30 +237,30 @@ struct PlantCatalogARView: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(themeManager.secondaryTextColor)
+                .foregroundColor(ArboreDesign.Colors.textSecondary)
 
             TextField(L10n.t("AR_PLANT_CATALOG_SEARCH_PLACEHOLDER"), text: $searchText)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled(true)
-                .foregroundColor(themeManager.textColor)
+                .foregroundColor(ArboreDesign.Colors.textPrimary)
 
             if !searchText.isEmpty {
                 Button { searchText = "" } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(themeManager.secondaryTextColor)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 .buttonStyle(.plain)
             }
 
             Rectangle()
-                .fill(themeManager.separatorColor.opacity(0.8))
+                .fill(ArboreDesign.Colors.border.opacity(0.8))
                 .frame(width: 1, height: 24)
 
             Button { showFilters = true } label: {
                 ZStack(alignment: .topTrailing) {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(filters.isEmpty ? themeManager.secondaryTextColor : themeManager.brandPrimary)
+                        .foregroundColor(filters.isEmpty ? ArboreDesign.Colors.textSecondary : ArboreDesign.Colors.primaryGreen)
                         .frame(width: 34, height: 34)
 
                     if filters.count > 0 {
@@ -238,7 +268,7 @@ struct PlantCatalogARView: View {
                             .font(.system(size: 9, weight: .bold, design: .rounded))
                             .foregroundColor(.white)
                             .frame(minWidth: 16, minHeight: 16)
-                            .background(themeManager.brandPrimary)
+                            .background(ArboreDesign.Colors.primaryGreen)
                             .clipShape(Circle())
                     }
                 }
@@ -250,18 +280,25 @@ struct PlantCatalogARView: View {
         .padding(.horizontal, 16)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(themeManager.cardBackgroundColor)
+                .fill(ArboreDesign.Colors.card)
                 .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
         )
     }
 
     private var scopePicker: some View {
-        Picker(L10n.t("AR_CATALOG_SCOPE_ACCESSIBILITY"), selection: $scope) {
+        Picker(L10n.t("AR_CATALOG_SCOPE_ACCESSIBILITY"), selection: Binding(
+            get: { scope },
+            set: {
+                if $0 != scope { ArboreFeedback.shared.play(.choix) }
+                userPickedScope = true
+                scope = $0
+            }
+        )) {
             Text(L10n.t("AR_CATALOG_SCOPE_ADAPTED")).tag(PlantCatalogScope.adapted)
             Text(L10n.t("AR_CATALOG_SCOPE_ALL")).tag(PlantCatalogScope.all)
         }
         .pickerStyle(.segmented)
-        .tint(themeManager.brandPrimary)
+        .tint(ArboreDesign.Colors.primaryGreen)
     }
 
     private var quickFilterBar: some View {
@@ -285,12 +322,12 @@ struct PlantCatalogARView: View {
                             .font(.system(size: 10, weight: .bold))
                     }
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(themeManager.secondaryTextColor)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .padding(.horizontal, 13)
                     .frame(height: 36)
-                    .background(themeManager.cardBackgroundColor)
+                    .background(ArboreDesign.Colors.card)
                     .clipShape(Capsule())
-                    .overlay(Capsule().stroke(themeManager.separatorColor.opacity(0.8), lineWidth: 1))
+                    .overlay(Capsule().stroke(ArboreDesign.Colors.border.opacity(0.8), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -303,9 +340,9 @@ struct PlantCatalogARView: View {
             if isLoading {
                 VStack(spacing: 10) {
                     Spacer()
-                    ProgressView().tint(themeManager.brandPrimary)
+                    ProgressView().tint(ArboreDesign.Colors.primaryGreen)
                     Text(L10n.t("COMMON_LOADING"))
-                        .foregroundColor(themeManager.secondaryTextColor)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                     Spacer()
                 }
             } else if let errorMessage {
@@ -313,10 +350,10 @@ struct PlantCatalogARView: View {
                     Spacer()
                     Image(systemName: "wifi.exclamationmark")
                         .font(.system(size: 28, weight: .semibold))
-                        .foregroundColor(themeManager.secondaryTextColor)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                     Text(errorMessage)
                         .font(.system(size: 14, weight: .medium, design: .rounded))
-                        .foregroundColor(themeManager.secondaryTextColor)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 20)
                     Button(L10n.t("COMMON_RETRY")) { fetchPlants(forceRefresh: true) }
@@ -324,7 +361,7 @@ struct PlantCatalogARView: View {
                         .foregroundColor(.white)
                         .padding(.horizontal, 18)
                         .frame(height: 42)
-                        .background(themeManager.brandPrimary)
+                        .background(ArboreDesign.Colors.primaryGreen)
                         .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
                     Spacer()
                 }
@@ -335,10 +372,10 @@ struct PlantCatalogARView: View {
                             Spacer(minLength: 60)
                             Image(systemName: scope == .adapted ? "leaf.circle" : placementMode.icon)
                                 .font(.system(size: 28, weight: .semibold))
-                                .foregroundColor(themeManager.secondaryTextColor)
+                                .foregroundColor(ArboreDesign.Colors.textSecondary)
                             Text(emptyStateTitle)
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(themeManager.secondaryTextColor)
+                                .foregroundColor(ArboreDesign.Colors.textSecondary)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 20)
 
@@ -347,13 +384,13 @@ struct PlantCatalogARView: View {
                                     withAnimation(.easeInOut(duration: 0.18)) { scope = .all }
                                 }
                                 .buttonStyle(.borderedProminent)
-                                .tint(themeManager.brandPrimary)
+                                .tint(ArboreDesign.Colors.primaryGreen)
                             } else if !filters.isEmpty {
                                 Button(L10n.t("AR_CATALOG_RESET_FILTERS")) {
                                     withAnimation(.easeInOut(duration: 0.18)) { filters = PlantCatalogFilters() }
                                 }
                                 .buttonStyle(.bordered)
-                                .tint(themeManager.brandPrimary)
+                                .tint(ArboreDesign.Colors.primaryGreen)
                             }
                         }
                     } else {
@@ -370,7 +407,7 @@ struct PlantCatalogARView: View {
                                     Button {
                                         suitabilityPlant = entry.plant
                                     } label: {
-                                        PlantSuitabilityBadge(level: entry.suitability.level)
+                                        PlantSuitabilityBadge(suitability: entry.suitability)
                                     }
                                     .buttonStyle(.plain)
                                     .padding(10)
@@ -623,17 +660,15 @@ private enum PlantCatalogBuilder {
 }
 
 private struct PlantSuitabilityBadge: View {
-    let level: PlantSuitabilityLevel
+    let suitability: PlantSuitability
 
     @EnvironmentObject private var themeManager: ThemeManager
 
-    private var title: String {
-        switch level {
-        case .suitable: return L10n.t("AR_CATALOG_SUITABILITY_GOOD")
-        case .needsReview: return L10n.t("AR_CATALOG_SUITABILITY_REVIEW")
-        case .unsuitable: return L10n.t("AR_CATALOG_SUITABILITY_UNSUITABLE")
-        }
-    }
+    private var level: PlantSuitabilityLevel { suitability.level }
+
+    /// Le niveau intermédiaire a deux libellés (même icône, même couleur) :
+    /// « Plutôt adaptée » ou « À confirmer », cf. `PlantSuitabilityLabel`.
+    private var title: String { PlantSuitabilityLabel(suitability).title }
 
     private var icon: String {
         switch level {
@@ -645,7 +680,7 @@ private struct PlantSuitabilityBadge: View {
 
     private var color: Color {
         switch level {
-        case .suitable: return themeManager.brandPrimary
+        case .suitable: return ArboreDesign.Colors.primaryGreen
         case .needsReview: return .orange
         case .unsuitable: return .red
         }
@@ -676,18 +711,18 @@ private struct PlantSuitabilityDetailSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                themeManager.backgroundColor.ignoresSafeArea()
+                ArboreDesign.Colors.background.ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 22) {
                         VStack(alignment: .leading, spacing: 10) {
-                            PlantSuitabilityBadge(level: suitability.level)
-                            Text(plant.name)
+                            PlantSuitabilityBadge(suitability: suitability)
+                            Text(plant.displayName)
                                 .font(.system(size: 26, weight: .bold, design: .rounded))
-                                .foregroundColor(themeManager.textColor)
+                                .foregroundColor(ArboreDesign.Colors.textPrimary)
                             Text(L10n.t("AR_CATALOG_SUITABILITY_EXPLANATION"))
                                 .font(.system(size: 14, design: .rounded))
-                                .foregroundColor(themeManager.secondaryTextColor)
+                                .foregroundColor(ArboreDesign.Colors.textSecondary)
                         }
 
                         if !suitability.positiveReasonKeys.isEmpty {
@@ -695,7 +730,7 @@ private struct PlantSuitabilityDetailSheet: View {
                                 titleKey: "AR_CATALOG_MATCHES_TITLE",
                                 keys: suitability.positiveReasonKeys,
                                 icon: "checkmark.circle.fill",
-                                color: themeManager.brandPrimary
+                                color: ArboreDesign.Colors.primaryGreen
                             )
                         }
 
@@ -718,7 +753,7 @@ private struct PlantSuitabilityDetailSheet: View {
                         } else if suitability.positiveReasonKeys.isEmpty && suitability.warningReasonKeys.isEmpty {
                             Text(L10n.t("AR_CATALOG_REASON_NOT_ENOUGH_DATA"))
                                 .font(.system(size: 14, design: .rounded))
-                                .foregroundColor(themeManager.secondaryTextColor)
+                                .foregroundColor(ArboreDesign.Colors.textSecondary)
                         }
                     }
                     .padding(20)
@@ -746,18 +781,18 @@ private struct PlantSuitabilityDetailSheet: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
-                        .background(themeManager.brandPrimary)
+                        .background(ArboreDesign.Colors.primaryGreen)
                         .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
                     }
                     .buttonStyle(.plain)
 
                     Button(L10n.t("AR_PLANT_CATALOG_VIEW_DETAILS"), action: onViewDetails)
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(themeManager.brandPrimary)
+                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
-                .background(themeManager.backgroundColor.opacity(0.97))
+                .background(ArboreDesign.Colors.background.opacity(0.97))
             }
         }
         .presentationDetents([.medium, .large])
@@ -767,7 +802,7 @@ private struct PlantSuitabilityDetailSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.t(titleKey))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(themeManager.textColor)
+                .foregroundColor(ArboreDesign.Colors.textPrimary)
 
             ForEach(keys, id: \.self) { key in
                 HStack(alignment: .top, spacing: 10) {
@@ -775,13 +810,13 @@ private struct PlantSuitabilityDetailSheet: View {
                         .foregroundColor(color)
                     Text(L10n.t(key))
                         .font(.system(size: 14, design: .rounded))
-                        .foregroundColor(themeManager.secondaryTextColor)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
         .padding(16)
-        .background(themeManager.cardBackgroundColor)
+        .background(ArboreDesign.Colors.card)
         .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous))
     }
 }

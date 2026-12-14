@@ -1,5 +1,6 @@
 import CoreLocation
 import SwiftUI
+import MapKit
 import UIKit
 
 /// Récupère une localisation fraîche après chaque scan. Même si l'autorisation
@@ -15,6 +16,8 @@ struct GardenLocationCaptureView: View {
     @State private var isRequestingLocation = false
     @State private var didComplete = false
     @FocusState private var cityFieldFocused: Bool
+    /// Friction n°21 : propositions d'adresse pendant la frappe.
+    @StateObject private var completer = AddressCompleter()
     @Environment(\.scenePhase) private var scenePhase
 
     private enum Mode: Equatable {
@@ -25,7 +28,7 @@ struct GardenLocationCaptureView: View {
 
     var body: some View {
         ZStack {
-            Color.gardenBackground.ignoresSafeArea()
+            ArboreDesign.Colors.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 Spacer()
@@ -36,24 +39,24 @@ struct GardenLocationCaptureView: View {
                         .frame(width: 112, height: 112)
 
                     Image(systemName: "location.fill")
-                        .font(.system(size: 43, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 43, weight: .semibold))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 }
 
                 Text(L10n.t("GARDEN_LOCATION_EYEBROW").uppercased())
-                    .font(.system(size: 12, weight: .bold))
+                    .font(ArboreFont.scaled(size: 12, weight: .bold))
                     .tracking(1.1)
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     .padding(.top, 26)
 
                 Text(title)
-                    .font(.system(size: 29, weight: .bold))
+                    .font(ArboreFont.scaled(size: 29, weight: .bold))
                     .multilineTextAlignment(.center)
                     .padding(.top, 8)
 
                 Text(description)
-                    .font(.system(size: 16))
-                    .foregroundColor(.secondary)
+                    .font(ArboreFont.scaled(size: 16))
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
@@ -76,13 +79,61 @@ struct GardenLocationCaptureView: View {
                                 .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                         )
                         .padding(.top, 22)
+                        .onChange(of: manualCity) { _, nouveau in
+                            completer.update(query: nouveau)
+                        }
+
+                    // Friction n°21 : les participants tapaient leur rue
+                    // lettre par lettre en attendant une liste qui ne venait
+                    // pas. `MKLocalSearchCompleter` ne demande aucune
+                    // autorisation de localisation, et rend ses libellés dans
+                    // la langue de l'appareil : rien à traduire ici.
+                    if !completer.suggestions.isEmpty {
+                        VStack(spacing: 0) {
+                            ForEach(completer.suggestions, id: \.self) { proposition in
+                                Button {
+                                    choisir(proposition)
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(proposition.title)
+                                            .font(ArboreFont.scaled(size: 15, weight: .medium))
+                                            .foregroundColor(ArboreDesign.Colors.textPrimary)
+                                        if !proposition.subtitle.isEmpty {
+                                            Text(proposition.subtitle)
+                                                .font(ArboreFont.scaled(size: 13))
+                                                .foregroundColor(ArboreDesign.Colors.textSecondary)
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .multilineTextAlignment(.leading)
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 11)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+
+                                if proposition != completer.suggestions.last {
+                                    Divider().padding(.leading, 16)
+                                }
+                            }
+                        }
+                        .background(
+                            ArboreDesign.Colors.card,
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(ArboreDesign.Colors.border, lineWidth: 1)
+                        )
+                        .padding(.top, 8)
+                    }
                 } else {
                     Label(
                         L10n.t("GARDEN_LOCATION_PRIVACY"),
                         systemImage: "circle.dashed"
                     )
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(.secondary)
+                    .font(ArboreFont.scaled(size: 13, weight: .medium))
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
@@ -94,7 +145,7 @@ struct GardenLocationCaptureView: View {
 
                 if let error = controller.errorMessage, mode == .choice {
                     Text(error)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(ArboreFont.scaled(size: 13, weight: .medium))
                         .foregroundColor(ArboreDesign.Colors.danger)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -117,7 +168,7 @@ struct GardenLocationCaptureView: View {
                             L10n.t("GARDEN_LOCATION_MANUAL_CITY"),
                             systemImage: "keyboard"
                         )
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 15, weight: .semibold))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
@@ -125,8 +176,8 @@ struct GardenLocationCaptureView: View {
                     .buttonStyle(.plain)
 
                     Button(L10n.t("GARDEN_LOCATION_SKIP"), action: skip)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(.secondary)
+                        .font(ArboreFont.scaled(size: 13, weight: .medium))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .frame(height: 34)
                         .buttonStyle(.plain)
                 } else if mode == .manualCity {
@@ -135,8 +186,8 @@ struct GardenLocationCaptureView: View {
                         mode = .choice
                     } label: {
                         Text(L10n.t("COMMON_BACK"))
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(.secondary)
+                            .font(ArboreFont.scaled(size: 14, weight: .semibold))
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 42)
                     }
@@ -210,7 +261,7 @@ struct GardenLocationCaptureView: View {
                     Image(systemName: primaryIcon)
                 }
             }
-            .font(.system(size: 16, weight: .bold))
+            .font(ArboreFont.scaled(size: 16, weight: .bold))
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
             .frame(height: 54)
@@ -249,6 +300,17 @@ struct GardenLocationCaptureView: View {
             isRequestingLocation = true
             controller.requestFreshLocation()
         }
+    }
+
+    /// Remplit le champ avec la proposition et valide dans la foulée : s'arrêter
+    /// là obligerait à toucher « Continuer » juste après, et c'est précisément
+    /// l'appui superflu qu'on retire.
+    private func choisir(_ proposition: MKLocalSearchCompletion) {
+        let texte = AddressCompleter.texte(pour: proposition)
+        completer.retenir(choix: texte)
+        manualCity = texte
+        completer.clear()
+        saveManualCity()
     }
 
     private func saveManualCity() {

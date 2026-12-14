@@ -105,6 +105,27 @@ extension Notification.Name {
     static let gardenARConfirmMorphedPlacement = Notification.Name("gardenARConfirmMorphedPlacement")
     static let gardenARRevertToMorphed = Notification.Name("gardenARRevertToMorphed")
     static let gardenARLoadOldData = Notification.Name("gardenARLoadOldData")
+    /// La plante choisie après avoir touché une surface est prête à être posée.
+    static let gardenARPlaceAtTouchedSurface = Notification.Name("gardenARPlaceAtTouchedSurface")
+    /// Le sélecteur ouvert par un toucher a été fermé sans choix.
+    static let gardenARForgetTouchedSurface = Notification.Name("gardenARForgetTouchedSurface")
+}
+
+/// Ce qu'il faut pour poser la plante choisie à l'endroit touché : la plante et
+/// ses modèles déjà téléchargés. Transmis tel quel au coordinateur, sans
+/// attendre que SwiftUI lui ait repassé ses propriétés.
+final class TouchedSurfacePlacementRequest {
+    let plant: Plant
+    let modelURL: URL?
+    let pot: PersistedPot?
+    let potModelURL: URL?
+
+    init(plant: Plant, modelURL: URL?, pot: PersistedPot?, potModelURL: URL?) {
+        self.plant = plant
+        self.modelURL = modelURL
+        self.pot = pot
+        self.potModelURL = potModelURL
+    }
 }
 
 // MARK: - 2. Vue Principale SwiftUI
@@ -135,7 +156,21 @@ struct GardenARPlacementView: View {
     
     @Environment(\.dismiss) private var dismiss
     @State private var showPicker = false
+    /// Vrai quand le sélecteur a été ouvert en touchant une surface, et non
+    /// par le bouton « + » : la plante choisie sera posée à l'endroit touché.
+    @State private var pickerOpenedFromSurface = false
+    /// Hauteur de la feuille du sélecteur : mi-hauteur après un toucher sur
+    /// une surface (la RA reste visible), pleine hauteur par le « + ».
+    @State private var pickerDetent: PresentationDetent = .large
     @State private var selectedPlantForPlacement: Plant? = nil
+    /// Les plantes cochées au jardin suggéré, à poser une à une (UI Kit v0.19,
+    /// « RA · plantes à placer »). Vide hors de ce parcours.
+    @State private var placementQueue = PlantPlacementQueue.empty
+    /// Vrai quand une plante a été choisie dans le catalogue pendant que la
+    /// file attendait : la file se met en retrait, une vignette la reprend.
+    @State private var queueSetAside = false
+    /// Le message du toast de fin de file (« Tes 7 plantes sont posées »).
+    @State private var queueDoneMessage: String?
     @State private var placementMode: ARPlacementMode = .floor
     @State private var placementFeedback: String? = nil
     @State private var isPlacementDockExpanded = true
@@ -143,6 +178,10 @@ struct GardenARPlacementView: View {
     @State private var hasSelectedNode = false
     @State private var selectedNodeName: String? = nil
     @State private var isSaving = false
+    /// Date du dernier enregistrement automatique : fait apparaître le
+    /// toast « Jardin enregistré automatiquement », puis le laisse s'effacer.
+    @State private var lastAutosavedAt: Date? = nil
+    @State private var showSavedPill = false
     @State private var shouldCaptureSharePhoto = false
     @State private var capturedShareImage: UIImage?
     @State private var capturedShareVideoURL: URL?
@@ -174,6 +213,11 @@ struct GardenARPlacementView: View {
     @State private var newBoundaryPoints: [SIMD3<Float>] = []
     @State private var newBoundaryArea: Float = 0
     @State private var distortionWarnings: [DistortionWarning] = []
+    /// État du cercle de visée, plante sélectionnée et nombre de plantes,
+    /// remontés par le coordinateur pour l'habillage du UI Kit.
+    @State private var visual = ARVisualState()
+    /// Fin du replacement : « Ton jardin est replacé ».
+    @State private var showReplacementDone = false
 
     // Set when reopening a garden whose local AR data was wiped (e.g. after
     // app reinstall or device change). The backend keeps the plant list for
@@ -212,6 +256,49 @@ struct GardenARPlacementView: View {
 
     private var latestShareCapture: GardenShareCapture? {
         shareCaptures.first
+    }
+
+    /// L'état de l'unique consigne sous le réticule. La vue ne fait que
+    /// rassembler ce qu'elle sait : la décision appartient à `ReticleHintState`.
+    private var reticleHint: ReticleHintState {
+        let phaseOccupied: Bool
+        switch relocationPhase {
+        case .morphingPreview, .adjusting, .completed: phaseOccupied = true
+        case .scanning, .tracingBoundary: phaseOccupied = false
+        }
+        return ReticleHintState.resolve(ReticleHintState.Input(
+            // Une plante sélectionnée ne masque plus la consigne : volontaire,
+            // elle a la sienne ; d'office après une pose, le toucher suivant
+            // pose encore, et la consigne le dit.
+            isSuppressed: showPicker || isShareCameraMode || isRelocating
+                || isAutoPlacing || phaseOccupied || placementFeedback != nil,
+            reticle: visual.reticle,
+            mode: placementMode,
+            isTracing: relocationPhase == .tracingBoundary,
+            hasChosenPlant: selectedPlantForPlacement != nil,
+            queueHeadName: queueHeadInHand?.displayName,
+            hasVoluntarySelection: hasSelectedNode && visual.selectionIsVoluntary,
+            aimsAtPlant: visual.aimsAtPlant
+        ))
+    }
+
+    /// La file telle qu'elle s'affiche : suspendue pendant qu'une plante posée
+    /// est sélectionnée, ou quand une plante du catalogue a pris la main.
+    private var displayedQueue: PlantPlacementQueue {
+        var file = placementQueue
+        file.isSuspended = PlantPlacementQueue.isSuspended(
+            setAside: queueSetAside,
+            hasSelection: hasSelectedNode,
+            selectionIsVoluntary: visual.selectionIsVoluntary
+        )
+        return file
+    }
+
+    /// La plante en tête de file, si c'est bien elle qui est en main.
+    private var queueHeadInHand: Plant? {
+        guard displayedQueue.isActive, let tete = displayedQueue.head,
+              selectedPlantForPlacement?.id == tete.id else { return nil }
+        return tete.plant
     }
 
     private var shareCaptureStorageKey: String {
@@ -341,10 +428,12 @@ struct GardenARPlacementView: View {
                 hasSelectedNode: $hasSelectedNode,
                 selectedNodeName: $selectedNodeName,
                 isSaving: $isSaving,
+                lastAutosavedAt: $lastAutosavedAt,
                 relocationPhase: $relocationPhase,
                 newBoundaryPoints: $newBoundaryPoints,
                 newBoundaryArea: $newBoundaryArea,
                 distortionWarnings: $distortionWarnings,
+                visual: $visual,
                 isAutoPlacing: $isAutoPlacing,
                 autoPlaceCoaching: $autoPlaceCoaching,
                 autoPlaceToast: $autoPlaceToast,
@@ -369,6 +458,7 @@ struct GardenARPlacementView: View {
                 scanViewEnabled: $scanViewEnabled,
                 tsdfScanEnabled: $tsdfScanEnabled,
                 plantsToAutoPlace: automaticSuggestionPlacementEnabled ? selectedPlants : [],
+                pendingPlacementPlants: placementQueue.pendingPlants,
                 uid: uid,
                 wizard: wizard,
                 gardenName: gardenName,
@@ -386,9 +476,20 @@ struct GardenARPlacementView: View {
                 // La session invité reste sur place : le jardin est en local,
                 // seule la synchronisation serveur a été refusée. Fermer la vue
                 // donnerait l'impression d'une perte (#391).
-                onAccountRequired: { showAccountRequired = true }
+                onAccountRequired: { showAccountRequired = true },
+                onSurfaceTappedWithoutPlant: {
+                    pickerOpenedFromSurface = true
+                    pickerDetent = .medium
+                    showPicker = true
+                },
+                onPlantPlaced: { plantId in plantPlaced(plantId) }
             )
             .ignoresSafeArea()
+
+            // La consigne sous le cercle de visée : une seule capsule, dont
+            // l'état vient de `ReticleHintState`.
+            ReticleHint(state: reticleHint)
+                .offset(y: 78)
 
             // --- Phase-based overlays (Issue #111) ---
             if mode == .reopen {
@@ -435,7 +536,7 @@ struct GardenARPlacementView: View {
                                     area: newBoundaryArea
                                 )
                             case .morphingPreview:
-                                MorphingPreviewHintBanner(warnings: distortionWarnings)
+                                MorphingPreviewHintBanner(items: visual.replacedPlants)
                             case .adjusting:
                                 AdjustingHintBanner()
                             default:
@@ -530,7 +631,10 @@ struct GardenARPlacementView: View {
                                         NotificationCenter.default.post(name: .gardenARRevertToMorphed, object: nil)
                                     },
                                     onValidate: {
-                                        NotificationCenter.default.post(name: .gardenARValidate, object: nil)
+                                        // Valider ne ferme plus d'office : on
+                                        // propose d'ajouter des plantes ou de
+                                        // fermer (friction 53).
+                                        showReplacementDone = true
                                     }
                                 )
                             default:
@@ -547,10 +651,41 @@ struct GardenARPlacementView: View {
                     // la relocalisation initiale (sinon le `+` chevauche le
                     // bouton "Replacer manuellement" de la coaching overlay).
                     if !relocationPhase.isManualReplacement && !isRelocating {
-                        bottomDock
+                        VStack(spacing: 8) {
+                            // La file « à placer », au-dessus du dock.
+                            if !placementQueue.isEmpty {
+                                PlantPlacementQueueBar(
+                                    queue: displayedQueue,
+                                    onSkip: skipQueueHead,
+                                    onPromote: promoteInQueue
+                                )
+                                .padding(.horizontal, 16)
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                            }
+                            bottomDock
+                        }
+                        .animation(.spring(response: 0.3, dampingFraction: 0.88), value: placementQueue.isEmpty)
                     }
                 }
             }
+        }
+        .sheet(isPresented: $showReplacementDone) {
+            ReplacementDoneSheet(
+                plantCount: visual.plantCount,
+                onAddPlants: {
+                    showReplacementDone = false
+                    // Retour au placement ordinaire : le dock et le « + »
+                    // reviennent, le jardin se valide ensuite comme d'habitude.
+                    NotificationCenter.default.post(name: .gardenARDeselect, object: nil)
+                    relocationPhase = .scanning
+                },
+                onClose: {
+                    showReplacementDone = false
+                    NotificationCenter.default.post(name: .gardenARValidate, object: nil)
+                }
+            )
+            .presentationDetents([.height(340)])
+            .presentationDragIndicator(.visible)
         }
         .overlay(alignment: .top) {
             // Statut thermique discret (#82). Invisible par défaut, apparait
@@ -558,9 +693,23 @@ struct GardenARPlacementView: View {
             // ARQualityObserver, se masque sur .arboreThermalRecovered.
             ThermalStateBanner()
         }
-        .fullScreenCover(isPresented: $showPicker) {
-            PlantCatalogARView(placementMode: placementMode, wizard: wizard) { plant in
+        .sheet(isPresented: $showPicker, onDismiss: {
+            // Fermé sans choix : la surface touchée n'attend plus de plante.
+            // Après un choix, le drapeau est déjà retombé et ceci ne fait rien.
+            if pickerOpenedFromSurface {
+                pickerOpenedFromSurface = false
+                NotificationCenter.default.post(name: .gardenARForgetTouchedSurface, object: nil)
+            }
+        }) {
+            PlantCatalogARView(placementMode: placementMode, wizard: wizard, sheetDetent: $pickerDetent) { plant in
+                // Relevé tout de suite : le « + » doit garder son comportement
+                // même si un toucher sur une surface a précédé.
+                let placeAtTouchedSurface = pickerOpenedFromSurface
+                pickerOpenedFromSurface = false
                 selectedPlantForPlacement = plant
+                // Une plante du catalogue prend la main : la file attend, une
+                // vignette touchée la reprend.
+                if !placementQueue.isEmpty { queueSetAside = true }
                 // Pré-télécharger le modèle 3D de la plante sélectionnée
                 Task {
                     isDownloadingModel = true
@@ -589,9 +738,25 @@ struct GardenARPlacementView: View {
                         }
                     }
                     isDownloadingModel = false
+                    if placeAtTouchedSurface {
+                        NotificationCenter.default.post(
+                            name: .gardenARPlaceAtTouchedSurface,
+                            object: TouchedSurfacePlacementRequest(
+                                plant: plant,
+                                modelURL: downloadedModelURL,
+                                pot: pendingPot,
+                                potModelURL: downloadedPotURL
+                            )
+                        )
+                    }
                 }
             }
+            // Version A du UI Kit : un seul composant, le catalogue, dans une
+            // feuille à deux hauteurs. À mi-hauteur la RA reste visible.
+            .presentationDetents([.medium, .large], selection: $pickerDetent)
+            .presentationDragIndicator(.visible)
         }
+        .animation(.easeOut(duration: 0.2), value: reticleHint)
         .onChange(of: capturedShareImage) { _, image in
             guard let image else { return }
             let capture = GardenShareCaptureStore.savePhoto(
@@ -671,23 +836,67 @@ struct GardenARPlacementView: View {
                 relocationPhase = .scanning
                 NotificationCenter.default.post(name: .gardenARLoadOldData, object: id)
             }
-            if selectedPlantForPlacement == nil {
-                selectedPlantForPlacement = selectedPlants.first
-                if let first = selectedPlants.first {
-                    Task {
-                        isDownloadingModel = true
-                        do {
-                            let url = try await first.getModelURL(forceDownload: false)
-                            downloadedModelURL = url
-                        } catch {
-                            downloadedModelURL = first.bundleModelURL
-                        }
-                        isDownloadingModel = false
-                    }
-                }
+            #if DEBUG
+            appliquerScenarioFactice()
+            #endif
+            if selectedPlantForPlacement == nil, placementQueue.isEmpty {
+                startPlacementQueue()
             }
         }
     }
+
+    #if DEBUG
+    /// Jardin factice : met la vue dans la situation demandée par
+    /// `-mockScreen ra-consigne-<cas>`. Sans caméra, rien d'autre ne le ferait.
+    private func appliquerScenarioFactice() {
+        guard let scenario = MockGarden.scenarioRA else { return }
+        let plante = MockGarden.plante()
+        switch scenario {
+        case .recherche:
+            visual.reticle = .searching
+        case .surfaceImpossible:
+            visual.reticle = .impossible
+            selectedPlantForPlacement = plante
+        case .surfacePreteSansPlante:
+            visual.reticle = .ready
+        case .surfacePreteAvecPlante:
+            visual.reticle = .ready
+            selectedPlantForPlacement = plante
+        case .planteVisee:
+            visual.reticle = .ready
+            selectedPlantForPlacement = plante
+            visual.aimsAtPlant = true
+        case .planteViseeSansPlanteChoisie:
+            visual.reticle = .ready
+            visual.aimsAtPlant = true
+        case .planteSelectionnee:
+            visual.reticle = .ready
+            visual.aimsAtPlant = true
+            hasSelectedNode = true
+            selectedNodeName = plante?.displayName
+            visual.selectionIsVoluntary = true
+        case .trace:
+            visual.reticle = .ready
+            relocationPhase = .tracingBoundary
+        case .alternance:
+            visual.reticle = .ready
+            Task { @MainActor in
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: UInt64(MockGarden.ScenarioRA.periodeAlternance * 1_000_000_000))
+                    visual.aimsAtPlant.toggle()
+                }
+            }
+        case .aPlacer:
+            visual.reticle = .ready
+            let plantes = (0..<4).compactMap { MockGarden.plante($0) }
+            placementQueue = PlantPlacementQueue(plants: plantes)
+            for (rang, plante) in plantes.enumerated() where rang != 2 {
+                placementQueue.markModel(.ready(nil), for: plante.id)
+            }
+            takeQueueHeadInHand()
+        }
+    }
+    #endif
 
     // MARK: - Composants UI
 
@@ -750,20 +959,39 @@ struct GardenARPlacementView: View {
                 Image(systemName: "arrow.left").modifier(GlassButtonStyle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t("COMMON_BACK"))
 
             Spacer()
 
             if !topBarShouldShowOnlyBack {
                 undoRedoControl
 
+                // Le jardin s'enregistre tout seul à chaque modification : ce
+                // bouton n'est plus le moyen d'enregistrer, c'est la sortie de
+                // la vue. Il force un dernier enregistrement avant de fermer.
                 Button {
                     NotificationCenter.default.post(name: .gardenARValidate, object: nil)
                 } label: {
-                    Image(systemName: "checkmark").modifier(GlassButtonStyle(isGreen: true))
+                    Text(L10n.t("COMMON_FINISH"))
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .padding(.horizontal, 16)
+                        .frame(height: 42)
+                        .background(
+                            RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+                                .fill(ArboreDesign.Colors.primaryGreen)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+                                .stroke(.white.opacity(0.16), lineWidth: 1)
+                        )
+                        .shadow(color: Color.black.opacity(0.16), radius: 10, x: 0, y: 4)
                 }
                 .disabled(isSaving)
                 .opacity(isSaving ? 0.5 : 1)
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("ar.finish")
             } else {
                 // Keep the trailing slot at the same width so the back button
                 // stays visually anchored on the left, no bar reflow.
@@ -772,36 +1000,67 @@ struct GardenARPlacementView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+        .overlay(alignment: .bottom) {
+            // Hors du flux de la barre : le toast ne déplace rien.
+            if let queueDoneMessage, !topBarShouldShowOnlyBack {
+                ArboreToast(text: queueDoneMessage)
+                    .offset(y: 44)
+                    .transition(.opacity)
+            } else if showSavedPill, !topBarShouldShowOnlyBack {
+                ArboreToast(text: L10n.t("AR_GARDEN_AUTOSAVED"))
+                    .offset(y: 44)
+                    .transition(.opacity)
+            }
+        }
+        .onChange(of: lastAutosavedAt) { _, date in
+            guard let date else { return }
+            withAnimation(.easeOut(duration: 0.25)) { showSavedPill = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                // Un enregistrement plus récent garde le toast affiché.
+                guard lastAutosavedAt == date else { return }
+                withAnimation(.easeOut(duration: 0.35)) { showSavedPill = false }
+            }
+        }
     }
 
+    /// Annuler et rétablir, dans un même bouton de verre : 42 pt de haut,
+    /// rayon 16, comme le retour (UI Kit, « Vue RA · boutons de verre »).
     private var undoRedoControl: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             Button { NotificationCenter.default.post(name: .gardenARUndo, object: nil) } label: {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 42, height: 42)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t("AR_UNDO"))
 
             Button { NotificationCenter.default.post(name: .gardenARRedo, object: nil) } label: {
                 Image(systemName: "arrow.uturn.forward")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 42, height: 42)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t("AR_REDO"))
         }
-        .padding(3)
         .background(
-            Capsule()
-                .fill(.ultraThinMaterial)
+            RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+                .fill(ArboreDesign.Colors.card.opacity(0.72))
                 .background(
-                    Capsule()
-                        .fill(ArboreDesign.Colors.card.opacity(0.70))
+                    RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+                        .fill(.ultraThinMaterial)
                 )
         )
-        .overlay(Capsule().stroke(ArboreDesign.Colors.border.opacity(0.82), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+                .stroke(ArboreDesign.Colors.border.opacity(0.82), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.16), radius: 10, x: 0, y: 4)
     }
 
     private var shareCameraOverlay: some View {
@@ -901,7 +1160,7 @@ struct GardenARPlacementView: View {
         TimelineView(.periodic(from: startedAt, by: 0.25)) { timeline in
             HStack(spacing: 8) {
                 Circle()
-                    .fill(Color(hex: "#E5484D"))
+                    .fill(ArboreDesign.Colors.danger)
                     .frame(width: 8, height: 8)
 
                 Text(formattedRecordingDuration(from: startedAt, to: timeline.date))
@@ -930,7 +1189,7 @@ struct GardenARPlacementView: View {
                     .stroke(.white.opacity(0.82), lineWidth: 6)
                     .frame(width: 78, height: 78)
                 Circle()
-                    .fill(shareCaptureMode == .video ? Color(hex: "#E5484D") : .white)
+                    .fill(shareCaptureMode == .video ? ArboreDesign.Colors.danger : .white)
                     .frame(width: isRecordingShareVideo ? 30 : 62, height: isRecordingShareVideo ? 30 : 62)
                     .clipShape(
                         RoundedRectangle(
@@ -966,7 +1225,7 @@ struct GardenARPlacementView: View {
                 } label: {
                     Text(mode.label.uppercased())
                         .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundStyle(shareCaptureMode == mode ? Color(hex: "#F5D84B") : .white.opacity(0.82))
+                        .foregroundStyle(shareCaptureMode == mode ? ArboreDesign.Colors.accentGold : .white.opacity(0.82))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(
@@ -981,6 +1240,105 @@ struct GardenARPlacementView: View {
         .padding(.vertical, 4)
         .background(.black.opacity(0.34), in: Capsule())
         .overlay(Capsule().stroke(.white.opacity(0.10), lineWidth: 1))
+    }
+
+    // MARK: - File « à placer »
+
+    /// Monte la file au démarrage : les plantes cochées au jardin suggéré, ou,
+    /// à la réouverture, celles qui n'avaient pas été posées.
+    private func startPlacementQueue() {
+        var plantes = selectedPlants
+        if plantes.isEmpty, mode == .reopen, let id = existingGardenId {
+            plantes = GardenLocalStore.pendingPlants(for: id)
+        }
+        guard !plantes.isEmpty else { return }
+        placementQueue = PlantPlacementQueue(plants: plantes)
+        Task { await downloadQueueModels() }
+    }
+
+    /// Télécharge les modèles de la file l'un après l'autre, pendant la pose.
+    /// Le premier est souvent déjà en cache : on entre en RA dès qu'il est prêt.
+    private func downloadQueueModels() async {
+        for plante in placementQueue.pendingPlants {
+            let etat: PlantPlacementQueue.ModelState
+            do {
+                etat = .ready(try await plante.getModelURL(forceDownload: false))
+            } catch {
+                AppLog.plants.error("queue model download failed plant=\(plante.name, privacy: .public)")
+                etat = .failed
+            }
+            await MainActor.run {
+                placementQueue.markModel(etat, for: plante.id)
+                takeQueueHeadInHand()
+            }
+        }
+    }
+
+    /// Met la plante en tête de file en main, si la file est active et qu'une
+    /// autre plante ne l'occupe pas déjà.
+    private func takeQueueHeadInHand() {
+        guard !queueSetAside, let tete = placementQueue.head,
+              selectedPlantForPlacement?.id != tete.id else { return }
+        let url: URL?
+        if case .ready(let pret) = tete.model { url = pret ?? tete.plant.bundleModelURL } else { url = tete.plant.bundleModelURL }
+        selectedPlantForPlacement = tete.plant
+        downloadedModelURL = url
+        pendingPot = nil
+        downloadedPotURL = nil
+        guard let lie = tete.plant.potEtPose() else { return }
+        let plantId = tete.plant.id
+        Task {
+            isDownloadingModel = true
+            if let potURL = try? await ModelCacheManager.shared.getModelURL(for: lie.pot.modelURL, version: lie.pot.version),
+               selectedPlantForPlacement?.id == plantId {
+                downloadedPotURL = potURL
+                pendingPot = PersistedPot(pot: lie.pot, pose: lie.pose)
+            }
+            isDownloadingModel = false
+        }
+    }
+
+    /// Une plante vient d'être posée. Si c'était la tête de la file, la file
+    /// avance ; vidée, elle disparaît et le « + » reprend son rôle.
+    private func plantPlaced(_ plantId: String) {
+        guard placementQueue.didPlace(plantId: plantId) else { return }
+        if placementQueue.isEmpty {
+            let message = L10n.plural("AR_QUEUE_DONE", placementQueue.placedCount)
+            selectedPlantForPlacement = nil
+            downloadedModelURL = nil
+            pendingPot = nil
+            downloadedPotURL = nil
+            withAnimation(.easeOut(duration: 0.25)) { queueDoneMessage = message }
+            UIAccessibility.post(notification: .announcement, argument: message)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) {
+                guard queueDoneMessage == message else { return }
+                withAnimation(.easeOut(duration: 0.35)) { queueDoneMessage = nil }
+            }
+        } else {
+            takeQueueHeadInHand()
+            announceQueueHead()
+        }
+    }
+
+    /// « Passer » : la tête part en fin de file.
+    private func skipQueueHead() {
+        placementQueue.skipHead()
+        takeQueueHeadInHand()
+        announceQueueHead()
+    }
+
+    /// Une vignette touchée passe en tête, et reprend la main sur le catalogue.
+    private func promoteInQueue(_ plantId: String) {
+        guard placementQueue.promote(plantId: plantId) else { return }
+        queueSetAside = false
+        takeQueueHeadInHand()
+        announceQueueHead()
+    }
+
+    private func announceQueueHead() {
+        guard let tete = placementQueue.head else { return }
+        UIAccessibility.post(notification: .announcement, argument: L10n.f(
+            "AR_QUEUE_ACCESSIBILITY_FORMAT", placementQueue.headPosition, placementQueue.total, tete.plant.displayName))
     }
 
     private var bottomDock: some View {
@@ -1039,6 +1397,7 @@ struct GardenARPlacementView: View {
 
             Button {
                 wakePlacementDock()
+                pickerDetent = .large
                 showPicker = true
             } label: {
                 ZStack {
@@ -1067,32 +1426,13 @@ struct GardenARPlacementView: View {
     }
 
     private var editDockContent: some View {
-        HStack(spacing: 8) {
-            Text(selectedNodeName ?? L10n.t("AR_EDIT_SELECTED_PLANT"))
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundStyle(ArboreDesign.Colors.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.72)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 4)
-
-            HStack(spacing: 6) {
-                arDockIconButton(systemImage: "xmark", size: 44) {
-                    NotificationCenter.default.post(name: .gardenARDeselect, object: nil)
-                }
-                .accessibilityLabel(L10n.t("AR_EDIT_EXIT"))
-
-                editToolButton(systemImage: "rotate.right", size: 44) {
-                    NotificationCenter.default.post(name: .gardenARRotate, object: nil)
-                }
-                .accessibilityLabel(L10n.t("AR_EDIT_ROTATE"))
-
-                editToolButton(systemImage: "trash", isDestructive: true, size: 44) {
-                    NotificationCenter.default.post(name: .gardenARDelete, object: nil)
-                }
-                .accessibilityLabel(L10n.t("COMMON_DELETE"))
-            }
-        }
+        ARSelectedPlantCard(
+            name: selectedNodeName ?? L10n.t("AR_EDIT_SELECTED_PLANT"),
+            plantId: visual.selectedPlantId,
+            onDeselect: { NotificationCenter.default.post(name: .gardenARDeselect, object: nil) },
+            onRotate: { NotificationCenter.default.post(name: .gardenARRotate, object: nil) },
+            onDelete: { NotificationCenter.default.post(name: .gardenARDelete, object: nil) }
+        )
     }
 
     private var dockBackground: some View {
@@ -1298,6 +1638,7 @@ struct GardenARPlacementView: View {
             ForEach(ARPlacementMode.allCases) { mode in
                 let isActive = placementMode == mode
                 Button {
+                    if placementMode != mode { ArboreFeedback.shared.play(.choix) }
                     withAnimation(.spring(response: 0.25, dampingFraction: 0.86)) {
                         placementMode = mode
                     }
@@ -1326,6 +1667,8 @@ struct GardenARPlacementView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(L10n.f("AR_PLACEMENT_MODE_ACCESSIBILITY_FORMAT", mode.label))
+                .accessibilityAddTraits(isActive ? .isSelected : [])
             }
         }
         .padding(5)
@@ -1386,24 +1729,21 @@ struct GardenARPlacementView: View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Color(hex: "#FFB020"))
+                .foregroundStyle(ArboreDesign.Colors.dangerText)
+                .accessibilityHidden(true)
 
             Text(text)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .lineLimit(2)
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(.black.opacity(0.68))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Color(hex: "#FFB020").opacity(0.32), lineWidth: 1)
-        )
+        .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - 🤖 Auto-Placement Overlay
@@ -1449,9 +1789,9 @@ struct GardenARPlacementView: View {
 
         var tint: Color {
             switch self {
-            case .analyzing, .adjustReticle, .relocalizing: return Color(hex: "#FFB020")
-            case .pointLower: return Color(hex: "#FF8030")
-            case .stabilizing: return Color(hex: "#2BEE79")
+            case .analyzing, .adjustReticle, .relocalizing: return ArboreDesign.Colors.accentGold
+            case .pointLower: return ArboreDesign.Colors.accentGold
+            case .stabilizing: return ArboreDesign.Colors.secondaryGreen
             }
         }
 
@@ -1547,7 +1887,7 @@ struct GardenARPlacementView: View {
                     Circle()
                         .trim(from: 0, to: progress)
                         .stroke(
-                            Color(hex: "#2BEE79"),
+                            ArboreDesign.Colors.secondaryGreen,
                             style: StrokeStyle(lineWidth: 4, lineCap: .round)
                         )
                         .frame(width: 56, height: 56)
@@ -1575,7 +1915,7 @@ struct GardenARPlacementView: View {
                     if !autoPlaceCurrentName.isEmpty {
                         Text("🌱 \(autoPlaceCurrentName)")
                             .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(Color(hex: "#2BEE79"))
+                            .foregroundColor(ArboreDesign.Colors.secondaryGreen)
                             .transition(.opacity.combined(with: .scale(scale: 0.9)))
                             .id("plantName_\(autoPlaceCurrentName)")
                     }
@@ -1597,7 +1937,7 @@ struct GardenARPlacementView: View {
                         RoundedRectangle(cornerRadius: 22, style: .continuous)
                             .strokeBorder(
                                 LinearGradient(
-                                    colors: [Color(hex: "#2BEE79").opacity(0.3), .white.opacity(0.1)],
+                                    colors: [ArboreDesign.Colors.secondaryGreen.opacity(0.3), .white.opacity(0.1)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 ),
@@ -1614,7 +1954,7 @@ struct GardenARPlacementView: View {
         HStack(spacing: 10) {
             Image(systemName: "sparkles")
                 .font(.system(size: 16, weight: .bold))
-                .foregroundColor(Color(hex: "#2BEE79"))
+                .foregroundColor(ArboreDesign.Colors.secondaryGreen)
 
             Text(text)
                 .font(.system(size: 14, weight: .semibold))
@@ -1624,7 +1964,7 @@ struct GardenARPlacementView: View {
         .padding(.vertical, 12)
         .background(.black.opacity(0.7))
         .clipShape(Capsule())
-        .overlay(Capsule().stroke(Color(hex: "#2BEE79").opacity(0.3), lineWidth: 1))
+        .overlay(Capsule().stroke(ArboreDesign.Colors.secondaryGreen.opacity(0.3), lineWidth: 1))
         .shadow(color: .black.opacity(0.3), radius: 10)
         .padding(.bottom, 10)
     }
@@ -1692,12 +2032,17 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     @Binding var hasSelectedNode: Bool
     @Binding var selectedNodeName: String?
     @Binding var isSaving: Bool
+    /// Posée par le coordinateur après chaque enregistrement automatique.
+    @Binding var lastAutosavedAt: Date?
 
     // Manual replacement state (Issue #111)
     @Binding var relocationPhase: RelocationPhase
     @Binding var newBoundaryPoints: [SIMD3<Float>]
     @Binding var newBoundaryArea: Float
     @Binding var distortionWarnings: [DistortionWarning]
+    /// Ce que le coordinateur fait remonter pour l'habillage : état du cercle,
+    /// plante sélectionnée, nombre de plantes replacées.
+    @Binding var visual: ARVisualState
 
     // 🤖 AI Auto-placement bindings
     @Binding var isAutoPlacing: Bool
@@ -1736,6 +2081,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     @Binding var tsdfScanEnabled: Bool
 
     let plantsToAutoPlace: [Plant]
+    /// Les plantes de la file « à placer » pas encore posées : enregistrées
+    /// avec le jardin, pour être encore là à la réouverture.
+    let pendingPlacementPlants: [Plant]
 
     let uid: String
     let wizard: GardenWizardDTO
@@ -1755,13 +2103,20 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     /// `onValidated` pour que l'appelant ne puisse pas confondre les deux : le
     /// jardin reste en local, mais rien n'est parti sur le serveur.
     var onAccountRequired: () -> Void = {}
+    /// Appelé quand l'utilisateur touche l'écran, une surface sous le cercle
+    /// de visée, sans avoir choisi de plante : la vue ouvre le sélecteur.
+    var onSurfaceTappedWithoutPlant: () -> Void = {}
+    /// Une plante vient d'être posée : la file « à placer » avance si c'était
+    /// sa tête.
+    var onPlantPlaced: (String) -> Void = { _ in }
 
     func makeUIView(context: Context) -> ARSCNView {
         let isCreate = self.mode == .create
         let mapId = self.measurementWorldMapId ?? "nil"
         AppLog.gardenLoad.notice("🤖 [makeUIView] boundaryPoints=\(self.boundaryPoints.count) isCreate=\(isCreate) mapId=\(mapId) plantsCount=\(self.plantsToAutoPlace.count)")
         let sceneView = ARSCNView(frame: .zero)
-        sceneView.autoenablesDefaultLighting = true
+        // L'éclairage est posé plus bas par `ARSceneLightingController` : pas de
+        // lumière collée à la caméra.
         sceneView.delegate = context.coordinator
         sceneView.session.delegate = context.coordinator
         
@@ -1820,6 +2175,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
         [tap, longPress, pan].forEach { sceneView.addGestureRecognizer($0) }
 
         context.coordinator.arView = sceneView
+        context.coordinator.lighting.attach(to: sceneView)
         context.coordinator.updateCachedBounds()
         context.coordinator.setupReticle()
         context.coordinator.parentProps = self
@@ -1902,6 +2258,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     /// to avoid leaks across repeated open/close cycles.
     static func dismantleUIView(_ uiView: ARSCNView, coordinator: Coordinator) {
         AppLog.arSession.notice("dismantle — pausing session, removing observers")
+        // Avant la pause : la dernière modification peut encore attendre son
+        // regroupement, et la flèche retour ne doit pas la faire perdre.
+        coordinator.flushAutosaveOnExit()
         uiView.session.pause()
         uiView.session.delegate = nil
         uiView.delegate = nil
@@ -1921,6 +2280,13 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             private var lastReticleTransform: simd_float4x4?
             private var lastReticleHit: SurfaceRaycastHit?
             private var currentReticleReliability: PlacementReliability = .unavailable
+            /// Surface sous le cercle au moment d'un toucher sans plante
+            /// choisie, gardée le temps du choix dans le sélecteur.
+            private struct TouchedSurface {
+                let hit: SurfaceRaycastHit
+                let reliability: PlacementReliability
+            }
+            private var touchedSurface = TouchedSurfaceMemory<TouchedSurface>()
             private var reticleStabilityKey: String?
             private var reticleStableSince: TimeInterval?
             private var reticleLastPosition: SIMD3<Float>?
@@ -1963,6 +2329,14 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
 
             private var undoStack: [[PersistedPlant]] = []
             private var redoStack: [[PersistedPlant]] = []
+
+            // Enregistrement automatique : créés à la première modification.
+            private var autosaveScheduler: GardenAutosaveScheduler?
+            private var remoteIdentity: GardenRemoteIdentity?
+            /// Vrai pendant qu'annuler / rétablir reconstruit la scène.
+            private var sceneRebuildInFlight = false
+            /// Nom des fichiers locaux tant que le serveur n'a pas donné d'id.
+            private lazy var localDraftId: String = parentProps?.existingGardenId ?? UUID().uuidString
             // Cached on main thread to avoid UIKit access from SceneKit render queue
             private var cachedViewCenter: CGPoint = .zero
             // Tracks upAxis per planted plant ID for capture/restore
@@ -2037,6 +2411,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             // anchor.identifier → pending visual to attach when ARKit creates the anchor's node.
             private var anchorPendingPlacements: [UUID: PendingPlantPlacement] = [:]
             private let shareVideoRecorder = GardenARShareVideoRecorder()
+            /// Éclairage de la scène : une lumière principale venue du haut, à
+            /// la place de celle que SceneKit colle à la caméra.
+            let lighting = ARSceneLightingController()
             // anchor.identifier → world transform set by the most recent drag /
             // tap-teleport. captureCurrentState reads this in priority over
             // anchor.transform so saves persist the user's final position even
@@ -2118,6 +2495,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 nc.addObserver(self, selector: #selector(handleCancelManualReplacement), name: .gardenARCancelManualReplacement, object: nil)
                 nc.addObserver(self, selector: #selector(handleBoundaryUndoLast), name: .gardenARBoundaryUndoLast, object: nil)
                 nc.addObserver(self, selector: #selector(handleValidateNewBoundary), name: .gardenARValidateNewBoundary, object: nil)
+                nc.addObserver(self, selector: #selector(handlePlaceAtTouchedSurface(_:)), name: .gardenARPlaceAtTouchedSurface, object: nil)
+                nc.addObserver(self, selector: #selector(handleForgetTouchedSurface), name: .gardenARForgetTouchedSurface, object: nil)
                 nc.addObserver(self, selector: #selector(handleConfirmMorphedPlacement), name: .gardenARConfirmMorphedPlacement, object: nil)
                 nc.addObserver(self, selector: #selector(handleRevertToMorphed), name: .gardenARRevertToMorphed, object: nil)
                 nc.addObserver(self, selector: #selector(handleLoadOldData(_:)), name: .gardenARLoadOldData, object: nil)
@@ -2144,8 +2523,20 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             }
             
             func setupReticle() {
-                let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.005))
-                ring.geometry?.firstMaterial?.diffuse.contents = UIColor(hex: "#2BEE79")
+                let style = ArboreDesign.ARGuideStyle.self
+                let ring = SCNNode(geometry: SCNTorus(
+                    ringRadius: style.reticleRingRadius, pipeRadius: style.reticlePipeRadius))
+                ring.geometry?.firstMaterial?.diffuse.contents = ARReticleState.searching.reticleColor
+                ring.geometry?.firstMaterial?.lightingModel = .constant
+                // Liseré blanc autour du cercle : c'est lui qui garde la couleur
+                // guide lisible sur un sol sombre comme sur un sol clair.
+                let halo = SCNTorus(
+                    ringRadius: style.reticleRingRadius,
+                    pipeRadius: style.reticlePipeRadius + CGFloat(style.haloThickness))
+                halo.firstMaterial?.diffuse.contents = style.halo
+                halo.firstMaterial?.lightingModel = .constant
+                halo.firstMaterial?.cullMode = .front
+                ring.addChildNode(SCNNode(geometry: halo))
                 ring.opacity = 0
                 reticleNode = ring
                 arView?.scene.rootNode.addChildNode(ring)
@@ -3065,8 +3456,11 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     withAnimation(.easeOut(duration: 0.2)) {
                         self?.parentProps?.placementFeedback = message
                     }
+                    // Le refus se lit dans la bannière et s'entend : la
+                    // vibration n'est jamais seule à le dire.
+                    UIAccessibility.post(notification: .announcement, argument: message)
                 }
-                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                ArboreFeedback.shared.play(.refus)
             }
 
             func renderer(_ renderer: SCNSceneRenderer, updateAtTime time: TimeInterval) {
@@ -3076,6 +3470,11 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 // Light estimation is kept as an internal auto-placement
                 // signal only; the HUD no longer displays lux.
                 if let frame = arView.session.currentFrame {
+                    // La lumière principale suit l'estimation de la pièce.
+                    lighting.frameRendered(
+                        ambientIntensity: frame.lightEstimate?.ambientIntensity,
+                        ambientColorTemperature: frame.lightEstimate?.ambientColorTemperature,
+                        in: renderer.scene)
                     let rawLux = frame.lightEstimate?.ambientIntensity ?? 0
                     let lux = rawLux.isFinite ? Int(rawLux) : 0
                     let camCol = frame.camera.transform.columns.3
@@ -3092,6 +3491,11 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         let camPos = SIMD3<Float>(camCol.x, camCol.y, camCol.z)
                         DispatchQueue.main.async { [weak self] in self?.evaluateLOD(cameraPosition: camPos) }
                     }
+                }
+
+                if time - lastAimCheckAt >= 0.15 {
+                    lastAimCheckAt = time
+                    DispatchQueue.main.async { [weak self] in self?.refreshAimedPlant() }
                 }
 
                 if parentProps?.isShareCameraMode == true {
@@ -3199,22 +3603,25 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     if transitionKey != lastReticleColorKey {
                         lastReticleColorKey = transitionKey
                         reticleQuality = newQuality
-                        let color: UIColor
-                        switch reliability.reason {
-                        case .ready:
-                            color = acceptsCurrentSurface
-                                ? (newSurfaceType?.debugColor ?? UIColor(hex: "#2BEE79"))
-                                : UIColor(hex: "#FF4B4B")
-                        case .unstableSurface, .lowConfidence:
-                            color = UIColor(hex: "#FFB020")
-                        case .trackingLimited, .incompatibleSurface:
-                            color = UIColor(hex: "#FF4B4B")
-                        }
-                        reticle.geometry?.firstMaterial?.diffuse.contents = color
+                        // Un seul réticule, trois états : la couleur ne dit
+                        // plus le type de surface, et chaque état se lit aussi
+                        // en mots sous le cercle (UI Kit, « Vue RA · repères »).
+                        let state = ARReticleState.resolve(
+                            hasSurface: true,
+                            surfaceAccepted: acceptsCurrentSurface,
+                            reason: reliability.reason,
+                            isPlaceable: reliability.isPlaceable
+                        )
+                        reticle.geometry?.firstMaterial?.diffuse.contents = state.reticleColor
+                        publishReticleState(state)
                     }
                 } else {
                     reticle.opacity = 0
                     resetReticleReliability()
+                    if lastReticleColorKey != "" {
+                        lastReticleColorKey = ""
+                        publishReticleState(.searching)
+                    }
                     // Reset stability counter if we lose the plane
                     if !didAutoPlace { stablePlaneFrameCount = 0 }
 
@@ -3398,7 +3805,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                             withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
                                 props.autoPlaceToast = L10n.t("AR_TOAST_NO_MODELS")
                             }
-                            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                            UINotificationFeedbackGenerator().notificationOccurred(.warning)  // arbore-feedback: code inactif, à supprimer avec la pose automatique
                             return
                         }
 
@@ -3463,7 +3870,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                                 )
 
                                 // Light haptic per plant
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()  // arbore-feedback: code inactif, à supprimer avec la pose automatique
 
                                 // Update placed counter
                                 withAnimation(.easeInOut(duration: 0.2)) {
@@ -3484,7 +3891,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                                         withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
                                             props.autoPlaceToast = toastText
                                         }
-                                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                        UINotificationFeedbackGenerator().notificationOccurred(.success)  // arbore-feedback: code inactif, à supprimer avec la pose automatique
                                     }
                                 }
                             }
@@ -3996,126 +4403,247 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
 
             // MARK: - SAUVEGARDE ET VALIDATION
             @objc func handleValidateNotif() {
-                        guard let arView = arView, let props = parentProps else { return }
-                        props.isSaving = true
-                        
-                        let plantsForSave = captureCurrentState()
-                        
-                        // 1. Sauvegarde TEMPORAIRE avec l'ID qu'on connait actuellement
-                        let tempID = props.existingGardenId ?? UUID().uuidString
-                        AppLog.gardenSave.notice("local save tempID=\(tempID, privacy: .public) plants=\(plantsForSave.count, privacy: .public)")
-                        self.saveToDisk(id: tempID, plants: plantsForSave, arView: arView)
-                        let measurementsForSave = self.measurementsForSave(id: tempID, props: props)
-                        
-                        let placedDTOs = plantsForSave.map { p in
-                            PlacedPlantDTO(plantId: p.plantID, x: Double(p.position[0]), y: Double(p.position[1]), z: Double(p.position[2]), note: p.plantName)
-                        }
-                        
-                        Task {
-                            var finalServerID: String = tempID
+                // « Terminer » : la scène est déjà enregistrée au fil des
+                // modifications. On force un dernier enregistrement, pour ne
+                // pas dépendre du regroupement en cours, puis on sort.
+                guard arView != nil, let props = parentProps else { return }
+                props.isSaving = true
+                Task { @MainActor in
+                    let result = await self.scheduler().flush()
 
-                            // 2. Appel API — la décision POST vs PUT repose
-                            //    désormais sur la présence de `existingGardenId`,
-                            //    pas sur `mode == .reopen`. Le wizard pré-crée
-                            //    le jardin au step `scanMethod` et passe son id
-                            //    ici, même en `mode = .create`.
-                            do {
-                                if let existingId = props.existingGardenId {
-                                    // Mise à jour d'un jardin existant (.reopen
-                                    // OU .create avec id pré-créé au tracé).
-                                    try await GardenAPI.shared.updateGarden(
-                                        id: existingId,
-                                        patch: GardenAPI.GardenPatch(
-                                            name: props.gardenName,
-                                            wizard: props.wizard,
-                                            plants: placedDTOs,
-                                            thumbnailKey: props.thumbnailKey,
-                                            measurements: measurementsForSave
-                                        )
-                                    )
-                                    finalServerID = existingId
-                                    AppLog.gardenSave.notice("api updated garden id=\(existingId, privacy: .public)")
-                                } else {
-                                    // Création d'un nouveau jardin — chemin
-                                    // legacy quand la view est ouverte hors
-                                    // wizard. Le wizard moderne fournit
-                                    // toujours un `existingGardenId`.
-                                    let created = try await GardenAPI.shared.createGarden(
-                                        GardenCreateDTO(
-                                            name: props.gardenName,
-                                            wizard: props.wizard,
-                                            plants: placedDTOs,
-                                            thumbnailKey: props.thumbnailKey,
-                                            measurements: measurementsForSave
-                                        )
-                                    )
-
-                                    if let newId = created.id {
-                                        finalServerID = newId
-                                    }
-                                    AppLog.gardenSave.notice("api created garden id=\(finalServerID, privacy: .public)")
-                                }
-                            } catch {
-                                AppLog.gardenSave.error("api save failed — keeping local tempID error=\(String(describing: error), privacy: .public)")
-
-                                // #391 — une session invité n'a pas accès à
-                                // /gardens. Le reste du `catch` conservait
-                                // l'enregistrement local et poursuivait jusqu'à
-                                // `onValidated()`, ce qui annonçait un succès
-                                // alors que rien n'était parti sur le serveur.
-                                // Pour un invité ce n'est pas une panne mais une
-                                // limite connue : on l'annonce au lieu de la
-                                // masquer.
-                                if error.isAccountRequired {
-                                    await MainActor.run {
-                                        props.isSaving = false
-                                        props.onAccountRequired()
-                                    }
-                                    return
-                                }
-                            }
-                            
-                            // 3. SYNCHRONISATION FICHIERS
-                            // Si le serveur a changé l'ID (ex: 67 -> 68), on doit copier les fichiers
-                            if finalServerID != tempID {
-                                AppLog.gardenSave.notice("migrating files temp=\(tempID, privacy: .public) → server=\(finalServerID, privacy: .public)")
-                                
-                                // A. Réécriture du JSON avec le bon nom
-                                self.saveToDisk(id: finalServerID, plants: plantsForSave, arView: arView)
-                                
-                                // B. Copie de la Map vers le bon nom
-                                let oldMap = GardenLocalStore.worldMapURL(for: tempID)
-                                let newMap = GardenLocalStore.worldMapURL(for: finalServerID)
-                                
-                                if FileManager.default.fileExists(atPath: oldMap.path) {
-                                    do {
-                                        if FileManager.default.fileExists(atPath: newMap.path) {
-                                            try FileManager.default.removeItem(at: newMap)
-                                        }
-                                        try FileManager.default.copyItem(at: oldMap, to: newMap)
-                                        AppLog.gardenSave.notice("files migrated to id=\(finalServerID, privacy: .public)")
-
-                                        // Supprimer les fichiers temporaires pour éviter les doublons
-                                        try? FileManager.default.removeItem(at: oldMap)
-                                        try? FileManager.default.removeItem(at: GardenLocalStore.sceneURL(for: tempID))
-
-                                    } catch {
-                                        AppLog.gardenSave.error("worldmap copy failed error=\(String(describing: error), privacy: .public)")
-                                    }
-                                } else {
-                                    // Pas de WorldMap à migrer, supprimer quand même le JSON temp
-                                    try? FileManager.default.removeItem(at: GardenLocalStore.sceneURL(for: tempID))
-                                }
-                            }
-                            
-                            DispatchQueue.main.async {
-                                self.pendingDragTransform.removeAll()
-                                self.removeOutlinesFromAllPlants()
-                                props.isSaving = false
-                                props.onValidated()
-                            }
-                        }
+                    // #391 — une session invité n'a pas accès à /gardens.
+                    // Sortir ici annoncerait un succès alors que rien n'est
+                    // parti sur le serveur. Pour un invité ce n'est pas une
+                    // panne mais une limite connue : on l'annonce au lieu de
+                    // la masquer. Le jardin, lui, reste sur l'appareil.
+                    if case .localOnly(accountRequired: true) = result {
+                        props.isSaving = false
+                        props.onAccountRequired()
+                        return
                     }
+
+                    self.pendingDragTransform.removeAll()
+                    self.removeOutlinesFromAllPlants()
+                    props.isSaving = false
+                    props.onValidated()
+                }
+            }
+
+            // MARK: - Enregistrement automatique
+
+            /// Ce qu'un enregistrement doit envoyer, capturé d'un seul tenant
+            /// sur le fil principal : la scène peut changer pendant l'envoi.
+            private struct PreparedGardenSave {
+                let localId: String
+                let plants: [PersistedPlant]
+                let measurements: GardenMeasurementsDTO?
+                let name: String
+                let wizard: GardenWizardDTO
+                let thumbnailKey: String?
+            }
+
+            @MainActor
+            private func scheduler() -> GardenAutosaveScheduler {
+                if let autosaveScheduler { return autosaveScheduler }
+                let created = GardenAutosaveScheduler { [weak self] force in
+                    // Vue fermée : il n'y a plus de scène à lire, et rendre
+                    // « pas prête » relancerait l'attente sans fin.
+                    guard let self, self.arView != nil else { return .synced }
+                    guard let prepared = self.prepareGardenSave(force: force) else { return nil }
+                    return await self.sendGardenSave(prepared)
+                }
+                created.onSaved = { [weak self] _ in
+                    self?.parentProps?.lastAutosavedAt = Date()
+                }
+                created.onGaveUp = { [weak self] in
+                    // Toutes les nouvelles tentatives ont échoué : le jardin
+                    // reste sur le téléphone et repartira plus tard. On le dit,
+                    // une fois.
+                    let message = L10n.t("AR_GARDEN_SYNC_GAVE_UP")
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        self?.parentProps?.placementFeedback = message
+                    }
+                    UIAccessibility.post(notification: .announcement, argument: message)
+                    ArboreFeedback.shared.play(.echec)
+                }
+                autosaveScheduler = created
+                return created
+            }
+
+            @MainActor
+            private func identity() -> GardenRemoteIdentity {
+                if let remoteIdentity { return remoteIdentity }
+                let created = GardenRemoteIdentity(existingId: parentProps?.existingGardenId)
+                remoteIdentity = created
+                return created
+            }
+
+            /// À appeler après toute modification du jardin faite par
+            /// l'utilisateur : pose, déplacement, rotation, suppression,
+            /// annulation.
+            func noteGardenChanged() {
+                guard let props = parentProps else { return }
+                // Pendant la relocalisation, le retracé et l'aperçu du
+                // replacement, les plantes sont en transit : leur position
+                // n'est pas un choix de l'utilisateur, et l'enregistrer
+                // écraserait le jardin par un état intermédiaire.
+                //
+                // L'ajustement, lui, s'enregistre comme la pose : l'aperçu a
+                // été confirmé, et chaque plante déplacée est un choix.
+                guard !isRestoring, !props.isRelocating else { return }
+                switch props.relocationPhase {
+                case .tracingBoundary, .morphingPreview: return
+                case .scanning, .adjusting, .completed: break
+                }
+                MainActor.assumeIsolated {
+                    scheduler().noteChange()
+                }
+            }
+
+            /// La flèche retour ferme la vue sans passer par « Terminer » : la
+            /// dernière modification, encore en attente, est écrite tout de
+            /// suite sur l'appareil, et l'envoi part sans retenir la fermeture.
+            func flushAutosaveOnExit() {
+                MainActor.assumeIsolated {
+                    guard let scheduler = autosaveScheduler else { return }
+                    let unsaved = scheduler.hasUnsavedChanges
+                    scheduler.cancel()
+                    guard unsaved, let prepared = prepareGardenSave(force: true) else { return }
+                    Task { @MainActor in
+                        _ = await self.sendGardenSave(prepared)
+                    }
+                }
+            }
+
+            /// Vrai quand chaque plante posée a son modèle dans la scène. Tant
+            /// qu'un modèle charge, la capture ne verrait pas sa plante et
+            /// l'enregistrement la ferait disparaître du jardin.
+            private var sceneIsSettled: Bool {
+                guard !isRestoring, !sceneRebuildInFlight, anchorPendingPlacements.isEmpty, let arView else { return false }
+                var attached = Set<UUID>()
+                for rootChild in arView.scene.rootNode.childNodes {
+                    for node in [rootChild] + rootChild.childNodes
+                    where node.name?.hasPrefix("plant_") == true {
+                        if let uuid = instanceId(of: node) { attached.insert(uuid) }
+                    }
+                }
+                return plantAnchorMap.keys.allSatisfy { attached.contains($0) }
+            }
+
+            /// Capture la scène et l'écrit sur l'appareil. Rend `nil` si la
+            /// scène n'est pas prête et que `force` est faux.
+            @MainActor
+            private func prepareGardenSave(force: Bool) -> PreparedGardenSave? {
+                guard let arView = arView, let props = parentProps else { return nil }
+                if !force && !sceneIsSettled { return nil }
+
+                let plants = captureCurrentState()
+                let localId = identity().gardenId ?? localDraftId
+                AppLog.gardenSave.notice("local save id=\(localId, privacy: .public) plants=\(plants.count, privacy: .public)")
+                // L'écriture locale passe toujours en premier : c'est elle qui
+                // garantit que le jardin survit à une panne de réseau.
+                saveToDisk(id: localId, plants: plants, arView: arView)
+
+                return PreparedGardenSave(
+                    localId: localId,
+                    plants: plants,
+                    measurements: measurementsForSave(id: localId, props: props),
+                    name: props.gardenName,
+                    wizard: props.wizard,
+                    thumbnailKey: props.thumbnailKey
+                )
+            }
+
+            /// Envoie au serveur une scène déjà écrite sur l'appareil.
+            @MainActor
+            private func sendGardenSave(_ save: PreparedGardenSave) async -> GardenSaveResult {
+                let identity = identity()
+                let placedDTOs = GardenPendingSync.placedPlants(from: save.plants)
+                do {
+                    // La décision créer / mettre à jour repose sur la présence
+                    // d'un identifiant serveur. Le questionnaire pré-crée le
+                    // jardin au tracé et passe son id ici : c'est alors une
+                    // mise à jour dès le premier enregistrement.
+                    let resolved = try await identity.resolve(
+                        name: save.name,
+                        create: {
+                            try await GardenAPI.shared.createGarden(
+                                GardenCreateDTO(
+                                    name: save.name,
+                                    wizard: save.wizard,
+                                    plants: placedDTOs,
+                                    thumbnailKey: save.thumbnailKey,
+                                    measurements: save.measurements
+                                )
+                            ).id
+                        },
+                        list: { try await GardenAPI.shared.listGardens() }
+                    )
+                    if resolved.created {
+                        AppLog.gardenSave.notice("api created garden id=\(resolved.id, privacy: .public)")
+                    } else {
+                        try await GardenAPI.shared.updateGarden(
+                            id: resolved.id,
+                            patch: GardenAPI.GardenPatch(
+                                name: save.name,
+                                wizard: save.wizard,
+                                plants: placedDTOs,
+                                thumbnailKey: save.thumbnailKey,
+                                measurements: save.measurements
+                            )
+                        )
+                        AppLog.gardenSave.notice("api updated garden id=\(resolved.id, privacy: .public)")
+                    }
+                    if resolved.id != save.localId {
+                        migrateLocalFiles(from: save.localId, to: resolved.id, plants: save.plants)
+                        localDraftId = resolved.id
+                    }
+                    GardenPendingSync.clear(resolved.id)
+                    return .synced
+                } catch {
+                    AppLog.gardenSave.error("api save failed — scene kept on device error=\(String(describing: error), privacy: .public)")
+                    let accountRequired = error.isAccountRequired
+                    // À renvoyer plus tard, quand la vue sera fermée et qu'il
+                    // n'y aura plus personne pour réessayer.
+                    if !accountRequired, let id = identity.gardenId {
+                        GardenPendingSync.mark(id)
+                    }
+                    return .localOnly(accountRequired: accountRequired)
+                }
+            }
+
+            /// Le serveur vient de donner son identifiant à un jardin jusque-là
+            /// enregistré sous un nom provisoire : les fichiers locaux suivent.
+            private func migrateLocalFiles(from tempID: String, to finalServerID: String, plants: [PersistedPlant]) {
+                AppLog.gardenSave.notice("migrating files temp=\(tempID, privacy: .public) → server=\(finalServerID, privacy: .public)")
+
+                // A. Réécriture du JSON avec le bon nom
+                let oldScene = GardenLocalStore.sceneURL(for: tempID)
+                if let arView = arView {
+                    saveToDisk(id: finalServerID, plants: plants, arView: arView)
+                } else {
+                    try? FileManager.default.copyItem(at: oldScene, to: GardenLocalStore.sceneURL(for: finalServerID))
+                    LocalDataOwnership.claim(finalServerID)
+                }
+
+                // B. Copie de la Map vers le bon nom
+                let oldMap = GardenLocalStore.worldMapURL(for: tempID)
+                let newMap = GardenLocalStore.worldMapURL(for: finalServerID)
+                if FileManager.default.fileExists(atPath: oldMap.path) {
+                    do {
+                        if FileManager.default.fileExists(atPath: newMap.path) {
+                            try FileManager.default.removeItem(at: newMap)
+                        }
+                        try FileManager.default.copyItem(at: oldMap, to: newMap)
+                        AppLog.gardenSave.notice("files migrated to id=\(finalServerID, privacy: .public)")
+                        // Supprimer les fichiers temporaires pour éviter les doublons
+                        try? FileManager.default.removeItem(at: oldMap)
+                    } catch {
+                        AppLog.gardenSave.error("worldmap copy failed error=\(String(describing: error), privacy: .public)")
+                    }
+                }
+                try? FileManager.default.removeItem(at: oldScene)
+            }
             
             // Fonction d'écriture disque
             private func saveToDisk(id: String, plants: [PersistedPlant], arView: ARSCNView) {
@@ -4161,7 +4689,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         plants: plants,
                         boundaryPoints: boundaryPointsArray,
                         area: savedArea,
-                        perimeter: savedPerimeter
+                        perimeter: savedPerimeter,
+                        pendingPlants: props.pendingPlacementPlants.isEmpty ? nil : props.pendingPlacementPlants
                     )
                     let jsonData = try JSONEncoder().encode(sceneData)
                     try jsonData.write(to: GardenLocalStore.sceneURL(for: id))
@@ -4423,6 +4952,10 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 }
 
                 if clearExisting {
+                    // La scène est vide le temps que les modèles reviennent :
+                    // l'enregistrement automatique attend la fin (annuler,
+                    // rétablir).
+                    sceneRebuildInFlight = true
                     // Undo/redo + legacy load paths : wipe everything before
                     // recreating. The fresh-from-disk load path passes
                     // `clearExisting: false` to preserve the WorldMap-restored
@@ -4583,6 +5116,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
 
                     await MainActor.run {
                         self.isRestoring = false
+                        self.sceneRebuildInFlight = false
                     }
                 }
             }
@@ -4691,7 +5225,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 let currentState = captureCurrentState()
                 redoStack.append(currentState)
                 restoreScene(from: previousState)
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                noteGardenChanged()
+                // Barème v0.18, niveau 0 : annuler ne vibre pas. La scène qui
+                // change suffit.
             }
             
             @objc func handleRedo() {
@@ -4699,13 +5235,15 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 let currentState = captureCurrentState()
                 undoStack.append(currentState)
                 restoreScene(from: nextState)
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                noteGardenChanged()
+                // Barème v0.18, niveau 0 : rétablir ne vibre pas.
             }
 
             @objc func handleRotateAction() {
                 guard let node = selectedNode else { return }
                 saveStateForUndo()
                 node.runAction(SCNAction.rotateBy(x: 0, y: .pi/4, z: 0, duration: 0.2))
+                noteGardenChanged()
             }
 
             // Les commandes « agrandir » et « réduire » ont été retirées : la
@@ -4777,11 +5315,17 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     plantUpAxisMap.removeValue(forKey: pid)
                 }
                 deselectAll()
+                noteGardenChanged()
             }
 
             @objc func handleTapToPlace(_ gesture: UITapGestureRecognizer) {
+                // Prêt avant de décider : sélection, pose ou coin, le retour
+                // tombe sans latence.
+                ArboreFeedback.shared.prepare(.planteSelectionnee)
+                ArboreFeedback.shared.prepare(.plantePosee)
                 // During manual boundary tracing, taps add boundary points (Issue #111).
                 if parentProps?.relocationPhase == .tracingBoundary {
+                    ArboreFeedback.shared.prepare(.coinAjoute)
                     if let transform = lastReticleHit?.placementTransform ?? lastReticleTransform {
                         // Accept both .geometry and .estimated hits — the user
                         // gets visual feedback via the reticle color (green vs.
@@ -4803,6 +5347,11 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 // Block taps during morphing preview to avoid accidental placements.
                 if parentProps?.relocationPhase == .morphingPreview { return }
 
+                // Un toucher sur une plante posée la sélectionne ; un toucher à
+                // côté pendant une sélection la relâche, sans rien poser.
+                // L'ajustement d'un jardin rouvert garde sa visée au réticule.
+                if parentProps?.relocationPhase != .adjusting, handleTapSelection(gesture) { return }
+
                 // Adjusting phase (Issue #111) — reticle-centric selection.
                 // The user aims a plant at the screen-center reticle and taps:
                 //  - reticle on a plant  → select it (orange outline)
@@ -4814,12 +5363,12 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 if parentProps?.relocationPhase == .adjusting,
                    let arView = arView {
                     let center = cachedViewCenter
-                    let hits = arView.hitTest(center, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
+                    let hits = arView.hitTest(center, options: PlantAssembler.hitTestOptions)
                     if let hit = hits.first(where: { isPlantNode($0.node) }) {
                         let root = findPlantRoot(hit.node)
                         if root !== selectedNode {
                             selectNode(root)
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            ArboreFeedback.shared.play(.planteSelectionnee)
                         }
                         return
                     }
@@ -4838,26 +5387,80 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         // different height — recompute it.
                         refreshPivotForScale(node: node)
                         recordDraggedTransform(for: node)
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        ArboreFeedback.shared.play(.planteDeplacee)
                         deselectAll()
+                        noteGardenChanged()
                         return
                     }
                     deselectAll()
                     return
                 }
 
-                guard let hit = lastReticleHit else {
+                let route = SurfaceTapRouting.route(
+                    hasSurfaceUnderReticle: lastReticleHit != nil,
+                    hasSelectedPlant: parentProps?.selectedPlant != nil,
+                    isEditingPlacedPlant: selectedNode != nil
+                )
+                guard let hit = lastReticleHit, route != .noSurface else {
                     AppLog.plants.debug("tap ignored — no surface under reticle")
                     pushPlacementFeedback(noSurfaceMessage(for: activePlacementMode()))
                     deselectAll()
                     return
                 }
-                guard let plant = parentProps?.selectedPlant else {
-                    AppLog.plants.debug("tap ignored — no plant selected from picker")
+                guard let plant = parentProps?.selectedPlant, route == .place else {
                     deselectAll()
+                    if route == .openPicker {
+                        // Aucune plante choisie : on retient l'endroit visé et
+                        // on ouvre le sélecteur. La plante choisie y sera posée.
+                        AppLog.plants.debug("tap on surface without plant — opening picker")
+                        touchedSurface.arm(TouchedSurface(hit: hit, reliability: currentReticleReliability))
+                        parentProps?.onSurfaceTappedWithoutPlant()
+                    } else {
+                        AppLog.plants.debug("tap released the edited plant — no plant selected from picker")
+                    }
                     return
                 }
 
+                place(
+                    plant,
+                    at: hit,
+                    reliability: currentReticleReliability,
+                    modelURL: parentProps?.downloadedModelURL,
+                    pot: parentProps?.pendingPot,
+                    potModelURL: parentProps?.downloadedPotURL
+                )
+            }
+
+            /// La plante choisie dans le sélecteur, après un toucher sur une
+            /// surface, est prête : on la pose là où le cercle se trouvait.
+            @objc func handlePlaceAtTouchedSurface(_ note: Notification) {
+                guard let request = note.object as? TouchedSurfacePlacementRequest,
+                      let touched = touchedSurface.consume() else { return }
+                place(
+                    request.plant,
+                    at: touched.hit,
+                    reliability: touched.reliability,
+                    modelURL: request.modelURL,
+                    pot: request.pot,
+                    potModelURL: request.potModelURL
+                )
+            }
+
+            @objc func handleForgetTouchedSurface() {
+                touchedSurface.cancel()
+            }
+
+            /// Pose une plante sur une surface, avec les mêmes contrôles quel
+            /// que soit le chemin : toucher avec une plante déjà choisie, ou
+            /// plante choisie après avoir touché.
+            private func place(
+                _ plant: Plant,
+                at hit: SurfaceRaycastHit,
+                reliability: PlacementReliability,
+                modelURL: URL?,
+                pot: PersistedPot?,
+                potModelURL: URL?
+            ) {
                 if let blocked = placementBlockedMessage(for: hit, plant: plant) {
                     AppLog.plants.notice("""
                         tap placement blocked mode=\(hit.placementMode.rawValue, privacy: .public) \
@@ -4868,7 +5471,6 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     return
                 }
 
-                let reliability = currentReticleReliability
                 guard reliability.isPlaceable else {
                     AppLog.plants.notice("""
                         tap placement blocked reliability score=\(reliability.score, format: .fixed(precision: 2), privacy: .public) \
@@ -4882,7 +5484,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 }
 
                 // Utiliser l'URL pré-téléchargée si disponible, sinon fallback au bundle
-                guard let url = parentProps?.downloadedModelURL ?? plant.bundleModelURL else {
+                guard let url = modelURL ?? plant.bundleModelURL else {
                     AppLog.plants.error("model URL nil plant=\(plant.name, privacy: .public) modelURL=\(plant.modelURL ?? "nil", privacy: .public)")
                     deselectAll()
                     return
@@ -4903,24 +5505,109 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     surfaceAnchor: persistedSurfaceAnchor(for: hit, reliability: reliability),
                     hasHeavy: plant.hasHeavy == true,
                     heightMeters: plant.heightMeters,
-                    pot: parentProps?.pendingPot,
-                    potModelURL: parentProps?.downloadedPotURL
+                    pot: pot,
+                    potModelURL: potModelURL
                 )
+                ArboreFeedback.shared.play(.plantePosee)
+                let placedId = plant.id
+                DispatchQueue.main.async { [weak self] in self?.parentProps?.onPlantPlaced(placedId) }
             }
 
             @objc func handleLongPressToSelect(_ gesture: UILongPressGestureRecognizer) {
                 guard gesture.state == .began, let arView = arView else { return }
+                ArboreFeedback.shared.prepare(.planteSelectionnee)
                 let location = gesture.location(in: arView)
-                let hits = arView.hitTest(location, options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
+                let hits = arView.hitTest(location, options: PlantAssembler.hitTestOptions)
                 if let result = hits.first(where: { isPlantNode($0.node) }) {
-                    selectNode(findPlantRoot(result.node))
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    let root = findPlantRoot(result.node)
+                    selectNode(root)
+                    markSelectionVoluntary(root)
+                    ArboreFeedback.shared.play(.planteSelectionnee)
+                }
+            }
+
+            /// Plante sélectionnée par un geste de l'utilisateur (toucher ou
+            /// pression longue), par opposition à celle que la pose
+            /// sélectionne d'office. Comparée par identité à `selectedNode` :
+            /// une désélection ou une nouvelle pose la rend caduque d'elle-même.
+            private weak var voluntarilySelectedNode: SCNNode?
+
+            private func markSelectionVoluntary(_ node: SCNNode?) {
+                voluntarilySelectedNode = node
+                parentProps?.visual.selectionIsVoluntary = node != nil
+            }
+
+            /// La plante posée que vise le centre de l'écran, s'il y en a une.
+            private func plantUnderReticle() -> SCNNode? {
+                guard let arView = arView else { return nil }
+                let hits = arView.hitTest(cachedViewCenter, options: PlantAssembler.hitTestOptions)
+                return hits.first(where: { isPlantNode($0.node) }).map { findPlantRoot($0.node) }
+            }
+
+            /// Dit à l'interface si le réticule est sur une plante, pour la
+            /// consigne « Touche pour modifier ». Appelée à faible cadence.
+            private func refreshAimedPlant() {
+                guard let props = parentProps else { return }
+                let inPlacement = !props.isRelocating && props.relocationPhase == .scanning
+                    && !props.isShareCameraMode
+                let aimed = inPlacement && plantUnderReticle() != nil
+                guard aimed != lastPublishedAimsAtPlant else { return }
+                lastPublishedAimsAtPlant = aimed
+                props.visual.aimsAtPlant = aimed
+                // Réticule « visée » : anneau blanc, liseré en couleur guide.
+                let style = ArboreDesign.ARGuideStyle.self
+                if aimed {
+                    reticleNode?.geometry?.firstMaterial?.diffuse.contents = style.neutral
+                    reticleNode?.childNodes.first?.geometry?.firstMaterial?.diffuse.contents = style.guide
+                } else {
+                    reticleNode?.childNodes.first?.geometry?.firstMaterial?.diffuse.contents = style.halo
+                    // Laisser la boucle de rendu reposer la couleur d'état.
+                    lastReticleColorKey = ""
+                }
+            }
+            private var lastPublishedAimsAtPlant = false
+            private var lastAimCheckAt: TimeInterval = 0
+
+            /// Sélection au toucher. Rend vrai si le toucher a été consommé par
+            /// la sélection, faux s'il doit suivre son cours (pose, etc.).
+            private func handleTapSelection(_ gesture: UITapGestureRecognizer) -> Bool {
+                guard let arView = arView else { return false }
+                let location = gesture.location(in: arView)
+                let hits = arView.hitTest(location, options: PlantAssembler.hitTestOptions)
+                // La plante sous le doigt, sinon celle que vise le réticule :
+                // la consigne « Touche pour modifier » vaut où que l'on touche.
+                let tapped = hits.first(where: { isPlantNode($0.node) }).map { findPlantRoot($0.node) }
+                    ?? plantUnderReticle()
+
+                switch ARTapSelectionRoute.route(
+                    tappedPlant: tapped != nil,
+                    tappedPlantIsSelected: tapped != nil && tapped === selectedNode,
+                    hasVoluntarySelection: selectedNode != nil && selectedNode === voluntarilySelectedNode
+                ) {
+                case .select:
+                    if let tapped { selectNode(tapped) }
+                    markSelectionVoluntary(tapped)
+                    ArboreFeedback.shared.play(.planteSelectionnee)
+                    return true
+                case .keep:
+                    // Toucher la plante sélectionnée d'office en fait une
+                    // sélection voulue.
+                    markSelectionVoluntary(tapped)
+                    return true
+                case .deselect:
+                    deselectAll()
+                    return true
+                case .passThrough:
+                    return false
                 }
             }
 
             @objc func handlePan(_ gesture: UIPanGestureRecognizer) {
                 guard let node = selectedNode, let arView = arView else { return }
-                if gesture.state == .began { saveStateForUndo() }
+                if gesture.state == .began {
+                    saveStateForUndo()
+                    ArboreFeedback.shared.prepare(.planteDeplacee)
+                }
 
                 // Update the visual position only when the raycast hits a
                 // surface. If it misses (finger over a textureless or non-floor
@@ -4955,6 +5642,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     // Re-apply pivot offset in case the plant has been scaled
                     // and the new surface differs in height (Y-5 in audit).
                     refreshPivotForScale(node: node)
+                    noteGardenChanged()
+                    if gesture.state == .ended { ArboreFeedback.shared.play(.planteDeplacee) }
                 }
             }
 
@@ -5105,38 +5794,25 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     // enregistré, donc la sauvegarde suivante ne le perd pas.
                     container.arborePot = pending.pot
 
-                    let wrapper = SCNNode()
-                    for child in scene.rootNode.childNodes { wrapper.addChildNode(child) }
-                    let effectiveAxis = pending.upAxis ?? plantUpAxisMap[pending.plantId]
-                    if effectiveAxis?.uppercased() == "Z" {
-                        wrapper.eulerAngles.x = -.pi / 2
-                    }
-                    container.addChildNode(wrapper)
-                    stripPotIfNeeded(from: container)
-
-                    let (minVec, maxVec) = container.boundingBox
+                    // Modèle, correction d'axe et pot : assemblés par
+                    // `PlantAssembler`, comme pour le passage en haute
+                    // définition et pour le fantôme de l'aperçu. Le pot est posé
+                    // partout, y compris dehors ; seuls les ANCIENS modèles
+                    // perdent leur pot intégré en extérieur.
+                    let assembly = PlantAssembler.assemble(
+                        scene: scene,
+                        into: container,
+                        upAxis: pending.upAxis ?? plantUpAxisMap[pending.plantId],
+                        pot: pending.pot,
+                        potScene: PlantAssembler.loadPotScene(at: pending.potModelURL),
+                        stripsBuiltInPot: plantsGoInOpenGround
+                    )
+                    let wrapper = assembly.wrapper
+                    let (minVec, maxVec) = (assembly.plantMin, assembly.plantMax)
                     // Hauteur de la PLANTE SEULE : `heightMeters` est relevée
-                    // depuis la terre, donc le pot ne doit pas entrer dans la
-                    // mesure. Il est attaché après, et il suit l'échelle du
-                    // conteneur puisqu'il en est l'enfant.
-                    let rawHeight = maxVec.y - minVec.y
-
-                    // Le pot est posé partout, y compris dehors, le temps de
-                    // juger le rendu. `stripPotIfNeeded` retire les pots des
-                    // ANCIENS modèles en extérieur, pour planter en pleine
-                    // terre ; les modèles recoupés n'en ont pas à retirer, et
-                    // les laisser nus dehors ne montrerait rien de plus. À
-                    // revoir quand le choix de pot existera.
-                    // Le bas de l'ensemble est RELU sur le conteneur après
-                    // l'attache, et non calculé : le pot vit dans le repère du
-                    // porteur, qui peut porter une correction Z-up. SceneKit
-                    // réunit les enfants en tenant compte de leur transformation,
-                    // donc la lecture reste juste quelle que soit la rotation.
-                    var basDeLEnsemble = minVec.y
-                    if let pot = pending.pot, let potURL = pending.potModelURL,
-                       attachPot(pot, modelURL: potURL, to: wrapper) {
-                        basDeLEnsemble = container.boundingBox.min.y
-                    }
+                    // depuis la terre, le pot n'entre pas dans la mesure.
+                    let rawHeight = assembly.rawHeight
+                    let basDeLEnsemble = assembly.baseY
                     // Hauteur intrinsèque (avant le halo) pour le LOD distance.
                     container.arboreModelRawHeight = Double(max(0, rawHeight))
 
@@ -5235,15 +5911,23 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     // transform is the anchor's transform, which ARKit corrects
                     // for drift automatically.
                     parentNode.addChildNode(container)
-                    // Auto-select per the placement's explicit `autoSelect`
-                    // flag. Catalogue taps pass true (default) so the
-                    // bottom dock switches to edit mode (rotate / scale +- / delete)
-                    // immediately. Batch placements (AI auto-place,
-                    // morph-confirm) pass false to avoid the orange-halo
-                    // flicker as we loop through plants. Restore is also
-                    // skipped — autoSelect is meaningless during reload.
+                    // Après une pose, la plante n'est PLUS sélectionnée : un
+                    // anneau de confirmation l'entoure environ une seconde,
+                    // puis s'efface. Ni dock d'édition ni file suspendue : le
+                    // toucher suivant sur une surface pose la plante suivante.
+                    // Seule une sélection volontaire (toucher ou appui long
+                    // sur la plante) ouvre l'édition ; annuler reste le moyen
+                    // rapide de corriger la dernière pose. Les poses en lot
+                    // (`autoSelect: false`) et les rechargements n'ont pas
+                    // d'anneau.
                     if !pending.isRestore && pending.autoSelect {
-                        selectNode(container)
+                        flashPlacementConfirmation(on: container)
+                    }
+                    // Une plante posée n'existe dans la scène qu'ici, une fois
+                    // son modèle chargé : c'est donc ici qu'on l'enregistre, et
+                    // non au toucher. Les plantes rechargées ne comptent pas.
+                    if !pending.isRestore {
+                        noteGardenChanged()
                     }
 
                     // LOD adaptatif : le modèle LÉGER est posé immédiatement. L'upgrade
@@ -5275,11 +5959,20 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         if Task.isCancelled { return }
                         let scene = try SCNScene(url: url, options: nil)
                         if Task.isCancelled { return }
+                        // Le pot d'une plante recoupée suit le changement de
+                        // modèle : sans lui, la plante passait en haute
+                        // définition en perdant son pot.
+                        let pot = await MainActor.run {
+                            parentNode?.childNodes.first(where: { $0.arboreInstanceId == instanceId })?.arborePot
+                        }
+                        let potScene = PlantAssembler.loadPotScene(at: await self?.potModelURL(pour: pot))
+                        if Task.isCancelled { return }
                         await MainActor.run {
                             guard let self else { return }
                             self.heavyUpgradeTasks[instanceId] = nil
                             guard let parentNode else { return }
-                            self.swapModel(scene: scene, instanceId: instanceId, upAxis: upAxis, parentNode: parentNode, to: lod)
+                            self.swapModel(scene: scene, potScene: potScene, instanceId: instanceId,
+                                           upAxis: upAxis, parentNode: parentNode, to: lod)
                         }
                     } catch {
                         await MainActor.run { self?.heavyUpgradeTasks[instanceId] = nil }
@@ -5294,7 +5987,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             /// modèle (robuste si les bbox light/heavy diffèrent légèrement).
             /// Hypothèse à valider on-device : même origine/échelle model-space et même
             /// up-axis entre les LOD (garanti par la même source de génération).
-            private func swapModel(scene: SCNScene, instanceId: UUID, upAxis: String?,
+            private func swapModel(scene: SCNScene, potScene: SCNScene?, instanceId: UUID, upAxis: String?,
                                    parentNode: SCNNode, to lod: PlantLODPolicy.LOD) {
                 // Le node a pu être supprimé entre-temps → on abandonne.
                 guard let current = parentNode.childNodes.first(where: { $0.arboreInstanceId == instanceId }) else { return }
@@ -5314,20 +6007,24 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 next.arboreCurrentLOD = lod.rawValue
                 next.arboreLODLockedUntil = CACurrentMediaTime() + PlantLODPolicy.swapDebounce
 
-                let wrapper = SCNNode()
-                for child in scene.rootNode.childNodes { wrapper.addChildNode(child) }
-                let effectiveAxis = upAxis ?? plantUpAxisMap[current.arborePlantId ?? ""]
-                if effectiveAxis?.uppercased() == "Z" { wrapper.eulerAngles.x = -.pi / 2 }
-                next.addChildNode(wrapper)
-                stripPotIfNeeded(from: next)
+                // Même assemblage que la plante posée, pot compris.
+                let assembly = PlantAssembler.assemble(
+                    scene: scene,
+                    into: next,
+                    upAxis: upAxis ?? plantUpAxisMap[current.arborePlantId ?? ""],
+                    pot: current.arborePot,
+                    potScene: potScene,
+                    stripsBuiltInPot: plantsGoInOpenGround
+                )
+                let wrapper = assembly.wrapper
 
                 next.simdTransform = current.simdTransform  // encode déjà T·R·S
-                let (minV, maxV) = next.boundingBox
+                let (minV, maxV) = (assembly.plantMin, assembly.plantMax)
                 if maxV.y - minV.y > 0 {
                     let attachByTop = ARPlacementMode.fromPersisted(next.arborePlacementMode) == .ceiling
                     next.pivot = SCNMatrix4MakeTranslation(
                         0,
-                        next.scale.y * (attachByTop ? maxV.y : minV.y),
+                        next.scale.y * (attachByTop ? maxV.y : assembly.baseY),
                         0
                     )
                     next.setValue(NSNumber(value: minV.y), forKey: "arboreOriginalMinY")
@@ -5338,7 +6035,16 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 // Hauteur intrinsèque mesurée AVANT le halo (pour le LOD distance).
                 next.arboreModelRawHeight = Double(max(0, maxV.y - minV.y))
 
-                buildHaloCache(for: next, source: wrapper)
+                // L'anneau suit le modèle d'origine : le reprendre tel quel
+                // garde exactement la même place sous le pot. Sans anneau à
+                // reprendre, on le mesure, pot compris.
+                if let ring = current.childNode(withName: Self.outlineHaloName, recursively: false) {
+                    let copy = ring.clone()
+                    copy.opacity = 0
+                    next.addChildNode(copy)
+                } else {
+                    buildHaloCache(for: next, source: wrapper)
+                }
                 if parentProps?.relocationPhase == .adjusting {
                     applyOutline(to: next, color: Self.outlineDefaultColor)
                 }
@@ -5815,146 +6521,32 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             // syncSceneUnderstanding + applySceneSnapshot moved to
             // GardenARPlacementView+SceneUnderstanding.swift (#188 P3.1).
 
-            /// Pose le pot sous une plante recoupée et rend le point le plus
-            /// bas de l'ensemble, dans le repère local du conteneur.
-            ///
-            /// La lèvre du pot s'aligne sur le socle mesuré, et le pot pend donc
-            /// SOUS la ligne de terre de la plante : le bas de l'ensemble n'est
-            /// plus celui de la plante, et le pivot doit s'y recaler, sinon le
-            /// pot s'enfonce dans le sol.
-            ///
-            /// La lèvre est lue sur la boîte englobante du modèle de pot plutôt
-            /// que déclarée : rien ne garantit où un pot place son origine.
-            @discardableResult
-            private func attachPot(_ pot: PersistedPot, modelURL: URL,
-                                   to porteur: SCNNode) -> Bool {
-                guard let pose = pot.pose,
-                      let scene = try? SCNScene(url: modelURL, options: nil) else {
-                    return false
-                }
-                let noeud = SCNNode()
-                for enfant in scene.rootNode.childNodes { noeud.addChildNode(enfant) }
-
-                let (potMin, potMax) = noeud.boundingBox
-                let e = Float(pose.scale)
-                noeud.scale = SCNVector3(e, e, e)
-                // Lèvre du pot sur le socle, centre du pot sur le centre du socle.
-                noeud.position = SCNVector3(Float(pose.x) - 0,
-                                            Float(pose.y) - potMax.y * e,
-                                            Float(pose.z) - 0)
-                noeud.name = "arbore_pot"
-
-                // Disque de terre, pour combler l'anneau de paroi nue.
-                // L'atelier ne garde la terre qu'à 75 % du rayon alors que le
-                // pot est posé à 100 % : voir `DisqueDeTerre`.
-                let rayonPose = Double(max(potMax.x, potMax.z)) * Double(e)
-                let hauteurPose = Double(potMax.y) * Double(e)
-                if let d = PlantPotComposer.disque(pose: pose,
-                                                   rayonExterieurPose: rayonPose,
-                                                   hauteurPose: hauteurPose) {
-                    let terre = SCNNode(geometry: SCNCylinder(
-                        radius: CGFloat(d.rayon), height: CGFloat(d.epaisseur)))
-                    let matiere = SCNMaterial()
-                    matiere.diffuse.contents = UIColor(red: 0.21, green: 0.15,
-                                                       blue: 0.10, alpha: 1)
-                    matiere.roughness.contents = 0.95
-                    matiere.metalness.contents = 0.0
-                    terre.geometry?.materials = [matiere]
-                    terre.position = SCNVector3(Float(d.x), Float(d.y), Float(d.z))
-                    terre.name = "arbore_terre"
-                    porteur.addChildNode(terre)
-                }
-                // Attaché au porteur de la GEOMETRIE, pas au conteneur : le
-                // socle est mesuré dans le repère du modèle, et c'est le
-                // porteur qui subit la correction Z-up. Au conteneur, un modèle
-                // en Z-up verrait son pot rester à plat.
-                porteur.addChildNode(noeud)
-                _ = potMin   // le bas réel est relu sur le conteneur, voir ci-dessous
-                return true
+            /// Vrai pour un jardin extérieur : les anciens modèles y perdent
+            /// leur pot intégré, pour planter en pleine terre.
+            private var plantsGoInOpenGround: Bool {
+                parentProps?.wizard.spaceType == GardenSpaceType.garden.rawValue
             }
 
-            private func stripPotIfNeeded(from root: SCNNode) {
-                guard let props = parentProps else { return }
-                let isOutdoor = props.wizard.spaceType == GardenSpaceType.garden.rawValue
-                guard isOutdoor else { return }
-
-                // --- keywords pot/support ---
-                let removeKeywords = ["pot", "planter", "cachepot", "vase", "container", "stand", "legs"]
-
-                func looksLikePot(_ node: SCNNode) -> Bool {
-                    let n = (node.name ?? "").lowercased()
-                    return removeKeywords.contains(where: { n.contains($0) })
-                }
-
-                // 1) Cas Livistona: ne pas supprimer le container, juste les sous-mesh planter
-                var planterTerraBase: SCNNode?
-                root.enumerateChildNodes { node, _ in
-                    if node.name == "PLANTER_TERRA_BASE" { planterTerraBase = node }
-                }
-                if let base = planterTerraBase {
-                    var toRemove: [SCNNode] = []
-                    base.enumerateChildNodes { node, _ in
-                        let n = (node.name ?? "").lowercased()
-                        if n.contains("livistona") { return }
-                        if n.contains("planter") && node.geometry != nil { toRemove.append(node) }
-                    }
-                    toRemove.forEach { $0.removeFromParentNode() }
-                    return
-                }
-
-                // 2) Collecte des nodes "pot-like"
-                var potNodes: [SCNNode] = []
-                root.enumerateChildNodes { node, _ in
-                    if looksLikePot(node) { potNodes.append(node) }
-                }
-
-                // 3) Pour chaque pot node:
-                // - si ça contient des enfants "non-pot" -> on remonte ces enfants (cas où la plante est dedans)
-                // - sinon -> on supprime juste le node (cas Pothos / pots classiques)
-                for pot in potNodes {
-                    guard let parent = pot.parent else { continue }
-
-                    let nonPotChildren = pot.childNodes.filter { !looksLikePot($0) }
-
-                    if !nonPotChildren.isEmpty {
-                        for child in nonPotChildren {
-                            let worldT = child.simdWorldTransform
-                            child.removeFromParentNode()
-                            parent.addChildNode(child)
-                            child.simdWorldTransform = worldT
-                        }
-                    }
-
-                    pot.removeFromParentNode()
-                }
-            }
-
-            // MARK: - Selection visuals (cached outline halo)
+            // MARK: - Selection visuals (anneau au pied de la plante)
             //
-            // Selection is conveyed by an outline halo on the plant's geometry
-            // rather than a floor ring.
+            // La sélection se lit à un anneau posé au pied de la plante, et non
+            // plus à un halo qui recolorait son feuillage.
             //
-            // The halo is built ONCE at instantiation time via
-            // `wrapper.flattenedClone()` (collapses all child geometries into a
-            // single mesh) — see `attachLoadedPlantScene`. It's stored as a
-            // child of the container, named with `outlineHaloName`, scaled
-            // `outlineHaloScale`, with `cullMode = .front` and
-            // `writesToDepthBuffer = false` on its material so only the
-            // back-facing silhouette draws.
-            //
-            // applyOutline / removeOutline then become O(1) toggles of opacity
-            // and material color. No more cloning geometry on every selection,
-            // so the "lag at first selection" is gone.
+            // L'anneau est construit UNE fois, à l'attache du modèle (voir
+            // `attachLoadedPlantScene`), d'après l'emprise au sol du modèle. Il
+            // reste enfant du conteneur sous le nom `outlineHaloName` :
+            // applyOutline / removeOutline ne font que changer son opacité.
             private static let outlineHaloName = "outline_halo"
-            private static let outlineDefaultColor = UIColor(red: 0.36, green: 0.75, blue: 1.0, alpha: 1.0)
-            private static let outlineSelectedColor = UIColor(red: 1.0, green: 0.62, blue: 0.10, alpha: 1.0)
-            private static let outlineDefaultOpacity: CGFloat = 0.5
-            private static let outlineSelectedOpacity: CGFloat = 0.75
-            private static let outlineHaloScale: Float = 1.04
+            // La sélection ne recolore plus la plante : un anneau au pied, le
+            // même partout (UI Kit, « Une seule sélection », frictions 35 et 49).
+            // Les deux constantes ne servent plus qu'à distinguer « sélectionnée »
+            // de « sélectionnable » chez les appelants.
+            private static let outlineDefaultColor = ArboreDesign.ARGuideStyle.selectionRingEdge
+            private static let outlineSelectedColor = ArboreDesign.ARGuideStyle.selectionRing
+            private static let outlineDefaultOpacity: CGFloat = 0.45
+            private static let outlineSelectedOpacity: CGFloat = 1.0
             private static let outlineRenderingOrder: Int = 100
 
-            // Surface classification (Issue #113) — a plant whose Y is more than
-            // this much above the detected floor is "elevated", otherwise "floor".
             private static let elevationThresholdMeters: Float = 0.10
             // Default visible height for newly-placed plants whose USDZ doesn't
             // declare its own scale. Roughly the size of a desk plant.
@@ -5965,49 +6557,82 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             /// Builds the cached halo node once, attached to `container`.
             /// Called from attachLoadedPlantScene right after pivot/scale setup.
             private func buildHaloCache(for container: SCNNode, source wrapper: SCNNode) {
-                let halo = wrapper.flattenedClone()
-                halo.name = Self.outlineHaloName
-                halo.scale = SCNVector3(Self.outlineHaloScale, Self.outlineHaloScale, Self.outlineHaloScale)
-                // Agrandir AUTOUR DU CENTRE de la boîte englobante. Autour de
-                // l'origine, l'agrandissement multiplie le décalage de chaque
-                // point : le halo d'une plante centrée paraît juste, celui de
-                // son pot — attaché en contrebas par `attachPot` — s'éloigne
-                // proportionnellement.
-                let (haloMin, haloMax) = halo.boundingBox
-                halo.pivot = HaloDeSelection.pivot(boiteMin: haloMin, boiteMax: haloMax,
-                                                   echelle: Self.outlineHaloScale,
-                                                   orientationDuClone: halo.simdOrientation)
-                halo.opacity = 0  // hidden until selectNode / applyOutline
-                halo.renderingOrder = Self.outlineRenderingOrder
-                let mat = SCNMaterial()
-                mat.diffuse.contents = Self.outlineDefaultColor.withAlphaComponent(Self.outlineDefaultOpacity)
-                mat.transparencyMode = .default
-                mat.cullMode = .front
-                mat.lightingModel = .constant
-                mat.writesToDepthBuffer = false
-                mat.isDoubleSided = false
-                halo.geometry?.materials = [mat]
-                container.addChildNode(halo)
+                // L'anneau se centre sous le pot et le dépasse à peine. Si le
+                // pot est un nœud à part (plante recoupée), on le mesure lui ;
+                // sinon on lit la base du modèle. Cf. `PlantFootprint`.
+                let pot = wrapper.childNode(withName: PlantAssembler.potNodeName, recursively: true)
+                guard let footprint = pot.flatMap({ PlantFootprint.measurePot($0, in: container) })
+                        ?? PlantFootprint.measure(wrapper, in: container) else { return }
+                let radius = CGFloat(max(footprint.ringRadius, 0.03))
+                let pipe = max(radius * 0.035, 0.003)
+
+                let ring = SCNNode()
+                ring.name = Self.outlineHaloName
+                for (color, ringRadius, pipeRadius) in [
+                    (ArboreDesign.ARGuideStyle.selectionRingEdge, radius, pipe * 1.9),
+                    (ArboreDesign.ARGuideStyle.selectionRing, radius, pipe)
+                ] {
+                    let torus = SCNTorus(ringRadius: ringRadius, pipeRadius: pipeRadius)
+                    let material = SCNMaterial()
+                    material.diffuse.contents = color
+                    material.lightingModel = .constant
+                    material.writesToDepthBuffer = false
+                    torus.materials = [material]
+                    let node = SCNNode(geometry: torus)
+                    node.renderingOrder = Self.outlineRenderingOrder
+                    ring.addChildNode(node)
+                }
+                ring.simdPosition = footprint.center + SIMD3<Float>(0, 0.004, 0)
+                ring.opacity = 0  // masqué jusqu'à selectNode / applyOutline
+                container.addChildNode(ring)
             }
 
             private func applyOutline(to container: SCNNode,
                                        color: UIColor,
                                        opacity: CGFloat = Coordinator.outlineDefaultOpacity) {
-                guard let halo = container.childNode(withName: Self.outlineHaloName, recursively: false) else {
-                    return  // legacy node without cached halo — safe no-op
+                guard let ring = container.childNode(withName: Self.outlineHaloName, recursively: false) else {
+                    return  // ancien nœud sans anneau : rien à faire
                 }
-                halo.opacity = 1.0
-                halo.geometry?.firstMaterial?.diffuse.contents = color.withAlphaComponent(opacity)
+                // Sélectionnée : anneau plein. Sélectionnable (ajustement d'un
+                // jardin rouvert) : le même anneau, estompé.
+                ring.removeAction(forKey: Self.confirmationActionKey)
+                ring.opacity = color === Self.outlineSelectedColor
+                    ? Self.outlineSelectedOpacity
+                    : Self.outlineDefaultOpacity
             }
+
+            /// L'anneau de confirmation d'une pose : plein, puis effacé en
+            /// fondu. Laissé tel quel si la plante a été sélectionnée entre-temps
+            /// (l'anneau est alors celui de la sélection) ou si l'ajustement d'un
+            /// jardin rouvert garde un anneau estompé sur toutes les plantes.
+            private func flashPlacementConfirmation(on container: SCNNode) {
+                guard let ring = container.childNode(withName: Self.outlineHaloName, recursively: false) else { return }
+                ring.removeAction(forKey: Self.confirmationActionKey)
+                ring.opacity = Self.outlineSelectedOpacity
+                let attente = SCNAction.wait(duration: ArboreDesign.ARGuideStyle.placementConfirmationDuration)
+                let fondu = SCNAction.run { [weak self, weak container] noeud in
+                    guard let self, let container else { return }
+                    let restante: CGFloat
+                    if container === self.selectedNode {
+                        return
+                    } else if self.parentProps?.relocationPhase == .adjusting {
+                        restante = Self.outlineDefaultOpacity
+                    } else {
+                        restante = 0
+                    }
+                    noeud.runAction(.fadeOpacity(to: restante, duration: ArboreDesign.ARGuideStyle.placementConfirmationFade))
+                }
+                ring.runAction(.sequence([attente, fondu]), forKey: Self.confirmationActionKey)
+            }
+
+            private static let confirmationActionKey = "arbore.placementConfirmation"
 
             private func removeOutline(from container: SCNNode) {
-                container.childNode(withName: Self.outlineHaloName, recursively: false)?.opacity = 0
+                let ring = container.childNode(withName: Self.outlineHaloName, recursively: false)
+                ring?.removeAction(forKey: Self.confirmationActionKey)
+                ring?.opacity = 0
             }
 
-            /// Walks every plant in the scene and applies the default blue
-            /// outline. Called when entering .adjusting. Cheap enough to run
-            /// once per phase entry — for 100+ plants we'd want batching, but
-            /// in practice gardens have <30 instances.
             func applyOutlinesToAllPlants() {
                 guard let arView = arView else { return }
                 let plants: [SCNNode] = arView.scene.rootNode.childNodes.flatMap { rootChild -> [SCNNode] in
@@ -6017,10 +6642,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 for plant in plants {
                     applyOutline(to: plant, color: Self.outlineDefaultColor)
                 }
+                publishPlantCount()
             }
 
-            /// Strips outlines from every plant. Called on exit from
-            /// .adjusting (validate / cancel / dismiss).
             private func removeOutlinesFromAllPlants() {
                 guard let arView = arView else { return }
                 let plants: [SCNNode] = arView.scene.rootNode.childNodes.flatMap { rootChild -> [SCNNode] in
@@ -6031,8 +6655,6 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             }
 
             private func selectNode(_ node: SCNNode) {
-                // Restore the previously-selected plant to its phase-default
-                // outline state (blue in .adjusting, none elsewhere).
                 if let prev = selectedNode, prev !== node {
                     if parentProps?.relocationPhase == .adjusting {
                         applyOutline(to: prev, color: Self.outlineDefaultColor)
@@ -6040,10 +6662,24 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         removeOutline(from: prev)
                     }
                 }
+                let isNewSelection = selectedNode !== node
                 selectedNode = node
+                // Le nom du produit, avec son code de conteneur, n'est jamais
+                // montré tel quel.
+                let name = plantName(of: node).map(ARSelectedPlantCard.displayName)
+                    ?? L10n.t("AR_EDIT_SELECTED_PLANT")
                 parentProps?.hasSelectedNode = true
-                parentProps?.selectedNodeName = plantName(of: node) ?? "Plante"
-                applyOutline(to: node, color: Self.outlineSelectedColor, opacity: 0.7)
+                parentProps?.selectedNodeName = name
+                parentProps?.visual.selectedPlantId = plantId(of: node)
+                parentProps?.visual.selectionIsVoluntary = false
+                applyOutline(to: node, color: Self.outlineSelectedColor)
+                // L'état sélectionné se voit à l'anneau : il s'entend aussi.
+                if isNewSelection {
+                    UIAccessibility.post(
+                        notification: .announcement,
+                        argument: L10n.f("AR_SELECTED_PLANT_ACCESSIBILITY_FORMAT", name)
+                    )
+                }
             }
 
             func deselectAll() {
@@ -6057,6 +6693,28 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 selectedNode = nil
                 parentProps?.hasSelectedNode = false
                 parentProps?.selectedNodeName = nil
+                parentProps?.visual.selectedPlantId = nil
+                parentProps?.visual.selectionIsVoluntary = false
+                publishPlantCount()
+            }
+
+            /// Nombre de plantes du jardin, pour « Tes N plantes sont à leur
+            /// place ». Compté sur les ancres : une plante dont le modèle
+            /// charge encore compte déjà.
+            private func publishPlantCount() {
+                let count = plantAnchorMap.count
+                if parentProps?.visual.plantCount != count {
+                    parentProps?.visual.plantCount = count
+                }
+            }
+
+            /// Appelée depuis le fil de rendu, au changement d'état seulement.
+            private func publishReticleState(_ state: ARReticleState) {
+                DispatchQueue.main.async { [weak self] in
+                    if self?.parentProps?.visual.reticle != state {
+                        self?.parentProps?.visual.reticle = state
+                    }
+                }
             }
             
             private func isPlantNode(_ node: SCNNode) -> Bool {
@@ -6096,6 +6754,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             // plantId — multiple instances of the same catalog plant must
             // each survive (dedup-by-id was a bug: 5 Arecas collapsed to 1).
             var pendingMorphedPlants: [MorphedPlant] = []
+            /// Change à chaque nouvel aperçu du replacement : un modèle de
+            /// fantôme arrivé en retard pour un aperçu précédent est ignoré.
+            var ghostGeneration = 0
 
             // Manual-replacement handlers moved to GardenARPlacementView+ManualReplacement.swift (#188 P3.1).
             // Identity readers — prefer KVC values stashed on the node
@@ -6659,7 +7320,9 @@ private extension GardenARShareComposer {
         if let logo = UIImage(named: "arbore_logo") {
             logo.draw(in: logoRect)
         } else {
-            UIColor(red: 0.13, green: 0.27, blue: 0.19, alpha: 1).setFill()
+            // Vert de marque, dans sa teinte claire quel que soit le thème.
+            UIColor(ArboreDesign.Colors.primaryGreen)
+                .resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).setFill()
             UIBezierPath(roundedRect: logoRect, cornerRadius: logoSize * 0.22).fill()
         }
         cgContext.restoreGState()

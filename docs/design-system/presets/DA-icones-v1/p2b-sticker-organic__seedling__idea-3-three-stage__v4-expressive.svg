@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Pousse / Difficulté — Croissance en paliers" data-icon="seedling" data-style="p2b-sticker-organic" data-idea="idea-3-three-stage" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-3 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 10 52.5 H 54 C 55.6 52.5 56.5 54 55.5 55.3 C 54.6 56.4 53.2 57 51.5 57 H 12.5 C 10.8 57 9.4 56.4 8.5 55.3 C 7.5 54 8.4 52.5 10 52.5 Z"/>
+      <circle cx="17" cy="40" r="6"/>
+      <circle cx="32" cy="31" r="7.5"/>
+      <circle cx="47" cy="20" r="9"/>
+      <path d="M 17 53 V 43 M 32 53 V 35 M 47 53 V 24" stroke-width="8" fill="none"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-3 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 10 52.5 H 54 C 55.6 52.5 56.5 54 55.5 55.3 C 54.6 56.4 53.2 57 51.5 57 H 12.5 C 10.8 57 9.4 56.4 8.5 55.3 C 7.5 54 8.4 52.5 10 52.5 Z"/>
+    <circle cx="17" cy="40" r="6"/>
+    <circle cx="32" cy="31" r="7.5"/>
+    <circle cx="47" cy="20" r="9"/>
+    <path d="M 17 53 V 43 M 32 53 V 35 M 47 53 V 24" stroke-width="8" fill="none"/>
+  </g>
+  <g class="icon-art" transform="rotate(-3 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 17 52 V 42 M 32 52 V 34 M 47 52 V 23" stroke="#2F6B46" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="17" cy="40" r="5.8" fill="#8FAF8A" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="32" cy="31" r="7.2" fill="#4A9158" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="47" cy="20" r="8.8" fill="#F8D87C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 47 11.2 A 8.8 8.8 0 0 1 47 28.8 Z" fill="#DFA64B" opacity="0.53"/>
+    <path d="M 10 52.5 H 54 C 55.6 52.5 56.5 54 55.5 55.3 C 54.6 56.4 53.2 57 51.5 57 H 12.5 C 10.8 57 9.4 56.4 8.5 55.3 C 7.5 54 8.4 52.5 10 52.5 Z" fill="#6E5039" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 16 12.6 Q 17.1 15.9 20.4 17 Q 17.1 18.1 16 21.4 Q 14.9 18.1 11.6 17 Q 14.9 15.9 16 12.6 Z" fill="#DFA64B"/>
+  </g>
+</svg>

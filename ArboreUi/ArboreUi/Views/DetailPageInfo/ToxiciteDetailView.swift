@@ -29,19 +29,19 @@ struct ToxiciteDetailView: View {
 
     var body: some View {
         ZStack {
-            themeManager.backgroundColor.ignoresSafeArea()
+            ArboreDesign.Colors.background.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     audienceSection(
-                        icon: "pawprint.fill",
+                        icon: ArboreIcons.patteBouclier,
                         titre: NSLocalizedString("TOXICITY_SECTION_PETS_TITLE", comment: ""),
                         fait: profile?.petToxicity,
                         repli: flags?.toxicToPets,
                         conseil: NSLocalizedString("TOXICITY_UNKNOWN_ADVICE_PETS", comment: "")
                     )
                     audienceSection(
-                        icon: "figure.and.child.holdinghands",
+                        icon: ArboreIcons.enfantBouclier,
                         titre: NSLocalizedString("TOXICITY_SECTION_CHILDREN_TITLE", comment: ""),
                         fait: profile?.childToxicity,
                         repli: flags?.toxicToChildren,
@@ -51,11 +51,17 @@ struct ToxiciteDetailView: View {
                 }
                 .padding(.top, 16)
                 .padding(.horizontal, 16)
-                .padding(.bottom, 32)
+                .padding(.bottom, 56)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(NSLocalizedString("TOXICITY_NAV_TITLE", comment: ""))
+        // Friction F11, corrigée sur la fiche plante (#874) puis sur la page
+        // santé (#884), jamais sur les autres pages du guide : sans fond, la
+        // barre d'onglets reste transparente et la dernière carte se lit à
+        // travers. Même correctif, pour la même raison.
+        .toolbarBackground(ArboreDesign.Colors.background, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 
     // MARK: - Une section par public
@@ -76,14 +82,14 @@ struct ToxiciteDetailView: View {
                     Image(systemName: etat.symbole)
                         .foregroundColor(etat.couleur)
                     Text(etat.libelle)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 16, weight: .semibold))
                         .foregroundColor(etat.couleur)
                 }
 
                 // La prose sourcée, quand la recherche en a produit une.
                 if let detail = fait?.detail, !detail.isEmpty {
                     Text(detail)
-                        .font(.system(size: 14))
+                        .font(ArboreFont.scaled(size: 14))
                         .foregroundColor(secondaryTextColor)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -91,7 +97,7 @@ struct ToxiciteDetailView: View {
                 // Le conseil de vérification, pour un verdict non établi.
                 if etat.estIndetermine {
                     Text(conseil)
-                        .font(.system(size: 14, weight: .medium))
+                        .font(ArboreFont.scaled(size: 14, weight: .medium))
                         .foregroundColor(primaryTextColor)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(12)
@@ -102,7 +108,7 @@ struct ToxiciteDetailView: View {
 
                 if let provenance = provenanceTexte(fait?.evidence) {
                     Text(provenance)
-                        .font(.system(size: 12))
+                        .font(ArboreFont.scaled(size: 12))
                         .foregroundColor(secondaryTextColor)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -138,7 +144,7 @@ struct ToxiciteDetailView: View {
             case .toxique:
                 libelle = NSLocalizedString("TOXICITY_VERDICT_TOXIC", comment: "")
                 symbole = "exclamationmark.triangle.fill"
-                couleur = Color(hex: "#DC2626")
+                couleur = ArboreDesign.Colors.danger
                 estIndetermine = false
             case .irritante:
                 libelle = NSLocalizedString("TOXICITY_VERDICT_IRRITANT", comment: "")
@@ -148,12 +154,12 @@ struct ToxiciteDetailView: View {
             case .sure:
                 libelle = NSLocalizedString("TOXICITY_VERDICT_SAFE", comment: "")
                 symbole = "checkmark.seal.fill"
-                couleur = Color(hex: "#16A34A")
+                couleur = ArboreDesign.Colors.success
                 estIndetermine = false
             case .indeterminee:
                 libelle = NSLocalizedString("TOXICITY_VERDICT_UNKNOWN", comment: "")
                 symbole = "questionmark.circle.fill"
-                couleur = Color(hex: "#CA8A04")
+                couleur = ArboreDesign.Colors.accentGold
                 estIndetermine = true
             }
         }
@@ -174,12 +180,12 @@ struct ToxiciteDetailView: View {
 
     private var avertissementGeneral: some View {
         ToxiciteCarte(
-            icon: "info.circle.fill",
-            iconColor: Color(hex: "#0EA5E9"),
+            icon: ArboreIcons.infoFeuille,
+            iconColor: ArboreDesign.Colors.primaryGreen,
             title: NSLocalizedString("TOXICITY_DISCLAIMER_TITLE", comment: "")
         ) {
             Text(NSLocalizedString("TOXICITY_DISCLAIMER_BODY", comment: ""))
-                .font(.system(size: 14))
+                .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(secondaryTextColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -203,12 +209,12 @@ private struct ToxiciteCarte<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                ZStack {
-                    Circle().fill(iconColor.opacity(0.15)).frame(width: 34, height: 34)
-                    Image(systemName: icon).foregroundColor(iconColor).font(.system(size: 15, weight: .semibold))
-                }
+                // `icon` est un nom du catalogue DA (`ArboreIcons`), pas un
+                // symbole SF : l'icône porte ses couleurs et remplace la
+                // pastille teintée, comme sur les autres pages du guide.
+                ArboreIcon(icon, size: 34)
                 Text(title)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(ArboreFont.scaled(size: 17, weight: .bold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
             }
             content

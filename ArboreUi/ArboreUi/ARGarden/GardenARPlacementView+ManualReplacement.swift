@@ -69,16 +69,11 @@ extension GardenARPlacementContainerView.Coordinator {
         arView.scene.rootNode.childNodes
             .filter { $0.name?.starts(with: "plant_") == true }
             .forEach { $0.removeFromParentNode() }
-        // Show the OLD boundary as a faint dashed grey outline (visual cue).
-        if !oldBoundaryPoints.isEmpty {
-            GhostRenderer.drawBoundary(
-                points: oldBoundaryPoints,
-                color: UIColor.lightGray,
-                opacity: 0.3,
-                in: arView.scene,
-                name: "manual_replacement_old_boundary"
-            )
-        }
+        // L'ancien tracé, en pointillés, pour mémoire.
+        GardenOutlineRenderer.render(
+            points: oldBoundaryPoints, kind: .former,
+            named: Self.formerOutlineName, in: arView.scene
+        )
         clearNewBoundaryVisuals()
     }
 
@@ -89,7 +84,7 @@ extension GardenARPlacementContainerView.Coordinator {
         case .tracingBoundary:
             // Wipe everything and return to scanning.
             clearNewBoundaryVisuals()
-            GhostRenderer.removeBoundary(named: "manual_replacement_old_boundary", from: arView.scene)
+            GardenOutlineRenderer.remove(named: Self.formerOutlineName, from: arView.scene)
             DispatchQueue.main.async {
                 self.parentProps?.relocationPhase = .scanning
                 self.parentProps?.isRelocating = true
@@ -112,31 +107,21 @@ extension GardenARPlacementContainerView.Coordinator {
 
     func addBoundaryPoint(at transform: simd_float4x4) {
         let p = SIMD3<Float>(transform.columns.3.x, transform.columns.3.y, transform.columns.3.z)
-        guard let arView = arView else { return }
+        guard arView != nil else { return }
 
-        // Add a green sphere marker (same visual as the wizard's measurement view).
-        let sphere = SCNSphere(radius: 0.025)
-        sphere.firstMaterial?.diffuse.contents = UIColor(hex: "#2BEE79")
-        sphere.firstMaterial?.lightingModel = .constant
-        let node = SCNNode(geometry: sphere)
-        node.simdPosition = p
-        node.name = "manual_replacement_new_boundary_point"
-        arView.scene.rootNode.addChildNode(node)
-
+        // Rien n'est dessiné ici : le contour, coins compris, est redessiné
+        // d'un bloc par `refreshNewBoundaryEdges`, via `GardenOutlineRenderer`.
         DispatchQueue.main.async {
             self.parentProps?.newBoundaryPoints.append(p)
             self.refreshNewBoundaryArea()
             self.refreshNewBoundaryEdges()
         }
+        // Le même retour qu'à la création du jardin.
+        ArboreFeedback.shared.play(.coinAjoute)
     }
 
     @objc func handleBoundaryUndoLast() {
-        guard let arView = arView else { return }
-        // Remove the most recent green sphere if any.
-        let spheres = arView.scene.rootNode.childNodes
-            .filter { $0.name == "manual_replacement_new_boundary_point" }
-        if let last = spheres.last { last.removeFromParentNode() }
-
+        guard arView != nil else { return }
         DispatchQueue.main.async {
             if let _ = self.parentProps?.newBoundaryPoints.popLast() {
                 self.refreshNewBoundaryArea()
@@ -175,6 +160,7 @@ extension GardenARPlacementContainerView.Coordinator {
                 newBoundary: newBoundary,
                 floorY: averageY(of: newBoundary)
             )
+            ArboreFeedback.shared.play(.traceValide)
             self.applyMorphResult(result, in: arView)
             return
         }
@@ -189,6 +175,7 @@ extension GardenARPlacementContainerView.Coordinator {
             floorY: averageY(of: newBoundary)
         )
 
+        ArboreFeedback.shared.play(.traceValide)
         applyMorphResult(result, in: arView)
     }
 
@@ -201,18 +188,42 @@ extension GardenARPlacementContainerView.Coordinator {
             .forEach { $0.removeFromParentNode() }
 
         pendingMorphedPlants = result.morphedPlants
+
+        // L'état et la place de chaque plante, dits en mots. La place se lit
+        // d'où se tient l'utilisateur au moment de l'aperçu.
+        let outline = (parentProps?.newBoundaryPoints ?? []).map { SIMD2<Float>($0.x, $0.z) }
+        let camera = arView.session.currentFrame?.camera.transform.columns.3
+        let viewer = camera.map { SIMD2<Float>($0.x, $0.z) }
+            ?? (outline.first ?? SIMD2<Float>(repeating: 0))
+        let items: [ReplacedPlantItem] = result.morphedPlants.enumerated().map { idx, mp in
+            let position = SIMD2<Float>(mp.newTransform.columns.3.x, mp.newTransform.columns.3.z)
+            return ReplacedPlantItem(
+                id: idx,
+                name: ARSelectedPlantCard.displayName(mp.plantName),
+                status: ReplacedPlantStatus(
+                    wasOutsideNewOutline: mp.wasOutsideNewOutline,
+                    hasDistortionWarning: mp.warning != nil
+                ),
+                zone: GardenRelativeZone.zone(of: position, outline: outline, viewer: viewer)
+            )
+        }
+
+        ghostGeneration += 1
         for (idx, mp) in result.morphedPlants.enumerated() {
-            drawGhostMarker(for: mp, instanceIndex: idx, in: arView.scene)
+            drawGhostMarker(for: mp, instanceIndex: idx, status: items[idx].status, in: arView.scene)
         }
 
         DispatchQueue.main.async {
             self.parentProps?.distortionWarnings = result.warnings
+            self.parentProps?.visual.replacedPlants = items
             self.parentProps?.relocationPhase = .morphingPreview
         }
     }
 
     @objc func handleConfirmMorphedPlacement() {
         guard let arView = arView else { return }
+        // Replacement confirmé : niveau validation du barème.
+        ArboreFeedback.shared.play(.traceValide)
 
         // Take a snapshot of morphed transforms before any user adjustment.
         preMorphAdjustment.removeAll()
@@ -221,7 +232,7 @@ extension GardenARPlacementContainerView.Coordinator {
         arView.scene.rootNode.childNodes
             .filter { $0.name?.starts(with: "ghost_morphed_") == true }
             .forEach { $0.removeFromParentNode() }
-        GhostRenderer.removeBoundary(named: "manual_replacement_old_boundary", from: arView.scene)
+        GardenOutlineRenderer.remove(named: Self.formerOutlineName, from: arView.scene)
         clearNewBoundaryVisuals()
 
         // Instantiate real plants concurrently using the existing placement
@@ -292,6 +303,9 @@ extension GardenARPlacementContainerView.Coordinator {
                 self.snapshotPreMorphAdjustment()
                 self.parentProps?.relocationPhase = .adjusting
                 self.applyOutlinesToAllPlants()
+                // Le replacement confirmé est le nouvel état du jardin : il
+                // s'enregistre dès que ses modèles sont dans la scène.
+                self.noteGardenChanged()
             }
         }
     }
@@ -311,15 +325,19 @@ extension GardenARPlacementContainerView.Coordinator {
             }
         }
         deselectAll()
+        // Revenir sur ses ajustements est une modification comme une autre.
+        noteGardenChanged()
     }
 
     // MARK: - Helpers
 
+    /// Noms des deux contours dans la scène du retracé.
+    static let currentOutlineName = "manual_replacement_new_boundary_edges"
+    static let formerOutlineName = "manual_replacement_old_boundary"
+
     func clearNewBoundaryVisuals() {
         guard let arView = arView else { return }
-        arView.scene.rootNode.childNodes
-            .filter { $0.name == "manual_replacement_new_boundary_point" || $0.name == "manual_replacement_new_boundary_edges" }
-            .forEach { $0.removeFromParentNode() }
+        GardenOutlineRenderer.remove(named: Self.currentOutlineName, from: arView.scene)
     }
 
     func refreshNewBoundaryArea() {
@@ -336,38 +354,100 @@ extension GardenARPlacementContainerView.Coordinator {
         parentProps?.newBoundaryArea = abs(sum) / 2
     }
 
+    /// Redessine le tracé en cours. Le dessin lui-même appartient à
+    /// `GardenOutlineRenderer`, le même que pour la création d'un jardin.
     func refreshNewBoundaryEdges() {
         guard let arView = arView else { return }
-        let pts = parentProps?.newBoundaryPoints ?? []
-        arView.scene.rootNode.childNodes
-            .filter { $0.name == "manual_replacement_new_boundary_edges" }
-            .forEach { $0.removeFromParentNode() }
-        guard pts.count >= 2 else { return }
-        GhostRenderer.drawBoundary(
-            points: pts,
-            color: UIColor(hex: "#2BEE79"),
-            opacity: 0.85,
-            in: arView.scene,
-            name: "manual_replacement_new_boundary_edges"
+        GardenOutlineRenderer.render(
+            points: parentProps?.newBoundaryPoints ?? [], kind: .current,
+            named: Self.currentOutlineName, in: arView.scene
         )
     }
 
-    func drawGhostMarker(for mp: MorphedPlant, instanceIndex: Int, in scene: SCNScene) {
-        // Lightweight marker: small floating sphere at the morphed XZ
-        // (we don't load USDZ here to keep preview cheap and snappy).
-        // The name embeds the instance INDEX so multiple instances of
-        // the same catalog plant get distinct, identifiable markers.
-        let isWarn = mp.warning != nil
-        let color: UIColor = isWarn ? UIColor.systemOrange : UIColor(hex: "#FFD86F")
-        let sphere = SCNSphere(radius: 0.06)
-        sphere.firstMaterial?.diffuse.contents = color
-        sphere.firstMaterial?.emission.contents = color
-        sphere.firstMaterial?.lightingModel = .constant
-        let node = SCNNode(geometry: sphere)
-        node.opacity = 0.7
-        node.simdTransform = mp.newTransform
-        node.name = "ghost_morphed_\(instanceIndex)_\(mp.plantId)"
-        scene.rootNode.addChildNode(node)
+    /// Montre où une ancienne plante sera replacée.
+    ///
+    /// D'abord un repère nommé, posé tout de suite : un anneau au sol et une
+    /// étiquette. Puis, dès que son modèle est disponible, le fantôme de la
+    /// plante elle-même, translucide, à sa place et à sa taille. Si le modèle
+    /// ne vient pas (hors ligne, fichier manquant), le repère reste.
+    ///
+    /// Le nom du nœud porte l'INDEX de l'instance : plusieurs exemplaires de
+    /// la même plante ont chacun leur repère.
+    func drawGhostMarker(
+        for mp: MorphedPlant,
+        instanceIndex: Int,
+        status: ReplacedPlantStatus,
+        in scene: SCNScene
+    ) {
+        let holder = SCNNode()
+        holder.simdTransform = mp.newTransform
+        holder.name = "ghost_morphed_\(instanceIndex)_\(mp.plantId)"
+
+        let marker = GhostRenderer.cornerMarker(color: status.tint)
+        marker.name = "ghost_marker"
+        holder.addChildNode(marker)
+
+        // Sans modèle, l'étiquette porte le nom : rien d'autre ne dit de
+        // quelle plante il s'agit.
+        let label = ReplacedPlantLabel.node(
+            name: ARSelectedPlantCard.displayName(mp.plantName), status: status, in: arView
+        )
+        label.name = "ghost_label"
+        label.simdPosition = SIMD3<Float>(0, 0.22, 0)
+        holder.addChildNode(label)
+
+        scene.rootNode.addChildNode(holder)
+
+        let generation = ghostGeneration
+        let persisted = mp.originalPlant
+        Task { [weak self, weak holder] in
+            guard let self,
+                  let url = try? await ModelCacheManager.shared.getModelURL(
+                    for: persisted.modelURLString, forceDownload: false
+                  ) else { return }
+            // Le pot se résout et se charge comme pour une plante posée.
+            let potURL = await self.potModelURL(pour: persisted.pot)
+            let loaded = await Task.detached(priority: .userInitiated) {
+                (plant: try? SCNScene(url: url, options: nil), pot: PlantAssembler.loadPotScene(at: potURL))
+            }.value
+            await MainActor.run {
+                // L'aperçu a pu être annulé, confirmé ou refait entre-temps.
+                guard let holder, let plant = loaded.plant,
+                      generation == self.ghostGeneration, holder.parent != nil else { return }
+                self.attachGhostModel(plant, potScene: loaded.pot, to: holder, persisted: persisted, status: status)
+            }
+        }
+    }
+
+    /// Remplace le repère par le fantôme de la plante. Le fantôme n'a pas
+    /// d'assemblage à lui : c'est la plante assemblée par `PlantAssembler`,
+    /// pot compris, sur laquelle `GhostRenderer` pose la transparence et
+    /// l'anneau en pointillés.
+    private func attachGhostModel(
+        _ scene: SCNScene, potScene: SCNScene?, to holder: SCNNode,
+        persisted: PersistedPlant, status: ReplacedPlantStatus
+    ) {
+        let assembly = PlantAssembler.assemble(
+            scene: scene,
+            upAxis: persisted.upAxis,
+            pot: persisted.pot,
+            potScene: potScene,
+            stripsBuiltInPot: parentProps?.wizard.spaceType == GardenSpaceType.garden.rawValue
+        )
+        guard assembly.rawHeight > 0 else { return }
+        let scale = SCNVector3(persisted.scale[0], persisted.scale[1], persisted.scale[2])
+        let ghost = GhostRenderer.makeGhost(from: assembly, scale: scale)
+
+        holder.childNode(withName: "ghost_marker", recursively: false)?.removeFromParentNode()
+        holder.childNode(withName: "ghost_label", recursively: false)?.removeFromParentNode()
+        holder.addChildNode(ghost)
+
+        // Le fantôme dit lui-même de quelle plante il s'agit : l'étiquette ne
+        // porte plus que l'état, au-dessus du feuillage.
+        let label = ReplacedPlantLabel.node(name: nil, status: status, in: arView)
+        label.name = "ghost_label"
+        label.simdPosition = SIMD3<Float>(0, (assembly.plantMax.y - assembly.baseY) * scale.y + 0.06, 0)
+        holder.addChildNode(label)
     }
 
     func snapshotPreMorphAdjustment() {

@@ -115,6 +115,9 @@ type potServi struct {
 type plantResponse struct {
 	Plant
 	Pot *potServi `json:"pot,omitempty"`
+	// Courts : le bloc `display` d'UNE langue, `{cle: texte}`. Vide (donc
+	// absent du JSON) sans `?lang=`, ce qui laisse les anciens clients inchangés.
+	Courts map[string]string `json:"display,omitempty"`
 }
 
 // sansPot : vrai si le maillage de la plante ne contient pas son pot.

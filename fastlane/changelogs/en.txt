@@ -1,5 +1,1 @@
-The health scan no longer closes the app on iPad.
-
-• When taking the photo, the app asked for the flash without checking that it exists. iPads have none on the back, and the app closed. The flash is now set only on devices that have one.
-
-Nothing else changes since version 1.0.3.
+Redesigned vibrations: every action has its own feedback, with a Vibrations setting in Profile > Accessibility.

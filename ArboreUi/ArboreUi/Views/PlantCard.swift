@@ -9,6 +9,7 @@ struct PlantCard: View {
     private let cardHeight: CGFloat = 220
 
     private var thumbnailURL: URL? {
+        // Même adresse que le plan, la file et la fiche courte.
         PlantThumbnailCache.remoteURL(for: plant.id, baseURL: AppConfig.baseURL,
                                       empreinte: plant.versions?.thumbnail)
     }
@@ -47,7 +48,7 @@ struct PlantCard: View {
             )
             .frame(height: 88)
 
-            Text(plant.name)
+            Text(plant.displayName)
                 .font(ArboreDesign.Typography.cardTitle)
                 .foregroundColor(.white)
                 .lineLimit(1)
@@ -77,7 +78,7 @@ struct PlantCard: View {
 
     private var botanicBadge: some View {
         Text("BOTANIC")
-            .font(.system(size: 10, weight: .semibold))
+            .font(ArboreFont.scaled(size: 10, weight: .semibold))
             .tracking(0.8)
             .foregroundStyle(.white)
             .padding(.horizontal, 8)
@@ -209,7 +210,7 @@ struct PlantCard: View {
 
             VStack(spacing: ArboreDesign.Spacing.xs) {
                 Image(systemName: "leaf")
-                    .font(.system(size: 34, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 34, weight: .semibold))
                     .foregroundColor(ArboreDesign.Colors.primaryGreen.opacity(0.6))
 
                 Text("Arbore")

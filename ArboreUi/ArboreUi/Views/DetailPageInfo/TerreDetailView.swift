@@ -7,12 +7,14 @@ struct TerreDetailView: View {
     /// Infos "Terre & Pot" de la plante courante
     let soil: SoilAndPotInfo?
     let plantName: String?
+    /// Textes courts de la langue demandée ; nil = texte long seul.
+    var display: [String: String]? = nil
     
     @State private var showingMeasurePot = false
 
     var body: some View {
         ZStack {
-            themeManager.backgroundColor
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
@@ -37,12 +39,12 @@ struct TerreDetailView: View {
                         mesurerPotCTA
                     } else {
                         SoilSectionCard(
-                            icon: "leaf.fill",
-                            iconColor: Color(hex: "#4ADE80"),
+                            icon: ArboreIcons.potMonstera,
+                            iconColor: ArboreDesign.Colors.primaryGreen,
                             title: NSLocalizedString("SOILDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("SOILDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
-                                .font(.system(size: 14))
+                                .font(ArboreFont.scaled(size: 14))
                                 .foregroundColor(secondaryTextColor)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -53,11 +55,17 @@ struct TerreDetailView: View {
                 }
                 .padding(.top, 16)
                 .padding(.horizontal, 16)
-                .padding(.bottom, 32)
+                .padding(.bottom, 56)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(NSLocalizedString("SOILDETAIL_NAV_TITLE", comment: ""))
+        // Friction F11, corrigée sur la fiche plante (#874) puis sur la page
+        // santé (#884), jamais sur les autres pages du guide : sans fond, la
+        // barre d'onglets reste transparente et la dernière carte se lit à
+        // travers. Même correctif, pour la même raison.
+        .toolbarBackground(ArboreDesign.Colors.background, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
         .sheet(isPresented: $showingMeasurePot) {
             MeasurePotView(plantName: plantName)
                 .environmentObject(themeManager)
@@ -84,40 +92,32 @@ struct TerreDetailView: View {
 
     private var headerHero: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color(hex: "#431407"),
-                            Color(hex: "#1C1917")
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+            RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
+                .fill(ArboreDesign.Colors.card)
+                .overlay(
+                    RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(0.35), radius: 18, x: 0, y: 10)
+                .shadow(color: ArboreDesign.Colors.shadow, radius: 10, x: 0, y: 4)
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(Color.white.opacity(0.10))
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "leaf.fill")
-                            .font(.system(size: 32))
-                            .foregroundColor(Color(hex: "#FACC15"))
-                    }
+                    // Icône du CSV de la DA v2, comme sur la page Santé.
+                    ArboreIcon(ArboreIcons.potMonstera, size: 64)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("SOILDETAIL_HEADER_TITLE", comment: ""))
-                            .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(.white)
+                            .font(ArboreFont.scaled(size: 24, weight: .bold))
+                            .foregroundColor(ArboreDesign.Colors.textPrimary)
 
-                        let subtitle = soil?.substrate ?? NSLocalizedString("SOILDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
+                        let subtitle = PlantDisplayText.resolve(key: "soilSubstrate", display: display, long: soil?.substrate) ?? NSLocalizedString("SOILDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
                         Text(subtitle)
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.white.opacity(0.85))
-                            .lineLimit(1)
+                            .font(ArboreFont.scaled(size: 14, weight: .medium))
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
+                            // Deux lignes au plus, comme sur le kit : une
+                            // seule coupait la valeur en plein milieu.
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Spacer()
@@ -125,33 +125,45 @@ struct TerreDetailView: View {
 
                 if let soil = soil {
                     Divider()
-                        .background(Color.white.opacity(0.15))
+                        .background(ArboreDesign.Colors.border)
 
-                    HStack(spacing: 10) {
-                        if let potSize = soil.potSize, !potSize.isEmpty {
-                            HeaderMeta(icon: "tray.fill", text: potSize)
-                        }
-                        if let freq = soil.repotFrequency, !freq.isEmpty {
-                            HeaderMeta(icon: "arrow.triangle.2.circlepath", text: freq)
-                        }
-                    }
+                    GuideHeaderTiles(tiles: headerTiles(soil: soil))
 
                     if let drainage = soil.drainage, !drainage.isEmpty {
                         Text(drainage)
-                            .font(.system(size: 13))
-                            .foregroundColor(.white.opacity(0.85))
+                            .font(ArboreFont.scaled(size: 13))
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     Text(NSLocalizedString("SOILDETAIL_HEADER_FALLBACK_TEXT", comment: ""))
-                        .font(.system(size: 13))
-                        .foregroundColor(.white.opacity(0.85))
+                        .font(ArboreFont.scaled(size: 13))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(18)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func headerTiles(soil: SoilAndPotInfo) -> [GuideHeaderTile] {
+        var tiles: [GuideHeaderTile] = []
+        if let potSize = PlantDisplayText.resolve(key: "soilPotSize", display: display, long: soil.potSize) {
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.potSuspendu,
+                title: NSLocalizedString("SOILDETAIL_FIELD_POTSIZE", comment: ""),
+                value: potSize
+            ))
+        }
+        if let freq = PlantDisplayText.resolve(key: "soilRepotFrequency", display: display, long: soil.repotFrequency) {
+            tiles.append(GuideHeaderTile(
+                icon: ArboreIcons.motteLevee,
+                title: NSLocalizedString("SOILDETAIL_SECTION_REPOT_TITLE", comment: ""),
+                value: freq
+            ))
+        }
+        return tiles
     }
 
     // MARK: - Section 1 : Substrat
@@ -163,8 +175,8 @@ struct TerreDetailView: View {
 
     private func substrateSection(soil: SoilAndPotInfo) -> some View {
         SoilSectionCard(
-            icon: "leaf.fill",
-            iconColor: Color(hex: "#4ADE80"),
+            icon: ArboreIcons.semisPousseOrganique,
+            iconColor: ArboreDesign.Colors.primaryGreen,
             title: NSLocalizedString("SOILDETAIL_SECTION_SUBSTRATE_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 10) {
@@ -195,8 +207,8 @@ struct TerreDetailView: View {
 
     private func potSection(soil: SoilAndPotInfo) -> some View {
         SoilSectionCard(
-            icon: "tray.fill",
-            iconColor: Color(hex: "#22C55E"),
+            icon: ArboreIcons.vagues,
+            iconColor: ArboreDesign.Colors.primaryGreen,
             title: NSLocalizedString("SOILDETAIL_SECTION_POT_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
@@ -227,8 +239,8 @@ struct TerreDetailView: View {
 
     private func repotSection(soil: SoilAndPotInfo) -> some View {
         SoilSectionCard(
-            icon: "arrow.triangle.2.circlepath",
-            iconColor: Color(hex: "#EAB308"),
+            icon: ArboreIcons.motteLevee,
+            iconColor: ArboreDesign.Colors.primaryGreen,
             title: NSLocalizedString("SOILDETAIL_SECTION_REPOT_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
@@ -242,11 +254,11 @@ struct TerreDetailView: View {
                 if let signs = soil.repotSigns, !signs.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(NSLocalizedString("SOILDETAIL_REPOT_SIGNS_TITLE", comment: ""))
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 15, weight: .semibold))
                             .foregroundColor(primaryTextColor)
 
                         Text(signs)
-                            .font(.system(size: 13))
+                            .font(ArboreFont.scaled(size: 13))
                             .foregroundColor(secondaryTextColor)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -259,18 +271,18 @@ struct TerreDetailView: View {
 
     private var outilsUtilesSection: some View {
         SoilSectionCard(
-            icon: "wrench.and.screwdriver.fill",
-            iconColor: Color(hex: "#38BDF8"),
+            icon: ArboreIcons.pulverisateur,
+            iconColor: ArboreDesign.Colors.accentGold,
             title: NSLocalizedString("SOILDETAIL_TOOLS_TITLE", comment: "")
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 SoilToolRow(
-                    systemIcon: "scissors",
+                    icon: ArboreIcons.secateur,
                     title: NSLocalizedString("SOILDETAIL_TOOLS_PRUNER_TITLE", comment: ""),
                     subtitle: NSLocalizedString("SOILDETAIL_TOOLS_PRUNER_SUBTITLE", comment: "")
                 )
                 SoilToolRow(
-                    systemIcon: "cube.transparent",
+                    icon: ArboreIcons.billesArgile,
                     title: NSLocalizedString("SOILDETAIL_TOOLS_CLAYBALLS_TITLE", comment: ""),
                     subtitle: NSLocalizedString("SOILDETAIL_TOOLS_CLAYBALLS_SUBTITLE", comment: "")
                 )
@@ -288,23 +300,8 @@ struct TerreDetailView: View {
                 Image(systemName: "ruler.fill")
                 Text(NSLocalizedString("SOILDETAIL_CTA_MEASURE_POT", comment: ""))
             }
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundColor(.black)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity)
-            .background(
-                LinearGradient(
-                    colors: [
-                        Color(hex: "#FED7AA"),
-                        Color(hex: "#FDBA74")
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-            .cornerRadius(22)
-            .shadow(color: Color.black.opacity(0.25), radius: 10, x: 0, y: 6)
         }
+        .buttonStyle(.arborePrimary)
         .padding(.horizontal, 20)
     }
 }
@@ -339,23 +336,17 @@ private struct SoilSectionCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(iconColor.opacity(0.18))
-                        .frame(width: 40, height: 40)
-                    Image(systemName: icon)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(iconColor)
-                }
+                ArboreIcon(icon, size: 40)
 
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(titleColor)
 
                 Spacer()
             }
 
             content
+                .environment(\.guideSectionColor, iconColor)
         }
         .padding(16)
         .background(
@@ -363,7 +354,7 @@ private struct SoilSectionCard<Content: View>: View {
                 .fill(cardBackgroundColor)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
         )
     }
@@ -377,11 +368,11 @@ private struct SoilFieldRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
                 .foregroundColor(colorScheme == .dark ? .white : .black)
 
             Text(value)
-                .font(.system(size: 14))
+                .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.8) : .black.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -390,46 +381,24 @@ private struct SoilFieldRow: View {
 
 private struct SoilToolRow: View {
     @Environment(\.colorScheme) private var colorScheme
-    let systemIcon: String
+    /// Icône de la DA v2 (`ArboreIcons`), celle que le CSV donne à la ligne.
+    let icon: String
     let title: String
     let subtitle: String
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: systemIcon)
-                .font(.system(size: 18))
-                .foregroundColor(Color(hex: "#38BDF8"))
-                .frame(width: 24)
+            ArboreIcon(icon, size: 30)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 15, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                 Text(subtitle)
-                    .font(.system(size: 13))
+                    .font(ArboreFont.scaled(size: 13))
                     .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : .black.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
-    }
-}
-
-// Pastille réutilisée (copiée depuis Soleil/Eau pour cohérence)
-private struct HeaderMeta: View {
-    let icon: String
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
-            Text(text)
-                .font(.system(size: 13, weight: .medium))
-        }
-        .foregroundColor(.white)
-        .padding(.vertical, 5)
-        .padding(.horizontal, 10)
-        .background(Color.white.opacity(0.12))
-        .clipShape(Capsule())
     }
 }

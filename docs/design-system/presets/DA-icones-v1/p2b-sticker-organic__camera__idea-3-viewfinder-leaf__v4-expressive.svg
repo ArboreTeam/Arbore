@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Appareil photo / Suivi — Viseur botanique" data-icon="camera" data-style="p2b-sticker-organic" data-idea="idea-3-viewfinder-leaf" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 11 23 V 13 H 21 M 43 13 H 53 V 23 M 53 41 V 51 H 43 M 21 51 H 11 V 41" stroke-width="9" fill="none"/><path d="M 21 43 C 21 28 29 20 44 21 C 44 36 36 45 21 43 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 11 23 V 13 H 21 M 43 13 H 53 V 23 M 53 41 V 51 H 43 M 21 51 H 11 V 41" stroke-width="9" fill="none"/><path d="M 21 43 C 21 28 29 20 44 21 C 44 36 36 45 21 43 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 11 23 V 13 H 21 M 43 13 H 53 V 23 M 53 41 V 51 H 43 M 21 51 H 11 V 41" stroke="#234632" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 21 43 C 21 28 29 20 44 21 C 44 36 36 45 21 43 Z" fill="#DC8536" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 24 40 L 40 24.5" stroke="#FFF6E0" stroke-width="2.28" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <circle cx="48" cy="18" r="3" fill="#D9534F"/>
+  </g>
+</svg>

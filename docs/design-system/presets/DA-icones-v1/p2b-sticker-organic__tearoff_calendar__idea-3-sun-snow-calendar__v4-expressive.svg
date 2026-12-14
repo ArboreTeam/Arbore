@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Éphéméride / Cycle annuel — Calendrier soleil &amp; hiver" data-icon="tearoff_calendar" data-style="p2b-sticker-organic" data-idea="idea-3-sun-snow-calendar" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_tearoffcalendar_p2bstickerorganic_idea3sunsnowcalendar_v4expressive_ss"><rect x="10" y="13" width="44" height="40" rx="9"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="10" y="13" width="44" height="40" rx="9"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="10" y="13" width="44" height="40" rx="9"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <rect x="10" y="13" width="44" height="40" rx="9" fill="#FFF6E0" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#cp_tearoffcalendar_p2bstickerorganic_idea3sunsnowcalendar_v4expressive_ss)">
+      <rect x="32" y="13" width="22" height="40" fill="#DCEAF4"/>
+      <rect x="10" y="13" width="44" height="11" fill="#DC8536"/>
+    </g>
+    <circle cx="21" cy="38" r="6.5" fill="#DFA64B" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 43 32 V 44 M 37 38 H 49 M 39 34 L 47 42 M 47 34 L 39 42" stroke="#437DA8" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <circle cx="53" cy="13" r="2.6" fill="#DFA64B"/>
+  </g>
+</svg>

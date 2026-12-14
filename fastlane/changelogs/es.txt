@@ -1,5 +1,1 @@
-El escaneo de salud ya no cierra la aplicación en iPad.
-
-• Al tomar la foto, la aplicación pedía el flash sin comprobar que existiera. Los iPad no lo tienen en la parte trasera, y la aplicación se cerraba. Ahora el flash solo se activa en los dispositivos que lo tienen.
-
-El resto de la aplicación no cambia desde la versión 1.0.3.
+Vibraciones rediseñadas: cada acción tiene su respuesta, con un ajuste Vibraciones en Perfil > Accesibilidad.

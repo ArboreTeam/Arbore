@@ -163,7 +163,7 @@ struct ContinueAsGuestButton: View {
                         ProgressView().scaleEffect(0.8)
                     }
                     Text(L10n.t("AUTH_CONTINUE_AS_GUEST"))
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(ArboreFont.scaled(size: 15, weight: .semibold, design: .rounded))
                 }
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                 .frame(maxWidth: .infinity)
@@ -177,7 +177,7 @@ struct ContinueAsGuestButton: View {
             // Sans cela, la déception arrive au premier jardin non sauvegardé,
             // c'est-à-dire après plusieurs minutes de travail.
             Text(L10n.t("AUTH_CONTINUE_AS_GUEST_SUBTITLE"))
-                .font(.system(size: 12))
+                .font(ArboreFont.scaled(size: 12))
                 .foregroundColor(ArboreDesign.Colors.placeholder)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -267,11 +267,11 @@ private struct GuestAcceptanceSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 Text(L10n.t("GUEST_ACCEPT_TITLE"))
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .font(ArboreFont.scaled(size: 22, weight: .bold, design: .rounded))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 Text(L10n.t("GUEST_ACCEPT_BODY"))
-                    .font(.system(size: 15))
+                    .font(ArboreFont.scaled(size: 15))
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -327,7 +327,7 @@ private struct GuestAcceptanceSheet: View {
 
                 Button(action: { dismiss() }) {
                     Text(L10n.t("COMMON_BACK"))
-                        .font(.system(size: 15, weight: .medium, design: .rounded))
+                        .font(ArboreFont.scaled(size: 15, weight: .medium, design: .rounded))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .frame(maxWidth: .infinity)
                 }

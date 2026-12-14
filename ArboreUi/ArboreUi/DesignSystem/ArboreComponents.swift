@@ -40,13 +40,18 @@ struct AppHeader: View {
             Spacer(minLength: ArboreDesign.Spacing.sm)
 
             if let actionSystemImage, let action {
+                // Un seul bouton rond d'en-tête dans l'app : 42 pt, fond
+                // `card`, filet `border` de 1 pt. Il y en avait deux formes —
+                // celle-ci sur fond `softSurface` et sans filet, celle de la
+                // page Jardin avec filet — pour le même rôle.
                 Button(action: action) {
                     Image(systemName: actionSystemImage)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                        .font(ArboreFont.scaled(size: 16, weight: .bold))
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
                         .frame(width: 42, height: 42)
-                        .background(ArboreDesign.Colors.softSurface)
+                        .background(ArboreDesign.Colors.card)
                         .clipShape(Circle())
+                        .overlay(Circle().stroke(ArboreDesign.Colors.border, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -138,7 +143,7 @@ struct AppTextField: View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 17, weight: .semibold))
                     .foregroundColor(isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary)
                     .frame(width: 22)
             }
@@ -163,7 +168,7 @@ struct AppTextField: View {
                     isPasswordVisible.toggle()
                 } label: {
                     Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 17, weight: .semibold))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
                 .buttonStyle(.plain)
@@ -218,11 +223,11 @@ struct FilterChip: View {
         HStack(spacing: ArboreDesign.Spacing.xs) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 12, weight: .semibold))
             }
 
             Text(title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
         }
         .foregroundColor(isSelected ? .white : ArboreDesign.Colors.primaryGreen)
         .padding(.horizontal, ArboreDesign.Spacing.sm)
@@ -237,15 +242,23 @@ struct SettingsRow: View {
     let title: String
     var subtitle: String?
     var tint: Color = ArboreDesign.Colors.primaryGreen
+    /// Icône de la direction artistique v2. Quand elle est fournie, elle
+    /// remplace l'ensemble « symbole SF + pastille teintée » : l'icône porte
+    /// déjà ses couleurs, la pastille ferait un fond dans un fond.
+    var icon: String?
 
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
-            Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(tint)
-                .frame(width: 42, height: 42)
-                .background(tint.opacity(0.14))
-                .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+            if let icon {
+                ArboreIcon(icon, size: 42)
+            } else {
+                Image(systemName: systemImage)
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
+                    .foregroundColor(tint)
+                    .frame(width: 42, height: 42)
+                    .background(tint.opacity(0.14))
+                    .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+            }
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -263,7 +276,7 @@ struct SettingsRow: View {
             Spacer()
 
             Image(systemName: ArboreDesign.Icons.chevron)
-                .font(.system(size: 13, weight: .semibold))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
         }
         .padding(ArboreDesign.Spacing.md)
@@ -273,6 +286,13 @@ struct SettingsRow: View {
             RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
                 .stroke(ArboreDesign.Colors.border, lineWidth: 1)
         )
+    }
+}
+
+extension SettingsRow {
+    /// Ligne portant une icône de la DA v2.
+    init(icon: String, title: String, subtitle: String? = nil) {
+        self.init(systemImage: "", title: title, subtitle: subtitle, icon: icon)
     }
 }
 
@@ -291,7 +311,7 @@ struct SectionTitle: View {
 
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 13, weight: .semibold))
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
             }
         }
@@ -308,7 +328,7 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: ArboreDesign.Spacing.md) {
             Image(systemName: systemImage)
-                .font(.system(size: 34, weight: .semibold))
+                .font(ArboreFont.scaled(size: 34, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 64, height: 64)
                 .background(ArboreDesign.Colors.softSurface)
@@ -355,6 +375,13 @@ struct LoadingView: View {
 struct SettingsPage<Content: View>: View {
     let title: String
     var contentSpacing: CGFloat = ArboreDesign.Spacing.xl
+    /// Interdit les deux sorties de l'écran — le balayage de bord et la flèche
+    /// — le temps d'une opération qu'on ne doit pas quitter en route.
+    ///
+    /// Porté par le gabarit et non par l'écran : il n'y a qu'un installateur de
+    /// geste, celui d'ici. Un second, posé par-dessus, prendrait le délégué au
+    /// premier et c'est le dernier affiché qui déciderait.
+    var exitLocked: Bool = false
     private let content: Content
 
     @Environment(\.dismiss) private var dismiss
@@ -362,17 +389,19 @@ struct SettingsPage<Content: View>: View {
     init(
         title: String,
         contentSpacing: CGFloat = ArboreDesign.Spacing.xl,
+        exitLocked: Bool = false,
         @ViewBuilder content: () -> Content
     ) {
         self.title = title
         self.contentSpacing = contentSpacing
+        self.exitLocked = exitLocked
         self.content = content()
     }
 
     var body: some View {
         AppBackground {
             VStack(spacing: 0) {
-                SettingsTopBar(title: title) {
+                SettingsTopBar(title: title, exitLocked: exitLocked) {
                     dismiss()
                 }
 
@@ -388,24 +417,42 @@ struct SettingsPage<Content: View>: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
+        .swipeBackEnabled(!exitLocked)
     }
+}
+
+extension EnvironmentValues {
+    /// Vrai quand un écran de réglages est poussé dans une pile de navigation
+    /// (depuis le Profil) plutôt que présenté par-dessus (depuis la connexion,
+    /// par exemple). Sa barre montre alors une flèche retour, pas une croix.
+    @Entry var settingsPageIsPushed = false
 }
 
 struct SettingsTopBar: View {
     let title: String
+    /// Grise la sortie pendant une opération qu'on ne doit pas quitter en
+    /// route. Le balayage de bord est refusé en même temps, par `SettingsPage` :
+    /// laisser l'un des deux ouvert ne protégerait rien.
+    var exitLocked: Bool = false
     let dismissAction: () -> Void
+
+    @Environment(\.settingsPageIsPushed) private var isPushed
 
     var body: some View {
         HStack {
             Button(action: dismissAction) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .bold))
+                Image(systemName: isPushed ? "chevron.left" : "xmark")
+                    .font(ArboreFont.scaled(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .frame(width: 38, height: 38)
-                    .background(ArboreDesign.Colors.softSurface)
+                    .frame(width: 42, height: 42)
+                    .background(ArboreDesign.Colors.card)
                     .clipShape(Circle())
+                    .overlay(Circle().stroke(ArboreDesign.Colors.border, lineWidth: 1))
             }
             .buttonStyle(.plain)
+            .disabled(exitLocked)
+            .opacity(exitLocked ? 0.4 : 1)
+            .accessibilityLabel(L10n.t(isPushed ? "COMMON_BACK" : "COMMON_CLOSE"))
 
             Spacer()
 
@@ -504,14 +551,26 @@ struct SettingsIconBadge: View {
     let systemImage: String
     var tint: Color = ArboreDesign.Colors.primaryGreen
     var size: CGFloat = 42
+    /// Icône de la DA v2 : remplace le symbole et sa pastille.
+    var icon: String?
 
     var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: size <= 36 ? 15 : 18, weight: .semibold))
-            .foregroundColor(tint)
-            .frame(width: size, height: size)
-            .background(tint.opacity(0.14))
-            .clipShape(RoundedRectangle(cornerRadius: min(ArboreDesign.Radius.medium, size / 3), style: .continuous))
+        if let icon {
+            ArboreIcon(icon, size: size)
+        } else {
+            Image(systemName: systemImage)
+                .font(ArboreFont.scaled(size: size <= 36 ? 15 : 18, weight: .semibold))
+                .foregroundColor(tint)
+                .frame(width: size, height: size)
+                .background(tint.opacity(0.14))
+                .clipShape(RoundedRectangle(cornerRadius: min(ArboreDesign.Radius.medium, size / 3), style: .continuous))
+        }
+    }
+}
+
+extension SettingsIconBadge {
+    init(icon: String, size: CGFloat = 42) {
+        self.init(systemImage: "", tint: ArboreDesign.Colors.primaryGreen, size: size, icon: icon)
     }
 }
 

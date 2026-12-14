@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Enfant / Sécurité foyer — Enfant &amp; bouclier" data-icon="child" data-style="p2b-sticker-organic" data-idea="idea-3-child-shield" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 32 8 L 51 16 V 33 C 51 45 42.5 53 32 56.5 C 21.5 53 13 45 13 33 V 16 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 32 8 L 51 16 V 33 C 51 45 42.5 53 32 56.5 C 21.5 53 13 45 13 33 V 16 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 32 8 L 51 16 V 33 C 51 45 42.5 53 32 56.5 C 21.5 53 13 45 13 33 V 16 Z" fill="#DC8536" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="32" cy="25" r="6" fill="#FFF6E0" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 22 44 C 22.5 36.5 26.5 33 32 33 C 37.5 33 41.5 36.5 42 44 Z" fill="#FFF6E0"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 52 8.8 Q 53.05 11.95 56.2 13 Q 53.05 14.05 52 17.2 Q 50.95 14.05 47.8 13 Q 50.95 11.95 52 8.8 Z" fill="#DFA64B"/>
+  </g>
+</svg>

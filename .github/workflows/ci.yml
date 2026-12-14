@@ -45,7 +45,7 @@ env:
   # sans cache, et la version réellement utilisée n'était pas celle affichée
   # (audit #338 constat 6). Trois endroits à tenir ensemble : ici, `go.mod` et
   # `ArboreBackend/Dockerfile`.
-  GO_VERSION: "1.27.4"
+  GO_VERSION: "1.27.5"
   PYTHON_VERSION: "3.11"
   # Alignée sur web/Dockerfile (node:24-alpine). Tester sur une version autre
   # que celle de l'image publiée, c'est tester autre chose que ce qui tourne.
@@ -307,6 +307,22 @@ jobs:
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@v7
+
+      # Les valeurs visuelles de la RA ont une seule source, ARGuideStyle :
+      # c'est ce qui donne le même tracé à la création d'un jardin et à son
+      # retracé. Échoue tôt, avant la compilation, si une couleur est écrite
+      # en dur dans le code de la RA.
+      - name: 🎨 Pas de couleur en dur dans la RA
+        working-directory: .
+        run: |
+          python3 scripts/check-ar-hardcoded-colors.py --self-test
+          python3 scripts/check-ar-hardcoded-colors.py
+
+      - name: 📳 Retours haptiques par ArboreFeedback seulement
+        working-directory: .
+        run: |
+          python3 scripts/check-feedback-central.py --self-test
+          python3 scripts/check-feedback-central.py
 
       - name: 🔧 Setup Xcode ${{ env.XCODE_VERSION }}
         uses: maxim-lobanov/setup-xcode@v1

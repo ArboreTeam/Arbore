@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Information / À propos — Info &amp; feuille" data-icon="information" data-style="p2b-sticker-organic" data-idea="idea-3-info-leaf" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="32" cy="35" r="19"/><path d="M 33 17 C 34 9 42 7 50 9 C 48 16 40 19 33 17 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="32" cy="35" r="19"/><path d="M 33 17 C 34 9 42 7 50 9 C 48 16 40 19 33 17 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <circle cx="32" cy="35" r="19" fill="#437DA8" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="32" cy="26.5" r="3.4" fill="#FFF6E0"/>
+    <rect x="29" y="33" width="6" height="13" rx="3" fill="#FFF6E0"/>
+    <path d="M 33 17 C 34 9 42 7 50 9 C 48 16 40 19 33 17 Z" fill="#72BC7E" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <circle cx="13" cy="17" r="3" fill="#DFA64B"/>
+  </g>
+</svg>

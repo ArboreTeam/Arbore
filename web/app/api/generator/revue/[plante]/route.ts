@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { trancher, type Verdict } from '@/lib/generator/depot';
-import { bonHote, corps, introuvable } from '@/lib/generator/http';
+import { bonHote, corps, introuvable, sessionValide, nonAuthentifie } from '@/lib/generator/http';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -22,6 +22,7 @@ const VERDICTS = ['validee', 'invalidee', 'ecartee'] as const;
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ plante: string }> }) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const { plante } = await ctx.params;
   const c = await corps<{
     verdict?: string; valide?: boolean; coupe?: string; raison?: string;

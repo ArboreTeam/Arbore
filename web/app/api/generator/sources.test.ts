@@ -2,7 +2,7 @@
 //
 // Les images d'entrée. Ce qui compte ici : qu'on ne puisse déposer ni lire ni
 // effacer autre chose qu'une image, et nulle part ailleurs que dans `sources/`.
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach, afterAll, beforeAll } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,8 +10,18 @@ import { join } from 'node:path';
 const BAC = mkdtempSync(join(tmpdir(), 'sources-'));
 process.env.GENERATOR_DATA_DIR = BAC;
 process.env.GENERATOR_HOST = 'generator.arbore.app';
+process.env.GENERATOR_SESSION_SECRET = 'secret-de-test-des-routes';
 
 import { NextRequest } from 'next/server';
+
+import { COOKIE_SESSION, emettre } from '@/lib/generator/session';
+
+// Les routes qui écrivent ou suppriment vérifient elles-mêmes la session :
+// toutes les requêtes de ce fichier en portent une.
+let SESSION = '';
+beforeAll(async () => {
+  SESSION = `${COOKIE_SESSION}=${await emettre('secret-de-test-des-routes')}`;
+});
 
 import { GET as liste } from './sources/route';
 import { GET, PUT, DELETE } from './sources/[fichier]/route';
@@ -25,12 +35,12 @@ const IMG = Buffer.from('89504e470d0a1a0a', 'hex');
 const params = (fichier: string) => ({ params: Promise.resolve({ fichier }) });
 
 function req(chemin: string, hote = HOTE) {
-  return new NextRequest(`https://${hote}${chemin}`, { headers: { host: hote } });
+  return new NextRequest(`https://${hote}${chemin}`, { headers: { host: hote, cookie: SESSION } });
 }
 function envoi(fichier: string, corps: BodyInit | null, hote = HOTE) {
   return new NextRequest(
     `https://${hote}/api/generator/sources/${fichier}?position=0&final=1`,
-    { method: 'PUT', headers: { host: hote }, body: corps, duplex: 'half' },
+    { method: 'PUT', headers: { host: hote, cookie: SESSION }, body: corps, duplex: 'half' },
   );
 }
 
@@ -100,7 +110,7 @@ describe('images sources', () => {
    */
   it('le dépôt d une tâche exige une source présente', async () => {
     const sans = await taches.POST(new NextRequest(`https://${HOTE}/api/generator/taches`, {
-      method: 'POST', headers: { host: HOTE, 'content-type': 'application/json' },
+      method: 'POST', headers: { host: HOTE, cookie: SESSION, 'content-type': 'application/json' },
       body: JSON.stringify({ plante: 'inconnue' }),
     }));
     expect(sans.status).toBe(400);
@@ -108,7 +118,7 @@ describe('images sources', () => {
 
     await PUT(envoi('connue.png', IMG), params('connue.png'));
     const avec = await taches.POST(new NextRequest(`https://${HOTE}/api/generator/taches`, {
-      method: 'POST', headers: { host: HOTE, 'content-type': 'application/json' },
+      method: 'POST', headers: { host: HOTE, cookie: SESSION, 'content-type': 'application/json' },
       body: JSON.stringify({ plante: 'connue' }),
     }));
     expect(avec.status).toBe(201);
@@ -118,7 +128,7 @@ describe('images sources', () => {
   it('la liste signale une plante déjà en file', async () => {
     await PUT(envoi('enfile.png', IMG), params('enfile.png'));
     await taches.POST(new NextRequest(`https://${HOTE}/api/generator/taches`, {
-      method: 'POST', headers: { host: HOTE, 'content-type': 'application/json' },
+      method: 'POST', headers: { host: HOTE, cookie: SESSION, 'content-type': 'application/json' },
       body: JSON.stringify({ plante: 'enfile' }),
     }));
     const l = (await (await liste(req('/api/generator/sources'))).json()).sources;

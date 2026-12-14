@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Maison &amp; Jardin — Maison &amp; arbre" data-icon="house_with_garden" data-style="p2b-sticker-organic" data-idea="idea-1-cottage-tree" data-variant="v4-expressive">
+  <defs>
+    <clipPath id="cp_housewithgarden_p2bstickerorganic_idea1cottagetree_v4expressive_tree"><circle cx="51" cy="39" r="8"/></clipPath>
+  </defs>
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 10 31 L 28.5 14.5 C 30.5 12.8 33.5 12.8 35.5 14.5 L 54 31 C 55.3 32.2 54.4 34.4 52.6 34.4 H 11.4 C 9.6 34.4 8.7 32.2 10 31 Z"/>
+      <path d="M 16 32 H 48 V 52 C 48 54.2 46.2 56 44 56 H 20 C 17.8 56 16 54.2 16 52 Z"/>
+      <circle cx="51" cy="39" r="8"/>
+      <circle cx="13" cy="46" r="6"/>
+      <path d="M 8 54 C 8 50.5 15 48.5 32 48.5 C 49 48.5 56 50.5 56 54 C 56 56.2 54.2 57.5 52 57.5 H 12 C 9.8 57.5 8 56.2 8 54 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 10 31 L 28.5 14.5 C 30.5 12.8 33.5 12.8 35.5 14.5 L 54 31 C 55.3 32.2 54.4 34.4 52.6 34.4 H 11.4 C 9.6 34.4 8.7 32.2 10 31 Z"/>
+    <path d="M 16 32 H 48 V 52 C 48 54.2 46.2 56 44 56 H 20 C 17.8 56 16 54.2 16 52 Z"/>
+    <circle cx="51" cy="39" r="8"/>
+    <circle cx="13" cy="46" r="6"/>
+    <path d="M 8 54 C 8 50.5 15 48.5 32 48.5 C 49 48.5 56 50.5 56 54 C 56 56.2 54.2 57.5 52 57.5 H 12 C 9.8 57.5 8 56.2 8 54 Z"/>
+  </g>
+  <g class="icon-art" transform="translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <rect x="49.2" y="45" width="3.6" height="8" rx="1.8" fill="#6E5039" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="51" cy="39" r="8" fill="#4A9158" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#cp_housewithgarden_p2bstickerorganic_idea1cottagetree_v4expressive_tree)"><path d="M 55 31 A 8 8 0 0 1 45 45 L 60 47 V 31 Z" fill="#2F6B46" opacity="0.68"/></g>
+    <path d="M 16 32 H 48 V 52 C 48 54.2 46.2 56 44 56 H 20 C 17.8 56 16 54.2 16 52 Z" fill="#FFFFFF" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 38 32 H 48 V 53 H 38 Z" fill="#DDD8CF" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 10 31 L 28.5 14.5 C 30.5 12.8 33.5 12.8 35.5 14.5 L 54 31 C 55.3 32.2 54.4 34.4 52.6 34.4 H 11.4 C 9.6 34.4 8.7 32.2 10 31 Z" fill="#2F6B46" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 32 13.4 C 33.3 13.4 34.5 13.8 35.5 14.5 L 54 31 C 55.3 32.2 54.4 34.4 52.6 34.4 H 32 Z" fill="#234632" opacity="0.53"/>
+    <rect x="27" y="39" width="10" height="14" rx="5" fill="#234632" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="34.2" cy="46" r="1.2" fill="#F8D87C"/>
+    <rect x="19" y="37" width="5.5" height="5.5" rx="1.6" fill="#7EB9DF" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="39.5" y="37" width="5.5" height="5.5" rx="1.6" fill="#7EB9DF" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="13" cy="46" r="6" fill="#72BC7E" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 8 54 C 8 50.5 15 48.5 32 48.5 C 49 48.5 56 50.5 56 54 C 56 56.2 54.2 57.5 52 57.5 H 12 C 9.8 57.5 8 56.2 8 54 Z" fill="#4A9158" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 32 48.5 C 49 48.5 56 50.5 56 54 C 56 56.2 54.2 57.5 52 57.5 H 32 Z" fill="#2F6B46" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <circle cx="14" cy="16" r="5" fill="#F8D87C" stroke="#234632" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -1,1 +1,12 @@
-Neu gestaltete Vibrationen: Jede Aktion hat ihre eigene Rückmeldung, mit der Einstellung Vibrationen unter Profil > Bedienungshilfen.
+Version 1.1.0
+
+Neues Aussehen und überarbeitete AR:
+- Gartenumriss, Wahl der Ausrichtung und Hinweise unter dem Sucher neu gestaltet; natürlichere Beleuchtung der Pflanzen.
+- Die angehakten Pflanzen landen in einer Warteschlange „Zu platzieren“ und werden einzeln gesetzt, mit einem weichen Schatten am Boden.
+- Neuer Gartenplan: Kreise in Endgröße, Warnung „Pflanzen zu eng“, „Zentrieren“ nach dem Zoomen.
+
+Außerdem zu testen:
+- Vorgeschlagener Garten: nichts ist vorausgewählt, animiertes Laden, Schaltfläche „Zurück“.
+- Gießerinnerungen: Das vorgeschlagene Intervall kommt aus dem Pflanzenprofil; Standardwert unter Profil > Benachrichtigungen.
+- Überarbeitete Vibrationen, Einstellung unter Profil > Bedienungshilfen.
+- Daten in der Sprache der App, Vorschaubilder überall aktuell.

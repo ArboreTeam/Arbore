@@ -1,1 +1,12 @@
-Vibrations repensées : chaque action a son retour, réglage Vibrations dans Profil > Accessibilité.
+Version 1.1.0
+
+Nouvelle apparence et RA repensée :
+- Tracé du jardin, choix de l'exposition et indications sous le viseur redessinés ; éclairage plus naturel des plantes.
+- Les plantes cochées arrivent dans une file « à placer », posées une par une, avec une ombre douce au sol.
+- Nouveau plan du jardin : cercles à la taille adulte, alerte « plantes trop serrées », « Recentrer » après un zoom.
+
+À tester aussi :
+- Jardin suggéré : rien n'est coché d'office, chargement animé, bouton « Retour ».
+- Rappels d'arrosage : l'intervalle proposé vient de la fiche de la plante ; réglage par défaut dans Profil > Notifications.
+- Vibrations repensées, réglage dans Profil > Accessibilité.
+- Dates dans la langue de l'app, vignettes à jour partout.

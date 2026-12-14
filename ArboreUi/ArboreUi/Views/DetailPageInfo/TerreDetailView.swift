@@ -7,6 +7,8 @@ struct TerreDetailView: View {
     /// Infos "Terre & Pot" de la plante courante
     let soil: SoilAndPotInfo?
     let plantName: String?
+    /// Textes courts de la langue demandée ; nil = texte long seul.
+    var display: [String: String]? = nil
     
     @State private var showingMeasurePot = false
 
@@ -108,7 +110,7 @@ struct TerreDetailView: View {
                             .font(ArboreFont.scaled(size: 24, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
-                        let subtitle = soil?.substrate ?? NSLocalizedString("SOILDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
+                        let subtitle = PlantDisplayText.resolve(key: "soilSubstrate", display: display, long: soil?.substrate) ?? NSLocalizedString("SOILDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
                         Text(subtitle)
                             .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
@@ -147,14 +149,14 @@ struct TerreDetailView: View {
 
     private func headerTiles(soil: SoilAndPotInfo) -> [GuideHeaderTile] {
         var tiles: [GuideHeaderTile] = []
-        if let potSize = soil.potSize, !potSize.isEmpty {
+        if let potSize = PlantDisplayText.resolve(key: "soilPotSize", display: display, long: soil.potSize) {
             tiles.append(GuideHeaderTile(
                 icon: ArboreIcons.potSuspendu,
                 title: NSLocalizedString("SOILDETAIL_FIELD_POTSIZE", comment: ""),
                 value: potSize
             ))
         }
-        if let freq = soil.repotFrequency, !freq.isEmpty {
+        if let freq = PlantDisplayText.resolve(key: "soilRepotFrequency", display: display, long: soil.repotFrequency) {
             tiles.append(GuideHeaderTile(
                 icon: ArboreIcons.motteLevee,
                 title: NSLocalizedString("SOILDETAIL_SECTION_REPOT_TITLE", comment: ""),

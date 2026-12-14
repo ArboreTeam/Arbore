@@ -6,6 +6,8 @@ struct CycleDeVieView: View {
 
     /// Infos "Cycle de vie" de la plante courante (vient de ta DB)
     let lifecycle: LifeCycleInfo?
+    /// Textes courts de la langue demandée ; nil = texte long seul.
+    var display: [String: String]? = nil
 
     var body: some View {
         ZStack {
@@ -72,7 +74,7 @@ struct CycleDeVieView: View {
     // MARK: - Sous-titre header (hors ViewBuilder)
 
     private var headerSubtitle: String {
-        if let growth = lifecycle?.growth, !growth.isEmpty {
+        if let growth = PlantDisplayText.resolve(key: "lifeCycleGrowth", display: display, long: lifecycle?.growth) {
             let format = NSLocalizedString("LIFECYCLEDETAIL_HEADER_GROWTH_FORMAT", comment: "")
             return String(format: format, growth)
         }
@@ -80,7 +82,7 @@ struct CycleDeVieView: View {
             let format = NSLocalizedString("LIFECYCLEDETAIL_HEADER_FLOWERING_FORMAT", comment: "")
             return String(format: format, flowering)
         }
-        if let dormancy = lifecycle?.dormancy, !dormancy.isEmpty {
+        if let dormancy = PlantDisplayText.resolve(key: "lifeCycleDormancy", display: display, long: lifecycle?.dormancy) {
             let format = NSLocalizedString("LIFECYCLEDETAIL_HEADER_DORMANCY_FORMAT", comment: "")
             return String(format: format, dormancy)
         }
@@ -142,14 +144,14 @@ struct CycleDeVieView: View {
 
     private func headerTiles(lifecycle: LifeCycleInfo) -> [GuideHeaderTile] {
         var tiles: [GuideHeaderTile] = []
-        if let growth = lifecycle.growth, !growth.isEmpty {
+        if let growth = PlantDisplayText.resolve(key: "lifeCycleGrowth", display: display, long: lifecycle.growth) {
             tiles.append(GuideHeaderTile(
                 icon: ArboreIcons.semisTroisAges,
                 title: NSLocalizedString("LIFECYCLEDETAIL_SECTION_PHASES_GROWTH_LABEL", comment: ""),
                 value: growth
             ))
         }
-        if let dormancy = lifecycle.dormancy, !dormancy.isEmpty {
+        if let dormancy = PlantDisplayText.resolve(key: "lifeCycleDormancy", display: display, long: lifecycle.dormancy) {
             tiles.append(GuideHeaderTile(
                 icon: ArboreIcons.sablierSoleil,
                 title: NSLocalizedString("LIFECYCLEDETAIL_SECTION_PHASES_DORMANCY_LABEL", comment: ""),

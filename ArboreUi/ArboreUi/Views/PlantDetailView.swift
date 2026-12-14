@@ -23,26 +23,7 @@ struct PlantDetailView: View {
 
     // MARK: - Langue effective (UI + traductions)
     private var effectiveLanguageCode: String {
-        func normalize(_ raw: String) -> String {
-            let lower = raw.lowercased()
-            if let dash = lower.firstIndex(of: "-") {
-                return String(lower[..<dash])
-            }
-            if let underscore = lower.firstIndex(of: "_") {
-                return String(lower[..<underscore])
-            }
-            return lower
-        }
-
-        if selectedLanguage != "system" && !selectedLanguage.isEmpty {
-            return normalize(selectedLanguage)
-        }
-
-        let appLang = Bundle.main.preferredLocalizations.first
-            ?? Locale.current.language.languageCode?.identifier
-            ?? "en"
-
-        return normalize(appLang)
+        AppLanguage.code(selected: selectedLanguage, preferred: Bundle.main.preferredLocalizations.first)
     }
 
     private func translation(for plant: Plant) -> PlantTranslation? {
@@ -64,12 +45,11 @@ struct PlantDetailView: View {
     private var displayedPlantType: String? {
         guard let plant = displayPlant else { return nil }
 
-        let rawType: String
-        if let t = translation(for: plant) {
-            rawType = t.plantType
-        } else {
-            rawType = plant.type
-        }
+        let rawType = PlantDisplayText.resolve(
+            key: "plantType",
+            display: plant.display,
+            long: translation(for: plant)?.plantType ?? plant.type
+        ) ?? ""
 
         let cleanType = rawType.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanType.isEmpty else { return nil }
@@ -103,6 +83,9 @@ struct PlantDetailView: View {
         .navigationBarBackButtonHidden(true)
         .swipeBackEnabled()
         .onAppear(perform: fetchPlantDetails)
+        // Les courts sont servis dans une seule langue : un changement de langue
+        // impose de recharger la fiche.
+        .onChange(of: selectedLanguage) { _, _ in fetchPlantDetails() }
         .fullScreenCover(isPresented: $showGallery) {
             galleryOverlay
         }
@@ -201,13 +184,14 @@ struct PlantDetailView: View {
                         } else if let plant = displayPlant {
                             descriptionSection(t: t, plant: plant)
 
-                            essentialsSection(t: t)
+                            essentialsSection(t: t, display: plant.display)
 
                             GeneralInfoGridView(
                                 translation: t,
                                 plantName: plant.displayName,
                                 botanicalProfile: plant.botanicalProfile,
-                                flags: plant.flags
+                                flags: plant.flags,
+                                display: plant.display
                             )
 
                             gallerySection(for: plant)
@@ -327,7 +311,7 @@ struct PlantDetailView: View {
 
     // MARK: - ESSENTIALS
 
-    private func essentialsSection(t: PlantTranslation?) -> some View {
+    private func essentialsSection(t: PlantTranslation?, display: [String: String]?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "sparkle.magnifyingglass")
@@ -348,13 +332,17 @@ struct PlantDetailView: View {
                 EssentialPlantInfoCard(
                     icon: ArboreIcons.soleilBadge,
                     title: L10n.t("PLANTDETAIL_SUN_TITLE"),
-                    value: firstAvailable(t?.sun?.lightType, t?.sun?.durationPerDay)
+                    value: PlantDisplayText.text(display: display, fields: [
+                        ("sunLightType", t?.sun?.lightType), ("sunDurationPerDay", t?.sun?.durationPerDay)
+                    ])
                 )
 
                 EssentialPlantInfoCard(
                     icon: ArboreIcons.gouttesDuo,
                     title: L10n.t("PLANTDETAIL_WATER_TITLE"),
-                    value: firstAvailable(t?.water?.frequency, t?.water?.amount)
+                    value: PlantDisplayText.text(display: display, fields: [
+                        ("waterFrequency", t?.water?.frequency), ("waterAmount", t?.water?.amount)
+                    ])
                 )
 
                 EssentialPlantInfoCard(
@@ -366,7 +354,9 @@ struct PlantDetailView: View {
                 EssentialPlantInfoCard(
                     icon: ArboreIcons.semisTroisAges,
                     title: L10n.t("PLANTDETAIL_GROWTH_TITLE"),
-                    value: firstAvailable(t?.lifeCycle?.growth, t?.soilAndPot?.repotFrequency)
+                    value: PlantDisplayText.text(display: display, fields: [
+                        ("lifeCycleGrowth", t?.lifeCycle?.growth), ("soilRepotFrequency", t?.soilAndPot?.repotFrequency)
+                    ])
                 )
             }
             .padding(.horizontal)
@@ -567,7 +557,7 @@ struct PlantDetailView: View {
         Task {
             do {
                 let plant: Plant = try await NetworkManager.shared.request(
-                    endpoint: "/plants/\(plantID)",
+                    endpoint: AppLanguage.plantsEndpoint("/plants/\(plantID)"),
                     method: .GET
                 )
 
@@ -685,6 +675,8 @@ struct GeneralInfoGridView: View {
     /// toxicité ne dépend pas de la langue.
     var botanicalProfile: PlantBotanicalProfile?
     var flags: PlantFlags?
+    /// Textes courts de la langue demandée, passés aux pages du guide.
+    var display: [String: String]?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -703,7 +695,7 @@ struct GeneralInfoGridView: View {
                     title: L10n.t("PLANTDETAIL_SUN_TITLE"),
                     description: L10n.t("PLANTDETAIL_SUN_SUBTITLE"),
                     color: ArboreDesign.Colors.accentGold,
-                    destination: SoleilDetailView(sun: translation?.sun),
+                    destination: SoleilDetailView(sun: translation?.sun, display: display),
                     daIcon: ArboreIcons.soleilFenetre
                 )
                 GeneralInfoCard(
@@ -711,7 +703,7 @@ struct GeneralInfoGridView: View {
                     title: L10n.t("PLANTDETAIL_WATER_TITLE"),
                     description: L10n.t("PLANTDETAIL_WATER_SUBTITLE"),
                     color: ArboreDesign.Colors.primaryGreen,
-                    destination: EauDetailView(water: translation?.water, plantName: plantName),
+                    destination: EauDetailView(water: translation?.water, plantName: plantName, display: display),
                     daIcon: ArboreIcons.gouttesDuo
                 )
                 GeneralInfoCard(
@@ -719,7 +711,7 @@ struct GeneralInfoGridView: View {
                     title: L10n.t("PLANTDETAIL_SOIL_TITLE"),
                     description: L10n.t("PLANTDETAIL_SOIL_SUBTITLE"),
                     color: ArboreDesign.Colors.primaryGreen,
-                    destination: TerreDetailView(soil: translation?.soilAndPot, plantName: plantName),
+                    destination: TerreDetailView(soil: translation?.soilAndPot, plantName: plantName, display: display),
                     daIcon: ArboreIcons.potMonstera
                 )
                 GeneralInfoCard(
@@ -727,7 +719,7 @@ struct GeneralInfoGridView: View {
                     title: L10n.t("PLANTDETAIL_HEALTH_TITLE"),
                     description: L10n.t("PLANTDETAIL_HEALTH_SUBTITLE"),
                     color: ArboreDesign.Colors.danger,
-                    destination: SanteDetailView(health: translation?.health, plantName: plantName),
+                    destination: SanteDetailView(health: translation?.health, plantName: plantName, display: display),
                     daIcon: ArboreIcons.trousseSoin
                 )
                 // La sûreté du foyer est une carte À PART de la santé de la
@@ -752,7 +744,7 @@ struct GeneralInfoGridView: View {
                     title: L10n.t("PLANTDETAIL_LIFECYCLE_TITLE"),
                     description: L10n.t("PLANTDETAIL_LIFECYCLE_SUBTITLE"),
                     color: ArboreDesign.Colors.accentGold,
-                    destination: CycleDeVieView(lifecycle: translation?.lifeCycle),
+                    destination: CycleDeVieView(lifecycle: translation?.lifeCycle, display: display),
                     daIcon: ArboreIcons.calendrierSaisons
                 )
                 GeneralInfoCard(

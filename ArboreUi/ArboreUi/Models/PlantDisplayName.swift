@@ -44,10 +44,10 @@ extension Plant {
     /// Le nom à montrer, cf. `PlantDisplayName`.
     var displayName: String { PlantDisplayName.clean(name) }
 
-    /// Diamètre adulte, en mètres, d'après `botanicalProfile.matureWidthCm`
-    /// (la valeur haute de la plage). `nil` quand le catalogue ne le donne
-    /// pas : le plan dessine alors un cercle de 40 cm en pointillés, sans rien
-    /// déduire de la catégorie de taille.
+    /// Diamètre adulte, en mètres, d'après `botanicalProfile.matureWidthCm` :
+    /// la valeur haute de la plage, ou la seule borne donnée (une haie taillée
+    /// n'a qu'un maximum). `nil` quand le catalogue ne le donne pas : le plan
+    /// dessine alors un cercle estimé (`estimatedAdultDiameterMeters`).
     var adultDiameterMeters: Double? {
         guard let largeur = botanicalProfile?.matureWidthCm,
               let cm = largeur.maximum ?? largeur.minimum, cm > 0 else { return nil }

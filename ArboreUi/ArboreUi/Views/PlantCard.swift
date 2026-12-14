@@ -9,6 +9,7 @@ struct PlantCard: View {
     private let cardHeight: CGFloat = 220
 
     private var thumbnailURL: URL? {
+        // Même adresse que le plan, la file et la fiche courte.
         PlantThumbnailCache.remoteURL(for: plant.id, baseURL: AppConfig.baseURL,
                                       empreinte: plant.versions?.thumbnail)
     }

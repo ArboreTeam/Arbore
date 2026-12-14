@@ -56,6 +56,17 @@ extension Plant {
 
     /// Hauteur adulte, en mètres : `matureHeightCm` (valeur haute), sinon
     /// `heightMeters`.
+    /// La vignette ACTUELLE de la fiche, celle que montre le catalogue :
+    /// l'adresse des vignettes du serveur, versionnée par
+    /// `versions.thumbnail`. `imageURLs` porte une version figée au moment où
+    /// la fiche a été écrite : une vignette refaite garde la même adresse, et
+    /// le cache (appareil ou CDN) rendait l'ancienne image. Repli sur
+    /// `imageURLs` seulement si l'adresse ne peut pas être construite.
+    var currentThumbnailURL: URL? {
+        PlantThumbnailCache.remoteURL(for: id, baseURL: AppConfig.baseURL, empreinte: versions?.thumbnail)
+            ?? imageURLs.first(where: { !$0.isEmpty }).flatMap(URL.init(string:))
+    }
+
     /// Diamètre adulte ESTIMÉ d'après la catégorie de taille du catalogue,
     /// quand `matureWidthCm` manque (voir `GardenPlanLayout.estimatedDiameter`).
     var estimatedAdultDiameterMeters: Double? {

@@ -123,8 +123,8 @@ prouver.
 | Endpoint | Handler | Notes |
 |---|---|---|
 | `POST /plants` | `createPlant` | Insertion (auth standard, pas d'authz supplémentaire). |
-| `GET /plants` | `getPlants` | Catalogue complet. Une plante `potless` y est servie avec son pot par défaut, comme sur la fiche : l'invariant tient à la source, et aucun appelant ne peut l'oublier. |
-| `GET /plants/:id` | `getPlantByID` | Validation `ObjectIDFromHex`. Une plante `potless` est servie avec un champ `pot` : celui de `?pot=<id>`, sinon le pot par défaut. |
+| `GET /plants` | `getPlants` | Catalogue complet. Une plante `potless` y est servie avec son pot par défaut, comme sur la fiche : l'invariant tient à la source, et aucun appelant ne peut l'oublier. Accepte `?lang=fr\|en\|es\|de` : la réponse porte alors `display`, les textes courts de cette seule langue (voir [le bloc `display`](04-data-model.md)). Sans `lang`, aucune clé `display`. `lang` invalide : 400, code `INVALID_LANG`. |
+| `GET /plants/:id` | `getPlantByID` | Validation `ObjectIDFromHex`. Une plante `potless` est servie avec un champ `pot` : celui de `?pot=<id>`, sinon le pot par défaut. Accepte `?lang=` comme `GET /plants` : `display` n'est émis que si `lang` est donné. |
 | `GET /pots` | `getPots` | Bibliothèque de pots. Chargée une fois par le client puis gardée : changer de pot ne repasse pas par le serveur. |
 
 #### Domaine Gardens (`/gardens`) — ouvert aux invités depuis #393

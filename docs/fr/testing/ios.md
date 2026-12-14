@@ -73,6 +73,7 @@ faire disparaître une plante.
 | `ArboreUi/ArboreUiTests/ArboreFeedbackTests.swift` | Retours haptiques, point central `ArboreFeedback` (UI Kit v0.18, section 8) : chaque jeton donne le retour du barème ; délais minimums (50 ms pour un choix, 1 s pour un refus) ; le jardin créé ne vibre qu'une fois par jardin ; réglage « Vibrations » coupé, rien n'est joué ni préparé ; le motif `jardinCree.ahap` est dans l'app. |
 | `scripts/check-feedback-central.py` | Contrôle de la CI (job `ios_ui`) : aucun générateur haptique, `.sensoryFeedback`, moteur Core Haptics ni son système hors d'`ArboreFeedback`, sauf les 5 lignes du code inactif, marquées et plafonnées. |
 | `ArboreUi/ArboreUiTests/AISuggestionLoadingTests.swift` | Chargement du jardin suggéré : l'étape affichée avance avec le temps, reste sur la dernière si le calcul dure, ne sort jamais de la liste ; chaque étape est traduite. Avec `GardenSuggestionCategoryTests`, aucune plante suggérée n'est cochée d'office. |
+| `ArboreUi/ArboreUiTests/PlantPlacementQueueTests.swift` | File « à placer » : tête = première plante prête, téléchargement en cours jamais en tête, pose qui fait avancer le compteur, « Passer », vignette en tête, suspension sans vidage, fin de file, file enregistrée avec le jardin et relue, ancien jardin sans file ; consigne qui nomme la plante en tête. |
 
 ## Tests UI (XCUITest)
 

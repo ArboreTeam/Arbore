@@ -2206,3 +2206,11 @@
 "AI_SUGGESTION_SELECT_ALL" = "Alle auswählen";
 "AI_SUGGESTION_DESELECT_ALL" = "Alle abwählen";
 "AI_SUGGESTION_CONTINUE_WITHOUT_PLANTS" = "Ohne Pflanzen weiter";
+
+// RA : plantes à placer (UI Kit v0.19)
+"AR_HINT_TAP_TO_PLANT_NAMED" = "Tippe zum Pflanzen: %@";
+"AR_QUEUE_COUNTER_FORMAT" = "Zu platzieren · %d/%d";
+"AR_QUEUE_ACCESSIBILITY_FORMAT" = "Zu platzieren, %d von %d, %@";
+"AR_QUEUE_PROMOTE_ACCESSIBILITY_FORMAT" = "%@ zuerst pflanzen";
+"AR_QUEUE_SKIP" = "Überspringen";
+"AR_QUEUE_SKIP_HINT" = "Setzt diese Pflanze ans Ende der Liste";

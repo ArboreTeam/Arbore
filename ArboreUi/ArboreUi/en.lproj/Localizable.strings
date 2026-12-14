@@ -2222,3 +2222,11 @@
 "AI_SUGGESTION_SELECT_ALL" = "Select all";
 "AI_SUGGESTION_DESELECT_ALL" = "Deselect all";
 "AI_SUGGESTION_CONTINUE_WITHOUT_PLANTS" = "Continue without plants";
+
+// RA : plantes à placer (UI Kit v0.19)
+"AR_HINT_TAP_TO_PLANT_NAMED" = "Tap to plant: %@";
+"AR_QUEUE_COUNTER_FORMAT" = "To place · %d/%d";
+"AR_QUEUE_ACCESSIBILITY_FORMAT" = "To place, %d of %d, %@";
+"AR_QUEUE_PROMOTE_ACCESSIBILITY_FORMAT" = "Plant %@ first";
+"AR_QUEUE_SKIP" = "Skip";
+"AR_QUEUE_SKIP_HINT" = "Moves this plant to the end of the queue";

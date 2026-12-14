@@ -2249,3 +2249,11 @@
 "AI_SUGGESTION_SELECT_ALL" = "Tout sélectionner";
 "AI_SUGGESTION_DESELECT_ALL" = "Tout désélectionner";
 "AI_SUGGESTION_CONTINUE_WITHOUT_PLANTS" = "Continuer sans plantes";
+
+// RA : plantes à placer (UI Kit v0.19)
+"AR_HINT_TAP_TO_PLANT_NAMED" = "Touche pour planter : %@";
+"AR_QUEUE_COUNTER_FORMAT" = "À placer · %d/%d";
+"AR_QUEUE_ACCESSIBILITY_FORMAT" = "À placer, %d sur %d, %@";
+"AR_QUEUE_PROMOTE_ACCESSIBILITY_FORMAT" = "Planter %@ en premier";
+"AR_QUEUE_SKIP" = "Passer";
+"AR_QUEUE_SKIP_HINT" = "Renvoie cette plante en fin de file";

@@ -681,7 +681,11 @@ struct GardenWizardView: View {
         }
         Task {
             await pendingPersistence?.value
-            await prewarmSelectedPlantModels(plants)
+            // On entre en RA dès que le PREMIER modèle est prêt : les autres
+            // se téléchargent pendant la pose, dans la file « à placer »
+            // (UI Kit v0.19). Attendre toute la sélection laissait l'écran
+            // figé plusieurs secondes après la validation.
+            await prewarmSelectedPlantModels(Array(plants.prefix(1)))
             await MainActor.run {
                 finalPlacementData = FinalPlacementData(gardenId: gardenId, plants: plants)
             }

@@ -590,6 +590,7 @@ struct CreateWateringRoutineView: View {
                 displayedComponents: .date
             )
             .tint(actionTint)
+            .accessibilityIdentifier("routine.firstDate")
             .padding(16)
             .background(cardBackgroundColor)
             .cornerRadius(16)
@@ -615,6 +616,7 @@ struct CreateWateringRoutineView: View {
             )
             .datePickerStyle(.wheel)
             .labelsHidden()
+            .accessibilityIdentifier("routine.reminderTime")
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
             .background(cardBackgroundColor)

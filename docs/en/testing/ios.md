@@ -72,6 +72,7 @@ plant disappear.
 | `ArboreUi/ArboreUiTests/ARSceneLightingTests.swift` | AR scene lighting: the directional light replaces the camera one, its fixed direction comes from `ARLightingStyle`, it comes from above and from one side, with no cast shadows; its intensity and temperature follow the room estimate, proportionally, within their bounds and in small steps; base values without an estimate; applying it several times does not duplicate it; switching to the old lighting and back. |
 | `ArboreUi/ArboreUiTests/ArboreFeedbackTests.swift` | Haptic feedback, central `ArboreFeedback` (UI Kit v0.18, section 8): each token maps to its scale feedback; minimum intervals (50 ms for a choice, 1 s for a refusal); garden created plays once per garden; with the "Vibrations" setting off, nothing is played or prepared; the `jardinCree.ahap` pattern ships in the app. |
 | `scripts/check-feedback-central.py` | CI check (`ios_ui` job): no haptic generator, `.sensoryFeedback`, Core Haptics engine or system sound outside `ArboreFeedback`, except the 5 lines of inactive code, marked and capped. |
+| `ArboreUi/ArboreUiTests/AISuggestionLoadingTests.swift` | Suggested garden loading: the displayed step moves forward with time, stays on the last one if the computation lasts, never leaves the list; every step is translated. With `GardenSuggestionCategoryTests`, no suggested plant is checked by default. |
 
 ## UI tests (XCUITest)
 

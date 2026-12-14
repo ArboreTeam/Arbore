@@ -1,1 +1,1 @@
-Version for the second measurement: redesigns, AR visual refresh, lighting.
+Redesigned vibrations: every action has its own feedback, with a Vibrations setting in Profile > Accessibility.

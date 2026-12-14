@@ -282,7 +282,9 @@ struct PlantSuitabilityEvaluator {
         if let fact {
             // Seul axe à exiger plus que le plancher : une source nommée, au
             // moins au niveau du genre.
-            markEvidence(fact.evidence, minimum: .moderate, missing: &missing)
+            // `medium` a le rang de `moderate` ailleurs, mais pas ici : la
+            // toxicité exige `moderate` ou `high` écrits tels quels.
+            markEvidence(fact.evidence, minimum: .moderate, refused: [.medium], missing: &missing)
             // Le verdict est lu, pas deviné. Cette branche refaisait ici le
             // même test de sous-chaîne que `Plant`, avec les mêmes listes dans
             // le même ordre — donc le même piège, « unsafe » contenant
@@ -587,6 +589,7 @@ struct PlantSuitabilityEvaluator {
     private func markEvidence(
         _ evidence: PlantDataEvidence?,
         minimum: PlantDataReliability = .low,
+        refused: Set<PlantDataReliability> = [],
         missing: inout [String]
     ) {
         guard let evidence,
@@ -594,7 +597,8 @@ struct PlantSuitabilityEvaluator {
                 || !(evidence.sourceURL?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true),
               !(evidence.reviewedAt?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true),
               let fiabilite = evidence.reliability,
-              fiabilite >= minimum else {
+              fiabilite >= minimum,
+              !refused.contains(fiabilite) else {
             missing.append("AR_CATALOG_MISSING_VERIFIED_SOURCE")
             return
         }

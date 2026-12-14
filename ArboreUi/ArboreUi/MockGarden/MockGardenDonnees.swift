@@ -488,7 +488,7 @@ extension MockGarden {
                 "minimumTemperatureC": fait(fiche.temperatureMin),
                 "directSunHours": plage(fiche.soleilHeures, "h"),
                 "indoorHumidityPercent": plage((40, 60), "%"),
-                "wateringIntervalDays": plage(fiche.arrosageJours, "d"),
+                "wateringIntervalDays": MockGarden.sansIntervalle ? NSNull() as Any : plage(fiche.arrosageJours, "d") as Any,
                 "drainage": fait("fast"),
                 "matureHeightCm": plage(fiche.hauteurCm, "cm"),
                 "matureWidthCm": fiche.largeurCm.map { plage($0, "cm") as Any } ?? NSNull(),

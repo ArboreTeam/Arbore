@@ -300,6 +300,7 @@ struct EauDetailView: View {
             }
         }
         .buttonStyle(.arborePrimary)
+        .accessibilityIdentifier("water.createRoutine")
         .padding(.horizontal, 20)
         .sheet(isPresented: $showingRoutineCreation) {
             CreateWateringRoutineView(

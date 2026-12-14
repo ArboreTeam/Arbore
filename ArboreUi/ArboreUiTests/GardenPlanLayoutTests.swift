@@ -150,6 +150,27 @@ final class GardenPlanLayoutTests: XCTestCase {
         XCTAssertEqual(L.visibleLabels(etiquettes, circles: [cactus, sauge], alwaysVisible: "sauge"), ["sauge"])
     }
 
+    func testUneEtiquetteGeneeDessousSePlaceAilleursAvantDEtreMasquee() {
+        // Sauge au centre (50, 50), rayon 10. Dessous, le cercle du cactus.
+        let sauge = L.ScreenCircle(id: "sauge", center: CGPoint(x: 50, y: 50), radius: 10)
+        let cactus = L.ScreenCircle(id: "cactus", center: CGPoint(x: 50, y: 85), radius: 15)
+        let positions = L.labelCandidates(center: sauge.center, radius: sauge.radius, size: CGSize(width: 40, height: 18))
+        let places = L.placeLabels([("sauge", positions)], circles: [sauge, cactus])
+        XCTAssertEqual(places["sauge"], positions[1], "dessous est pris par le cactus : dessus")
+        // Dessus hors du plan : à droite.
+        let borne = CGRect(x: 0, y: 40, width: 200, height: 200)
+        XCTAssertEqual(L.placeLabels([("sauge", positions)], circles: [sauge, cactus], bounds: borne)["sauge"], positions[2])
+    }
+
+    func testSansPositionLibreLEtiquetteEstMasquee() {
+        let sauge = L.ScreenCircle(id: "sauge", center: CGPoint(x: 50, y: 50), radius: 10)
+        let grand = L.ScreenCircle(id: "grand", center: CGPoint(x: 50, y: 50), radius: 200)
+        let positions = L.labelCandidates(center: sauge.center, radius: sauge.radius, size: CGSize(width: 40, height: 18))
+        XCTAssertNil(L.placeLabels([("sauge", positions)], circles: [sauge, grand])["sauge"])
+        XCTAssertEqual(L.placeLabels([("sauge", positions)], circles: [sauge, grand], alwaysVisible: "sauge")["sauge"],
+                       positions[0], "la plante touchée garde son nom")
+    }
+
     func testUneEtiquetteAColeDUnCercleResteVisible() {
         let cercle = L.ScreenCircle(id: "x", center: CGPoint(x: 0, y: 0), radius: 10)
         // Le coin du rectangle est à plus de 10 pt du centre.

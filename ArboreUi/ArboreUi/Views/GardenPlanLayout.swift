@@ -132,28 +132,55 @@ enum GardenPlanLayout {
         let radius: CGFloat
     }
 
-    /// Les étiquettes à montrer : une étiquette qui chevaucherait une autre
-    /// étiquette déjà retenue, ou le cercle d'une AUTRE plante, est masquée.
-    /// Les rectangles sont examinés dans l'ordre donné, donc par priorité : la
-    /// plante sélectionnée d'abord, puis les plus grandes. L'étiquette de
-    /// `alwaysVisible` (la plante touchée) reste, quoi qu'elle recouvre.
+    /// Les positions essayées pour une étiquette, dans l'ordre : sous le
+    /// cercle, au-dessus, à droite, à gauche.
+    static func labelCandidates(center: CGPoint, radius: CGFloat, size: CGSize, gap: CGFloat = 4) -> [CGRect] {
+        let w = size.width, h = size.height
+        return [
+            CGRect(x: center.x - w / 2, y: center.y + radius + gap, width: w, height: h),
+            CGRect(x: center.x - w / 2, y: center.y - radius - gap - h, width: w, height: h),
+            CGRect(x: center.x + radius + gap, y: center.y - h / 2, width: w, height: h),
+            CGRect(x: center.x - radius - gap - w, y: center.y - h / 2, width: w, height: h)
+        ]
+    }
+
+    /// Place les étiquettes. Chaque étiquette essaie ses positions dans
+    /// l'ordre et prend la première qui ne chevauche ni une étiquette déjà
+    /// placée, ni le cercle d'une AUTRE plante, et qui reste dans `bounds` ;
+    /// sans position libre, elle est masquée (absente du résultat). Les
+    /// étiquettes sont examinées dans l'ordre donné, donc par priorité : la
+    /// plante touchée d'abord, puis les plus grandes. Celle de `alwaysVisible`
+    /// est toujours placée, à sa première position libre, sinon à la première.
+    static func placeLabels(_ labels: [(id: String, candidates: [CGRect])],
+                            circles: [ScreenCircle] = [],
+                            bounds: CGRect? = nil,
+                            alwaysVisible: String? = nil,
+                            spacing: CGFloat = 4) -> [String: CGRect] {
+        var retenues: [CGRect] = []
+        var places: [String: CGRect] = [:]
+        for etiquette in labels {
+            func libre(_ cadre: CGRect) -> Bool {
+                let marge = cadre.insetBy(dx: -spacing / 2, dy: -spacing / 2)
+                if let bounds, !bounds.contains(cadre) { return false }
+                if retenues.contains(where: { $0.intersects(marge) }) { return false }
+                return !circles.contains { $0.id != etiquette.id && intersects(marge, $0) }
+            }
+            var choisi = etiquette.candidates.first(where: libre)
+            if choisi == nil, etiquette.id == alwaysVisible { choisi = etiquette.candidates.first }
+            guard let cadre = choisi else { continue }
+            retenues.append(cadre.insetBy(dx: -spacing / 2, dy: -spacing / 2))
+            places[etiquette.id] = cadre
+        }
+        return places
+    }
+
+    /// Les étiquettes visibles quand chacune n'a qu'une position possible.
     static func visibleLabels(_ labels: [(id: String, frame: CGRect)],
                               circles: [ScreenCircle] = [],
                               alwaysVisible: String? = nil,
                               spacing: CGFloat = 4) -> Set<String> {
-        var retenues: [CGRect] = []
-        var ids = Set<String>()
-        for etiquette in labels {
-            let marge = etiquette.frame.insetBy(dx: -spacing / 2, dy: -spacing / 2)
-            let prioritaire = etiquette.id == alwaysVisible
-            if !prioritaire {
-                if retenues.contains(where: { $0.intersects(marge) }) { continue }
-                if circles.contains(where: { $0.id != etiquette.id && intersects(marge, $0) }) { continue }
-            }
-            retenues.append(marge)
-            ids.insert(etiquette.id)
-        }
-        return ids
+        Set(placeLabels(labels.map { ($0.id, [$0.frame]) }, circles: circles,
+                        alwaysVisible: alwaysVisible, spacing: spacing).keys)
     }
 
     /// Vrai si le rectangle touche l'intérieur du cercle.

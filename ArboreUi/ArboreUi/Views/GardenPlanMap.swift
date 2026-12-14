@@ -54,9 +54,11 @@ struct GardenPlanMap: View {
                 if let cadrage {
                     Canvas { context, taille in
                         drawGrid(context, cadrage, taille)
-                        drawBoundary(context, cadrage, taille)
-                        drawCrowding(context, cadrage, taille, serrees)
                         drawCircles(context, cadrage, taille, plantes)
+                        drawCrowding(context, cadrage, taille, serrees)
+                        // Le contour par-dessus les cercles : vu à travers
+                        // leur fond, il passait pour un second trait pâle.
+                        drawBoundary(context, cadrage, taille)
                     }
                     .accessibilityHidden(true)
 
@@ -210,7 +212,7 @@ struct GardenPlanMap: View {
                 // Zone de toucher : la photo, au moins 44 pt, jamais tout le
                 // cercle adulte. Des cercles qui se recouvrent donneraient
                 // sinon la plante du dessus pour celle qu'on a touchée.
-                PlanPlantPhoto(url: fiche?.imageURLs.first.flatMap(URL.init(string:)))
+                PlanPlantPhoto(url: fiche?.currentThumbnailURL)
                     .frame(width: cote, height: cote)
                     .frame(width: max(cote, 44), height: max(cote, 44))
                     .contentShape(Circle())
@@ -230,19 +232,25 @@ struct GardenPlanMap: View {
             if ($0.id == selection) != ($1.id == selection) { return $0.id == selection }
             return $0.drawnDiameter > $1.drawnDiameter
         }
-        let cadres = ordre.map { p -> (id: String, frame: CGRect) in
-            let centre = c.project(x: p.x, z: p.z, in: taille)
-            let largeur = CGFloat(min(p.name.count, 18)) * 6.4 + 14
-            let y = centre.y + CGFloat(p.drawnDiameter / 2) * c.scale + 10
-            return (p.id, CGRect(x: centre.x - largeur / 2, y: y - 9, width: largeur, height: 18))
-        }
         let cercles = plantes.map { p in
             GardenPlanLayout.ScreenCircle(id: p.id, center: c.project(x: p.x, z: p.z, in: taille),
                                           radius: CGFloat(p.drawnDiameter / 2) * c.scale)
         }
-        let visibles = GardenPlanLayout.visibleLabels(cadres, circles: cercles, alwaysVisible: selection)
-        return ForEach(Array(zip(ordre, cadres)), id: \.0.id) { p, cadre in
-            if visibles.contains(p.id) {
+        // Chaque étiquette essaie dessous, dessus, à droite, à gauche de son
+        // cercle avant d'être masquée.
+        let candidates = ordre.map { p -> (id: String, candidates: [CGRect]) in
+            let largeur = CGFloat(min(p.name.count, 18)) * 6.4 + 14
+            return (p.id, GardenPlanLayout.labelCandidates(
+                center: c.project(x: p.x, z: p.z, in: taille),
+                radius: CGFloat(p.drawnDiameter / 2) * c.scale,
+                size: CGSize(width: largeur, height: 18)))
+        }
+        let places = GardenPlanLayout.placeLabels(candidates, circles: cercles,
+                                                  bounds: CGRect(origin: .zero, size: taille).insetBy(dx: 4, dy: 4),
+                                                  alwaysVisible: selection)
+
+        return ForEach(ordre, id: \.id) { p in
+            if let cadre = places[p.id] {
                 Text(p.name)
                     .font(.system(size: 10, weight: .bold, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textPrimary)
@@ -250,7 +258,7 @@ struct GardenPlanMap: View {
                     .padding(.horizontal, 6)
                     .frame(height: 18)
                     .background(Capsule().fill(ArboreDesign.Colors.card.opacity(0.9)))
-                    .position(x: cadre.frame.midX, y: cadre.frame.midY)
+                    .position(x: cadre.midX, y: cadre.midY)
                     .accessibilityHidden(true)
                     .allowsHitTesting(false)
             }

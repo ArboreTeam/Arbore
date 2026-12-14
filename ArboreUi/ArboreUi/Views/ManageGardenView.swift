@@ -3945,7 +3945,7 @@ struct PlantMinimapDetailPanel: View {
                 let translation = plant.translations[locale] ?? plant.translations["fr"]
 
                 HStack(alignment: .top, spacing: 14) {
-                    AsyncImage(url: URL(string: plant.imageURLs.first ?? "")) { phase in
+                    AsyncImage(url: plant.currentThumbnailURL) { phase in
                         switch phase {
                         case .success(let img): img.resizable().scaledToFill()
                         default:

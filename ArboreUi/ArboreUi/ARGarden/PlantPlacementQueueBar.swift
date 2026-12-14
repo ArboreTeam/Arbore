@@ -87,7 +87,7 @@ struct PlantPlacementQueueBar: View {
         var body: some View {
             ZStack {
                 Circle().fill(ArboreDesign.Colors.softSurface)
-                if let lien = entry.plant.imageURLs.first.flatMap(URL.init(string:)) {
+                if let lien = entry.plant.currentThumbnailURL {
                     AsyncImage(url: lien) { phase in
                         if case .success(let image) = phase {
                             image.resizable().aspectRatio(contentMode: .fill)

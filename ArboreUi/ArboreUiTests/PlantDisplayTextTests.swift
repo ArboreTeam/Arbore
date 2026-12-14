@@ -77,10 +77,13 @@ final class PlantDisplayTextTests: XCTestCase {
         XCTAssertEqual(r, "Presque tous les jours")
     }
 
-    func testRepliSurLeLongTronque() {
+    /// Sans texte court, le long est affiché ENTIER (décision du 14/12) : les
+    /// tuiles ne coupent plus à 22-28 caractères tant que `display` n'est pas
+    /// servi.
+    func testRepliSurLeLongEntier() {
         let long = "Arroser abondamment puis laisser égoutter longuement le pot"
         let r = PlantDisplayText.resolve(key: "waterFrequency", display: nil, long: long, limits: limits)
-        XCTAssertEqual(r, "Arroser abondamment…")
+        XCTAssertEqual(r, long)
     }
 
     func testCourtVideOuBlancEstIgnore() {

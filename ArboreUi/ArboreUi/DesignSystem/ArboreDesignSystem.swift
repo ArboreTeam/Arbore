@@ -129,6 +129,10 @@ enum ArboreDesign {
         static let xxl: CGFloat = 32
         static let screenHorizontal: CGFloat = 20
         static let cardPadding: CGFloat = 16
+        /// Marge de contenu sous une page à onglets : sous iOS 26, la barre
+        /// d'onglets flotte au-dessus du contenu et ne doit pas recouvrir la
+        /// dernière carte (UI Kit v0.20).
+        static let tabBarClearance: CGFloat = 120
     }
 
     enum Radius {

@@ -46,7 +46,7 @@ final class PanneauPlanteUITests: XCTestCase {
         app.launch()
         defer { app.terminate() }
 
-        let zoom = app.buttons["plan.zoom.in"]
+        let zoom = app.buttons["plan.zoom.fit"]
         XCTAssertTrue(zoom.waitForExistence(timeout: 30), "le plan du jardin factice ne s'affiche pas")
         Thread.sleep(forTimeInterval: 1.5)
 
@@ -79,7 +79,8 @@ final class PanneauPlanteUITests: XCTestCase {
         }
 
         // Les boutons de zoom ne passent pas sous le panneau.
-        for identifiant in ["plan.zoom.fit", "plan.zoom.in", "plan.zoom.out"] {
+        // Le plan n'a plus que « ⤢ » (UI Kit v0.20) : le zoom se fait au pincement.
+        for identifiant in ["plan.zoom.fit"] {
             let bouton = app.buttons[identifiant]
             XCTAssertTrue(bouton.exists && bouton.isHittable, "\(identifiant) inatteignable, panneau ouvert")
             XCTAssertLessThanOrEqual(bouton.frame.maxY, details.frame.minY,

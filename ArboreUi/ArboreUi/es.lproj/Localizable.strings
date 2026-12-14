@@ -2210,3 +2210,12 @@
 "AR_QUEUE_PROMOTE_ACCESSIBILITY_FORMAT" = "Plantar %@ primero";
 "AR_QUEUE_SKIP" = "Saltar";
 "AR_QUEUE_SKIP_HINT" = "Envía esta planta al final de la cola";
+
+// Plan du jardin avec plusieurs plantes (UI Kit v0.20)
+"GARDEN_PLAN_PLANT_HINT" = "Muestra el nombre y la ficha breve";
+"GARDEN_PLAN_SCALE_ACCESSIBILITY_FORMAT" = "Escala: %@";
+"GARDEN_PLAN_FIT_ACCESSIBILITY" = "Volver al jardín completo";
+"GARDEN_PLAN_CROWDED_BODY_FORMAT" = "De adultas, %1$@ y %2$@ se tocarán. Sepáralas unos %3$d cm.";
+"GARDEN_PLAN_ADJUST_IN_AR" = "Ajustar en RA";
+"GARDEN_PLAN_ADULT_FORMAT" = "Adulta: %@";
+"GARDEN_PLAN_ADULT_HEIGHT_FORMAT" = "%@ de alto";

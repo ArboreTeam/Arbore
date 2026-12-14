@@ -508,8 +508,8 @@ struct GardenDetailsPage: View {
                     }
                     .padding(.horizontal, ArboreDesign.Spacing.screenHorizontal)
                     .padding(.top, ArboreDesign.Spacing.lg)
-                    .padding(.bottom, 108)
                 }
+                .contentMargins(.bottom, ArboreDesign.Spacing.tabBarClearance, for: .scrollContent)
                 .scrollIndicators(.hidden)
             }
             
@@ -695,28 +695,21 @@ struct GardenDetailsPage: View {
 
     private var planContent: some View {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.lg) {
-            VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
-                SectionTitle(title: L10n.t("GARDEN_PLAN_SECTION_TITLE"))
-
-                Text(L10n.f("GARDEN_PLAN_DESCRIPTION_FORMAT", L10n.displayGardenName(currentGardenName)))
-                    .font(ArboreDesign.Typography.bodySmall)
-                    .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if let renameError {
-                    Text(renameError)
-                        .font(ArboreDesign.Typography.caption)
-                        .foregroundColor(ArboreDesign.Colors.danger)
-                }
+            // Un seul titre, celui du jardin en haut de page (UI Kit v0.20) :
+            // plus de « Vue du jardin » ni de sous-titre qui le répète.
+            if let renameError {
+                Text(renameError)
+                    .font(ArboreDesign.Typography.caption)
+                    .foregroundColor(ArboreDesign.Colors.danger)
             }
 
             ZStack(alignment: .bottom) {
                 Group {
                     if hasMeasuredSpace {
-                        GardenPlanInteractiveMap(
+                        GardenPlanMap(
                             viewModel: mapViewModel,
-                            textureKind: mapTextureKind,
-                            plantingZones: plantingZones
+                            plantingZones: plantingZones,
+                            onAdjustInAR: { showARShareCapture = true }
                         )
                     } else {
                         GardenMeasurementPromptCard {
@@ -3480,6 +3473,9 @@ class Garden2DViewModel: ObservableObject {
     @Published var selectedPlant: DisplayPlant? = nil
     @Published var selectedPlantDetail: Plant? = nil
     @Published var isLoadingPlantDetail: Bool = false
+    /// Les fiches du catalogue des plantes posées, par identifiant : photo et
+    /// taille adulte pour le plan (UI Kit v0.20).
+    @Published var catalogPlants: [String: Plant] = [:]
     
     // 🆕 Données des bordures du jardin
     @Published var boundaryPoints: [[Float]] = []
@@ -3525,6 +3521,27 @@ class Garden2DViewModel: ObservableObject {
         }
     }
     
+    /// Charge les fiches du catalogue des plantes posées qui manquent encore.
+    /// Une fiche introuvable laisse la plante en cercle de 40 cm, sans photo.
+    func loadCatalogPlants() {
+        let ids = Set(displayPlants.map(\.data.plantID)).subtracting(catalogPlants.keys)
+        guard !ids.isEmpty else { return }
+        Task {
+            await withTaskGroup(of: (String, Plant?).self) { groupe in
+                for id in ids {
+                    groupe.addTask {
+                        let fiche: Plant? = try? await NetworkManager.shared.request(endpoint: "/plants/\(id)", method: .GET)
+                        return (id, fiche)
+                    }
+                }
+                for await (id, fiche) in groupe {
+                    guard let fiche else { continue }
+                    await MainActor.run { self.catalogPlants[id] = fiche }
+                }
+            }
+        }
+    }
+
     func loadGarden(gardenId: String) {
         let url = GardenLocalStore.sceneURL(for: gardenId)
         if FileManager.default.fileExists(atPath: url.path) {
@@ -3533,6 +3550,7 @@ class Garden2DViewModel: ObservableObject {
                 let scene = try JSONDecoder().decode(PersistedARScene.self, from: data).normalizedToWorldFrame()
                 DispatchQueue.main.async {
                     self.displayPlants = scene.plants.map { DisplayPlant(data: $0) }
+                    self.loadCatalogPlants()
                     
                     // 🆕 Charger les bordures du jardin si disponibles
                     self.area = scene.area ?? 0
@@ -3681,313 +3699,6 @@ enum MapTextureKind {
     }
 }
 
-struct GardenPlanInteractiveMap: View {
-    @ObservedObject var viewModel: Garden2DViewModel
-    let textureKind: MapTextureKind
-    let plantingZones: [GardenPlantingZoneDTO]
-    @State private var scale: CGFloat = 80.0
-    @State private var lastScale: CGFloat = 80.0
-    /// Échelle posée par le cadrage automatique, mémorisée pour savoir si
-    /// l'utilisateur a zoomé depuis.
-    @State private var fitScale: CGFloat = 80.0
-    @State private var offset: CGSize = .zero
-    @State private var lastOffset: CGSize = .zero
-    @Environment(\.colorScheme) private var colorScheme
-
-    /// Les textures du plan (`Assets/Map_2D`) sont des images sombres : elles
-    /// ne s'affichent qu'en thème sombre. En clair, le plan repose sur les
-    /// seuls jetons du thème.
-    private var showsDarkTextures: Bool { colorScheme == .dark }
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                ArboreDesign.Colors.softSurface
-
-                if showsDarkTextures {
-                    MapTextureImage(resourceName: textureKind.outsideResourceName)
-                        .opacity(0.92)
-                }
-
-                OrganicMapTexture()
-                    .stroke(ArboreDesign.Colors.textPrimary.opacity(0.035), lineWidth: 1)
-                    .blendMode(showsDarkTextures ? .screen : .normal)
-
-                GridPattern(spacing: scale)
-                    .stroke(ArboreDesign.Colors.textPrimary.opacity(0.06), lineWidth: 1)
-                    .offset(x: offset.width, y: offset.height)
-                
-                // 🎯 SOLUTION DÉFINITIVE : Tout dessiner avec GeometryReader en coordonnées absolues
-                GeometryReader { innerGeo in
-                    let centerX = innerGeo.size.width / 2
-                    let centerY = innerGeo.size.height / 2
-                    
-                    ZStack {
-                        if viewModel.boundaryPoints.count > 2 {
-                            gardenBoundaryPath(centerX: centerX, centerY: centerY)
-                                .stroke(
-                                    ArboreDesign.Colors.textPrimary.opacity(0.78),
-                                    style: StrokeStyle(lineWidth: 8.2, lineCap: .round, lineJoin: .round)
-                                )
-                        }
-
-                        if !showsDarkTextures {
-                            // En clair, pas de texture : l'intérieur du jardin
-                            // est rendu par le remplissage vert du contour.
-                            EmptyView()
-                        } else if viewModel.boundaryPoints.count > 2 {
-                            MapTextureImage(resourceName: textureKind.insideResourceName)
-                                .mask(
-                                    MapBoundaryMask(
-                                        points: viewModel.boundaryPoints,
-                                        scale: scale,
-                                        offset: offset
-                                    )
-                                )
-                                .overlay(
-                                    MapBoundaryMask(
-                                        points: viewModel.boundaryPoints,
-                                        scale: scale,
-                                        offset: offset
-                                    )
-                                    .fill(ArboreDesign.Colors.textPrimary.opacity(0.03))
-                                )
-                        } else {
-                            MapTextureImage(resourceName: textureKind.insideResourceName)
-                                .opacity(0.35)
-                        }
-
-                        // Bordures du jardin
-                        //
-                        // Le chemin est construit UNE fois et réutilisé pour les
-                        // trois passes. Il l'était trois fois, et comme chaque
-                        // construction boucle sur tous les points du contour en
-                        // recalculant leur projection, le coût était triplé à
-                        // chaque image d'un glissement (#533).
-                        if !viewModel.boundaryPoints.isEmpty {
-                            let contour = gardenBoundaryPath(centerX: centerX, centerY: centerY)
-
-                            contour
-                                .fill(ArboreDesign.Colors.primaryGreen.opacity(0.14))
-
-                            contour
-                                .stroke(
-                                    ArboreDesign.Colors.border.opacity(0.96),
-                                    style: StrokeStyle(lineWidth: 7.4, lineCap: .round, lineJoin: .round)
-                                )
-
-                            contour
-                                .stroke(
-                                    ArboreDesign.Colors.card.opacity(0.78),
-                                    style: StrokeStyle(lineWidth: 3.2, lineCap: .round, lineJoin: .round)
-                                )
-                        }
-
-                        ForEach(plantingZones) { zone in
-                            if zone.points.count >= 3 {
-                                gardenZonePath(zone, centerX: centerX, centerY: centerY)
-                                    .fill(
-                                        zone.isExcluded
-                                            ? ArboreDesign.Colors.accentGold.opacity(0.16)
-                                            : ArboreDesign.Colors.primaryGreen.opacity(0.28)
-                                    )
-
-                                gardenZonePath(zone, centerX: centerX, centerY: centerY)
-                                    .stroke(
-                                        zone.isExcluded ? ArboreDesign.Colors.accentGold.opacity(0.8) : ArboreDesign.Colors.primaryGreen,
-                                        style: StrokeStyle(
-                                            lineWidth: 2.2,
-                                            lineCap: .round,
-                                            lineJoin: .round,
-                                            dash: zone.isExcluded ? [7, 5] : []
-                                        )
-                                    )
-                            }
-                        }
-                        
-                        // Plantes - EXACTEMENT la même formule que les bordures
-                        ForEach(Array(viewModel.displayPlants.enumerated()), id: \.element.id) { index, plantWrapper in
-                            let p = plantWrapper.data
-                            let x = centerX + CGFloat(p.position[0]) * scale + offset.width
-                            let y = centerY + CGFloat(p.position[2]) * scale + offset.height
-                            let isSelected = viewModel.selectedPlant?.id == plantWrapper.id
-                            let markerColor = plantStatusColor(index: index)
-                            
-                            VStack(spacing: 0) {
-                                PlantMapMarker(
-                                    variant: PlantMapMarkerVariant(index: index, plantName: p.plantName),
-                                    statusColor: markerColor,
-                                    isSelected: isSelected
-                                )
-                                if scale > 60 || isSelected {
-                                    Text(PlantDisplayName.clean(p.plantName))
-                                        .font(ArboreFont.scaled(size: isSelected ? 11 : 9, weight: .bold, design: .rounded))
-                                        .foregroundColor(ArboreDesign.Colors.textPrimary)
-                                        .lineLimit(1)
-                                        .padding(.horizontal, 7)
-                                        .padding(.vertical, 4)
-                                        .background(ArboreDesign.Colors.card.opacity(isSelected ? 0.92 : 0.78))
-                                        .clipShape(Capsule())
-                                        .offset(y: 5)
-                                }
-                            }
-                            .position(x: x, y: y)
-                            .onTapGesture { viewModel.selectPlant(plantWrapper) }
-                        }
-                    }
-                }
-                
-                // Les boutons de zoom vivent en bas à droite. Quand une
-                // plante est sélectionnée, son panneau occupe le bas du plan :
-                // ils montent en haut à droite plutôt que de rester dessous,
-                // inatteignables.
-                VStack {
-                    if viewModel.selectedPlant == nil { Spacer() }
-                    HStack {
-                        Spacer()
-                        VStack(spacing: 8) {
-                            Button(action: { withAnimation { fitContent(geo: geo) } }) { IconBtn(icon: "arrow.up.left.and.arrow.down.right") }
-                                .accessibilityIdentifier("plan.zoom.fit")
-                            Button(action: { withAnimation { scale *= 1.2 } }) { IconBtn(icon: "plus.magnifyingglass") }
-                                .accessibilityIdentifier("plan.zoom.in")
-                            Button(action: { withAnimation { scale /= 1.2 } }) { IconBtn(icon: "minus.magnifyingglass") }
-                                .accessibilityIdentifier("plan.zoom.out")
-                        }
-                        .padding()
-                    }
-                    if viewModel.selectedPlant != nil { Spacer() }
-                }
-                .animation(.easeInOut(duration: 0.2), value: viewModel.selectedPlant == nil)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.image, style: .continuous))
-            .contentShape(Rectangle())
-            // Le glissement n'a de sens qu'une fois zoomé au-delà du cadrage
-            // automatique : à ce cadrage, tout le jardin tient déjà dans le
-            // cadre et il n'y a rien à déplacer. Laisser le geste actif en
-            // permanence confisquait le défilement de la page — la carte fait
-            // 468 pt sur les ~550 pt visibles, donc un doigt posé dessus ne
-            // faisait jamais défiler, et les cartes de statistiques posées
-            // dessous restaient inatteignables.
-            .gesture(
-                DragGesture()
-                    .onChanged { val in
-                        offset = CGSize(
-                            width: lastOffset.width + val.translation.width,
-                            height: lastOffset.height + val.translation.height
-                        )
-                    }
-                    .onEnded { _ in lastOffset = offset },
-                including: estZoomee ? .all : .none
-            )
-            .gesture(MagnificationGesture().onChanged { val in scale = lastScale * val }.onEnded { _ in lastScale = scale })
-            .onChange(of: viewModel.displayPlants.count) { _, _ in
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    withAnimation { fitContent(geo: geo) }
-                }
-            }
-        }
-    }
-
-    private func plantStatusColor(index: Int) -> Color {
-        switch index % 5 {
-        case 3:
-            return ArboreDesign.Colors.accentGold
-        case 4:
-            return Color(hex: "#D98B4A")
-        default:
-            return ArboreDesign.Colors.primaryGreen
-        }
-    }
-
-    private func gardenBoundaryPath(centerX: CGFloat, centerY: CGFloat) -> Path {
-        Path { path in
-            for (index, point) in viewModel.boundaryPoints.enumerated() {
-                let x = centerX + CGFloat(point[0]) * scale + offset.width
-                let z = centerY + CGFloat(point[2]) * scale + offset.height
-
-                if index == 0 {
-                    path.move(to: CGPoint(x: x, y: z))
-                } else {
-                    path.addLine(to: CGPoint(x: x, y: z))
-                }
-            }
-            path.closeSubpath()
-        }
-    }
-
-    private func gardenZonePath(
-        _ zone: GardenPlantingZoneDTO,
-        centerX: CGFloat,
-        centerY: CGFloat
-    ) -> Path {
-        Path { path in
-            for (index, point) in zone.points.filter({ $0.count >= 3 }).enumerated() {
-                let x = centerX + CGFloat(point[0]) * scale + offset.width
-                let z = centerY + CGFloat(point[2]) * scale + offset.height
-
-                if index == 0 {
-                    path.move(to: CGPoint(x: x, y: z))
-                } else {
-                    path.addLine(to: CGPoint(x: x, y: z))
-                }
-            }
-            path.closeSubpath()
-        }
-    }
-    
-    /// Vrai dès que l'on a zoomé au-delà du cadrage automatique. Le
-    /// glissement prend alors le pas sur le défilement, ce qui est légitime :
-    /// il y a enfin quelque chose à déplacer.
-    private var estZoomee: Bool { scale > fitScale * 1.02 }
-
-    private func fitContent(geo: GeometryProxy) {
-        // Collecter toutes les coordonnées (plantes ET bordures) pour calculer la taille
-        var allX: [CGFloat] = []
-        var allZ: [CGFloat] = []
-        
-        // Ajouter les plantes
-        if !viewModel.displayPlants.isEmpty {
-            allX += viewModel.displayPlants.map { CGFloat($0.data.position[0]) }
-            allZ += viewModel.displayPlants.map { CGFloat($0.data.position[2]) }
-        }
-        
-        // Ajouter les bordures
-        if !viewModel.boundaryPoints.isEmpty {
-            allX += viewModel.boundaryPoints.map { CGFloat($0[0]) }
-            allZ += viewModel.boundaryPoints.map { CGFloat($0[2]) }
-        }
-        
-        // Si aucune donnée, ne rien faire
-        guard !allX.isEmpty && !allZ.isEmpty else { return }
-        
-        let minX = allX.min() ?? 0
-        let maxX = allX.max() ?? 0
-        let minZ = allZ.min() ?? 0
-        let maxZ = allZ.max() ?? 0
-        
-        // 🔧 CORRECTION : Puisque les données sont normalisées par le centroïd,
-        // le centre devrait TOUJOURS être (0, 0) !
-        // On ne calcule plus (min+max)/2 qui peut être décalé si la distribution n'est pas uniforme
-        let centerX: CGFloat = 0  // 🆕 Centre sur l'origine
-        let centerZ: CGFloat = 0  // 🆕 Centre sur l'origine
-        
-        let spanX = max(maxX - minX, 1.0)
-        let spanZ = max(maxZ - minZ, 1.0)
-        let scaleX = (geo.size.width - 100) / spanX
-        let scaleZ = (geo.size.height - 100) / spanZ
-        let newScale = min(scaleX, scaleZ, 150.0)
-        self.scale = newScale
-        self.lastScale = newScale
-        self.fitScale = newScale
-        self.offset = CGSize(width: -centerX * newScale, height: -centerZ * newScale)  // = (0, 0)
-        self.lastOffset = self.offset
-        
-        print("📏 FitContent: scale=\(newScale), centerX=\(centerX), centerZ=\(centerZ)")
-        print("📏 BBox: X[\(minX)...\(maxX)], Z[\(minZ)...\(maxZ)]")
-    }
-}
-
-// Helpers
 struct IconBtn: View {
     let icon: String
     var body: some View {
@@ -4002,287 +3713,13 @@ struct IconBtn: View {
     }
 }
 
-enum PlantMapMarkerVariant: Hashable {
-    case rosette
-    case palm
-    case fern
-    case succulent
-    case cactus
 
-    init(index: Int, plantName: String) {
-        let normalized = plantName
-            .folding(options: .diacriticInsensitive, locale: .current)
-            .lowercased()
 
-        if normalized.contains("cactus") || normalized.contains("succulent") {
-            self = .cactus
-            return
-        }
 
-        switch index % 5 {
-        case 0: self = .rosette
-        case 1: self = .palm
-        case 2: self = .fern
-        case 3: self = .succulent
-        default: self = .rosette
-        }
-    }
-}
 
-/// Symboles de plante rastérisés une fois, puis réutilisés. (#533)
-///
-/// Chaque symbole est un dessin vectoriel coûteux : `RosettePlantSymbol` empile
-/// dix `LeafPetal`, chacun avec son dégradé et sa rotation. Les autres variantes
-/// sont du même ordre.
-///
-/// Ils étaient reconstruits à chaque événement tactile. Le glissement met à jour
-/// `offset`, dont dépend la position de chaque marqueur, donc SwiftUI
-/// réévaluait les seize marqueurs et leurs ~160 pétales soixante fois par
-/// seconde. À seize plantes, le plan devenait saccadé.
-///
-/// Or ces symboles ne dépendent de RIEN qui change pendant un geste : ni de
-/// `offset`, ni de `scale`, ni de la sélection — seulement d'une variante et
-/// d'une taille parmi deux. Les rastériser une fois est donc sans contrepartie :
-/// le rendu est identique au pixel près, il n'est simplement plus refait.
-@MainActor
-enum PlantSymbolCache {
-    private static var images: [Cle: Image] = [:]
 
-    private struct Cle: Hashable {
-        let variante: PlantMapMarkerVariant
-        let cote: CGFloat
-    }
 
-    /// Rend le symbole, en le dessinant au premier appel seulement.
-    ///
-    /// L'échelle de l'écran est fixée à celle de l'appareil : une image
-    /// rastérisée à l'échelle 1 puis agrandie serait floue sur un écran Retina.
-    static func image(pour variante: PlantMapMarkerVariant, cote: CGFloat) -> Image {
-        let cle = Cle(variante: variante, cote: cote)
-        if let deja = images[cle] { return deja }
 
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = UIScreen.main.scale
-        format.opaque = false
-
-        let vue = symbole(variante)
-            .frame(width: cote, height: cote)
-        let rendu = ImageRenderer(content: vue)
-        rendu.scale = UIScreen.main.scale
-
-        // Repli sur le dessin vectoriel si le rendu échoue : mieux vaut un
-        // marqueur coûteux qu'un marqueur absent.
-        guard let uiImage = rendu.uiImage else {
-            return Image(systemName: "leaf.fill")
-        }
-
-        let image = Image(uiImage: uiImage)
-        images[cle] = image
-        return image
-    }
-
-    @ViewBuilder
-    private static func symbole(_ variante: PlantMapMarkerVariant) -> some View {
-        switch variante {
-        case .rosette:   RosettePlantSymbol()
-        case .palm:      PalmPlantSymbol()
-        case .fern:      FernPlantSymbol()
-        case .succulent: SucculentPlantSymbol()
-        case .cactus:    CactusPlantSymbol()
-        }
-    }
-}
-
-struct PlantMapMarker: View {
-    let variant: PlantMapMarkerVariant
-    let statusColor: Color
-    let isSelected: Bool
-
-    private var size: CGFloat { isSelected ? 46 : 36 }
-    private var plantSize: CGFloat { isSelected ? 34 : 27 }
-
-    var body: some View {
-        ZStack {
-            // Halo. Un `.blur(radius: 2.2)` donnait le même résultat au prix
-            // d'une passe de rendu hors écran, refaite à chaque image pendant
-            // un glissement. Un dégradé qui s'estompe vers la transparence
-            // produit le même adoucissement sans passe supplémentaire (#533).
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [
-                            statusColor.opacity(isSelected ? 0.26 : 0.16),
-                            statusColor.opacity(isSelected ? 0.26 : 0.16),
-                            statusColor.opacity(0)
-                        ],
-                        center: .center,
-                        startRadius: 0,
-                        endRadius: (size + 14) / 2
-                    )
-                )
-                .frame(width: size + 14, height: size + 14)
-
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [
-                            Color(hex: "#2C3A25"),
-                            Color(hex: "#151A14")
-                        ],
-                        center: .center,
-                        startRadius: 2,
-                        endRadius: size / 1.7
-                    )
-                )
-                .frame(width: size, height: size)
-                .overlay(
-                    Circle()
-                        .stroke(isSelected ? ArboreDesign.Colors.accentGold : Color.white.opacity(0.18), lineWidth: isSelected ? 2.2 : 1)
-                )
-                .shadow(color: Color.black.opacity(0.28), radius: 8, x: 0, y: 4)
-
-            plantShape
-                .frame(width: plantSize, height: plantSize)
-                .shadow(color: Color.black.opacity(0.20), radius: 3, x: 0, y: 2)
-
-            Circle()
-                .stroke(statusColor.opacity(0.65), lineWidth: isSelected ? 2 : 1.3)
-                .frame(width: size + 3, height: size + 3)
-        }
-        // Aplatit l'empilement — dégradés, traces et ombres — en une seule
-        // couche rendue par Metal. Sans lui, SwiftUI rastérise chaque effet
-        // séparément, seize fois par image (#533).
-        //
-        // Posé sur le marqueur et non sur la carte entière : à ce niveau il ne
-        // capture que du contenu statique, alors qu'un `drawingGroup` englobant
-        // les étiquettes forcerait à réaplatir du texte à chaque changement de
-        // sélection.
-        .drawingGroup()
-        .scaleEffect(isSelected ? 1.05 : 1)
-        .animation(.spring(response: 0.28, dampingFraction: 0.78), value: isSelected)
-    }
-
-    /// Le symbole vient du cache : il est dessiné une fois par couple
-    /// (variante, taille), puis réutilisé tel quel (#533).
-    private var plantShape: some View {
-        PlantSymbolCache.image(pour: variant, cote: plantSize)
-            .resizable()
-            .interpolation(.high)
-    }
-}
-
-private struct RosettePlantSymbol: View {
-    var body: some View {
-        ZStack {
-            ForEach(0..<10, id: \.self) { index in
-                LeafPetal(
-                    width: index.isMultiple(of: 2) ? 8 : 6,
-                    height: index.isMultiple(of: 2) ? 18 : 14,
-                    colorA: Color(hex: "#7BC55B"),
-                    colorB: Color(hex: "#265F2F")
-                )
-                .offset(y: -6)
-                .rotationEffect(.degrees(Double(index) * 36))
-            }
-
-            Circle()
-                .fill(Color(hex: "#A6D66B"))
-                .frame(width: 6, height: 6)
-        }
-    }
-}
-
-private struct PalmPlantSymbol: View {
-    var body: some View {
-        ZStack {
-            ForEach(0..<8, id: \.self) { index in
-                PalmFrond()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(hex: "#9AD76A"), Color(hex: "#2E7137")],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    .frame(width: 10, height: 22)
-                    .offset(y: -7)
-                    .rotationEffect(.degrees(Double(index) * 45 + 8))
-            }
-
-            Circle()
-                .fill(Color(hex: "#3C7A38"))
-                .frame(width: 7, height: 7)
-        }
-    }
-}
-
-private struct FernPlantSymbol: View {
-    var body: some View {
-        ZStack {
-            ForEach(0..<6, id: \.self) { index in
-                FernStem()
-                    .stroke(Color(hex: "#B2DF7B"), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
-                    .frame(width: 24, height: 7)
-                    .offset(x: 6)
-                    .rotationEffect(.degrees(Double(index) * 60))
-            }
-
-            Circle()
-                .fill(Color(hex: "#477D35"))
-                .frame(width: 5, height: 5)
-        }
-    }
-}
-
-private struct SucculentPlantSymbol: View {
-    var body: some View {
-        ZStack {
-            ForEach(0..<7, id: \.self) { index in
-                LeafPetal(
-                    width: 9,
-                    height: 16,
-                    colorA: Color(hex: "#B5D88F"),
-                    colorB: Color(hex: "#5E8F53")
-                )
-                .offset(y: -5)
-                .rotationEffect(.degrees(Double(index) * 51.4))
-            }
-
-            ForEach(0..<5, id: \.self) { index in
-                LeafPetal(
-                    width: 7,
-                    height: 12,
-                    colorA: Color(hex: "#D7E8AA"),
-                    colorB: Color(hex: "#78A55A")
-                )
-                .offset(y: -2.5)
-                .rotationEffect(.degrees(Double(index) * 72 + 18))
-            }
-        }
-    }
-}
-
-private struct CactusPlantSymbol: View {
-    var body: some View {
-        ZStack {
-            Capsule()
-                .fill(LinearGradient(colors: [Color(hex: "#78B957"), Color(hex: "#2E7137")], startPoint: .top, endPoint: .bottom))
-                .frame(width: 8, height: 24)
-
-            Capsule()
-                .fill(LinearGradient(colors: [Color(hex: "#8DCB62"), Color(hex: "#356F35")], startPoint: .top, endPoint: .bottom))
-                .frame(width: 7, height: 17)
-                .offset(x: -7, y: 3)
-                .rotationEffect(.degrees(-22))
-
-            Capsule()
-                .fill(LinearGradient(colors: [Color(hex: "#96D06A"), Color(hex: "#356F35")], startPoint: .top, endPoint: .bottom))
-                .frame(width: 7, height: 16)
-                .offset(x: 7, y: 4)
-                .rotationEffect(.degrees(24))
-        }
-    }
-}
 
 private struct LeafPetal: View {
     let width: CGFloat
@@ -4364,98 +3801,8 @@ struct GridPattern: Shape {
     }
 }
 
-struct OrganicMapTexture: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let rows = 7
-        for row in 0..<rows {
-            let y = rect.height * CGFloat(row + 1) / CGFloat(rows + 1)
-            path.move(to: CGPoint(x: rect.minX - 20, y: y))
 
-            for step in 0...5 {
-                let x = rect.width * CGFloat(step) / 5
-                let controlY = y + CGFloat(row.isMultiple(of: 2) ? 18 : -18)
-                path.addQuadCurve(
-                    to: CGPoint(x: x, y: y + CGFloat(step.isMultiple(of: 2) ? 8 : -8)),
-                    control: CGPoint(x: x - rect.width / 10, y: controlY)
-                )
-            }
-        }
-        return path
-    }
-}
 
-struct MapTextureImage: View {
-    let resourceName: String
-
-    var body: some View {
-        GeometryReader { proxy in
-            if let image = loadImage(named: resourceName) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height)
-                    .clipped()
-            } else {
-                fallbackColor
-            }
-        }
-        .allowsHitTesting(false)
-    }
-
-    private var fallbackColor: Color {
-        resourceName.contains("home") ? ArboreDesign.Colors.elevatedCard : ArboreDesign.Colors.softSurface
-    }
-
-    private func loadImage(named name: String) -> UIImage? {
-        let candidates: [(String?, String)] = [
-            ("Assets/Map_2D", name),
-            ("Map_2D", name),
-            (nil, name)
-        ]
-
-        for candidate in candidates {
-            if let url = Bundle.main.url(
-                forResource: candidate.1,
-                withExtension: "png",
-                subdirectory: candidate.0
-            ),
-               let image = UIImage(contentsOfFile: url.path) {
-                return image
-            }
-        }
-
-        return UIImage(named: name)
-    }
-}
-
-struct MapBoundaryMask: Shape {
-    let points: [[Float]]
-    let scale: CGFloat
-    let offset: CGSize
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        guard points.count > 2 else { return path }
-
-        let centerX = rect.width / 2
-        let centerY = rect.height / 2
-
-        for (index, point) in points.enumerated() {
-            let x = centerX + CGFloat(point[0]) * scale + offset.width
-            let y = centerY + CGFloat(point[2]) * scale + offset.height
-
-            if index == 0 {
-                path.move(to: CGPoint(x: x, y: y))
-            } else {
-                path.addLine(to: CGPoint(x: x, y: y))
-            }
-        }
-
-        path.closeSubpath()
-        return path
-    }
-}
 
 // 🆕 Shape pour dessiner les bordures du jardin
 struct BoundaryShape: Shape {
@@ -4542,6 +3889,15 @@ struct BoundaryPolygonStroke: View {
 struct PlantMinimapDetailPanel: View {
     @ObservedObject var viewModel: Garden2DViewModel
 
+    /// « Adulte : Ø 1,2 m · 2 m de haut », avec ce que le catalogue connaît.
+    static func adultLine(for plant: Plant) -> String? {
+        var parts: [String] = []
+        if let d = plant.adultDiameterMeters { parts.append("Ø " + GardenPlanMap.meters(d)) }
+        if let h = plant.adultHeightMeters { parts.append(L10n.f("GARDEN_PLAN_ADULT_HEIGHT_FORMAT", GardenPlanMap.meters(h))) }
+        guard !parts.isEmpty else { return nil }
+        return L10n.f("GARDEN_PLAN_ADULT_FORMAT", parts.joined(separator: " · "))
+    }
+
     private let accent = ArboreDesign.Colors.primaryGreen
 
     var body: some View {
@@ -4606,6 +3962,11 @@ struct PlantMinimapDetailPanel: View {
                         // 10 jours en été… ») ne tenait pas sur une ligne en
                         // corps 9. Elle passe à la ligne autant qu'il faut.
                         VStack(alignment: .leading, spacing: 4) {
+                            if let adulte = Self.adultLine(for: plant) {
+                                Text(adulte)
+                                    .font(ArboreFont.scaled(size: 12, weight: .semibold))
+                                    .foregroundColor(ArboreDesign.Colors.textPrimary)
+                            }
                             if let sun = translation?.sun?.lightType, !sun.isEmpty {
                                 PlantPanelFactRow(icon: "sun.max.fill", text: sun, color: ArboreDesign.Colors.accentGold)
                             }

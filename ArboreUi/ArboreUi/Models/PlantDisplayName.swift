@@ -43,4 +43,22 @@ enum PlantDisplayName {
 extension Plant {
     /// Le nom à montrer, cf. `PlantDisplayName`.
     var displayName: String { PlantDisplayName.clean(name) }
+
+    /// Diamètre adulte, en mètres, d'après `botanicalProfile.matureWidthCm`
+    /// (la valeur haute de la plage). `nil` quand le catalogue ne le donne
+    /// pas : le plan dessine alors un cercle de 40 cm en pointillés, sans rien
+    /// déduire de la catégorie de taille.
+    var adultDiameterMeters: Double? {
+        guard let largeur = botanicalProfile?.matureWidthCm,
+              let cm = largeur.maximum ?? largeur.minimum, cm > 0 else { return nil }
+        return cm / 100
+    }
+
+    /// Hauteur adulte, en mètres : `matureHeightCm` (valeur haute), sinon
+    /// `heightMeters`.
+    var adultHeightMeters: Double? {
+        if let haut = botanicalProfile?.matureHeightCm, let cm = haut.maximum ?? haut.minimum, cm > 0 { return cm / 100 }
+        if let h = heightMeters, h > 0 { return h }
+        return nil
+    }
 }

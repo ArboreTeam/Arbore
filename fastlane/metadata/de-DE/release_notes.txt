@@ -1,5 +1,9 @@
-Der Gesundheits-Scan beendet die App auf dem iPad nicht mehr.
+Augmented Reality und Gartenplan in neuem Gewand.
 
-• Beim Auslösen des Fotos forderte die App den Blitz an, ohne zu prüfen, ob er vorhanden ist. iPads haben auf der Rückseite keinen, und die App wurde beendet. Der Blitz wird jetzt nur auf Geräten gesetzt, die einen haben.
-
-Katalog, Filter und die Platzierung in erweiterter Realität bleiben unverändert.
+• Überarbeitete AR: Gartenumriss, Wahl der Ausrichtung und Hinweise unter dem Sucher wurden neu gestaltet, und die Pflanzen werden natürlicher beleuchtet.
+• Die Pflanzen, die du anhakst, landen in einer Warteschlange „Zu platzieren“: Du setzt sie einzeln, mit einem weichen Schatten am Boden.
+• Neuer Gartenplan: Jede Pflanze nimmt ihre Endgröße ein, eine Warnung zeigt dir, wenn Pflanzen zu eng stehen, und „Zentrieren“ bringt dich nach dem Zoomen zur Übersicht zurück.
+• Vorgeschlagener Garten: Nichts ist vorausgewählt, du entscheidest.
+• Gießerinnerungen: Das vorgeschlagene Intervall kommt aus dem Pflanzenprofil. Den Standardwert legst du unter Profil > Benachrichtigungen fest.
+• Überarbeitete Vibrationen, einstellbar unter Profil > Bedienungshilfen.
+• Daten folgen der Sprache der App, und die Vorschaubilder der Pflanzen sind überall aktuell.

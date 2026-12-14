@@ -1,5 +1,9 @@
-El escaneo de salud ya no cierra la aplicación en iPad.
+La realidad aumentada y el plano del jardín se renuevan.
 
-• Al tomar la foto, la aplicación pedía el flash sin comprobar que existiera. Los iPad no lo tienen en la parte trasera, y la aplicación se cerraba. Ahora el flash solo se activa en los dispositivos que lo tienen.
-
-El catálogo, los filtros y la colocación en realidad aumentada no cambian.
+• RA renovada: el trazado del jardín, la elección de la exposición y las indicaciones bajo el visor se han rediseñado, y las plantas se iluminan de forma más natural.
+• Las plantas que marcas llegan a una cola «Por colocar»: las colocas una a una, con una sombra suave en el suelo.
+• Nuevo plano del jardín: cada planta ocupa su tamaño adulto, un aviso te indica cuando hay plantas demasiado juntas y «Recentrar» te devuelve a la vista general tras hacer zoom.
+• Jardín sugerido: nada viene marcado de antemano, tú eliges.
+• Recordatorios de riego: el intervalo propuesto viene de la ficha de la planta. Ajusta el valor por defecto en Perfil > Notificaciones.
+• Vibraciones renovadas, ajustables en Perfil > Accesibilidad.
+• Las fechas siguen el idioma de la app y las miniaturas de las plantas están actualizadas en todas partes.

@@ -196,16 +196,17 @@ All haptic feedback goes through `ArboreFeedback` (`ArboreUi/ArboreUi/Feedback/A
 - Room for sound is planned (`soundName`, an "ambient" audio session that is not activated); no sound exists yet.
 - `scripts/check-feedback-central.py` fails CI if a screen creates a generator itself. The 5 sites of inactive code (auto-placement, `ARPage`) are marked and will be removed with their code.
 
-### Plan with several plants (UI Kit v0.20)
+### Plan with several plants (UI Kit v0.20 and v0.21)
 
 `GardenPlanMap` (`Views/GardenPlanMap.swift`) draws the plan; its geometry lives in `GardenPlanLayout`, tested off device.
 
-- Framing fitted to the outline and the adult circles on opening, 12 pt margin; "⤢" (`plan.zoom.fit`) returns to it after a pinch. No more + and - buttons.
-- Outline in guide green with a white edge (`ARGuideStyle.guide` and `halo`), like the AR trace. 50 cm grid, scale bar in a round length.
-- Each plant as a circle of its adult diameter (`botanicalProfile.matureWidthCm`, upper value), its photo in the centre. Without a known diameter: 40 cm, dashed. The catalogue records of the placed plants are loaded by `Garden2DViewModel.loadCatalogPlants`.
-- Labels: common name; a label that would overlap another is hidden, the tapped plant first, then the largest ones.
-- Too close: two KNOWN adult circles overlapping by more than 10 cm; hatched area and a written card naming the plants and the distance to add, with "Adjust in AR". A default circle never triggers the alert.
-- Short card on tap, with "Adult: Ø … · … tall" when the catalogue knows it.
+- Framing fitted to the outline and the adult circles on opening, 12 pt margin; "Recenter" (`plan.recenter`, scope icon) returns to it, and only appears after a pinch or a drag (`GardenPlanLayout.isAdjusted`). No more + and - buttons.
+- Outline in guide green with a white edge (`ARGuideStyle.guide` and `halo`), like the AR trace. 50 cm grid, scale bar in a round length. Planting zones are no longer drawn: they doubled the outline with a pale, offset line.
+- Each plant as a circle of its adult diameter (`botanicalProfile.matureWidthCm`, upper value), its photo in the centre. Without an adult width but with the size category (`botanicalProfile.size`): estimated dashed circle, small 30 cm, medium 60 cm, large 120 cm (`GardenPlanLayout.estimatedDiameter`), and "Estimated adult size" in the short card. With nothing: 40 cm, dashed. The catalogue records of the placed plants are loaded by `Garden2DViewModel.loadCatalogPlants`.
+- Labels: common name; a label that would overlap another label or another plant's circle is hidden; the tapped plant comes first (always shown), then the largest ones.
+- Too close: two KNOWN adult circles overlapping by more than 10 cm; hatched area and a written card naming the plants and the distance to add, with "Adjust in AR". A default or estimated circle never triggers the alert.
+- Opaque short card on tap, with "Adult: Ø … · … tall" when the catalogue knows it; "See details" (`plan.sheet.details`) pushes `PlantDetailView`, the card opened from the catalogue.
+- UI tests: `PlanJardinUITests` (full card, "Recenter" only after a pinch), on the mock garden.
 - A single title, the garden's. The content margin (`Spacing.tabBarClearance`) keeps the last card above the iOS 26 tab bar.
 
 As of 14/12/2026, no catalogue record has `matureWidthCm`: every circle is 40 cm and dashed, and the alert does not trigger.

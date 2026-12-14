@@ -4,8 +4,8 @@ import XCTest
 ///
 /// Touche une plante du plan de « Mon balcon », photographie le panneau qui
 /// s'ouvre et contrôle trois choses : le panneau est là, il n'affiche pas
-/// d'état de santé que l'app ne connaît pas, et les boutons de zoom restent
-/// atteignables au-dessus de lui.
+/// d'état de santé que l'app ne connaît pas, et le panneau est opaque (le
+/// plan ne se lit pas au travers, voir la capture).
 ///
 /// Comme `VerificationAffichageUITests`, ce test ne tourne que sur demande :
 /// sans `ARBORE_VERIFY_DISPLAY=1`, il rend un `XCTSkip`. Variables lues
@@ -46,8 +46,8 @@ final class PanneauPlanteUITests: XCTestCase {
         app.launch()
         defer { app.terminate() }
 
-        let zoom = app.buttons["plan.zoom.fit"]
-        XCTAssertTrue(zoom.waitForExistence(timeout: 30), "le plan du jardin factice ne s'affiche pas")
+        let plan = app.descendants(matching: .any)["plan.map"]
+        XCTAssertTrue(plan.waitForExistence(timeout: 30), "le plan du jardin factice ne s'affiche pas")
         Thread.sleep(forTimeInterval: 1.5)
 
         // Les plantes du jardin factice, par leur étiquette sur le plan.
@@ -76,15 +76,6 @@ final class PanneauPlanteUITests: XCTestCase {
         // L'app ne connaît pas l'état d'une plante posée : elle ne l'affiche pas.
         for etat in ["En bonne santé", "Healthy", "En buen estado", "Gesund"] {
             XCTAssertFalse(app.staticTexts[etat].exists, "« \(etat) » affiché sans état connu")
-        }
-
-        // Les boutons de zoom ne passent pas sous le panneau.
-        // Le plan n'a plus que « ⤢ » (UI Kit v0.20) : le zoom se fait au pincement.
-        for identifiant in ["plan.zoom.fit"] {
-            let bouton = app.buttons[identifiant]
-            XCTAssertTrue(bouton.exists && bouton.isHittable, "\(identifiant) inatteignable, panneau ouvert")
-            XCTAssertLessThanOrEqual(bouton.frame.maxY, details.frame.minY,
-                                     "\(identifiant) reste à la hauteur du panneau")
         }
     }
 

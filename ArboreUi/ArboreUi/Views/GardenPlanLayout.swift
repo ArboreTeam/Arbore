@@ -12,8 +12,23 @@ enum GardenPlanLayout {
     static let fitMargin: CGFloat = 12
     /// Pas du quadrillage, en mètres.
     static let gridStep: Double = 0.5
-    /// Diamètre d'une plante dont le catalogue ne donne pas la taille adulte.
+    /// Diamètre d'une plante dont le catalogue ne donne ni la taille adulte
+    /// ni sa catégorie de taille.
     static let unknownDiameter: Double = 0.40
+
+    /// Diamètre ESTIMÉ d'après la catégorie de taille du catalogue, quand la
+    /// largeur adulte manque : petite 30 cm, moyenne 60 cm, grande 120 cm.
+    /// Ces catégories sont tirées de la hauteur adulte (médianes du catalogue
+    /// au 14/12 : 40 cm, 150 cm et 300 cm de haut) ; la largeur reste une
+    /// estimation, dessinée en pointillés et jamais comparée pour l'alerte.
+    static func estimatedDiameter(for size: PlantCatalogSize?) -> Double? {
+        switch size {
+        case .small: return 0.30
+        case .medium: return 0.60
+        case .large: return 1.20
+        default: return nil
+        }
+    }
     /// Recouvrement de deux cercles adultes au-delà duquel les plantes sont
     /// « trop serrées », en mètres.
     static let crowdingThreshold: Double = 0.10
@@ -41,9 +56,14 @@ enum GardenPlanLayout {
         let x: Double
         let z: Double
         let adultDiameter: Double?
+        /// Diamètre estimé d'après la catégorie de taille, si la largeur
+        /// adulte manque.
+        var estimatedDiameter: Double? = nil
 
-        var drawnDiameter: Double { adultDiameter ?? GardenPlanLayout.unknownDiameter }
+        var drawnDiameter: Double { adultDiameter ?? estimatedDiameter ?? GardenPlanLayout.unknownDiameter }
+        /// Seul un diamètre CONNU compte pour l'alerte « trop serrées ».
         var isDiameterKnown: Bool { adultDiameter != nil }
+        var isDiameterEstimated: Bool { adultDiameter == nil && estimatedDiameter != nil }
     }
 
     /// Le cadrage qui fait tenir le contour ET les cercles adultes dans le
@@ -105,28 +125,60 @@ enum GardenPlanLayout {
 
     // MARK: Étiquettes
 
-    /// Les étiquettes à montrer : une étiquette qui en chevaucherait une autre
-    /// déjà retenue est masquée. Les rectangles sont examinés dans l'ordre
-    /// donné, donc par priorité : la plante sélectionnée d'abord, puis les plus
-    /// grandes.
-    static func visibleLabels(_ labels: [(id: String, frame: CGRect)], spacing: CGFloat = 4) -> Set<String> {
+    /// Un cercle de plante, à l'écran.
+    struct ScreenCircle: Equatable {
+        let id: String
+        let center: CGPoint
+        let radius: CGFloat
+    }
+
+    /// Les étiquettes à montrer : une étiquette qui chevaucherait une autre
+    /// étiquette déjà retenue, ou le cercle d'une AUTRE plante, est masquée.
+    /// Les rectangles sont examinés dans l'ordre donné, donc par priorité : la
+    /// plante sélectionnée d'abord, puis les plus grandes. L'étiquette de
+    /// `alwaysVisible` (la plante touchée) reste, quoi qu'elle recouvre.
+    static func visibleLabels(_ labels: [(id: String, frame: CGRect)],
+                              circles: [ScreenCircle] = [],
+                              alwaysVisible: String? = nil,
+                              spacing: CGFloat = 4) -> Set<String> {
         var retenues: [CGRect] = []
         var ids = Set<String>()
         for etiquette in labels {
             let marge = etiquette.frame.insetBy(dx: -spacing / 2, dy: -spacing / 2)
-            if retenues.contains(where: { $0.intersects(marge) }) { continue }
+            let prioritaire = etiquette.id == alwaysVisible
+            if !prioritaire {
+                if retenues.contains(where: { $0.intersects(marge) }) { continue }
+                if circles.contains(where: { $0.id != etiquette.id && intersects(marge, $0) }) { continue }
+            }
             retenues.append(marge)
             ids.insert(etiquette.id)
         }
         return ids
     }
 
+    /// Vrai si le rectangle touche l'intérieur du cercle.
+    static func intersects(_ rect: CGRect, _ circle: ScreenCircle) -> Bool {
+        let x = min(max(circle.center.x, rect.minX), rect.maxX)
+        let y = min(max(circle.center.y, rect.minY), rect.maxY)
+        return hypot(x - circle.center.x, y - circle.center.y) < circle.radius
+    }
+
+    // MARK: Cadrage modifié
+
+    /// Vrai quand l'utilisateur a pincé ou déplacé le plan : c'est seulement
+    /// alors que « Recentrer » a un effet, donc qu'il s'affiche.
+    static func isAdjusted(zoom: CGFloat, pan: CGSize) -> Bool {
+        abs(zoom - 1) > 0.001 || abs(pan.width) > 0.5 || abs(pan.height) > 0.5
+    }
+
     // MARK: Échelle
 
-    /// La barre d'échelle : la plus grande longueur « ronde » (0,5, 1, 2, 5,
-    /// 10 m) qui tient dans `maxWidth` points, au moins la plus petite.
+    /// La barre d'échelle : la plus grande longueur « ronde » (de 5 cm à
+    /// 50 m) qui tient dans `maxWidth` points. Les longueurs sous 50 cm
+    /// servent au zoom : sans elles, 50 cm dépassaient l'écran et la barre
+    /// élargissait tout le calque du plan.
     static func scaleBar(scale: CGFloat, maxWidth: CGFloat = 90) -> (meters: Double, width: CGFloat) {
-        let rondes: [Double] = [0.5, 1, 2, 5, 10, 20]
+        let rondes: [Double] = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]
         let choisie = rondes.last(where: { CGFloat($0) * scale <= maxWidth }) ?? rondes[0]
         return (choisie, CGFloat(choisie) * scale)
     }

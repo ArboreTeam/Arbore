@@ -196,16 +196,17 @@ Tous les retours haptiques passent par `ArboreFeedback` (`ArboreUi/ArboreUi/Feed
 - La place du son est prévue (`soundName`, session audio « ambient » non activée) ; aucun son n'existe encore.
 - `scripts/check-feedback-central.py` fait échouer la CI si un écran crée un générateur lui-même. Les 5 sites du code inactif (pose automatique, `ARPage`) sont marqués et seront supprimés avec leur code.
 
-### Plan avec plusieurs plantes (UI Kit v0.20)
+### Plan avec plusieurs plantes (UI Kit v0.20 et v0.21)
 
 `GardenPlanMap` (`Views/GardenPlanMap.swift`) dessine le plan ; sa géométrie vit dans `GardenPlanLayout`, testée hors appareil.
 
-- Cadrage ajusté au contour et aux cercles adultes à l'ouverture, marge de 12 pt ; « ⤢ » (`plan.zoom.fit`) y revient après un pincement. Plus de boutons + et -.
-- Contour en vert guide avec liseré blanc (`ARGuideStyle.guide` et `halo`), comme le tracé en RA. Quadrillage de 50 cm, barre d'échelle en longueur ronde.
-- Chaque plante en cercle de son diamètre adulte (`botanicalProfile.matureWidthCm`, valeur haute), sa photo au centre. Sans diamètre connu : 40 cm en pointillés. Les fiches du catalogue des plantes posées sont chargées par `Garden2DViewModel.loadCatalogPlants`.
-- Étiquettes : nom commun ; une étiquette qui en chevaucherait une autre est masquée, la plante touchée d'abord, puis les plus grandes.
-- Trop serrées : deux cercles adultes CONNUS qui se recouvrent de plus de 10 cm ; zone hachurée et carte écrite qui nomme les plantes et la distance à ajouter, avec « Ajuster en RA ». Un cercle par défaut ne déclenche jamais d'alerte.
-- Fiche courte au toucher, avec « Adulte : Ø … · … de haut » quand le catalogue le sait.
+- Cadrage ajusté au contour et aux cercles adultes à l'ouverture, marge de 12 pt ; « Recentrer » (`plan.recenter`, icône de visée) y revient, et n'apparaît qu'après un pincement ou un déplacement (`GardenPlanLayout.isAdjusted`). Plus de boutons + et -.
+- Contour en vert guide avec liseré blanc (`ARGuideStyle.guide` et `halo`), comme le tracé en RA. Quadrillage de 50 cm, barre d'échelle en longueur ronde. Les zones de plantation ne sont plus tracées : elles doublaient le contour d'un trait pâle décalé.
+- Chaque plante en cercle de son diamètre adulte (`botanicalProfile.matureWidthCm`, valeur haute), sa photo au centre. Sans largeur adulte mais avec la catégorie de taille (`botanicalProfile.size`) : cercle estimé en pointillés, petite 30 cm, moyenne 60 cm, grande 120 cm (`GardenPlanLayout.estimatedDiameter`), et « Taille adulte estimée » dans la fiche courte. Sans rien : 40 cm en pointillés. Les fiches du catalogue des plantes posées sont chargées par `Garden2DViewModel.loadCatalogPlants`.
+- Étiquettes : nom commun ; une étiquette qui chevaucherait une autre étiquette ou le cercle d'une autre plante est masquée ; priorité à la plante touchée (toujours affichée), puis aux plus grandes.
+- Trop serrées : deux cercles adultes CONNUS qui se recouvrent de plus de 10 cm ; zone hachurée et carte écrite qui nomme les plantes et la distance à ajouter, avec « Ajuster en RA ». Un cercle par défaut ou estimé ne déclenche jamais d'alerte.
+- Fiche courte opaque au toucher, avec « Adulte : Ø … · … de haut » quand le catalogue le sait ; « Voir détails » (`plan.sheet.details`) pousse `PlantDetailView`, la fiche ouverte depuis le catalogue.
+- Tests d'interface : `PlanJardinUITests` (fiche complète, « Recentrer » seulement après un pincement), sur le jardin factice.
 - Un seul titre, celui du jardin. La marge de contenu (`Spacing.tabBarClearance`) laisse la dernière carte au-dessus de la barre d'onglets d'iOS 26.
 
 Au 14/12/2026, aucune fiche du catalogue ne porte `matureWidthCm` : tous les cercles sont de 40 cm en pointillés, et l'alerte ne se déclenche pas.

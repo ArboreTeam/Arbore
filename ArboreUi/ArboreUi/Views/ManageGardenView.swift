@@ -410,6 +410,9 @@ struct GardenDetailsPage: View {
     @State private var isRenamingGarden = false
     @State private var renameError: String?
     @State private var showARShareCapture = false
+    /// La plante dont « Voir détails » de la fiche courte ouvre la fiche
+    /// complète, la même que depuis le catalogue.
+    @State private var planDetailPlant: Plant?
     @State private var showRoutineCreation = false
     @State private var plantForRoutine: PersistedPlant?
     @State private var visibleCareMonth = Date()
@@ -541,6 +544,14 @@ struct GardenDetailsPage: View {
             .disabled(renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         } message: {
             Text(L10n.t("GARDEN_RENAME_HELP"))
+        }
+        .navigationDestination(isPresented: Binding(
+            get: { planDetailPlant != nil },
+            set: { if !$0 { planDetailPlant = nil } }
+        )) {
+            if let plante = planDetailPlant {
+                PlantDetailView(plantID: plante.id, previewPlant: plante)
+            }
         }
         .fullScreenCover(isPresented: $showMeasurementApp) {
             if shouldUseRoomPlanForRemeasurement {
@@ -708,7 +719,6 @@ struct GardenDetailsPage: View {
                     if hasMeasuredSpace {
                         GardenPlanMap(
                             viewModel: mapViewModel,
-                            plantingZones: plantingZones,
                             onAdjustInAR: { showARShareCapture = true }
                         )
                     } else {
@@ -726,7 +736,9 @@ struct GardenDetailsPage: View {
                 .shadow(color: ArboreDesign.Colors.shadow, radius: 18, x: 0, y: 10)
 
                 if hasMeasuredSpace, mapViewModel.selectedPlant != nil {
-                    PlantMinimapDetailPanel(viewModel: mapViewModel)
+                    PlantMinimapDetailPanel(viewModel: mapViewModel) { plante in
+                        planDetailPlant = plante
+                    }
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .padding(.horizontal, ArboreDesign.Spacing.sm)
                         .padding(.bottom, ArboreDesign.Spacing.sm)
@@ -774,12 +786,6 @@ struct GardenDetailsPage: View {
 
     private var hasMeasuredSpace: Bool {
         mapViewModel.boundaryPoints.count > 2
-    }
-
-    private var plantingZones: [GardenPlantingZoneDTO] {
-        GardenSiteProfileResolver
-            .resolvedProfile(for: gardenDetails?.wizard ?? fallbackWizardDTO)
-            .plantingZones
     }
 
     private var shouldUseRoomPlanForRemeasurement: Bool {
@@ -3888,22 +3894,32 @@ struct BoundaryPolygonStroke: View {
 
 struct PlantMinimapDetailPanel: View {
     @ObservedObject var viewModel: Garden2DViewModel
+    /// « Voir détails » : ouvre la fiche complète de la plante.
+    var onOpenDetail: (Plant) -> Void = { _ in }
+
+    static let detailButtonIdentifier = "plan.sheet.details"
 
     /// « Adulte : Ø 1,2 m · 2 m de haut », avec ce que le catalogue connaît.
+    /// Un diamètre tiré de la catégorie de taille se dit estimé :
+    /// « Taille adulte estimée : Ø 60 cm · 1,5 m de haut ».
     static func adultLine(for plant: Plant) -> String? {
         var parts: [String] = []
-        if let d = plant.adultDiameterMeters { parts.append("Ø " + GardenPlanMap.meters(d)) }
+        let estime = plant.adultDiameterMeters == nil ? plant.estimatedAdultDiameterMeters : nil
+        if let d = plant.adultDiameterMeters ?? estime { parts.append("Ø " + GardenPlanMap.meters(d)) }
         if let h = plant.adultHeightMeters { parts.append(L10n.f("GARDEN_PLAN_ADULT_HEIGHT_FORMAT", GardenPlanMap.meters(h))) }
         guard !parts.isEmpty else { return nil }
-        return L10n.f("GARDEN_PLAN_ADULT_FORMAT", parts.joined(separator: " · "))
+        return L10n.f(estime != nil ? "GARDEN_PLAN_ADULT_ESTIMATED_FORMAT" : "GARDEN_PLAN_ADULT_FORMAT",
+                      parts.joined(separator: " · "))
     }
 
     private let accent = ArboreDesign.Colors.primaryGreen
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
+            // Fond opaque : ni les étiquettes ni l'échelle du plan ne se
+            // lisent au travers.
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(ArboreDesign.Colors.card.opacity(0.96))
+                .fill(ArboreDesign.Colors.card)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
                         .stroke(ArboreDesign.Colors.border, lineWidth: 1)
@@ -3982,6 +3998,7 @@ struct PlantMinimapDetailPanel: View {
                         }
 
                         Button {
+                            onOpenDetail(plant)
                         } label: {
                             HStack(spacing: 6) {
                                 Text(L10n.t("COMMON_SEE_DETAILS"))
@@ -3993,6 +4010,7 @@ struct PlantMinimapDetailPanel: View {
                             .padding(.top, 2)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier(Self.detailButtonIdentifier)
                     }
 
                     Spacer(minLength: 20)

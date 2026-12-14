@@ -3,22 +3,27 @@ import SwiftUI
 /// Le plan du jardin avec ses plantes (UI Kit v0.20, « Mon jardin · Plan,
 /// avec plusieurs plantes »).
 ///
-/// - Cadrage ajusté au contour à l'ouverture, marge de 12 pt ; « ⤢ » y revient
-///   après un zoom.
+/// - Cadrage ajusté au contour à l'ouverture, marge de 12 pt ; « Recentrer »
+///   y revient, et n'apparaît qu'après un pincement ou un déplacement.
 /// - Contour en vert guide avec liseré blanc, comme le tracé en RA
 ///   (`ARGuideStyle`) ; quadrillage de 50 cm et barre d'échelle.
 /// - Chaque plante en cercle à sa taille adulte, sa photo au centre ; sans
-///   diamètre connu, un cercle de 40 cm en pointillés.
-/// - Étiquettes masquées quand elles se gênent ; toucher une plante affiche
-///   son nom et sa fiche courte.
+///   largeur adulte, un cercle estimé d'après la catégorie de taille, en
+///   pointillés ; sans rien, 40 cm en pointillés.
+/// - Étiquettes masquées quand elles recouvrent une autre étiquette ou le
+///   cercle d'une autre plante ; toucher une plante affiche son nom et sa
+///   fiche courte.
 /// - Plantes trop serrées (recouvrement de plus de 10 cm) : zone hachurée et
 ///   carte écrite, avec « Ajuster en RA ». Jamais la seule couleur.
 ///
 /// La géométrie vit dans `GardenPlanLayout`.
 struct GardenPlanMap: View {
     @ObservedObject var viewModel: Garden2DViewModel
-    let plantingZones: [GardenPlantingZoneDTO]
     let onAdjustInAR: () -> Void
+
+    /// Identifiants d'accessibilité, pour les tests d'interface.
+    static let mapIdentifier = "plan.map"
+    static let recenterIdentifier = "plan.recenter"
 
     /// Facteur de zoom par rapport au cadrage ajusté (1 = ajusté).
     @State private var zoom: CGFloat = 1
@@ -49,7 +54,6 @@ struct GardenPlanMap: View {
                 if let cadrage {
                     Canvas { context, taille in
                         drawGrid(context, cadrage, taille)
-                        drawZones(context, cadrage, taille)
                         drawBoundary(context, cadrage, taille)
                         drawCrowding(context, cadrage, taille, serrees)
                         drawCircles(context, cadrage, taille, plantes)
@@ -68,8 +72,13 @@ struct GardenPlanMap: View {
                     }
                 }
             }
+            // Le plan garde la taille de son cadre, quel que soit le zoom :
+            // rien de ce qu'il contient ne doit l'élargir hors de l'écran.
+            .frame(width: geo.size.width, height: geo.size.height)
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.image, style: .continuous))
             .contentShape(Rectangle())
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(Self.mapIdentifier)
             .gesture(
                 MagnificationGesture()
                     .onChanged { zoom = max(1, min(lastZoom * $0, 6)) }
@@ -103,7 +112,8 @@ struct GardenPlanMap: View {
                 name: fiche?.displayName ?? PlantDisplayName.clean(p.data.plantName),
                 x: Double(p.data.position[0]),
                 z: Double(p.data.position[2]),
-                adultDiameter: fiche?.adultDiameterMeters
+                adultDiameter: fiche?.adultDiameterMeters,
+                estimatedDiameter: fiche?.estimatedAdultDiameterMeters
             )
         }
     }
@@ -143,17 +153,6 @@ struct GardenPlanMap: View {
         // Même rendu que le tracé en RA : vert guide sur un liseré blanc.
         context.stroke(contour, with: .color(halo), style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
         context.stroke(contour, with: .color(guide), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-    }
-
-    private func drawZones(_ context: GraphicsContext, _ c: GardenPlanLayout.Framing, _ taille: CGSize) {
-        for zone in plantingZones where zone.points.count >= 3 {
-            let points = zone.points.filter { $0.count >= 3 }.map { (x: Double($0[0]), z: Double($0[2])) }
-            let chemin = polygon(points, c, taille)
-            let teinte = zone.isExcluded ? ArboreDesign.Colors.accentGold : guide
-            context.fill(chemin, with: .color(teinte.opacity(0.12)))
-            context.stroke(chemin, with: .color(teinte.opacity(0.8)),
-                           style: StrokeStyle(lineWidth: 1.5, dash: zone.isExcluded ? [6, 4] : []))
-        }
     }
 
     private func circle(_ p: GardenPlanLayout.Plant, _ c: GardenPlanLayout.Framing, _ taille: CGSize) -> Path {
@@ -208,9 +207,12 @@ struct GardenPlanMap: View {
             Button {
                 if let d = displayPlant(p.id) { viewModel.selectPlant(d) }
             } label: {
+                // Zone de toucher : la photo, au moins 44 pt, jamais tout le
+                // cercle adulte. Des cercles qui se recouvrent donneraient
+                // sinon la plante du dessus pour celle qu'on a touchée.
                 PlanPlantPhoto(url: fiche?.imageURLs.first.flatMap(URL.init(string:)))
                     .frame(width: cote, height: cote)
-                    .frame(width: max(diametre, 44), height: max(diametre, 44))
+                    .frame(width: max(cote, 44), height: max(cote, 44))
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -234,7 +236,11 @@ struct GardenPlanMap: View {
             let y = centre.y + CGFloat(p.drawnDiameter / 2) * c.scale + 10
             return (p.id, CGRect(x: centre.x - largeur / 2, y: y - 9, width: largeur, height: 18))
         }
-        let visibles = GardenPlanLayout.visibleLabels(cadres)
+        let cercles = plantes.map { p in
+            GardenPlanLayout.ScreenCircle(id: p.id, center: c.project(x: p.x, z: p.z, in: taille),
+                                          radius: CGFloat(p.drawnDiameter / 2) * c.scale)
+        }
+        let visibles = GardenPlanLayout.visibleLabels(cadres, circles: cercles, alwaysVisible: selection)
         return ForEach(Array(zip(ordre, cadres)), id: \.0.id) { p, cadre in
             if visibles.contains(p.id) {
                 Text(p.name)
@@ -269,18 +275,26 @@ struct GardenPlanMap: View {
                         .overlay(alignment: .trailing) { Rectangle().frame(width: 2, height: 7) }
                 }
                 .padding(8)
+                .fixedSize()
                 .background(RoundedRectangle(cornerRadius: 10).fill(ArboreDesign.Colors.card.opacity(0.85)))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(L10n.f("GARDEN_PLAN_SCALE_ACCESSIBILITY_FORMAT", Self.meters(barre.meters)))
 
                 Spacer()
 
-                Button(action: refit) { IconBtn(icon: "arrow.up.left.and.arrow.down.right") }
-                    .accessibilityIdentifier("plan.zoom.fit")
-                    .accessibilityLabel(L10n.t("GARDEN_PLAN_FIT_ACCESSIBILITY"))
+                // « Recentrer » n'a d'effet qu'après un pincement ou un
+                // déplacement : il n'apparaît qu'à ce moment-là.
+                if GardenPlanLayout.isAdjusted(zoom: zoom, pan: pan) {
+                    Button(action: refit) { IconBtn(icon: "scope") }
+                        .accessibilityIdentifier(Self.recenterIdentifier)
+                        .accessibilityLabel(L10n.t("GARDEN_PLAN_RECENTER_ACCESSIBILITY"))
+                        .transition(.opacity)
+                }
             }
             .padding(10)
         }
+        // Le calque des commandes ne dépasse jamais le cadre du plan.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func crowdingCard(_ paire: GardenPlanLayout.Crowding, count: Int) -> some View {
@@ -309,7 +323,7 @@ struct GardenPlanMap: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ArboreDesign.Colors.card.opacity(0.96)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ArboreDesign.Colors.card))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(ArboreDesign.Colors.danger.opacity(0.5), lineWidth: 1))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("plan.crowded")

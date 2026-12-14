@@ -50,7 +50,9 @@ extension MockGarden {
         /// Teinte de la vignette générée, pour distinguer les quatre cartes.
         let teinte: (r: Double, g: Double, b: Double)
         let hauteurCm: (Double, Double)
-        let largeurCm: (Double, Double)
+        /// `nil` : largeur adulte inconnue, le plan dessine alors un cercle
+        /// estimé d'après la catégorie de taille (le basilic).
+        let largeurCm: (Double, Double)?
         let soleilHeures: (Double, Double)
         let arrosageJours: (Double, Double)
         let temperatureMin: Double
@@ -355,7 +357,7 @@ extension MockGarden {
             id: "mockplante00000000000004", nom: "Basilic grand vert",
             typeFR: "Annuelle aromatique",
             x: 0.85, z: 0.10, teinte: (0.50, 0.76, 0.42),
-            hauteurCm: (30, 50), largeurCm: (20, 30), soleilHeures: (5, 8), arrosageJours: (1, 3),
+            hauteurCm: (30, 50), largeurCm: nil, soleilHeures: (5, 8), arrosageJours: (1, 3),
             temperatureMin: 10, toxiciteAnimaux: "safe", toxiciteEnfants: "safe",
             detailToxicite: "Plante comestible, sans toxicité connue pour le chat, le chien ou l'enfant.",
             fleurit: false, facile: true,
@@ -489,7 +491,7 @@ extension MockGarden {
                 "wateringIntervalDays": plage(fiche.arrosageJours, "d"),
                 "drainage": fait("fast"),
                 "matureHeightCm": plage(fiche.hauteurCm, "cm"),
-                "matureWidthCm": plage(fiche.largeurCm, "cm"),
+                "matureWidthCm": fiche.largeurCm.map { plage($0, "cm") as Any } ?? NSNull(),
                 "minimumPotVolumeLiters": fait(5.0),
                 "minimumPotDepthCm": fait(20.0),
                 "windTolerance": fait("moderate"),

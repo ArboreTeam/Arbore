@@ -232,12 +232,17 @@ struct PlantFlags: Codable {
 enum PlantDataReliability: String, Codable, Comparable {
     case low
     case moderate
+    /// Synonyme de `moderate` écrit par une partie des données (302 preuves
+    /// au 14/12). Même rang que `moderate` partout, SAUF pour la toxicité, qui
+    /// exige `moderate` ou `high` écrits tels quels (décision du 14/12) : un
+    /// verdict « sans danger » sourcé en `medium` ne vaut pas certification.
+    case medium
     case high
 
     private var rang: Int {
         switch self {
         case .low: return 0
-        case .moderate: return 1
+        case .moderate, .medium: return 1
         case .high: return 2
         }
     }

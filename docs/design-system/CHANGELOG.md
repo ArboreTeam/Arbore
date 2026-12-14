@@ -130,4 +130,8 @@
 - Questionnaire : écran « recherche des plantes » animé, avec un texte d'étape qui change même quand les animations sont réduites (#915) ; « Notre IA » remplacé par une phrase exacte (calcul par règles).
 - Jardin suggéré : « Tout sélectionner », rien de coché au départ (décision du 7/12), bouton principal qui compte les plantes.
 - Nouvel écran « RA · plantes à placer » : file des plantes cochées au-dessus du dock, pose une à une avec consigne nommée, « Passer », entrée en RA dès le premier modèle prêt, file enregistrée avec le jardin.
-- Jardin suggéré : « Retour » gardé en bas, en bouton secondaire, seule façon de revenir à l'étape précédente.
+
+## v0.20 · 14 décembre 2026
+
+- Nouvel écran « Mon jardin · Plan, avec plusieurs plantes » (trois états) : cadrage ajusté au jardin, contour vert guide avec liseré blanc, quadrillage de 50 cm et barre d'échelle, chaque plante en cercle à sa taille adulte avec sa photo, étiquettes masquées quand elles se gênent, alerte « plantes trop serrées » (zone hachurée et texte avec la distance à ajouter, « Ajuster en RA »), fiche courte au toucher. Un seul titre, barre d'onglets qui ne recouvre plus les cartes.
+- Jardin suggéré : bouton « Retour » secondaire (repris de #915).

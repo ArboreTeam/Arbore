@@ -10,8 +10,7 @@ struct PlantCard: View {
 
     private var thumbnailURL: URL? {
         // Même adresse que le plan, la file et la fiche courte.
-        PlantThumbnailCache.remoteURL(for: plant.id, baseURL: AppConfig.baseURL,
-                                      empreinte: plant.versions?.thumbnail)
+        plant.currentThumbnailURL
     }
 
     var body: some View {
@@ -122,8 +121,7 @@ struct PlantCard: View {
         // device: doing that for several visible cards is slow, battery-heavy,
         // and can make the phone noticeably hot. 3D generation stays confined
         // to the dedicated debug/admin screen used before uploading PNGs.
-        if let rawURL = plant.imageURLs.first(where: { !$0.isEmpty }),
-           let url = URL(string: rawURL),
+        if let url = plant.storedPhotoURL,
            let image = await downloadPreparedImage(from: url) {
             await MainActor.run {
                 fetchedImage = image

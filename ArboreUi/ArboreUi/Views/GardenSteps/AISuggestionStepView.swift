@@ -599,9 +599,7 @@ struct SuggestedPlantCard: View {
 
     @ViewBuilder
     private var plantThumbnail: some View {
-        let imageURL = suggested.plant.imageURLs.first
-
-        if let urlString = imageURL, let url = URL(string: urlString) {
+        if let url = suggested.plant.currentThumbnailURL {
             AsyncImage(url: url) { phase in
                 switch phase {
                 case .success(let image):

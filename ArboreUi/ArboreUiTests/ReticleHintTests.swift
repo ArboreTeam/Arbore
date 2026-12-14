@@ -60,9 +60,9 @@ final class ReticleHintTests: XCTestCase {
         XCTAssertNotEqual(resultat.text, L10n.t("AR_HINT_SURFACE_READY_TAP"))
     }
 
-    func testApresUnePoseLaPlanteSelectionneeDOfficeNeChangePasLaConsigne() {
-        // Sélection d'office = pas de sélection voulue : le toucher suivant
-        // pose la plante suivante, et la consigne le dit.
+    func testApresUnePoseLaConsigneInviteAPoserLaSuivante() {
+        // Une plante posée n'est pas sélectionnée : le toucher suivant pose la
+        // plante suivante, et la consigne le dit.
         XCTAssertEqual(etat(.ready, plante: true, selection: false), .readyToPlant)
     }
 

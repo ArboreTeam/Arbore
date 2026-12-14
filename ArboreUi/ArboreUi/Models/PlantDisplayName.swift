@@ -56,6 +56,13 @@ extension Plant {
 
     /// Hauteur adulte, en mètres : `matureHeightCm` (valeur haute), sinon
     /// `heightMeters`.
+    /// Diamètre adulte ESTIMÉ d'après la catégorie de taille du catalogue,
+    /// quand `matureWidthCm` manque (voir `GardenPlanLayout.estimatedDiameter`).
+    var estimatedAdultDiameterMeters: Double? {
+        guard adultDiameterMeters == nil else { return nil }
+        return GardenPlanLayout.estimatedDiameter(for: botanicalProfile?.size?.value)
+    }
+
     var adultHeightMeters: Double? {
         if let haut = botanicalProfile?.matureHeightCm, let cm = haut.maximum ?? haut.minimum, cm > 0 { return cm / 100 }
         if let h = heightMeters, h > 0 { return h }

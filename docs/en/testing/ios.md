@@ -73,6 +73,7 @@ plant disappear.
 | `ArboreUi/ArboreUiTests/ArboreFeedbackTests.swift` | Haptic feedback, central `ArboreFeedback` (UI Kit v0.18, section 8): each token maps to its scale feedback; minimum intervals (50 ms for a choice, 1 s for a refusal); garden created plays once per garden; with the "Vibrations" setting off, nothing is played or prepared; the `jardinCree.ahap` pattern ships in the app. |
 | `scripts/check-feedback-central.py` | CI check (`ios_ui` job): no haptic generator, `.sensoryFeedback`, Core Haptics engine or system sound outside `ArboreFeedback`, except the 5 lines of inactive code, marked and capped. |
 | `ArboreUi/ArboreUiTests/AISuggestionLoadingTests.swift` | Suggested garden loading: the displayed step moves forward with time, stays on the last one if the computation lasts, never leaves the list; every step is translated. With `GardenSuggestionCategoryTests`, no suggested plant is checked by default. |
+| `ArboreUi/ArboreUiTests/PlantPlacementQueueTests.swift` | "To place" queue: head = first ready plant, a downloading plant never at the head, placement moving the counter, "Skip", thumbnail to the head, suspension without emptying, end of queue, queue saved with the garden and read back, older garden without a queue; hint naming the head plant. |
 
 ## UI tests (XCUITest)
 

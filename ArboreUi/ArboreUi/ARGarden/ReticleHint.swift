@@ -21,6 +21,9 @@ enum ReticleHintState: Equatable {
     case surfaceReadyChoosePlant
     /// Une surface est prête et une plante est choisie : toucher la pose.
     case readyToPlant
+    /// Une surface est prête et la plante en tête de la file « à placer »
+    /// attend : la consigne la nomme (UI Kit v0.19).
+    case readyToPlantQueued(String)
     /// Aucune surface utilisable sous le réticule, ou surface encore instable.
     case searching(ARPlacementMode)
     /// Une surface est là, mais on ne peut pas y planter dans ce mode.
@@ -41,6 +44,9 @@ enum ReticleHintState: Equatable {
         var isTracing = false
         /// Vrai quand une plante est choisie pour être posée.
         var hasChosenPlant = false
+        /// Le nom de la plante en tête de la file « à placer », si la file est
+        /// active.
+        var queueHeadName: String? = nil
         /// Vrai quand une plante posée a été sélectionnée par un geste de
         /// l'utilisateur. Celle que la pose sélectionne d'office ne compte
         /// pas : le toucher suivant pose la plante suivante.
@@ -72,7 +78,10 @@ enum ReticleHintState: Equatable {
         if input.hasVoluntarySelection { return .releaseSelection }
         if input.aimsAtPlant { return .editPlant }
         switch input.reticle {
-        case .ready: return input.hasChosenPlant ? .readyToPlant : .surfaceReadyChoosePlant
+        case .ready:
+            guard input.hasChosenPlant else { return .surfaceReadyChoosePlant }
+            if let nom = input.queueHeadName { return .readyToPlantQueued(nom) }
+            return .readyToPlant
         case .searching: return .searching(input.mode)
         case .impossible: return .impossible(input.mode)
         }
@@ -86,6 +95,7 @@ enum ReticleHintState: Equatable {
         case .editPlant: return L10n.t("AR_HINT_TAP_TO_EDIT")
         case .surfaceReadyChoosePlant: return L10n.t("AR_HINT_SURFACE_READY_TAP")
         case .readyToPlant: return ARReticleState.ready.message(for: .floor)
+        case .readyToPlantQueued(let nom): return L10n.f("AR_HINT_TAP_TO_PLANT_NAMED", nom)
         case .searching(let mode): return ARReticleState.searching.message(for: mode)
         case .impossible(let mode): return ARReticleState.impossible.message(for: mode)
         case .traceCorner: return ARReticleState.ready.message(for: .floor, tracing: true)
@@ -97,7 +107,7 @@ enum ReticleHintState: Equatable {
         switch self {
         case .hidden, .searching, .releaseSelection: return .none
         case .editPlant: return .systemImage("pencil")
-        case .surfaceReadyChoosePlant, .readyToPlant, .traceCorner: return .readyDot
+        case .surfaceReadyChoosePlant, .readyToPlant, .readyToPlantQueued, .traceCorner: return .readyDot
         case .impossible: return .refused
         }
     }

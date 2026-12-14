@@ -118,6 +118,20 @@ Les valeurs de base, les bornes, la direction et le pas de suivi vivent dans `Ar
 
 Avec le drapeau de compilation `SHOW_DEBUG_TOOLS` (builds Debug uniquement), une ligne des Debug Tools du profil rétablit l'ancien éclairage, pour comparer. Rien ne s'affiche dans la vue RA. La console reçoit toutes les cinq secondes l'éclairage en cours, les images par seconde, l'état thermique et les valeurs de la lumière (catégorie `AR.Session`). Rien de cela n'existe dans un build livré.
 
+### Plantes à placer
+
+Les plantes cochées au jardin suggéré arrivent en RA dans une file « à placer », au-dessus du dock (`PlantPlacementQueue`, `PlantPlacementQueueBar`, UI Kit v0.19).
+
+- Chaque toucher sur une surface pose la plante en tête, puis passe à la suivante. La consigne sous le réticule la nomme (« Touche pour planter : Hibiscus »).
+- « Passer » renvoie la tête en fin de file ; toucher une vignette la met en tête.
+- On entre en RA dès que le premier modèle est prêt ; les autres se téléchargent pendant la pose, avec un anneau sur leur vignette. Une plante encore en téléchargement ne peut pas être en tête.
+- File vide : elle disparaît, un toast dit « Tes N plantes sont posées », et le « + » comme le toucher d'une surface ouvrent de nouveau le catalogue.
+- Une plante posée sélectionnée, ou une plante choisie dans le catalogue, met la file en retrait sans la vider ; une vignette touchée la reprend.
+- La file est enregistrée avec le jardin (`PersistedARScene.pendingPlants`) : à la réouverture, les plantes non posées sont encore là.
+- VoiceOver annonce « À placer, 4 sur 7, hibiscus ». Le jeton `plantePosee` joue à chaque pose, rien de plus.
+
+Le placement automatique reste coupé (`automaticSuggestionPlacementEnabled = false`).
+
 ### Modes multi-surfaces
 
 La session ARKit détecte maintenant les plans horizontaux et verticaux (`planeDetection = [.horizontal, .vertical]`). Le réticule utilise le mode courant pour choisir son raycast :

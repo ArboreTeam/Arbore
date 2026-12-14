@@ -46,6 +46,14 @@ struct GardenLocalStore {
     static func sceneURL(for gardenId: String) -> URL {
         documentsURL().appendingPathComponent("scene_\(gardenId).json")
     }
+
+    /// Les plantes de la file « à placer » enregistrées avec un jardin, à
+    /// reprendre à sa réouverture. Vide si le jardin n'en a pas.
+    static func pendingPlants(for gardenId: String) -> [Plant] {
+        guard let data = try? Data(contentsOf: sceneURL(for: gardenId)),
+              let scene = try? JSONDecoder().decode(PersistedARScene.self, from: data) else { return [] }
+        return scene.pendingPlants ?? []
+    }
     static func wizardURL(for gardenId: String) -> URL {
         documentsURL().appendingPathComponent("wizard_\(gardenId).json")
     }
@@ -76,14 +84,18 @@ struct PersistedARScene: Codable {
     let boundaryPoints: [[Float]]?  // Points de bordure du jardin [x, y, z]
     let area: Float?                 // Surface du jardin en m²
     let perimeter: Float?            // Périmètre du jardin en m
+    /// Les plantes de la file « à placer » pas encore posées (UI Kit v0.19).
+    /// Absent des jardins enregistrés avant : relu comme une file vide.
+    let pendingPlants: [Plant]?
     
     // Initializer pour rétro-compatibilité avec les anciens jardins
-    init(savedAt: Date, plants: [PersistedPlant], boundaryPoints: [[Float]]? = nil, area: Float? = nil, perimeter: Float? = nil) {
+    init(savedAt: Date, plants: [PersistedPlant], boundaryPoints: [[Float]]? = nil, area: Float? = nil, perimeter: Float? = nil, pendingPlants: [Plant]? = nil) {
         self.savedAt = savedAt
         self.plants = plants
         self.boundaryPoints = boundaryPoints
         self.area = area
         self.perimeter = perimeter
+        self.pendingPlants = pendingPlants
     }
 }
 
@@ -304,7 +316,8 @@ extension PersistedARScene {
             plants: migratedPlants,
             boundaryPoints: migratedBoundary,
             area: area,
-            perimeter: perimeter
+            perimeter: perimeter,
+            pendingPlants: pendingPlants
         )
     }
 

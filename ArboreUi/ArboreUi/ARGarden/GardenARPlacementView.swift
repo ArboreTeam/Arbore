@@ -163,6 +163,14 @@ struct GardenARPlacementView: View {
     /// une surface (la RA reste visible), pleine hauteur par le « + ».
     @State private var pickerDetent: PresentationDetent = .large
     @State private var selectedPlantForPlacement: Plant? = nil
+    /// Les plantes cochées au jardin suggéré, à poser une à une (UI Kit v0.19,
+    /// « RA · plantes à placer »). Vide hors de ce parcours.
+    @State private var placementQueue = PlantPlacementQueue.empty
+    /// Vrai quand une plante a été choisie dans le catalogue pendant que la
+    /// file attendait : la file se met en retrait, une vignette la reprend.
+    @State private var queueSetAside = false
+    /// Le message du toast de fin de file (« Tes 7 plantes sont posées »).
+    @State private var queueDoneMessage: String?
     @State private var placementMode: ARPlacementMode = .floor
     @State private var placementFeedback: String? = nil
     @State private var isPlacementDockExpanded = true
@@ -268,9 +276,25 @@ struct GardenARPlacementView: View {
             mode: placementMode,
             isTracing: relocationPhase == .tracingBoundary,
             hasChosenPlant: selectedPlantForPlacement != nil,
+            queueHeadName: queueHeadInHand?.displayName,
             hasVoluntarySelection: hasSelectedNode && visual.selectionIsVoluntary,
             aimsAtPlant: visual.aimsAtPlant
         ))
+    }
+
+    /// La file telle qu'elle s'affiche : suspendue pendant qu'une plante posée
+    /// est sélectionnée, ou quand une plante du catalogue a pris la main.
+    private var displayedQueue: PlantPlacementQueue {
+        var file = placementQueue
+        file.isSuspended = queueSetAside || (hasSelectedNode && visual.selectionIsVoluntary)
+        return file
+    }
+
+    /// La plante en tête de file, si c'est bien elle qui est en main.
+    private var queueHeadInHand: Plant? {
+        guard displayedQueue.isActive, let tete = displayedQueue.head,
+              selectedPlantForPlacement?.id == tete.id else { return nil }
+        return tete.plant
     }
 
     private var shareCaptureStorageKey: String {
@@ -430,6 +454,7 @@ struct GardenARPlacementView: View {
                 scanViewEnabled: $scanViewEnabled,
                 tsdfScanEnabled: $tsdfScanEnabled,
                 plantsToAutoPlace: automaticSuggestionPlacementEnabled ? selectedPlants : [],
+                pendingPlacementPlants: placementQueue.pendingPlants,
                 uid: uid,
                 wizard: wizard,
                 gardenName: gardenName,
@@ -452,7 +477,8 @@ struct GardenARPlacementView: View {
                     pickerOpenedFromSurface = true
                     pickerDetent = .medium
                     showPicker = true
-                }
+                },
+                onPlantPlaced: { plantId in plantPlaced(plantId) }
             )
             .ignoresSafeArea()
 
@@ -621,7 +647,20 @@ struct GardenARPlacementView: View {
                     // la relocalisation initiale (sinon le `+` chevauche le
                     // bouton "Replacer manuellement" de la coaching overlay).
                     if !relocationPhase.isManualReplacement && !isRelocating {
-                        bottomDock
+                        VStack(spacing: 8) {
+                            // La file « à placer », au-dessus du dock.
+                            if !placementQueue.isEmpty, !hasSelectedNode {
+                                PlantPlacementQueueBar(
+                                    queue: displayedQueue,
+                                    onSkip: skipQueueHead,
+                                    onPromote: promoteInQueue
+                                )
+                                .padding(.horizontal, 16)
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                            }
+                            bottomDock
+                        }
+                        .animation(.spring(response: 0.3, dampingFraction: 0.88), value: placementQueue.isEmpty)
                     }
                 }
             }
@@ -664,6 +703,9 @@ struct GardenARPlacementView: View {
                 let placeAtTouchedSurface = pickerOpenedFromSurface
                 pickerOpenedFromSurface = false
                 selectedPlantForPlacement = plant
+                // Une plante du catalogue prend la main : la file attend, une
+                // vignette touchée la reprend.
+                if !placementQueue.isEmpty { queueSetAside = true }
                 // Pré-télécharger le modèle 3D de la plante sélectionnée
                 Task {
                     isDownloadingModel = true
@@ -793,20 +835,8 @@ struct GardenARPlacementView: View {
             #if DEBUG
             appliquerScenarioFactice()
             #endif
-            if selectedPlantForPlacement == nil {
-                selectedPlantForPlacement = selectedPlants.first
-                if let first = selectedPlants.first {
-                    Task {
-                        isDownloadingModel = true
-                        do {
-                            let url = try await first.getModelURL(forceDownload: false)
-                            downloadedModelURL = url
-                        } catch {
-                            downloadedModelURL = first.bundleModelURL
-                        }
-                        isDownloadingModel = false
-                    }
-                }
+            if selectedPlantForPlacement == nil, placementQueue.isEmpty {
+                startPlacementQueue()
             }
         }
     }
@@ -852,6 +882,14 @@ struct GardenARPlacementView: View {
                     visual.aimsAtPlant.toggle()
                 }
             }
+        case .aPlacer:
+            visual.reticle = .ready
+            let plantes = (0..<4).compactMap { MockGarden.plante($0) }
+            placementQueue = PlantPlacementQueue(plants: plantes)
+            for (rang, plante) in plantes.enumerated() where rang != 2 {
+                placementQueue.markModel(.ready(nil), for: plante.id)
+            }
+            takeQueueHeadInHand()
         }
     }
     #endif
@@ -960,7 +998,11 @@ struct GardenARPlacementView: View {
         .padding(.top, 8)
         .overlay(alignment: .bottom) {
             // Hors du flux de la barre : le toast ne déplace rien.
-            if showSavedPill, !topBarShouldShowOnlyBack {
+            if let queueDoneMessage, !topBarShouldShowOnlyBack {
+                ArboreToast(text: queueDoneMessage)
+                    .offset(y: 44)
+                    .transition(.opacity)
+            } else if showSavedPill, !topBarShouldShowOnlyBack {
                 ArboreToast(text: L10n.t("AR_GARDEN_AUTOSAVED"))
                     .offset(y: 44)
                     .transition(.opacity)
@@ -1194,6 +1236,105 @@ struct GardenARPlacementView: View {
         .padding(.vertical, 4)
         .background(.black.opacity(0.34), in: Capsule())
         .overlay(Capsule().stroke(.white.opacity(0.10), lineWidth: 1))
+    }
+
+    // MARK: - File « à placer »
+
+    /// Monte la file au démarrage : les plantes cochées au jardin suggéré, ou,
+    /// à la réouverture, celles qui n'avaient pas été posées.
+    private func startPlacementQueue() {
+        var plantes = selectedPlants
+        if plantes.isEmpty, mode == .reopen, let id = existingGardenId {
+            plantes = GardenLocalStore.pendingPlants(for: id)
+        }
+        guard !plantes.isEmpty else { return }
+        placementQueue = PlantPlacementQueue(plants: plantes)
+        Task { await downloadQueueModels() }
+    }
+
+    /// Télécharge les modèles de la file l'un après l'autre, pendant la pose.
+    /// Le premier est souvent déjà en cache : on entre en RA dès qu'il est prêt.
+    private func downloadQueueModels() async {
+        for plante in placementQueue.pendingPlants {
+            let etat: PlantPlacementQueue.ModelState
+            do {
+                etat = .ready(try await plante.getModelURL(forceDownload: false))
+            } catch {
+                AppLog.plants.error("queue model download failed plant=\(plante.name, privacy: .public)")
+                etat = .failed
+            }
+            await MainActor.run {
+                placementQueue.markModel(etat, for: plante.id)
+                takeQueueHeadInHand()
+            }
+        }
+    }
+
+    /// Met la plante en tête de file en main, si la file est active et qu'une
+    /// autre plante ne l'occupe pas déjà.
+    private func takeQueueHeadInHand() {
+        guard !queueSetAside, let tete = placementQueue.head,
+              selectedPlantForPlacement?.id != tete.id else { return }
+        let url: URL?
+        if case .ready(let pret) = tete.model { url = pret ?? tete.plant.bundleModelURL } else { url = tete.plant.bundleModelURL }
+        selectedPlantForPlacement = tete.plant
+        downloadedModelURL = url
+        pendingPot = nil
+        downloadedPotURL = nil
+        guard let lie = tete.plant.potEtPose() else { return }
+        let plantId = tete.plant.id
+        Task {
+            isDownloadingModel = true
+            if let potURL = try? await ModelCacheManager.shared.getModelURL(for: lie.pot.modelURL, version: lie.pot.version),
+               selectedPlantForPlacement?.id == plantId {
+                downloadedPotURL = potURL
+                pendingPot = PersistedPot(pot: lie.pot, pose: lie.pose)
+            }
+            isDownloadingModel = false
+        }
+    }
+
+    /// Une plante vient d'être posée. Si c'était la tête de la file, la file
+    /// avance ; vidée, elle disparaît et le « + » reprend son rôle.
+    private func plantPlaced(_ plantId: String) {
+        guard placementQueue.didPlace(plantId: plantId) else { return }
+        if placementQueue.isEmpty {
+            let message = L10n.plural("AR_QUEUE_DONE", placementQueue.placedCount)
+            selectedPlantForPlacement = nil
+            downloadedModelURL = nil
+            pendingPot = nil
+            downloadedPotURL = nil
+            withAnimation(.easeOut(duration: 0.25)) { queueDoneMessage = message }
+            UIAccessibility.post(notification: .announcement, argument: message)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) {
+                guard queueDoneMessage == message else { return }
+                withAnimation(.easeOut(duration: 0.35)) { queueDoneMessage = nil }
+            }
+        } else {
+            takeQueueHeadInHand()
+            announceQueueHead()
+        }
+    }
+
+    /// « Passer » : la tête part en fin de file.
+    private func skipQueueHead() {
+        placementQueue.skipHead()
+        takeQueueHeadInHand()
+        announceQueueHead()
+    }
+
+    /// Une vignette touchée passe en tête, et reprend la main sur le catalogue.
+    private func promoteInQueue(_ plantId: String) {
+        guard placementQueue.promote(plantId: plantId) else { return }
+        queueSetAside = false
+        takeQueueHeadInHand()
+        announceQueueHead()
+    }
+
+    private func announceQueueHead() {
+        guard let tete = placementQueue.head else { return }
+        UIAccessibility.post(notification: .announcement, argument: L10n.f(
+            "AR_QUEUE_ACCESSIBILITY_FORMAT", placementQueue.headPosition, placementQueue.total, tete.plant.displayName))
     }
 
     private var bottomDock: some View {
@@ -1936,6 +2077,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     @Binding var tsdfScanEnabled: Bool
 
     let plantsToAutoPlace: [Plant]
+    /// Les plantes de la file « à placer » pas encore posées : enregistrées
+    /// avec le jardin, pour être encore là à la réouverture.
+    let pendingPlacementPlants: [Plant]
 
     let uid: String
     let wizard: GardenWizardDTO
@@ -1958,6 +2102,9 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
     /// Appelé quand l'utilisateur touche l'écran, une surface sous le cercle
     /// de visée, sans avoir choisi de plante : la vue ouvre le sélecteur.
     var onSurfaceTappedWithoutPlant: () -> Void = {}
+    /// Une plante vient d'être posée : la file « à placer » avance si c'était
+    /// sa tête.
+    var onPlantPlaced: (String) -> Void = { _ in }
 
     func makeUIView(context: Context) -> ARSCNView {
         let isCreate = self.mode == .create
@@ -4538,7 +4685,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         plants: plants,
                         boundaryPoints: boundaryPointsArray,
                         area: savedArea,
-                        perimeter: savedPerimeter
+                        perimeter: savedPerimeter,
+                        pendingPlants: props.pendingPlacementPlants.isEmpty ? nil : props.pendingPlacementPlants
                     )
                     let jsonData = try JSONEncoder().encode(sceneData)
                     try jsonData.write(to: GardenLocalStore.sceneURL(for: id))
@@ -5357,6 +5505,8 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     potModelURL: potModelURL
                 )
                 ArboreFeedback.shared.play(.plantePosee)
+                let placedId = plant.id
+                DispatchQueue.main.async { [weak self] in self?.parentProps?.onPlantPlaced(placedId) }
             }
 
             @objc func handleLongPressToSelect(_ gesture: UILongPressGestureRecognizer) {

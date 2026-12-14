@@ -82,5 +82,21 @@
 			<string>Placer %d plantes</string>
 		</dict>
 	</dict>
+	<key>AR_QUEUE_DONE</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Ta plante est posée</string>
+			<key>other</key>
+			<string>Tes %d plantes sont posées</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

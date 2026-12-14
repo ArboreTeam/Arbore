@@ -25,6 +25,9 @@ extension MockGarden {
         /// sert à vérifier que le texte change sans que l'ancien et le nouveau
         /// soient lisibles en même temps.
         case alternance = "alternance"
+        /// La file « à placer » : quatre plantes, la troisième encore en
+        /// téléchargement (UI Kit v0.19).
+        case aPlacer = "a-placer"
 
         /// Durée de chaque état de l'alternance, en secondes.
         static let periodeAlternance: TimeInterval = 1.2

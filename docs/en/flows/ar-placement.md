@@ -118,6 +118,20 @@ The base values, the bounds, the direction and the follow step live in `ArboreDe
 
 With the `SHOW_DEBUG_TOOLS` compilation flag (Debug builds only), a row in the profile's Debug Tools restores the old lighting, for comparison. Nothing is displayed in the AR view. Every five seconds the console receives the current lighting, the frames per second, the thermal state and the light's values (`AR.Session` category). None of this exists in a shipped build.
 
+### Plants to place
+
+The plants checked in the suggested garden reach AR as a "to place" queue above the dock (`PlantPlacementQueue`, `PlantPlacementQueueBar`, UI Kit v0.19).
+
+- Each tap on a surface places the plant at the head, then moves to the next one. The hint under the reticle names it ("Touche pour planter : Hibiscus").
+- "Skip" sends the head to the end of the queue; tapping a thumbnail moves it to the head.
+- AR opens as soon as the first model is ready; the others download while placing, with a ring on their thumbnail. A plant still downloading cannot be at the head.
+- Empty queue: it disappears, a toast says "Your N plants are placed", and the "+" as well as tapping a surface open the catalogue again.
+- A selected placed plant, or a plant chosen from the catalogue, puts the queue aside without emptying it; tapping a thumbnail resumes it.
+- The queue is saved with the garden (`PersistedARScene.pendingPlants`): when reopening, the plants not yet placed are still there.
+- VoiceOver announces "To place, 4 of 7, hibiscus". The `plantePosee` token plays on each placement, nothing more.
+
+Auto-placement stays off (`automaticSuggestionPlacementEnabled = false`).
+
 ### Multi-surface modes
 
 The ARKit session now detects both horizontal and vertical planes (`planeDetection = [.horizontal, .vertical]`). The reticle chooses its raycast from the current placement mode:

@@ -157,6 +157,7 @@ Document du catalogue de plantes. Chaque plante embarque ses traductions multili
 | `description` | string | Description en français (servie par défaut). |
 | `modelURL` | string | Nom de fichier USDZ servi par `GET /models/:filename`. |
 | `translations` | map<lang, LanguageData> | Sous-document par langue (`fr`, `en`, `es`, `de`). |
+| `display` | map<clé, map<lang, string>> (optionnel) | Textes courts d'affichage, `display.<clé>.<langue>`. Ajouté en base, jamais servi tel quel (voir ci-dessous). |
 | `generated` | bool (optionnel) | `true` si le modèle 3D est généré par IA (badge BETA, #84). |
 | `upAxis` | string (optionnel) | `"Y"` ou `"Z"` — rotation appliquée au chargement (#89). |
 | `hasHeavy` | bool (optionnel) | `true` si une variante USDZ **haute définition** existe (servie via `?lod=heavy`). Pilote le swap LOD en AR — cf. [`../3d-lod-architecture.md`](../3d-lod-architecture.md). |
@@ -247,6 +248,22 @@ Deux protections, à deux niveaux :
 
 Le garde-fou du modèle existe parce que la discipline des scripts ne protège de
 rien dès qu'un `$set` est tapé à la main dans `mongosh`.
+
+#### Bloc `display` : textes courts d'affichage
+
+Les textes longs de `translations` servent à l'assistant, aux recommandations et aux pages détaillées. Les tuiles et les en-têtes de l'app ont besoin de valeurs courtes : elles vivent à part, dans `display`, et les textes longs restent intacts.
+
+```json
+"display": {
+  "waterFrequency": { "fr": "Presque tous les jours", "en": "Almost daily", "es": "Casi a diario", "de": "Fast täglich" }
+}
+```
+
+- Chaque clé est un champ affiché, en camelCase **sans point ni `$`** (un point serait lu comme un séparateur de chemin par un `$set`). Chaque valeur est un objet `{fr, en, es, de}` de chaînes non vides.
+- Une fiche peut ne porter qu'un sous-ensemble : une clé absente, ou une langue absente d'une clé, est normale.
+- Les clés, le chemin du texte long dont chacune est le court, la longueur maximale et le nombre de lignes sont dans un seul fichier, `ArboreUi/ArboreUi/Config/display-limits.json`, embarqué dans l'app et lu aussi par le générateur de données.
+- Le serveur lit le bloc (`Plant.Display`, `json:"-"`) mais ne le sert jamais brut. `GET /plants` et `GET /plants/:id` acceptent `?lang=fr|en|es|de` et renvoient alors `display` : un objet `{clé: texte}` pour cette langue seulement. Sans `lang`, aucune clé `display` : les anciens clients reçoivent ce qu'ils recevaient. Une clé dont le court manque dans la langue n'est pas émise, et le court d'une autre langue n'est jamais servi. Un `lang` hors des quatre valeurs donne 400 (`INVALID_LANG`). Le chemin de repli sans pots passe par la même composition. Il n'y a pas de cache serveur de ces réponses ; la langue est dans l'URL, donc un cache intermédiaire la distingue.
+- Repli côté app, dans l'ordre : le court de la langue de l'app, puis le texte long tronqué (fin de la première phrase si elle tient dans la limite, sinon dernière frontière de mot, avec « … »), puis la chaîne « non renseigné ». Un changement de langue dans les réglages recharge la fiche.
 
 #### Sous-document `PlantBotanicalProfile`
 

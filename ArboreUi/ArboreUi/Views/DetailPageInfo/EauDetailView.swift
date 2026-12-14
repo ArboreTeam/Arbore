@@ -7,6 +7,8 @@ struct EauDetailView: View {
     /// Infos "Eau" de la plante courante
     let water: WaterInfo?
     let plantName: String
+    /// Textes courts de la langue demandée ; nil = texte long seul.
+    var display: [String: String]? = nil
     
     @State private var showingRoutineCreation = false
 
@@ -103,7 +105,7 @@ struct EauDetailView: View {
                             .font(ArboreFont.scaled(size: 24, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
-                        let subtitle = water?.frequency ?? NSLocalizedString("WATERDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
+                        let subtitle = PlantDisplayText.resolve(key: "waterFrequency", display: display, long: water?.frequency) ?? NSLocalizedString("WATERDETAIL_HEADER_DEFAULT_SUBTITLE", comment: "")
                         Text(subtitle)
                             .font(ArboreFont.scaled(size: 14, weight: .medium))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
@@ -135,14 +137,14 @@ struct EauDetailView: View {
 
     private func headerTiles(water: WaterInfo) -> [GuideHeaderTile] {
         var tiles: [GuideHeaderTile] = []
-        if let method = water.method, !method.isEmpty {
+        if let method = PlantDisplayText.resolve(key: "waterMethod", display: display, long: water.method) {
             tiles.append(GuideHeaderTile(
                 icon: ArboreIcons.rosee,
                 title: NSLocalizedString("WATERDETAIL_FIELD_METHOD", comment: ""),
                 value: method
             ))
         }
-        if let amount = water.amount, !amount.isEmpty {
+        if let amount = PlantDisplayText.resolve(key: "waterAmount", display: display, long: water.amount) {
             tiles.append(GuideHeaderTile(
                 icon: ArboreIcons.fleurFanee,
                 title: NSLocalizedString("WATERDETAIL_FIELD_AMOUNT", comment: ""),

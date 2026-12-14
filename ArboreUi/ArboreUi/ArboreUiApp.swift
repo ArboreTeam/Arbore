@@ -27,7 +27,7 @@ struct YourApp: App {
                 NavigationView {
                     LoginView()
                 }
-                .environment(\.locale, Locale(identifier: selectedLanguage))
+                .environment(\.locale, AppLocale.resolve(selectedLanguage))
                 .environmentObject(themeManager)
                 .environmentObject(notificationRouter)
                 .environmentObject(RemoteConfigService.shared)

@@ -31,6 +31,10 @@ extension ArboreDesign {
         static let formerOutline = UIColor(hex: "#FFFFFF").withAlphaComponent(0.75)
         /// Anneau au pied de la plante sélectionnée, et son bord.
         static let selectionRing = UIColor(hex: "#FFFFFF")
+        /// Après une pose, l'anneau de confirmation reste plein ce temps-là,
+        /// en secondes, puis s'efface en `placementConfirmationFade`.
+        static let placementConfirmationDuration: TimeInterval = 0.8
+        static let placementConfirmationFade: TimeInterval = 0.35
         static let selectionRingEdge = UIColor(hex: "#234632").withAlphaComponent(0.55)
         /// Anneau en pointillés au pied d'un fantôme de l'aperçu.
         static let ghostRing = UIColor(hex: "#FFFFFF").withAlphaComponent(0.9)

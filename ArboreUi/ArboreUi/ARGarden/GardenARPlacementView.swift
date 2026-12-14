@@ -286,7 +286,11 @@ struct GardenARPlacementView: View {
     /// est sélectionnée, ou quand une plante du catalogue a pris la main.
     private var displayedQueue: PlantPlacementQueue {
         var file = placementQueue
-        file.isSuspended = queueSetAside || (hasSelectedNode && visual.selectionIsVoluntary)
+        file.isSuspended = PlantPlacementQueue.isSuspended(
+            setAside: queueSetAside,
+            hasSelection: hasSelectedNode,
+            selectionIsVoluntary: visual.selectionIsVoluntary
+        )
         return file
     }
 
@@ -649,7 +653,7 @@ struct GardenARPlacementView: View {
                     if !relocationPhase.isManualReplacement && !isRelocating {
                         VStack(spacing: 8) {
                             // La file « à placer », au-dessus du dock.
-                            if !placementQueue.isEmpty, !hasSelectedNode {
+                            if !placementQueue.isEmpty {
                                 PlantPlacementQueueBar(
                                     queue: displayedQueue,
                                     onSkip: skipQueueHead,
@@ -5907,15 +5911,17 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     // transform is the anchor's transform, which ARKit corrects
                     // for drift automatically.
                     parentNode.addChildNode(container)
-                    // Auto-select per the placement's explicit `autoSelect`
-                    // flag. Catalogue taps pass true (default) so the
-                    // bottom dock switches to edit mode (rotate / scale +- / delete)
-                    // immediately. Batch placements (AI auto-place,
-                    // morph-confirm) pass false to avoid the orange-halo
-                    // flicker as we loop through plants. Restore is also
-                    // skipped — autoSelect is meaningless during reload.
+                    // Après une pose, la plante n'est PLUS sélectionnée : un
+                    // anneau de confirmation l'entoure environ une seconde,
+                    // puis s'efface. Ni dock d'édition ni file suspendue : le
+                    // toucher suivant sur une surface pose la plante suivante.
+                    // Seule une sélection volontaire (toucher ou appui long
+                    // sur la plante) ouvre l'édition ; annuler reste le moyen
+                    // rapide de corriger la dernière pose. Les poses en lot
+                    // (`autoSelect: false`) et les rechargements n'ont pas
+                    // d'anneau.
                     if !pending.isRestore && pending.autoSelect {
-                        selectNode(container)
+                        flashPlacementConfirmation(on: container)
                     }
                     // Une plante posée n'existe dans la scène qu'ici, une fois
                     // son modèle chargé : c'est donc ici qu'on l'enregistre, et
@@ -6589,13 +6595,42 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 }
                 // Sélectionnée : anneau plein. Sélectionnable (ajustement d'un
                 // jardin rouvert) : le même anneau, estompé.
+                ring.removeAction(forKey: Self.confirmationActionKey)
                 ring.opacity = color === Self.outlineSelectedColor
                     ? Self.outlineSelectedOpacity
                     : Self.outlineDefaultOpacity
             }
 
+            /// L'anneau de confirmation d'une pose : plein, puis effacé en
+            /// fondu. Laissé tel quel si la plante a été sélectionnée entre-temps
+            /// (l'anneau est alors celui de la sélection) ou si l'ajustement d'un
+            /// jardin rouvert garde un anneau estompé sur toutes les plantes.
+            private func flashPlacementConfirmation(on container: SCNNode) {
+                guard let ring = container.childNode(withName: Self.outlineHaloName, recursively: false) else { return }
+                ring.removeAction(forKey: Self.confirmationActionKey)
+                ring.opacity = Self.outlineSelectedOpacity
+                let attente = SCNAction.wait(duration: ArboreDesign.ARGuideStyle.placementConfirmationDuration)
+                let fondu = SCNAction.run { [weak self, weak container] noeud in
+                    guard let self, let container else { return }
+                    let restante: CGFloat
+                    if container === self.selectedNode {
+                        return
+                    } else if self.parentProps?.relocationPhase == .adjusting {
+                        restante = Self.outlineDefaultOpacity
+                    } else {
+                        restante = 0
+                    }
+                    noeud.runAction(.fadeOpacity(to: restante, duration: ArboreDesign.ARGuideStyle.placementConfirmationFade))
+                }
+                ring.runAction(.sequence([attente, fondu]), forKey: Self.confirmationActionKey)
+            }
+
+            private static let confirmationActionKey = "arbore.placementConfirmation"
+
             private func removeOutline(from container: SCNNode) {
-                container.childNode(withName: Self.outlineHaloName, recursively: false)?.opacity = 0
+                let ring = container.childNode(withName: Self.outlineHaloName, recursively: false)
+                ring?.removeAction(forKey: Self.confirmationActionKey)
+                ring?.opacity = 0
             }
 
             func applyOutlinesToAllPlants() {

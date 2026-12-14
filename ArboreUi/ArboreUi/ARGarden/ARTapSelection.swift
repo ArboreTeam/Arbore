@@ -23,10 +23,10 @@ enum ARTapSelectionRoute: Equatable {
 
     /// - Parameter hasVoluntarySelection: vrai si la sélection en cours vient
     ///   d'un geste de l'utilisateur (toucher sur la plante, pression longue).
-    ///   La plante sélectionnée d'office juste après sa pose ne compte pas :
-    ///   son anneau n'est qu'un retour visuel, et le toucher suivant sur une
-    ///   surface doit poser la plante suivante. Poser plusieurs plantes
-    ///   d'affilée reste un toucher par plante.
+    ///   Une plante qui vient d'être posée n'est plus sélectionnée du tout :
+    ///   elle a seulement un anneau de confirmation d'une seconde. Le toucher
+    ///   suivant sur une surface pose donc la plante suivante, un toucher par
+    ///   plante.
     static func route(
         tappedPlant: Bool,
         tappedPlantIsSelected: Bool,

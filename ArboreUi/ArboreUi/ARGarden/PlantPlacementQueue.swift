@@ -42,6 +42,14 @@ struct PlantPlacementQueue: Equatable {
     /// suspendue, sans être vidée.
     var isSuspended = false
 
+    /// Quand la file est suspendue (estompée, sans poser) : pendant une
+    /// sélection VOLONTAIRE d'une plante posée, ou quand une plante du
+    /// catalogue a pris la main. Jamais après une simple pose : la plante
+    /// posée n'est pas sélectionnée, le toucher suivant pose la suivante.
+    static func isSuspended(setAside: Bool, hasSelection: Bool, selectionIsVoluntary: Bool) -> Bool {
+        setAside || (hasSelection && selectionIsVoluntary)
+    }
+
     init(plants: [Plant]) {
         // Une même plante cochée deux fois ne fait qu'une entrée.
         var vues = Set<String>()

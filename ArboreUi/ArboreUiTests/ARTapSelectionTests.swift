@@ -37,16 +37,21 @@ final class ARTapSelectionTests: XCTestCase {
     }
 
     func testApresUnePoseLeToucherSuivantPoseLaPlanteSuivante() {
-        // La plante qu'on vient de poser est sélectionnée d'office, anneau
-        // compris, mais ce n'est pas une sélection volontaire : le toucher
-        // suit son cours et pose. Un toucher par plante, pas deux.
+        // La plante qu'on vient de poser n'est pas sélectionnée : elle a
+        // seulement un anneau de confirmation d'une seconde. Le toucher
+        // suivant sur une surface pose donc la plante suivante, un toucher par
+        // plante, file comprise.
         XCTAssertEqual(route(plante: false, selection: false), .passThrough)
     }
 
-    func testToucherLaPlanteQuOnVientDePoserLaGardeSelectionnee() {
-        // Elle est déjà sélectionnée d'office : la toucher ne pose rien
-        // dessus, et en fait une sélection voulue.
-        XCTAssertEqual(route(plante: true, dejaSelectionnee: true, selection: false), .keep)
+    func testToucherLaPlanteQuOnVientDePoserLaSelectionneVolontairement() {
+        // Rien n'est sélectionné après la pose : toucher la plante la
+        // sélectionne, c'est une sélection voulue qui ouvre le dock d'édition.
+        XCTAssertEqual(route(plante: true, dejaSelectionnee: false, selection: false), .select)
+    }
+
+    func testToucherLaPlanteDejaSelectionneeLaGarde() {
+        XCTAssertEqual(route(plante: true, dejaSelectionnee: true, selection: true), .keep)
     }
 
     func testToucherACoteSansSelectionGardeLeComportementHabituel() {

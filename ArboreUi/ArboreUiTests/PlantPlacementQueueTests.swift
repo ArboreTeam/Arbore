@@ -123,6 +123,38 @@ final class PlantPlacementQueueTests: XCTestCase {
         XCTAssertTrue(f.isActive)
     }
 
+    // MARK: Pose en série et sélection volontaire
+
+    func testPoseEnSerieLaFileResteVisibleEtActive() throws {
+        // Après une pose, rien n'est sélectionné : la file n'est pas suspendue,
+        // le toucher suivant pose la plante suivante.
+        var f = try file(["cactus", "agave", "hibiscus"])
+        f.didPlace(plantId: "cactus")
+        f.isSuspended = PlantPlacementQueue.isSuspended(setAside: false, hasSelection: false, selectionIsVoluntary: false)
+        XCTAssertTrue(f.isActive)
+        XCTAssertEqual(f.head?.id, "agave")
+        f.didPlace(plantId: "agave")
+        XCTAssertEqual(f.head?.id, "hibiscus", "un toucher par plante, sans toucher ailleurs entre deux")
+    }
+
+    func testUneSelectionVolontaireSuspendLaFileSansLaVider() {
+        XCTAssertTrue(PlantPlacementQueue.isSuspended(setAside: false, hasSelection: true, selectionIsVoluntary: true))
+    }
+
+    func testRelacherLaPlanteRendLaFile() {
+        XCTAssertFalse(PlantPlacementQueue.isSuspended(setAside: false, hasSelection: false, selectionIsVoluntary: false))
+    }
+
+    func testUneSelectionQuiNEstPasVolontaireNeSuspendPas() {
+        // Une sélection posée par l'app elle-même (aucune aujourd'hui après une
+        // pose) ne doit jamais estomper la file.
+        XCTAssertFalse(PlantPlacementQueue.isSuspended(setAside: false, hasSelection: true, selectionIsVoluntary: false))
+    }
+
+    func testUnePlanteDuCatalogueMetLaFileEnRetrait() {
+        XCTAssertTrue(PlantPlacementQueue.isSuspended(setAside: true, hasSelection: false, selectionIsVoluntary: false))
+    }
+
     // MARK: Enregistrée avec le jardin
 
     func testLaFileEstEnregistreeAvecLeJardinEtRelue() throws {

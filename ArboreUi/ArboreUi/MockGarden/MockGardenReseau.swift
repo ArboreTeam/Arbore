@@ -99,6 +99,16 @@ enum MockGardenReseau {
 
     /// `nil` = la requête ne vise ni l'API ni les ressources factices : elle
     /// est refusée sans réponse, comme si l'appareil était hors ligne.
+    /// Retard simulé (`-mockDelaiFiche`) pour la lecture d'UNE fiche,
+    /// `/plants/<id>`. Appliqué sans bloquer de fil : plusieurs fiches lues en
+    /// même temps arrivent ensemble, après le même délai.
+    static func delai(pour requete: URLRequest) -> TimeInterval {
+        guard MockGarden.delaiFiche > 0, let url = requete.url else { return 0 }
+        let segments = url.path.split(separator: "/").map(String.init)
+        guard let i = segments.firstIndex(of: "plants"), segments.count == i + 2 else { return 0 }
+        return MockGarden.delaiFiche
+    }
+
     static func reponse(a requete: URLRequest) -> Reponse? {
         guard let url = requete.url, let hote = url.host else { return nil }
 
@@ -127,10 +137,7 @@ enum MockGardenReseau {
             return json(200, Data(#"{"status":"ok"}"#.utf8))
         case ("plants", "GET"):
             if ressource.count == 1 { return json(200, MockGarden.donneesPlantes()) }
-            if let fiche = MockGarden.donneesPlante(id: ressource[1]) {
-                if MockGarden.delaiFiche > 0 { Thread.sleep(forTimeInterval: MockGarden.delaiFiche) }
-                return json(200, fiche)
-            }
+            if let fiche = MockGarden.donneesPlante(id: ressource[1]) { return json(200, fiche) }
             return json(404, Data(#"{"error":"plante factice inconnue"}"#.utf8))
         case ("models", "GET"):
             // `/models/thumbnails/<id>.png` : la vignette que les cartes demandent d'abord.
@@ -262,6 +269,17 @@ final class MockGardenURLProtocol: URLProtocol {
         }
 
         MockGardenReseau.consigner(request, verdict: "locale", statut: reponse.statut)
+        let delai = MockGardenReseau.delai(pour: request)
+        guard delai <= 0 else {
+            DispatchQueue.global().asyncAfter(deadline: .now() + delai) { [weak self] in
+                self?.repondre(url: url, reponse: reponse)
+            }
+            return
+        }
+        repondre(url: url, reponse: reponse)
+    }
+
+    private func repondre(url: URL, reponse: MockGardenReseau.Reponse) {
         let entetes = ["Content-Type": reponse.type, "Content-Length": String(reponse.corps.count)]
         guard let http = HTTPURLResponse(url: url, statusCode: reponse.statut, httpVersion: "HTTP/1.1", headerFields: entetes) else {
             client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))

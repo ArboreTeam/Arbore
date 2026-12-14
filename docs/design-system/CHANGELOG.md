@@ -135,3 +135,12 @@
 
 - Nouvel écran « Mon jardin · Plan, avec plusieurs plantes » (trois états) : cadrage ajusté au jardin, contour vert guide avec liseré blanc, quadrillage de 50 cm et barre d'échelle, chaque plante en cercle à sa taille adulte avec sa photo, étiquettes masquées quand elles se gênent, alerte « plantes trop serrées » (zone hachurée et texte avec la distance à ajouter, « Ajuster en RA »), fiche courte au toucher. Un seul titre, barre d'onglets qui ne recouvre plus les cartes.
 - Jardin suggéré : bouton « Retour » secondaire (repris de #915).
+
+## v0.21 · 14 décembre 2026
+
+- Plan 2D, après un premier essai sur iPhone avec 7 plantes :
+  - « Recentrer » remplace « ⤢ » : icône de visée, et le bouton n'apparaît qu'après un pincement ou un déplacement (plan déjà cadré, il n'avait aucun effet) ;
+  - largeur adulte absente mais catégorie de taille connue : cercle estimé en pointillés (petite 30 cm, moyenne 60 cm, grande 120 cm), « Taille adulte estimée » dans la fiche courte ; l'alerte « trop serrées » ne compare toujours que des diamètres connus ;
+  - une étiquette qui recouvre le cercle d'une autre plante est masquée, sauf celle de la plante touchée ;
+  - fiche courte opaque ; « Voir la fiche » ouvre la fiche complète ;
+  - plus de tracé des zones de plantation, qui doublait le contour d'un trait pâle décalé.

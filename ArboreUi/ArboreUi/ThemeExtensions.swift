@@ -6,7 +6,9 @@ enum L10n {
     }
 
     static func f(_ key: String, _ arguments: CVarArg..., comment: String = "") -> String {
-        String(format: t(key, comment: comment), locale: Locale.current, arguments: arguments)
+        // La langue de l'app, pas celle de l'appareil : un « %.2f » s'écrit
+        // « 1,64 » dans une app en français sur un iPhone réglé en anglais.
+        String(format: t(key, comment: comment), locale: AppLocale.current, arguments: arguments)
     }
 
     static func displayGardenName(_ name: String) -> String {

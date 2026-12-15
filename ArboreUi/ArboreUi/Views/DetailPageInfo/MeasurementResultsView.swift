@@ -124,7 +124,7 @@ struct MeasurementResultsView: View {
                     ResultMetric(
                         icon: "arrow.left.and.right",
                         label: NSLocalizedString("MEASURE_DIAMETER", comment: ""),
-                        value: String(format: "%.1f cm", measurement.diameter),
+                        value: MeasureFormat.centimeters(Double(measurement.diameter)),
                         color: Color(hex: "#FDBA74")
                     )
                     
@@ -133,7 +133,7 @@ struct MeasurementResultsView: View {
                     ResultMetric(
                         icon: "arrow.up.and.down",
                         label: NSLocalizedString("MEASURE_HEIGHT", comment: ""),
-                        value: String(format: "%.1f cm", measurement.height),
+                        value: MeasureFormat.centimeters(Double(measurement.height)),
                         color: Color(hex: "#FED7AA")
                     )
                 }
@@ -245,12 +245,12 @@ struct MeasurementResultsView: View {
                         HStack(spacing: 16) {
                             RecommendationMetric(
                                 label: NSLocalizedString("MEASURE_DIAMETER", comment: ""),
-                                value: String(format: "%.1f cm", recommendation.recommendedDiameter)
+                                value: MeasureFormat.centimeters(Double(recommendation.recommendedDiameter))
                             )
                             
                             RecommendationMetric(
                                 label: NSLocalizedString("MEASURE_RESULTS_VOLUME", comment: ""),
-                                value: String(format: "%.1f L", recommendation.recommendedVolume)
+                                value: MeasureFormat.liters(Double(recommendation.recommendedVolume))
                             )
                         }
                     }

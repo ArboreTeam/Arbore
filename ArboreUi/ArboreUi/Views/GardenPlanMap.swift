@@ -349,7 +349,7 @@ struct GardenPlanMap: View {
 
     static func meters(_ m: Double) -> String {
         m < 1 ? "\(Int((m * 100).rounded())) cm"
-              : m.formatted(.number.precision(.fractionLength(0...1))) + " m"
+              : m.formatted(.number.precision(.fractionLength(0...1)).locale(AppLocale.current)) + " m"
     }
 }
 

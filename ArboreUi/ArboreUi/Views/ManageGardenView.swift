@@ -2788,13 +2788,13 @@ private struct GardenStatsGrid: View {
             GardenStatBadge(
                 icon: ArboreIcons.reglePlate,
                 title: L10n.t("GARDEN_STAT_SURFACE"),
-                value: area > 0 ? "\(String(format: "%.2f", area)) m²" : "—"
+                value: area > 0 ? MeasureFormat.squareMeters(Double(area)) : "—"
             )
 
             GardenStatBadge(
                 icon: ArboreIcons.regleDeroulee,
                 title: L10n.t("GARDEN_STAT_PERIMETER"),
-                value: perimeter > 0 ? "\(String(format: "%.2f", perimeter)) m" : "—"
+                value: perimeter > 0 ? MeasureFormat.meters(Double(perimeter)) : "—"
             )
 
             GardenStatBadge(
@@ -4028,7 +4028,7 @@ struct PlantMinimapDetailPanel: View {
                         Text(PlantDisplayName.clean(selected.data.plantName))
                             .font(ArboreFont.scaled(size: 15, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
-                        Text("x: \(String(format: "%.1f", selected.data.position[0]))m  z: \(String(format: "%.1f", selected.data.position[2]))m")
+                        Text("x: \(MeasureFormat.meters(Double(selected.data.position[0]), digits: 1))  z: \(MeasureFormat.meters(Double(selected.data.position[2]), digits: 1))")
                             .font(ArboreFont.scaled(size: 11))
                             .foregroundColor(ArboreDesign.Colors.textMuted)
                     }

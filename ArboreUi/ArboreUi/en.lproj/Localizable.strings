@@ -977,7 +977,6 @@
 "HOME_YOUR_GARDENS" = "Your gardens";
 "HOME_EMPTY_TITLE" = "No garden yet";
 "HOME_EMPTY_SUBTITLE" = "Start by creating a project to find your plans here.";
-"PLANT_COUNT_FORMAT" = "%d plants";
 "LAST_MODIFIED_FORMAT" = "Last modified: %@";
 
 // Garden wizard
@@ -1184,11 +1183,9 @@
 "SUGGESTION_SUMMARY_QUALITY_EXCELLENT" = "Excellent match with your criteria!";
 "SUGGESTION_SUMMARY_QUALITY_GOOD" = "Good match with your criteria.";
 "SUGGESTION_SUMMARY_QUALITY_MODERATE" = "Moderate match — some plants are compromises.";
-"SUGGESTION_SUMMARY_COUNT_FORMAT" = "%d plants selected.";
 "AI_SUGGESTION_LOADING_TITLE" = "Analyzing…";
 "AI_SUGGESTION_RESULT_TITLE" = "Suggested garden";
 "AI_SUGGESTION_SEE_OTHERS_FORMAT" = "See the other %d";
-"AI_SUGGESTION_SELECTED_COUNT_FORMAT" = "%d plant(s) selected";
 "AI_SUGGESTION_COMPATIBILITY_TITLE" = "Overall compatibility";
 "AI_SUGGESTION_COMPATIBILITY_EXCELLENT" = "Excellent fit with your criteria";
 "AI_SUGGESTION_COMPATIBILITY_GOOD" = "Good fit";
@@ -1295,7 +1292,6 @@
 "ALL_GARDENS_DELETE_CONFIRM_MESSAGE" = "This action will delete the garden and its saved data. It can’t be undone.";
 "ALL_GARDENS_DELETE_ERROR_TITLE" = "Couldn’t delete";
 "ALL_GARDENS_DELETE_ACCESSIBILITY_FORMAT" = "Delete %@";
-"WATER_REMINDER_ROW_FORMAT" = "%@ - Water in %d day(s)";
 
 "INTERMEDIATE_GARDEN_SAVED_TITLE" = "Garden measurements saved";
 "INTERMEDIATE_GARDEN_SAVED_SUBTITLE" = "You can now create your future garden.";
@@ -1355,7 +1351,6 @@
 "CARE_CALENDAR_SECTION" = "Care calendar";
 "CARE_PREVIOUS_MONTH" = "Previous month";
 "CARE_NEXT_MONTH" = "Next month";
-"CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT" = "%d, %d action(s)";
 "CARE_DEFER" = "Defer";
 "CARE_NO_ACTIVE_ROUTINE" = "No active routine";
 "CARE_EMPTY_ROUTINE_FORMAT" = "Start with %@. You can plan watering, pruning, cleaning, fertilizer or a custom action.";
@@ -1397,7 +1392,6 @@
 "AR_AUTOPLACE_STABILIZING_SUBTITLE" = "Automatic placement starts once stability is reached.";
 "AR_AUTOPLACE_PLACING" = "Placing…";
 "AR_AUTOPLACE_DOWNLOADING_MODELS" = "Downloading models…";
-"AR_AUTOPLACE_PLACED_FORMAT" = "%d of %d plants placed";
 "AR_SHARE_PREVIEW_TITLE" = "Share preview";
 "AR_SHARE_PHOTO" = "Share photo";
 "AR_RETAKE_PHOTO" = "Retake photo";
@@ -1409,7 +1403,6 @@
 "AR_SHARE_MEDIA" = "Share";
 "AR_RETAKE_CAPTURE" = "Retake";
 "AR_SHARE_GALLERY_TITLE" = "AR Gallery";
-"AR_SHARE_GALLERY_COUNT_FORMAT" = "%d capture(s)";
 "AR_SHARE_GALLERY_EMPTY" = "No captures";
 "AR_SHARE_DELETE_CONFIRM_TITLE" = "Delete this capture?";
 "AR_SHARE_OPTIONS_TITLE" = "Publication";
@@ -1631,7 +1624,6 @@
 "SHOP_CATEGORY_CARE" = "Care";
 "SHOP_CATEGORY_ACCESSORIES" = "Accessories";
 "SHOP_CHECKOUT_READY_TITLE" = "Order prepared";
-"SHOP_CHECKOUT_SUMMARY_FORMAT" = "Your list contains %d item(s) for an estimated total of %@. It remains saved in this garden.";
 "SHOP_GARDEN_PLANTS_SECTION" = "Garden plants";
 "SHOP_ADD_ALL" = "Add all";
 "SHOP_NO_GARDEN_PLANTS" = "No plants placed in this garden yet.";
@@ -1666,7 +1658,6 @@
 "SHOP_REC_FALLBACK_SOIL" = "Useful fallback if plant sheets do not specify substrate yet.";
 "SHOP_ITEM_WATERING_CAN_NAME" = "Fine-spout watering can";
 "SHOP_ITEM_WATERING_CAN_SUBTITLE" = "Water at the base without soaking the leaves.";
-"SHOP_REC_USEFUL_FOR_PLANTS_FORMAT" = "Useful for %d placed plant(s).";
 "SHOP_ITEM_MOISTURE_METER_NAME" = "Soil moisture meter";
 "SHOP_ITEM_MOISTURE_METER_SUBTITLE" = "Helps avoid overwatering between routines.";
 "SHOP_REC_MULTIPLE_NEEDS" = "Recommended when several plants have different needs.";
@@ -1965,7 +1956,6 @@
 "GARDEN_PROFILE_CONFIDENCE_HIGH" = "High confidence";
 "GARDEN_PROFILE_CONFIDENCE_MEDIUM" = "Needs confirmation";
 "GARDEN_PROFILE_CONFIDENCE_LOW" = "Low confidence";
-"GARDEN_PROFILE_ZONES_FORMAT" = "%d usable zone(s)";
 "GARDEN_PROFILE_ZONES_EMPTY" = "No zone defined";
 "GARDEN_PROFILE_ZONES_EMPTY_HELP" = "Only add surfaces where you can actually plant.";
 "GARDEN_PROFILE_ZONE_EXCLUDED" = "Excluded zone";
@@ -2173,8 +2163,6 @@
 "AR_MORPH_WATCH_TITLE" = "%d plant to watch";
 "AR_MORPH_WATCH_TITLE_PLURAL" = "%d plants to watch";
 "AR_MORPH_WATCH_SUBTITLE" = "Slight shape differences detected";
-"AR_TOAST_PLACED_FORMAT" = "%d plants placed. Move them as you like.";
-"AR_TOAST_PLACED_WITH_SKIPPED_FORMAT" = "%d plants placed (%d without a model). Move them as you like.";
 "CALENDAR_ERROR_INVALID_DATE" = "Could not work out the event date.";
 "CALENDAR_ERROR_ACCESS_DENIED" = "Calendar access was denied.";
 "GARDEN_SAVE_FAILED" = "Could not save the garden. Check your connection and try again.";

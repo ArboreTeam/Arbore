@@ -52,7 +52,7 @@ struct GardenSpaceProfileCard: View {
                 GardenProfileRow(
                     icon: "square.dashed",
                     title: L10n.t("GARDEN_STAT_SURFACE"),
-                    value: area > 0 ? String(format: "%.2f m²", area) : nil,
+                    value: area > 0 ? MeasureFormat.squareMeters(Double(area)) : nil,
                     metadata: area > 0 ? .measuredHigh : nil,
                     action: onRemeasure
                 )
@@ -62,7 +62,7 @@ struct GardenSpaceProfileCard: View {
                 GardenProfileRow(
                     icon: "arrow.triangle.turn.up.right.diamond",
                     title: L10n.t("GARDEN_STAT_PERIMETER"),
-                    value: perimeter > 0 ? String(format: "%.2f m", perimeter) : nil,
+                    value: perimeter > 0 ? MeasureFormat.meters(Double(perimeter)) : nil,
                     metadata: perimeter > 0 ? .measuredHigh : nil,
                     action: onRemeasure
                 )
@@ -136,7 +136,7 @@ struct GardenSpaceProfileCard: View {
                 GardenProfileRow(
                     icon: "arrow.up.and.down",
                     title: L10n.t("GARDEN_PROFILE_HEIGHT"),
-                    value: profile.availableHeight.map { String(format: "%.2f m", $0.meters) },
+                    value: profile.availableHeight.map { MeasureFormat.meters(Double($0.meters)) },
                     metadata: profile.availableHeight?.metadata,
                     action: onEdit
                 )
@@ -312,7 +312,7 @@ struct GardenSpaceProfileEditor: View {
         _selectedSunlight = State(initialValue: resolved.sunlight.map(GardenSunlightBand.init))
         _selectedSoil = State(initialValue: initialWizard.soil.flatMap { SoilType(rawValue: $0) })
         _selectedWind = State(initialValue: resolved.wind?.level)
-        _heightText = State(initialValue: resolved.availableHeight.map { String(format: "%.2f", $0.meters) } ?? "")
+        _heightText = State(initialValue: resolved.availableHeight.map { MeasureFormat.decimal(Double($0.meters), digits: 2) } ?? "")
         _cityText = State(initialValue: initialWizard.location?.city ?? "")
     }
 
@@ -331,8 +331,8 @@ struct GardenSpaceProfileEditor: View {
                 }
 
                 Section {
-                    LabeledContent(L10n.t("GARDEN_STAT_SURFACE"), value: area > 0 ? String(format: "%.2f m²", area) : L10n.t("GARDEN_PROFILE_UNAVAILABLE"))
-                    LabeledContent(L10n.t("GARDEN_STAT_PERIMETER"), value: perimeter > 0 ? String(format: "%.2f m", perimeter) : L10n.t("GARDEN_PROFILE_UNAVAILABLE"))
+                    LabeledContent(L10n.t("GARDEN_STAT_SURFACE"), value: area > 0 ? MeasureFormat.squareMeters(Double(area)) : L10n.t("GARDEN_PROFILE_UNAVAILABLE"))
+                    LabeledContent(L10n.t("GARDEN_STAT_PERIMETER"), value: perimeter > 0 ? MeasureFormat.meters(Double(perimeter)) : L10n.t("GARDEN_PROFILE_UNAVAILABLE"))
 
                     Button {
                         dismiss()

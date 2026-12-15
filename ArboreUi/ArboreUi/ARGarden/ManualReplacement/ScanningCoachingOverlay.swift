@@ -7,6 +7,7 @@ struct ScanningCoachingOverlay: View {
     let onReplaceManually: () -> Void
 
     @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack {
@@ -23,7 +24,7 @@ struct ScanningCoachingOverlay: View {
                             .font(.system(size: 18, weight: .bold))
                             .foregroundStyle(ArboreDesign.Colors.primaryGreen)
                             .scaleEffect(pulse ? 1.08 : 0.96)
-                            .animation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true), value: pulse)
+                            .animation(reduceMotion ? nil : .easeInOut(duration: 1.1).repeatForever(autoreverses: true), value: pulse)
                     }
 
                     VStack(alignment: .leading, spacing: 5) {

@@ -258,6 +258,7 @@ struct PlantHealthScannerView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showResultAnimation = false
     @State private var pulseCorners = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Divulgation à présenter avant le tout premier envoi (#607).
     @State private var divulgationPresentee = false
 
@@ -336,6 +337,8 @@ struct PlantHealthScannerView: View {
             }
         }
         .onAppear {
+            // « Réduire les animations » : coins et anneau restent fixes.
+            guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
                 pulseCorners = true
             }
@@ -477,7 +480,7 @@ struct PlantHealthScannerView: View {
                     Circle().stroke(Color.white.opacity(0.1), lineWidth: 4).frame(width: 160, height: 160)
                     Circle().trim(from: 0, to: 0.25).stroke(Color.green, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                         .frame(width: 160, height: 160).rotationEffect(.degrees(pulseCorners ? 360 : 0))
-                        .animation(.linear(duration: 1.5).repeatForever(autoreverses: false), value: pulseCorners)
+                        .animation(reduceMotion ? nil : .linear(duration: 1.5).repeatForever(autoreverses: false), value: pulseCorners)
                 }
 
                 VStack(spacing: 8) {

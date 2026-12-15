@@ -1970,6 +1970,7 @@ struct GardenARPlacementView: View {
     }
 
     @State private var leafPulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var gardenLoadingOverlay: some View {
         ZStack {
@@ -1982,7 +1983,7 @@ struct GardenARPlacementView: View {
                     .foregroundStyle(.green)
                     .scaleEffect(leafPulse ? 1.15 : 0.9)
                     .opacity(leafPulse ? 1.0 : 0.6)
-                    .animation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true), value: leafPulse)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.0).repeatForever(autoreverses: true), value: leafPulse)
 
                 Text(NSLocalizedString("GARDEN_LOADING_TITLE", comment: ""))
                     .font(.system(size: 18, weight: .semibold, design: .rounded))

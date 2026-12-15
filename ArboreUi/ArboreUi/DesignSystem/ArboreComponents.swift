@@ -180,7 +180,7 @@ struct AppTextField: View {
         .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous)
-                .stroke(isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: isFocused ? 1.5 : 1)
+                .stroke(isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: isFocused ? 1.5 : 1)
         )
     }
 

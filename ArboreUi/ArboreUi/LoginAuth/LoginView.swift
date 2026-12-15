@@ -69,7 +69,7 @@ struct LoginView: View {
                                     .tint(ArboreDesign.Colors.primaryGreen)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium)
-                                            .stroke(focusedField == .email ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: 1)
+                                            .stroke(focusedField == .email ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                                             .animation(.easeInOut(duration: 0.2), value: focusedField == .email)
                                     )
                                     .submitLabel(.next)
@@ -104,7 +104,7 @@ struct LoginView: View {
                                     .tint(ArboreDesign.Colors.primaryGreen)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium)
-                                            .stroke(focusedField == .password ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: 1)
+                                            .stroke(focusedField == .password ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                                             .animation(.easeInOut(duration: 0.2), value: focusedField == .password)
                                     )
 

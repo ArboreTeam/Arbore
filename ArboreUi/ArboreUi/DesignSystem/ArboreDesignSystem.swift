@@ -40,6 +40,12 @@ enum ArboreDesign {
         static let textSecondary = dynamic(light: UIColor(hex: "#565C53"), dark: UIColor(hex: "#C5CBBF"))
         static let textMuted = dynamic(light: UIColor(hex: "#646A61"), dark: UIColor(hex: "#9EA79D"))
         static let border = dynamic(light: UIColor(hex: "#DDD8CF"), dark: UIColor(hex: "#3B3932"))
+        /// Contour d'un champ de saisie au repos. `border` (1,4:1 sur une
+        /// carte blanche) sépare des cartes, mais un champ doit se voir :
+        /// WCAG 1.4.11 demande 3:1 pour le contour d'un contrôle (accessibilité A7).
+        /// Clair : 4,0:1 sur la carte, 3,4:1 sur le fond. Sombre : 3,9:1 sur la
+        /// carte, 4,2:1 sur le fond.
+        static let fieldBorder = dynamic(light: UIColor(hex: "#857F74"), dark: UIColor(hex: "#7A776C"))
         static let softSurface = dynamic(light: UIColor(hex: "#E3EBDF"), dark: UIColor(hex: "#2A2924"))
         static let primaryButton = dynamic(light: UIColor(hex: "#234632"), dark: UIColor(hex: "#2F6B46"))
         static let placeholder = dynamic(light: UIColor(hex: "#9B9F98"), dark: UIColor(hex: "#9EA79D"))

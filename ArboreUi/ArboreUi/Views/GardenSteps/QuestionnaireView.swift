@@ -1245,6 +1245,9 @@ struct ImprovedSelectableCard: View {
             )
         }
         .buttonStyle(.plain)
+        // La coche ne se voit pas avec VoiceOver : sans ce trait, la carte
+        // choisie et les autres s'annonçaient pareil (accessibilité A5).
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -1308,10 +1311,16 @@ struct StyleCard: View {
                             .resizable()
                             .scaledToFill()
                             .overlay(
+                                // Le titre blanc occupe le bas de la carte (au-dessus
+                                // de 65 % de la hauteur). Là, le voile atteint au
+                                // moins 55 % de noir : 4,7:1 même sur une photo
+                                // blanche, contre ~3,4:1 avant (accessibilité A10).
                                 LinearGradient(
-                                    colors: [
-                                        Color.black.opacity(0.05),
-                                        Color.black.opacity(0.55)
+                                    stops: [
+                                        .init(color: Color.black.opacity(0.0), location: 0.0),
+                                        .init(color: Color.black.opacity(0.15), location: 0.45),
+                                        .init(color: Color.black.opacity(0.55), location: 0.65),
+                                        .init(color: Color.black.opacity(0.75), location: 1.0)
                                     ],
                                     startPoint: .top,
                                     endPoint: .bottom
@@ -1376,6 +1385,7 @@ struct StyleCard: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

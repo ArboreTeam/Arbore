@@ -390,7 +390,7 @@ struct ArborTextField: View {
         isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary
     }
     private var borderColor: Color {
-        isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary.opacity(0.25)
+        isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder
     }
     private var shadowColor: Color {
         isFocused ? ArboreDesign.Colors.primaryGreen.opacity(0.12) : .clear

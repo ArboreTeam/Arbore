@@ -74,7 +74,7 @@ struct SignUpView: View {
                             .tint(ArboreDesign.Colors.primaryGreen)
                             .overlay(
                                 RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium)
-                                    .stroke(focusedField == .name ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: 1)
+                                    .stroke(focusedField == .name ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                             )
                             .submitLabel(.next)
                             .onSubmit { focusedField = .email }
@@ -91,7 +91,7 @@ struct SignUpView: View {
                             .tint(ArboreDesign.Colors.primaryGreen)
                             .overlay(
                                 RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium)
-                                    .stroke(focusedField == .name ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: 1)
+                                    .stroke(focusedField == .name ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                             )
                             .submitLabel(.next)
                             .onSubmit { focusedField = .email }
@@ -108,7 +108,7 @@ struct SignUpView: View {
                             .tint(ArboreDesign.Colors.primaryGreen)
                             .overlay(
                                 RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium)
-                                    .stroke(focusedField == .email ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: 1)
+                                    .stroke(focusedField == .email ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                             )
                             .submitLabel(.next)
                             .onSubmit { focusedField = .password }
@@ -138,7 +138,7 @@ struct SignUpView: View {
                             .tint(ArboreDesign.Colors.primaryGreen)
                             .overlay(
                                 RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium)
-                                    .stroke(focusedField == .password ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: 1)
+                                    .stroke(focusedField == .password ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                             )
 
                             Button(action: {

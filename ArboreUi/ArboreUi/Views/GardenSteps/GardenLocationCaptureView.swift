@@ -76,7 +76,7 @@ struct GardenLocationCaptureView: View {
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(ArboreDesign.Colors.border, lineWidth: 1)
+                                .stroke(ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                         )
                         .padding(.top, 22)
                         .onChange(of: manualCity) { _, nouveau in

@@ -65,7 +65,7 @@ struct ResetPasswordView: View {
                     .cornerRadius(ArboreDesign.Radius.medium)
                     .overlay(
                         RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium)
-                            .stroke(focusedField ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: 1)
+                            .stroke(focusedField ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                     )
                     .padding(.horizontal, 30)
                     .keyboardType(.emailAddress)

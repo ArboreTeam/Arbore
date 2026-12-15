@@ -450,6 +450,7 @@ struct CameraPreviewView: UIViewRepresentable {
 struct LightHUDView: View {
     @ObservedObject var vm: LightAnalysisViewModel
     let onDismiss: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     var body: some View {
         VStack {
@@ -555,7 +556,7 @@ struct LightHUDView: View {
                         .stroke(Color.yellow, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                         .frame(width: 80, height: 80)
                         .rotationEffect(.degrees(Double(Date().timeIntervalSince1970) * 360))
-                        .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: UUID())
+                        .animation(reduceMotion ? nil : .linear(duration: 1).repeatForever(autoreverses: false), value: UUID())
                 }
                 .offset(y: -50)
             }

@@ -585,6 +585,7 @@ struct SkeletonBlock: View {
     var height: CGFloat?
     var cornerRadius: CGFloat = ArboreDesign.Radius.medium
     @State private var isPulsing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -597,6 +598,8 @@ struct SkeletonBlock: View {
             .frame(width: width, height: height)
             .frame(maxWidth: width == nil ? .infinity : nil)
             .onAppear {
+                // « Réduire les animations » : le bloc reste fixe (WCAG 2.3.3).
+                guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 1.05).repeatForever(autoreverses: true)) {
                     isPulsing = true
                 }

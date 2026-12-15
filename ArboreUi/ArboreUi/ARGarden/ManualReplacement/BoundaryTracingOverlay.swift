@@ -13,7 +13,7 @@ struct BoundaryTracingHintBanner: View {
     private var meta: String {
         let points = L10n.plural("AR_RETRACE_POINT_COUNT", pointCount)
         guard pointCount >= 3 else { return points }
-        let surface = area.formatted(.number.precision(.fractionLength(1)))
+        let surface = area.formatted(.number.precision(.fractionLength(1)).locale(AppLocale.current))
         return points + " · " + L10n.f("AR_RETRACE_AREA_FORMAT", surface)
     }
 

@@ -42,11 +42,11 @@ struct PotMeasurement: Identifiable, Codable {
     }
     
     var volumeInLiters: String {
-        return String(format: "%.1f L", volume)
+        return MeasureFormat.liters(volume)
     }
     
     var dimensionsText: String {
-        return String(format: "Ø %.1f cm × %.1f cm", diameter, height)
+        return "Ø \(MeasureFormat.centimeters(diameter)) × \(MeasureFormat.centimeters(height))"
     }
 }
 

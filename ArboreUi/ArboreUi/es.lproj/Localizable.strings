@@ -957,7 +957,6 @@
 "HOME_YOUR_GARDENS" = "Tus jardines";
 "HOME_EMPTY_TITLE" = "Aún no hay jardines";
 "HOME_EMPTY_SUBTITLE" = "Empieza creando un proyecto para encontrar tus planos aquí.";
-"PLANT_COUNT_FORMAT" = "%d plantas";
 "LAST_MODIFIED_FORMAT" = "Última modificación: %@";
 
 // Garden wizard
@@ -1164,11 +1163,9 @@
 "SUGGESTION_SUMMARY_QUALITY_EXCELLENT" = "¡Excelente compatibilidad con tus criterios!";
 "SUGGESTION_SUMMARY_QUALITY_GOOD" = "Buena compatibilidad con tus criterios.";
 "SUGGESTION_SUMMARY_QUALITY_MODERATE" = "Compatibilidad moderada: algunas plantas son compromisos.";
-"SUGGESTION_SUMMARY_COUNT_FORMAT" = "%d plantas seleccionadas.";
 "AI_SUGGESTION_LOADING_TITLE" = "Analizando…";
 "AI_SUGGESTION_RESULT_TITLE" = "Jardín sugerido";
 "AI_SUGGESTION_SEE_OTHERS_FORMAT" = "Ver las otras %d";
-"AI_SUGGESTION_SELECTED_COUNT_FORMAT" = "%d planta(s) seleccionada(s)";
 "AI_SUGGESTION_COMPATIBILITY_TITLE" = "Compatibilidad global";
 "AI_SUGGESTION_COMPATIBILITY_EXCELLENT" = "Excelente ajuste con tus criterios";
 "AI_SUGGESTION_COMPATIBILITY_GOOD" = "Buen ajuste";
@@ -1275,7 +1272,6 @@
 "ALL_GARDENS_DELETE_CONFIRM_MESSAGE" = "Esta acción eliminará el jardín y sus datos guardados. No se puede deshacer.";
 "ALL_GARDENS_DELETE_ERROR_TITLE" = "No se pudo eliminar";
 "ALL_GARDENS_DELETE_ACCESSIBILITY_FORMAT" = "Eliminar %@";
-"WATER_REMINDER_ROW_FORMAT" = "%@ - Regar en %d día(s)";
 
 "INTERMEDIATE_GARDEN_SAVED_TITLE" = "Medidas del jardín guardadas";
 "INTERMEDIATE_GARDEN_SAVED_SUBTITLE" = "Ahora puedes crear tu futuro jardín.";
@@ -1335,7 +1331,6 @@
 "CARE_CALENDAR_SECTION" = "Calendario de cuidados";
 "CARE_PREVIOUS_MONTH" = "Mes anterior";
 "CARE_NEXT_MONTH" = "Mes siguiente";
-"CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT" = "%d, %d acción(es)";
 "CARE_DEFER" = "Posponer";
 "CARE_NO_ACTIVE_ROUTINE" = "Ninguna rutina activa";
 "CARE_EMPTY_ROUTINE_FORMAT" = "Empieza por %@. Puedes planificar riego, poda, limpieza, fertilizante o una acción personalizada.";
@@ -1377,7 +1372,6 @@
 "AR_AUTOPLACE_STABILIZING_SUBTITLE" = "La colocación automática empezará cuando se alcance la estabilidad.";
 "AR_AUTOPLACE_PLACING" = "Colocando…";
 "AR_AUTOPLACE_DOWNLOADING_MODELS" = "Descargando modelos…";
-"AR_AUTOPLACE_PLACED_FORMAT" = "%d de %d plantas colocadas";
 "AR_SHARE_PREVIEW_TITLE" = "Vista previa para compartir";
 "AR_SHARE_PHOTO" = "Compartir foto";
 "AR_RETAKE_PHOTO" = "Repetir foto";
@@ -1389,7 +1383,6 @@
 "AR_SHARE_MEDIA" = "Compartir";
 "AR_RETAKE_CAPTURE" = "Repetir";
 "AR_SHARE_GALLERY_TITLE" = "Galería AR";
-"AR_SHARE_GALLERY_COUNT_FORMAT" = "%d captura(s)";
 "AR_SHARE_GALLERY_EMPTY" = "No hay capturas";
 "AR_SHARE_DELETE_CONFIRM_TITLE" = "¿Eliminar esta captura?";
 "AR_SHARE_OPTIONS_TITLE" = "Publicación";
@@ -1611,7 +1604,6 @@
 "SHOP_CATEGORY_CARE" = "Cuidados";
 "SHOP_CATEGORY_ACCESSORIES" = "Accesorios";
 "SHOP_CHECKOUT_READY_TITLE" = "Pedido preparado";
-"SHOP_CHECKOUT_SUMMARY_FORMAT" = "Tu lista contiene %d artículo(s) por un total estimado de %@. Queda guardada en este jardín.";
 "SHOP_GARDEN_PLANTS_SECTION" = "Plantas del jardín";
 "SHOP_ADD_ALL" = "Añadir todo";
 "SHOP_NO_GARDEN_PLANTS" = "Todavía no hay plantas colocadas en este jardín.";
@@ -1646,7 +1638,6 @@
 "SHOP_REC_FALLBACK_SOIL" = "Alternativa útil si las fichas de plantas aún no indican sustrato.";
 "SHOP_ITEM_WATERING_CAN_NAME" = "Regadera de boquilla fina";
 "SHOP_ITEM_WATERING_CAN_SUBTITLE" = "Para regar al pie sin empapar las hojas.";
-"SHOP_REC_USEFUL_FOR_PLANTS_FORMAT" = "Útil para %d planta(s) colocada(s).";
 "SHOP_ITEM_MOISTURE_METER_NAME" = "Medidor de humedad del suelo";
 "SHOP_ITEM_MOISTURE_METER_SUBTITLE" = "Ayuda a evitar excesos de agua entre rutinas.";
 "SHOP_REC_MULTIPLE_NEEDS" = "Recomendado cuando varias plantas tienen necesidades distintas.";
@@ -1945,7 +1936,6 @@
 "GARDEN_PROFILE_CONFIDENCE_HIGH" = "Confianza alta";
 "GARDEN_PROFILE_CONFIDENCE_MEDIUM" = "Por confirmar";
 "GARDEN_PROFILE_CONFIDENCE_LOW" = "Confianza baja";
-"GARDEN_PROFILE_ZONES_FORMAT" = "%d zona(s) utilizable(s)";
 "GARDEN_PROFILE_ZONES_EMPTY" = "No hay zonas definidas";
 "GARDEN_PROFILE_ZONES_EMPTY_HELP" = "Añade solo superficies donde realmente puedas plantar.";
 "GARDEN_PROFILE_ZONE_EXCLUDED" = "Zona excluida";
@@ -2153,8 +2143,6 @@
 "AR_MORPH_WATCH_TITLE" = "%d planta a vigilar";
 "AR_MORPH_WATCH_TITLE_PLURAL" = "%d plantas a vigilar";
 "AR_MORPH_WATCH_SUBTITLE" = "Se han detectado ligeras diferencias de forma";
-"AR_TOAST_PLACED_FORMAT" = "%d plantas colocadas. Muévelas a tu gusto.";
-"AR_TOAST_PLACED_WITH_SKIPPED_FORMAT" = "%d plantas colocadas (%d sin modelo). Muévelas a tu gusto.";
 "CALENDAR_ERROR_INVALID_DATE" = "No se ha podido calcular la fecha del evento.";
 "CALENDAR_ERROR_ACCESS_DENIED" = "Se ha denegado el acceso al calendario.";
 "GARDEN_SAVE_FAILED" = "No se ha podido guardar el jardín. Comprueba tu conexión e inténtalo de nuevo.";

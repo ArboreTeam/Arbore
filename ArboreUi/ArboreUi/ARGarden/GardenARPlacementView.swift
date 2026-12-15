@@ -7505,7 +7505,7 @@ private struct GardenShareGalleryView: View {
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textPrimary)
 
-                Text(String(format: L10n.t("AR_SHARE_GALLERY_COUNT_FORMAT"), captures.count))
+                Text(L10n.f("AR_SHARE_GALLERY_COUNT_FORMAT", captures.count))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textSecondary)
             }

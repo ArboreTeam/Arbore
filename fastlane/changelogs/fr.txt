@@ -1,5 +1,3 @@
-Version 1.1.0
-
 Nouvelle apparence et RA repensée :
 - Tracé du jardin, choix de l'exposition et indications sous le viseur redessinés ; éclairage plus naturel des plantes.
 - Les plantes cochées arrivent dans une file « à placer », posées une par une, avec une ombre douce au sol.

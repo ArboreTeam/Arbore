@@ -1,5 +1,3 @@
-Versión 1.1.0
-
 Nuevo aspecto y RA renovada:
 - Trazado del jardín, elección de la exposición e indicaciones bajo el visor rediseñados; iluminación más natural de las plantas.
 - Las plantas que marcas llegan a una cola «Por colocar» y se colocan una a una, con una sombra suave en el suelo.

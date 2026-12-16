@@ -1,5 +1,3 @@
-Version 1.1.0
-
 Neues Aussehen und überarbeitete AR:
 - Gartenumriss, Wahl der Ausrichtung und Hinweise unter dem Sucher neu gestaltet; natürlichere Beleuchtung der Pflanzen.
 - Die angehakten Pflanzen landen in einer Warteschlange „Zu platzieren“ und werden einzeln gesetzt, mit einem weichen Schatten am Boden.

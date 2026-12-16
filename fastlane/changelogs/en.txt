@@ -1,5 +1,3 @@
-Version 1.1.0
-
 New look and redesigned AR:
 - Garden outline, exposure choice and hints under the viewfinder redesigned; more natural lighting on the plants.
 - The plants you tick arrive in a "To place" queue, placed one by one, with a soft shadow on the ground.

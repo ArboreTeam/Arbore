@@ -153,6 +153,12 @@ class NetworkManager {
             throw NetworkError.noUser
         }
 
+        // F17 : compte lié par e-mail, pas encore vérifié. Le backend répondrait
+        // `EMAIL_NOT_VERIFIED`, et ce code déconnecte. On n'émet donc rien.
+        if EmailVerificationGate.isPending {
+            throw NetworkError.emailNotVerified
+        }
+
         do {
             let idToken = try await getFirebaseToken()
             request.setValue("Bearer \(idToken)", forHTTPHeaderField: "Authorization")
@@ -310,6 +316,12 @@ class NetworkManager {
 
         guard Auth.auth().currentUser != nil else {
             throw NetworkError.noUser
+        }
+
+        // F17 : compte lié par e-mail, pas encore vérifié. Le backend répondrait
+        // `EMAIL_NOT_VERIFIED`, et ce code déconnecte. On n'émet donc rien.
+        if EmailVerificationGate.isPending {
+            throw NetworkError.emailNotVerified
         }
 
         let idToken = try await getFirebaseToken()

@@ -4,10 +4,28 @@ import SwiftUI
 // GuestAccess.swift — accès invité (issue #391).
 //
 // Le backend distingue le rôle `guest` (session Firebase anonyme) du rôle
-// `member`, et ferme aux invités tout ce qui suppose un compte durable :
-// jardins, profil, consentements, export RGPD. Ces routes répondent
+// `member`. Seul le sous-groupe `account` (`RequireAccount`,
+// ArboreBackend/main.go:2682-2683) est fermé aux invités, avec
 // `403 ACCOUNT_REQUIRED`, que `NetworkManager` remonte en
-// `NetworkError.accountRequired`.
+// `NetworkError.accountRequired` :
+//   - le profil : `POST /users`, `GET /users/:uid`, `PATCH /users/me`,
+//     la photo (`/users/:uid/photo`) ;
+//   - `POST /users/me/apple-link` ;
+//   - les consentements : `POST /consents`, `GET /consents`,
+//     `GET /consents/latest`.
+//
+// Restent OUVERTS aux invités (groupe `protected` seul) : les jardins
+// (`/gardens`, #393, main.go:2728 et suivantes), l'assistant `/chat` et
+// `/diagnose` (main.go:2743-2744, avec quotas), le catalogue (`/plants`,
+// `/pots`, `/models`), `/climate/profile`, et les deux routes du RGPD
+// `GET /users/export` (Art. 15) et `DELETE /users` (Art. 17, main.go:2715-2718).
+//
+// Les jardins d'un invité sont donc bien enregistrés côté serveur, sous son uid
+// anonyme. Ce que l'invité ne peut pas faire, c'est tenir un profil ni
+// consigner de consentements serveur. Le compte anonyme n'a, lui, aucune
+// identité à retrouver : le déconnecter ou attendre sa purge par Firebase (30
+// jours d'inactivité) fait perdre l'accès à ces jardins. Créer un compte les
+// conserve (F17, `GuestLinking.swift`).
 //
 // Ce fichier regroupe les trois éléments côté client :
 //   1. `GuestSession`  — savoir si la session courante est anonyme

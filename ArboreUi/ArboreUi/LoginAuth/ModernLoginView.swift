@@ -353,6 +353,8 @@ struct ModernLoginView: View {
                 }
 
                 self.isLoggedIn = true
+                // F17 : profil d'un invité converti, différé jusqu'à la vérification.
+                Task { await PendingLinkedProfileStore.completeIfPending() }
             }
         }
     }

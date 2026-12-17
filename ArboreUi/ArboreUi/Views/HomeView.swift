@@ -113,9 +113,10 @@ private extension HomeView {
                 self.gardens = list
             }
         } catch {
-            // #391 — un invité n'a pas accès à /gardens. Sans ce cas, la liste
-            // restait simplement vide : l'utilisateur lisait « aucun jardin »
-            // là où la vraie raison était l'absence de compte.
+            // `/gardens` est ouvert aux invités (#393, main.go:2728) : ce cas ne
+            // se présente que si une route fermée par `RequireAccount` répondait
+            // un jour 403 ACCOUNT_REQUIRED ici. On garde la liste vide plutôt
+            // que de journaliser une erreur attendue.
             if error.isAccountRequired {
                 await MainActor.run { self.gardens = [] }
                 return

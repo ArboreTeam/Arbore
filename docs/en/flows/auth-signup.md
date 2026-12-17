@@ -137,11 +137,11 @@ When `Auth.auth().currentUser?.isAnonymous == true`, all three paths (email, Sig
 
 1. `GuestLinking.attempt` calls `User.link(with:)` (`EmailAuthProvider.credential`, `OAuthProvider.appleCredential`, `GoogleAuthProvider.credential`). The uid does not change.
 2. The ID token is **force-refreshed** (`getIDTokenResult(forcingRefresh: true)`) before any backend call: the token issued before the link still carries the `anonymous` provider, which `RequireAccount` rejects (`403 ACCOUNT_REQUIRED`). `NetworkManager` reads `currentUser.getIDToken()`, so it then serves the refreshed token.
-3. Everything else is unchanged: `POST /users`, consents, verification email (email), `apple-link` exchange (Apple).
+3. Everything else is unchanged for Apple and Google: `POST /users`, consents, `apple-link` exchange. For email, the profile and consents are deferred until verification (see below).
 
 Gardens follow without migration: on the backend they are keyed by uid, on the device the `scene_*.json` / WorldMap files and the `LocalDataOwnership` claims stay valid. No local data is purged at link time; only a guest's explicit log out (`exitToAuthentication`) keeps its behaviour.
 
-If `POST /users` fails after an email link, the usual rollback (`user.delete()`) is **disabled**: it would delete the guest's uid and gardens. The link is kept and the next attempt resumes at the backend step.
+After an email link, the usual rollback (`user.delete()`) is never used: it would delete the guest's uid and gardens.
 
 ### Account already exists
 
@@ -155,6 +155,14 @@ If `POST /users` fails after an email link, the usual rollback (`user.delete()`)
 That screen shows neither "Log in" nor "Continue without an account".
 
 Code: `ArboreUi/ArboreUi/LoginAuth/GuestLinking.swift`. Tests: `GuestLinkingTests`, `LiaisonInviteUITests`.
+
+### Known limitation: unverified email after a link
+
+A linked email is not verified. The backend only exempts `POST /users` and `DELETE /users` from the `EMAIL_NOT_VERIFIED` check (`requiresVerifiedEmail`, `ArboreBackend/middleware/firebase_auth.go:256`), and `NetworkManager` answers that code by signing out. During the verification screen the client therefore makes **no** authenticated call: `EmailVerificationGate` makes `NetworkManager` refuse every request while the linked account is unverified, and the profile (`POST /users`) then the consents are deferred. They are sent, in that order, when the user taps "I've verified" (`LinkedProfileCompletion`), or at the next sign-in if the app was relaunched meanwhile (`PendingLinkedProfileStore`). Cancelling the screen closes the session; the uid and gardens are kept.
+
+### Technical debt: `restartMainInterface`
+
+After signing in to an existing account from a guest session (Apple, Google), the already-mounted home screen would show the previous account's gardens. `GuestSession.restartMainInterface()` therefore flips `isLoggedIn` to false then back to true 0.3 s later to rebuild `MainView`. This workaround is accepted. Lead: a session identifier (for example the current uid) observed by the home screen, which reloads when it changes.
 
 ## Backend-side checks
 

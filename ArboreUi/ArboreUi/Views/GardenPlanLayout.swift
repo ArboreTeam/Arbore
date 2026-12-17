@@ -60,10 +60,49 @@ enum GardenPlanLayout {
         /// adulte manque.
         var estimatedDiameter: Double? = nil
 
-        var drawnDiameter: Double { adultDiameter ?? estimatedDiameter ?? GardenPlanLayout.unknownDiameter }
+        /// Un diamètre NaN, infini, nul ou négatif compte comme absent : il
+        /// donnerait un cercle impossible et un cadrage NaN.
+        private var validAdult: Double? { GardenPlanLayout.validDiameter(adultDiameter) }
+        private var validEstimated: Double? { GardenPlanLayout.validDiameter(estimatedDiameter) }
+
+        var drawnDiameter: Double { validAdult ?? validEstimated ?? GardenPlanLayout.unknownDiameter }
         /// Seul un diamètre CONNU compte pour l'alerte « trop serrées ».
-        var isDiameterKnown: Bool { adultDiameter != nil }
-        var isDiameterEstimated: Bool { adultDiameter == nil && estimatedDiameter != nil }
+        var isDiameterKnown: Bool { validAdult != nil }
+        var isDiameterEstimated: Bool { validAdult == nil && validEstimated != nil }
+        /// Une position NaN ou infinie ne peut pas se dessiner.
+        var hasFinitePosition: Bool { x.isFinite && z.isFinite }
+    }
+
+    // MARK: Valeurs sûres
+
+    /// Le diamètre s'il est fini et strictement positif, sinon `nil`.
+    static func validDiameter(_ d: Double?) -> Double? {
+        guard let d, d.isFinite, d > 0 else { return nil }
+        return d
+    }
+
+    /// `Int(v)` plante sur NaN ou l'infini : ici, `fallback` à la place, et
+    /// borné aux limites d'`Int` pour les valeurs finies trop grandes.
+    static func safeInt(_ v: Double, fallback: Int = 0) -> Int {
+        guard v.isFinite else { return fallback }
+        if v >= Double(Int.max) { return Int.max }
+        if v <= Double(Int.min) { return Int.min }
+        return Int(v)
+    }
+
+    /// Le point (x, z) d'une position [x, y, z], ou `nil` si elle a moins de
+    /// trois coordonnées ou une coordonnée NaN ou infinie.
+    static func groundPoint(_ position: [Float]) -> (x: Double, z: Double)? {
+        guard position.count >= 3 else { return nil }
+        let x = Double(position[0]), z = Double(position[2])
+        guard x.isFinite, z.isFinite else { return nil }
+        return (x, z)
+    }
+
+    /// Le contour au sol : les points [x, y, z] valides, dans l'ordre. Les
+    /// points incomplets ou non finis sont écartés.
+    static func groundBoundary(_ points: [[Float]]) -> [(x: Double, z: Double)] {
+        points.compactMap(groundPoint)
     }
 
     /// Le cadrage qui fait tenir le contour ET les cercles adultes dans le
@@ -75,13 +114,16 @@ enum GardenPlanLayout {
             minX = min(minX, x - r); maxX = max(maxX, x + r)
             minZ = min(minZ, z - r); maxZ = max(maxZ, z + r)
         }
-        boundary.forEach { etendre($0.x, $0.z) }
-        plants.forEach { etendre($0.x, $0.z, $0.drawnDiameter / 2) }
-        guard minX.isFinite, maxX.isFinite, size.width > 2 * margin, size.height > 2 * margin else { return nil }
+        boundary.filter { $0.x.isFinite && $0.z.isFinite }.forEach { etendre($0.x, $0.z) }
+        plants.filter(\.hasFinitePosition).forEach { etendre($0.x, $0.z, $0.drawnDiameter / 2) }
+        guard minX.isFinite, maxX.isFinite, minZ.isFinite, maxZ.isFinite,
+              size.width.isFinite, size.height.isFinite,
+              size.width > 2 * margin, size.height > 2 * margin else { return nil }
         // Un jardin d'un seul point n'a pas d'étendue : au moins un mètre.
         let largeur = max(maxX - minX, 1), profondeur = max(maxZ - minZ, 1)
         let echelle = min((size.width - 2 * margin) / CGFloat(largeur),
                           (size.height - 2 * margin) / CGFloat(profondeur))
+        guard echelle.isFinite, echelle > 0 else { return nil }
         return Framing(scale: echelle, center: CGPoint(x: (minX + maxX) / 2, y: (minZ + maxZ) / 2))
     }
 
@@ -99,7 +141,7 @@ enum GardenPlanLayout {
             // Au centimètre près d'abord : 0,3 m calculé en 0,30000000004
             // remonterait sinon à 40 cm.
             let cm = (overlap * 100).rounded()
-            return Int((cm / 10).rounded(.up)) * 10
+            return GardenPlanLayout.safeInt((cm / 10).rounded(.up)) * 10
         }
     }
 
@@ -108,7 +150,7 @@ enum GardenPlanLayout {
     /// plantes dont le diamètre adulte est CONNU comptent : un cercle de
     /// 40 cm par défaut n'autorise pas à dire que deux plantes se toucheront.
     static func crowding(_ plants: [Plant], threshold: Double = crowdingThreshold) -> [Crowding] {
-        let connues = plants.filter(\.isDiameterKnown)
+        let connues = plants.filter { $0.isDiameterKnown && $0.hasFinitePosition }
         var paires: [Crowding] = []
         for i in connues.indices {
             for j in connues.indices where j > i {
@@ -206,6 +248,7 @@ enum GardenPlanLayout {
     /// élargissait tout le calque du plan.
     static func scaleBar(scale: CGFloat, maxWidth: CGFloat = 90) -> (meters: Double, width: CGFloat) {
         let rondes: [Double] = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]
+        guard scale.isFinite, scale > 0 else { return (rondes[0], 0) }
         let choisie = rondes.last(where: { CGFloat($0) * scale <= maxWidth }) ?? rondes[0]
         return (choisie, CGFloat(choisie) * scale)
     }

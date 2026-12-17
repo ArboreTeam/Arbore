@@ -167,7 +167,7 @@ flowchart TB
 - **ARKit** pour le tracking AR et la sérialisation `ARWorldMap`.
 - **SceneKit** pour le rendu 3D des plantes — migration vers RealityKit suivie par l'issue #83.
 - **RealityKit** pour la génération admin des thumbnails et la mesure de pots ; le catalogue utilisateur consomme uniquement les PNG prégénérés.
-- **RoomPlan** (LiDAR uniquement) pour le scan structuré de pièces.
+- **RoomPlan** (LiDAR uniquement) pour le scan structuré de pièces. `RoomCaptureController` ne crée sa `RoomCaptureView` (et donc la session ARKit et RoomPlan) qu'au premier usage, jamais au lancement, et ne lance la session que si `RoomCaptureSession.isSupported`.
 - **FirebaseAuth** pour l'auth utilisateur ; **GoogleSignIn** pour Google ; **AuthenticationServices** pour Sign in with Apple.
 
 ## Hors-scope de cette vue
@@ -198,7 +198,7 @@ Tous les retours haptiques passent par `ArboreFeedback` (`ArboreUi/ArboreUi/Feed
 
 ### Plan avec plusieurs plantes (UI Kit v0.20 et v0.21)
 
-`GardenPlanMap` (`Views/GardenPlanMap.swift`) dessine le plan ; sa géométrie vit dans `GardenPlanLayout`, testée hors appareil.
+`GardenPlanMap` (`Views/GardenPlanMap.swift`) dessine le plan ; sa géométrie vit dans `GardenPlanLayout`, testée hors appareil. Les données défectueuses n'y font jamais planter : un point de contour ou une position de plante sans trois coordonnées finies est écarté (`GardenPlanLayout.groundPoint`), un diamètre nul, négatif ou NaN compte comme absent, et les conversions en entier passent par `GardenPlanLayout.safeInt`.
 
 - Cadrage ajusté au contour et aux cercles adultes à l'ouverture, marge de 12 pt ; « Recentrer » (`plan.recenter`, icône de visée) y revient, et n'apparaît qu'après un pincement ou un déplacement (`GardenPlanLayout.isAdjusted`). Plus de boutons + et -.
 - Contour en vert guide avec liseré blanc (`ARGuideStyle.guide` et `halo`), comme le tracé en RA. Quadrillage de 50 cm, barre d'échelle en longueur ronde. Les zones de plantation ne sont plus tracées : elles doublaient le contour d'un trait pâle décalé.

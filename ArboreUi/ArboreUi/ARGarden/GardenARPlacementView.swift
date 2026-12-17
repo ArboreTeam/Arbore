@@ -2120,11 +2120,17 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
         sceneView.delegate = context.coordinator
         sceneView.session.delegate = context.coordinator
         
-        let config = ARWorldTrackingConfiguration()
-        config.planeDetection = [.horizontal, .vertical]
-        config.environmentTexturing = ARQuality.recommended.environmentTexturing
-
-        sceneView.session.run(config, options: [.resetTracking, .removeExistingAnchors])
+        // Sans suivi du monde (appareil non pris en charge), ne lance aucune
+        // session : `run` lèverait une exception au lieu d'un écran vide.
+        let worldTrackingSupported = ARWorldTrackingConfiguration.isSupported
+        if worldTrackingSupported {
+            let config = ARWorldTrackingConfiguration()
+            config.planeDetection = [.horizontal, .vertical]
+            config.environmentTexturing = ARQuality.recommended.environmentTexturing
+            sceneView.session.run(config, options: [.resetTracking, .removeExistingAnchors])
+        } else {
+            AppLog.gardenLoad.error("ARWorldTrackingConfiguration non prise en charge : session AR non lancée")
+        }
 
         // Load WorldMap on a background thread so main thread is not blocked.
         // Once loaded, restart the session with the world map as initialWorldMap.
@@ -2140,7 +2146,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             if mode == .reopen, let gardenId = existingGardenId { return gardenId }
             return nil
         }()
-        if let mapId = worldMapToLoad {
+        if worldTrackingSupported, let mapId = worldMapToLoad {
             context.coordinator.isWaitingForWorldMapLoad = true
             let mapURL = GardenLocalStore.worldMapURL(for: mapId)
             DispatchQueue.global(qos: .userInitiated).async {
@@ -6235,6 +6241,15 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                         AppLog.plants.error("retry download failed plant=\(pending.plantName, privacy: .public) error=\(String(describing: error), privacy: .public)")
                     }
                 }
+            }
+
+            // MARK: - ARSessionDelegate (échec de session)
+
+            /// Caméra refusée, capteur indisponible, configuration rejetée :
+            /// ARKit arrête la session. On le consigne au lieu de laisser un
+            /// écran noir sans trace.
+            func session(_ session: ARSession, didFailWithError error: Error) {
+                AppLog.gardenLoad.error("Session AR en échec : \(error.localizedDescription, privacy: .public)")
             }
 
             // MARK: - ARSCNViewDelegate (anchor lifecycle)

@@ -167,7 +167,7 @@ flowchart TB
 - **ARKit** for AR tracking and `ARWorldMap` serialization.
 - **SceneKit** for 3D rendering of plants — migration to RealityKit tracked by issue #83.
 - **RealityKit** for admin thumbnail generation and pot measurement; the customer-facing catalog only consumes pre-generated PNGs.
-- **RoomPlan** (LiDAR only) for structured room scanning.
+- **RoomPlan** (LiDAR only) for structured room scanning. `RoomCaptureController` creates its `RoomCaptureView` (and so the ARKit and RoomPlan session) only on first use, never at launch, and starts the session only if `RoomCaptureSession.isSupported`.
 - **FirebaseAuth** for user auth; **GoogleSignIn** for Google; **AuthenticationServices** for Sign in with Apple.
 
 ## Out of scope for this view
@@ -198,7 +198,7 @@ All haptic feedback goes through `ArboreFeedback` (`ArboreUi/ArboreUi/Feedback/A
 
 ### Plan with several plants (UI Kit v0.20 and v0.21)
 
-`GardenPlanMap` (`Views/GardenPlanMap.swift`) draws the plan; its geometry lives in `GardenPlanLayout`, tested off device.
+`GardenPlanMap` (`Views/GardenPlanMap.swift`) draws the plan; its geometry lives in `GardenPlanLayout`, tested off device. Faulty data never crashes it: an outline point or a plant position without three finite coordinates is dropped (`GardenPlanLayout.groundPoint`), a zero, negative or NaN diameter counts as missing, and integer conversions go through `GardenPlanLayout.safeInt`.
 
 - Framing fitted to the outline and the adult circles on opening, 12 pt margin; "Recenter" (`plan.recenter`, scope icon) returns to it, and only appears after a pinch or a drag (`GardenPlanLayout.isAdjusted`). No more + and - buttons.
 - Outline in guide green with a white edge (`ARGuideStyle.guide` and `halo`), like the AR trace. 50 cm grid, scale bar in a round length. Planting zones are no longer drawn: they doubled the outline with a pale, offset line.

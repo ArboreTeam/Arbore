@@ -140,12 +140,19 @@ func buildMistralPayload(model string, req LLMRequest) map[string]interface{} {
 		})
 	}
 
+	// Le rappel est ajouté au texte du tour courant plutôt que dans un message
+	// système final : l'API exige que le dernier tour soit celui de
+	// l'utilisateur, et le rappel reste ainsi collé au message qu'il encadre.
+	userText := req.UserText
+	if req.Reminder != "" {
+		userText += "\n\n[" + req.Reminder + "]"
+	}
 	current := map[string]interface{}{"role": "user"}
 	if req.ImageJPEGBase64 == "" {
-		current["content"] = req.UserText
+		current["content"] = userText
 	} else {
 		current["content"] = []map[string]interface{}{
-			{"type": "text", "text": req.UserText},
+			{"type": "text", "text": userText},
 			{
 				"type": "image_url",
 				"image_url": map[string]interface{}{

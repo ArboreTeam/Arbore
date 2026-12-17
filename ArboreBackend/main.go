@@ -2113,7 +2113,10 @@ func handleChat(c *gin.Context) {
 		respondInvalidBody(c, err)
 		return
 	}
-	chatLang := resolveChatLanguage(req.Language, c.GetHeader("Accept-Language"))
+	chatLang, chatLangSource := resolveChatLanguageSource(req.Language, c.GetHeader("Accept-Language"))
+	// Jamais le contenu du message : la langue de repli et son origine seulement.
+	// Le serveur ignore la langue que le modèle emploie réellement.
+	log.Printf("chat : langue de repli=%s source=%s", chatLang, chatLangSource)
 	if err := validateAIImage(req.ImageData); err != nil {
 		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": err.Error()})
 		return
@@ -2172,6 +2175,7 @@ func handleChat(c *gin.Context) {
 		History:         history,
 		UserText:        req.NewMessage,
 		ImageJPEGBase64: req.ImageData,
+		Reminder:        chatReminder(chatLang),
 	})
 	if err != nil {
 		// Ne jamais propager err.Error() au client : l'erreur peut contenir des

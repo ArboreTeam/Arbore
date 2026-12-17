@@ -1210,7 +1210,7 @@
 "AUTH_SIGN_IN" = "Anmelden";
 "AUTH_SIGN_UP" = "Registrieren";
 "AUTH_CONTINUE_AS_GUEST" = "Ohne Konto fortfahren";
-"AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Entdecke den Katalog und die Pflanzen. Deine Gärten werden nicht gespeichert.";
+"AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Entdecke den Katalog und lege deine Gärten an. Ein Konto kannst du später erstellen, ohne sie zu verlieren.";
 "GUEST_ACCOUNT_REQUIRED_TITLE" = "Ein Konto ist erforderlich";
 "GUEST_ACCOUNT_REQUIRED_MESSAGE" = "Diese Funktion speichert deine Daten auf unseren Servern. Erstelle ein kostenloses Konto, um deine Gärten auf allen Geräten wiederzufinden.";
 "GUEST_ACCOUNT_REQUIRED_CTA" = "Konto erstellen";
@@ -2213,3 +2213,9 @@
 "GARDEN_PLAN_ADULT_FORMAT" = "Ausgewachsen: %@";
 "GARDEN_PLAN_ADULT_ESTIMATED_FORMAT" = "Geschätzte Endgröße: %@";
 "GARDEN_PLAN_ADULT_HEIGHT_FORMAT" = "%@ hoch";
+"GUEST_LINK_CONFLICT_TITLE" = "Dieses Konto existiert bereits";
+"GUEST_LINK_CONFLICT_MESSAGE" = "Mit dieser Anmeldung existiert bereits ein Konto. Wenn du fortfährst, meldest du dich bei diesem Konto an, und die als Gast angelegten Gärten werden nicht auf dieses Konto übertragen.";
+"GUEST_LINK_CONFLICT_CONTINUE" = "Trotzdem anmelden";
+"GUEST_LINK_SIGNUP_HINT" = "Deine Gärten bleiben in deinem neuen Konto erhalten.";
+"GUEST_LINK_PROFILE_HINT" = "Erstelle ein Konto, um deine Gärten zu behalten und auf allen Geräten wiederzufinden.";
+"CHATBOT_RENAME_ACTION" = "Umbenennen";

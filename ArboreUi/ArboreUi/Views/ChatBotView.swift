@@ -144,7 +144,7 @@ struct ChatBotView: View {
             Button(NSLocalizedString("CHATBOT_CANCEL", comment: ""), role: .cancel) {
                 conversationToRename = nil
             }
-            Button("OK") {
+            Button(L10n.t("COMMON_OK")) {
                 if let conv = conversationToRename, !renameText.trimmingCharacters(in: .whitespaces).isEmpty {
                     conv.title = renameText.trimmingCharacters(in: .whitespaces)
                     conv.updatedAt = Date()
@@ -263,13 +263,13 @@ struct ChatBotView: View {
                         Button(role: .destructive) {
                             modelContext.delete(conv)
                         } label: {
-                            Label("Supprimer", systemImage: "trash")
+                            Label(L10n.t("COMMON_DELETE"), systemImage: "trash")
                         }
                         Button {
                             conversationToRename = conv
                             renameText = conv.title
                         } label: {
-                            Label("Renommer", systemImage: "pencil")
+                            Label(L10n.t("CHATBOT_RENAME_ACTION"), systemImage: "pencil")
                         }
                         .tint(ArboreDesign.Colors.primaryGreen)
                     }

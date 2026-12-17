@@ -21,6 +21,15 @@ struct SignUpView: View {
     @StateObject private var appleAuth = AppleAuthService()
     @FocusState private var focusedField: Field?
 
+    /// F17 : l'écran a été ouvert depuis une session invité. Le compte créé est
+    /// alors RATTACHÉ à cette session (même uid) au lieu d'en créer une autre.
+    @State private var startedAsGuest = GuestSession.isGuest
+    /// Compte déjà existant : avertissement avant d'abandonner les jardins.
+    @State private var linkConflict: GuestLinkConflict?
+    /// Lien e-mail acquis mais profil backend non créé : la nouvelle tentative
+    /// reprend à l'étape backend au lieu de relier une seconde fois.
+    @State private var linkedAwaitingProfile = false
+
     /// Acceptation ACTIVE des CGU et de la politique (#841). L'inscription ne
     /// valait acceptation que par l'usage : rien ne prouvait la lecture, et la
     /// version acceptée n'était pas enregistrée.
@@ -59,6 +68,16 @@ struct SignUpView: View {
                         Text(L10n.t("AUTH_TAGLINE"))
                             .font(ArboreFont.scaled(size: 18, weight: .medium, design: .rounded))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
+
+                        if startedAsGuest {
+                            Text(L10n.t("GUEST_LINK_SIGNUP_HINT"))
+                                .font(ArboreFont.scaled(size: 14))
+                                .foregroundColor(ArboreDesign.Colors.textSecondary)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 30)
+                                .accessibilityIdentifier("signup.guestHint")
+                        }
                     }
 
                     VStack(spacing: 14) {
@@ -262,28 +281,34 @@ struct SignUpView: View {
                         .padding(.horizontal, 30)
                     }
 
-                    HStack {
-                        Text(L10n.t("AUTH_HAVE_ACCOUNT"))
-                            .foregroundColor(ArboreDesign.Colors.textSecondary)
+                    // Depuis une session invité, ni « se connecter » ni « continuer
+                    // sans compte » : l'invité l'est déjà, et se connecter à un
+                    // compte existant passe par les trois fournisseurs ci-dessus,
+                    // avec l'avertissement sur ses jardins.
+                    if !startedAsGuest {
+                        HStack {
+                            Text(L10n.t("AUTH_HAVE_ACCOUNT"))
+                                .foregroundColor(ArboreDesign.Colors.textSecondary)
 
-                        Button(action: {
-                            dismiss()
-                        }) {
-                            Text(L10n.t("AUTH_LOGIN"))
-                                .fontWeight(.semibold)
-                                .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                            Button(action: {
+                                dismiss()
+                            }) {
+                                Text(L10n.t("AUTH_LOGIN"))
+                                    .fontWeight(.semibold)
+                                    .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                            }
                         }
-                    }
-                    .font(.footnote)
-                    .padding(.top, 8)
+                        .font(.footnote)
+                        .padding(.top, 8)
 
-                    // Accès invité (#391), en bas de l'inscription comme sur
-                    // l'écran de connexion.
-                    ContinueAsGuestButton {
-                        isLoggedIn = true
-                        dismiss()
+                        // Accès invité (#391), en bas de l'inscription comme sur
+                        // l'écran de connexion.
+                        ContinueAsGuestButton {
+                            isLoggedIn = true
+                            dismiss()
+                        }
+                        .padding(.top, 4)
                     }
-                    .padding(.top, 4)
 
                     Spacer(minLength: 20)
                 }
@@ -307,6 +332,32 @@ struct SignUpView: View {
                 }
             }
         }
+        .toolbar {
+            if startedAsGuest {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.t("COMMON_CANCEL")) { dismiss() }
+                        .accessibilityIdentifier("signup.cancel")
+                }
+            }
+        }
+        .guestLinkConflictAlert($linkConflict)
+        .guestLinkConflictAlert(Binding(
+            get: { appleAuth.linkConflict ?? authViewModel.linkConflict },
+            set: { newValue in
+                if newValue == nil {
+                    appleAuth.linkConflict = nil
+                    authViewModel.linkConflict = nil
+                }
+            }
+        ))
+        // Session invité : l'interface principale reste montée derrière, donc
+        // rien ne ferme l'écran à la place du basculement de `isLoggedIn`.
+        .onChange(of: appleAuth.isLoginSuccessed) { _, ok in
+            if ok && startedAsGuest { dismiss() }
+        }
+        .onChange(of: authViewModel.isLoginSuccessed) { _, ok in
+            if ok && startedAsGuest { dismiss() }
+        }
     }
 
     func registerUser() {
@@ -319,7 +370,40 @@ struct SignUpView: View {
         let trimmedLast = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
         let fullName = "\(trimmedFirst) \(trimmedLast)"
 
+        // Reprise après un lien acquis dont le profil backend a échoué.
+        if linkedAwaitingProfile, let user = Auth.auth().currentUser, !user.isAnonymous {
+            Task { await provisionBackend(for: user, fullName: fullName, linked: true) }
+            return
+        }
 
+        // F17 : depuis une session invité, on rattache l'e-mail à cette session
+        // (même uid, donc mêmes jardins) au lieu de créer un autre utilisateur.
+        // Les pas qui suivent (profil, consentements, e-mail de vérification)
+        // sont identiques dans les deux cas.
+        Task {
+            let credential = EmailAuthProvider.credential(withEmail: trimmedEmail, password: trimmedPassword)
+            switch await GuestLinking.attempt(credential: credential) {
+            case .notGuest:
+                createUserAndProvision(email: trimmedEmail, password: trimmedPassword, fullName: fullName)
+            case .linked:
+                guard let user = Auth.auth().currentUser else { return }
+                await provisionBackend(for: user, fullName: fullName, linked: true)
+            case .alreadyInUse:
+                // Aucune fusion. L'invité est prévenu, puis retombe sur le
+                // parcours d'avant : session fermée, connexion au compte existant.
+                await MainActor.run {
+                    linkConflict = GuestLinkConflict {
+                        GuestSession.exitToAuthentication()
+                    }
+                }
+            case .failed(let error):
+                await MainActor.run { self.signUpError = error.localizedDescription }
+            }
+        }
+    }
+
+    /// Parcours d'origine : création d'un nouvel utilisateur Firebase.
+    private func createUserAndProvision(email trimmedEmail: String, password trimmedPassword: String, fullName: String) {
         Auth.auth().createUser(withEmail: trimmedEmail, password: trimmedPassword) { result, error in
             if let error = error {
                 if AuthErrorCode(rawValue: (error as NSError).code) == .emailAlreadyInUse {
@@ -339,49 +423,70 @@ struct SignUpView: View {
                 return
             }
 
-            // 1) POST /users (Mongo) AVANT l'email de vérif — si ça échoue on
-            // supprime le compte Firebase pour que l'utilisateur puisse
-            // recommencer proprement (sinon: orphan Firebase user, cf #137).
-            Task {
-                do {
-                    try await saveUserToBackendThrowing(
-                        uid: user.uid,
-                        email: user.email ?? "",
-                        name: fullName,
-                        createdAt: Date()
-                    )
+            Task { await self.provisionBackend(for: user, fullName: fullName, linked: false) }
+        }
+    }
 
-                    // 2) Consentements RGPD (best-effort, on n'annule pas si ça loupe)
-                    recordInitialConsents(uid: user.uid)
+    /// Profil backend, consentements, e-mail de vérification.
+    ///
+    /// `linked` : l'utilisateur est un invité converti. En cas d'échec on ne le
+    /// SUPPRIME PAS — ce serait supprimer l'uid de l'invité et ses jardins ;
+    /// on garde le lien et on laisse réessayer.
+    private func provisionBackend(for user: User, fullName: String, linked: Bool) async {
+        // 1) POST /users (Mongo) AVANT l'email de vérif — si ça échoue on
+        // supprime le compte Firebase pour que l'utilisateur puisse
+        // recommencer proprement (sinon: orphan Firebase user, cf #137).
+        do {
+            try await saveUserToBackendThrowing(
+                uid: user.uid,
+                email: user.email ?? "",
+                name: fullName,
+                createdAt: Date()
+            )
 
-                    // 3) Envoyer l'email de vérification (best-effort aussi —
-                    // l'utilisateur peut le renvoyer depuis l'écran de vérif)
-                    user.sendEmailVerification { error in
-                        DispatchQueue.main.async {
-                            if let error = error {
-                                self.signUpError = self.verificationEmailErrorMessage(for: error)
-                            } else {
-                                self.emailVerificationSent = true
-                            }
-                            self.showVerificationScreen = true
-                            self.isLoggedIn = false
-                        }
+            // 2) Consentements RGPD (best-effort, on n'annule pas si ça loupe)
+            recordInitialConsents(uid: user.uid)
+
+            await MainActor.run { self.linkedAwaitingProfile = false }
+
+            // 3) Envoyer l'email de vérification (best-effort aussi —
+            // l'utilisateur peut le renvoyer depuis l'écran de vérif)
+            user.sendEmailVerification { error in
+                DispatchQueue.main.async {
+                    if let error = error {
+                        self.signUpError = self.verificationEmailErrorMessage(for: error)
+                    } else {
+                        self.emailVerificationSent = true
                     }
-                } catch {
-                    print("❌ POST /users a échoué après createUser — rollback Firebase user (uid=\(user.uid)):", error.localizedDescription)
-                    // Rollback : on supprime le user Firebase pour qu'il puisse
-                    // retenter sans tomber dans "email already in use".
-                    do {
-                        try await user.delete()
-                        print("🧹 Firebase user supprimé (rollback)")
-                    } catch {
-                        print("⚠️ Rollback Firebase échoué (l'utilisateur devra réessayer plus tard):", error.localizedDescription)
-                    }
-                    await MainActor.run {
-                        self.signUpError = self.signupBackendErrorMessage(for: error)
-                        self.isLoggedIn = false
-                    }
+                    self.showVerificationScreen = true
+                    // Invité converti : la session reste ouverte tant que
+                    // l'écran de vérification est là (l'interface principale
+                    // est derrière cette feuille). Le basculement se fait à la
+                    // sortie de l'écran.
+                    if !linked { self.isLoggedIn = false }
                 }
+            }
+        } catch {
+            if linked {
+                print("❌ POST /users a échoué après le lien invité (uid=\(user.uid)) — lien conservé, nouvelle tentative possible:", error.localizedDescription)
+                await MainActor.run {
+                    self.linkedAwaitingProfile = true
+                    self.signUpError = self.signupBackendErrorMessage(for: error)
+                }
+                return
+            }
+            print("❌ POST /users a échoué après createUser — rollback Firebase user (uid=\(user.uid)):", error.localizedDescription)
+            // Rollback : on supprime le user Firebase pour qu'il puisse
+            // retenter sans tomber dans "email already in use".
+            do {
+                try await user.delete()
+                print("🧹 Firebase user supprimé (rollback)")
+            } catch {
+                print("⚠️ Rollback Firebase échoué (l'utilisateur devra réessayer plus tard):", error.localizedDescription)
+            }
+            await MainActor.run {
+                self.signUpError = self.signupBackendErrorMessage(for: error)
+                self.isLoggedIn = false
             }
         }
     }

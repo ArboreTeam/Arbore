@@ -91,10 +91,18 @@ enum LocalDataOwnership {
     ///     d'appeler `claim`.
     ///
     /// Conséquence assumée : le jardin d'un invité disparaît avec son compte
-    /// anonyme. C'est cohérent avec le fait qu'un invité qui crée un compte
-    /// repart de zéro tant que `linkWithCredential` n'existe pas (#391).
+    /// anonyme s'il se déconnecte, ou si Firebase purge l'uid au bout de 30
+    /// jours. Un invité qui CRÉE un compte, lui, ne perd rien (F17) : le compte
+    /// est rattaché à la session anonyme (`GuestLinking`), l'uid reste le même
+    /// et ces attributions restent valides sans aucune réécriture.
     static func claim(_ identifier: String) {
         guard let uid = currentUID else { return }
+        claim(identifier, uid: uid)
+    }
+
+    /// Attribution explicite à un uid. Séparée pour pouvoir être testée sans
+    /// session Firebase.
+    static func claim(_ identifier: String, uid: String) {
         var table = load()
         guard table[identifier] != uid else { return }
         table[identifier] = uid

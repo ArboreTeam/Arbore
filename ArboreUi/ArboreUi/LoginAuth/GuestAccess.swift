@@ -11,7 +11,8 @@ import SwiftUI
 //
 // Ce fichier regroupe les trois éléments côté client :
 //   1. `GuestSession`  — savoir si la session courante est anonyme
-//   2. `AccountRequiredPresenter` — l'invitation à créer un compte
+//   2. `AccountRequiredAlert` — l'invitation à créer un compte (F17 : elle ouvre
+//      l'inscription EN GARDANT la session, voir `GuestLinking.swift`)
 //   3. `ContinueAsGuestButton`    — le point d'entrée sur login et inscription
 
 // MARK: - 1. État de la session
@@ -25,7 +26,11 @@ enum GuestSession {
     /// la déduit de `sign_in_provider` dans le token signé, que le client ne
     /// peut pas falsifier.
     static var isGuest: Bool {
-        Auth.auth().currentUser?.isAnonymous == true
+        #if DEBUG
+        // `-mockInvite` : état invité sans Firebase, pour les tests d'interface.
+        if MockGarden.estInvite { return true }
+        #endif
+        return Auth.auth().currentUser?.isAnonymous == true
     }
 
     /// Ouvre une session invité.
@@ -47,23 +52,45 @@ enum GuestSession {
         }
     }
 
-    /// Quitte la session invité pour rejoindre l'écran d'authentification.
+    /// Ferme la session invité SANS toucher à l'indicateur `isLoggedIn`.
     ///
-    /// La session anonyme est **fermée**. Tant que `linkWithCredential` n'est
-    /// pas en place (#391, section 4), l'uid anonyme ne peut pas être conservé
-    /// à travers une inscription ; le laisser ouvert derrière un écran de
-    /// connexion produirait un état incohérent — utilisateur Firebase présent,
-    /// application affichant « déconnecté ».
+    /// Sert au repli de F17 : l'invité a confirmé qu'il se connecte à un compte
+    /// existant (ses jardins ne lui seront pas transférés) et la connexion suit
+    /// aussitôt. Basculer `isLoggedIn` ici démonterait l'écran d'inscription en
+    /// plein parcours.
     ///
-    /// Les jardins déjà créés restent sur l'appareil : ce sont des fichiers
-    /// locaux (`scene_*.json`, WorldMap), indépendants de la session.
-    static func exitToAuthentication() {
+    /// Aucune donnée locale n'est supprimée : les jardins restent attribués à
+    /// l'uid anonyme et sont simplement masqués au compte suivant (#394).
+    static func leaveGuestSession() {
         // Même raison qu'à la déconnexion ordinaire (#394) : les bascules
         // `privacy_*` sont locales et survivraient à la session, faisant
         // hériter au compte suivant des choix d'un invité.
         LocalDataOwnership.clearConsentStateOnLogout()
         try? Auth.auth().signOut()
+    }
+
+    /// Quitte la session invité pour rejoindre l'écran d'authentification.
+    ///
+    /// C'est la déconnexion explicite d'un invité, et elle garde son
+    /// comportement : la session anonyme est fermée, l'uid est perdu pour
+    /// l'utilisateur. Le chemin de CRÉATION de compte n'y passe plus : il lie
+    /// l'inscription à la session (`GuestLinking`) et conserve l'uid.
+    ///
+    /// Les jardins déjà créés restent sur l'appareil : ce sont des fichiers
+    /// locaux (`scene_*.json`, WorldMap), indépendants de la session.
+    static func exitToAuthentication() {
+        leaveGuestSession()
         UserDefaults.standard.set(false, forKey: "isLoggedIn")
+    }
+
+    /// Reconstruit l'interface principale après un changement de compte fait
+    /// depuis une session invité (repli F17) : l'accueil déjà monté afficherait
+    /// sinon les jardins du compte précédent.
+    static func restartMainInterface() {
+        UserDefaults.standard.set(false, forKey: "isLoggedIn")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            UserDefaults.standard.set(true, forKey: "isLoggedIn")
+        }
     }
 }
 
@@ -72,20 +99,26 @@ enum GuestSession {
 /// Modificateur présentant l'invitation quand une action est refusée à un
 /// invité. Centralisé pour que le message et les actions restent identiques
 /// partout — l'alternative serait une alerte réécrite dans chaque écran.
+///
+/// F17 : « Créer un compte » ouvre l'inscription SANS fermer la session. Le
+/// compte créé est rattaché à l'invité (même uid), donc ses jardins le suivent.
 struct AccountRequiredAlert: ViewModifier {
     @Binding var isPresented: Bool
-    var onCreateAccount: () -> Void
+    @State private var showSignUp = false
 
     func body(content: Content) -> some View {
-        content.alert(
-            L10n.t("GUEST_ACCOUNT_REQUIRED_TITLE"),
-            isPresented: $isPresented
-        ) {
-            Button(L10n.t("GUEST_ACCOUNT_REQUIRED_CTA")) { onCreateAccount() }
-            Button(L10n.t("COMMON_CANCEL"), role: .cancel) {}
-        } message: {
-            Text(L10n.t("GUEST_ACCOUNT_REQUIRED_MESSAGE"))
-        }
+        content
+            .alert(
+                L10n.t("GUEST_ACCOUNT_REQUIRED_TITLE"),
+                isPresented: $isPresented
+            ) {
+                Button(L10n.t("GUEST_ACCOUNT_REQUIRED_CTA")) { showSignUp = true }
+                    .accessibilityIdentifier("guest.createAccount")
+                Button(L10n.t("COMMON_CANCEL"), role: .cancel) {}
+            } message: {
+                Text(L10n.t("GUEST_ACCOUNT_REQUIRED_MESSAGE"))
+            }
+            .guestSignUpSheet(isPresented: $showSignUp)
     }
 }
 
@@ -94,11 +127,15 @@ extension View {
     ///
     /// À brancher sur un `@State` que l'appelant passe à `true` lorsqu'il
     /// intercepte `NetworkError.accountRequired`.
-    func accountRequiredAlert(
-        isPresented: Binding<Bool>,
-        onCreateAccount: @escaping () -> Void
-    ) -> some View {
-        modifier(AccountRequiredAlert(isPresented: isPresented, onCreateAccount: onCreateAccount))
+    func accountRequiredAlert(isPresented: Binding<Bool>) -> some View {
+        modifier(AccountRequiredAlert(isPresented: isPresented))
+    }
+
+    /// Présente l'inscription depuis une session invité (liaison F17).
+    func guestSignUpSheet(isPresented: Binding<Bool>) -> some View {
+        sheet(isPresented: isPresented) {
+            NavigationStack { SignUpView() }
+        }
     }
 }
 
@@ -173,9 +210,8 @@ struct ContinueAsGuestButton: View {
             .disabled(isSigningIn)
             .buttonStyle(.plain)
 
-            // Le sous-titre annonce ce que l'invité PERD, pas ce qu'il gagne.
-            // Sans cela, la déception arrive au premier jardin non sauvegardé,
-            // c'est-à-dire après plusieurs minutes de travail.
+            // Le sous-titre rassure : les jardins d'un invité sont enregistrés,
+            // et créer un compte plus tard les conserve (F17).
             Text(L10n.t("AUTH_CONTINUE_AS_GUEST_SUBTITLE"))
                 .font(ArboreFont.scaled(size: 12))
                 .foregroundColor(ArboreDesign.Colors.placeholder)

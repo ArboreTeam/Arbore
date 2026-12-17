@@ -23,10 +23,17 @@ struct GuideHeaderTile: Identifiable {
 struct GuideHeaderTiles: View {
     let tiles: [GuideHeaderTile]
 
-    private let columns = [
-        GridItem(.flexible(), spacing: 10, alignment: .top),
-        GridItem(.flexible(), spacing: 10, alignment: .top)
-    ]
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Deux tuiles côte à côte ; l'une sous l'autre aux tailles Accessibilité,
+    /// où « Problèmes fréquents » se coupait au milieu des mots
+    /// (accessibilité A15).
+    private var columns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: 10, alignment: .top),
+            count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        )
+    }
 
     var body: some View {
         if !tiles.isEmpty {

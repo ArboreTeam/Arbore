@@ -8,6 +8,11 @@ struct PlantCard: View {
 
     private let cardHeight: CGFloat = 220
 
+    /// Aux tailles de texte Accessibilité, le nom passe à la ligne au lieu
+    /// d'être coupé (« Lava… », accessibilité A14), et le voile sombre monte
+    /// d'autant pour qu'il reste lisible sur la photo.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private var thumbnailURL: URL? {
         // Même adresse que le plan, la file et la fiche courte.
         plant.currentThumbnailURL
@@ -45,12 +50,12 @@ struct PlantCard: View {
                 startPoint: .bottom,
                 endPoint: .top
             )
-            .frame(height: 88)
+            .frame(height: dynamicTypeSize.isAccessibilitySize ? 150 : 88)
 
             Text(plant.displayName)
                 .font(ArboreDesign.Typography.cardTitle)
                 .foregroundColor(.white)
-                .lineLimit(1)
+                .lineLimitHorsAccessibilite(1)
                 .shadow(color: Color.black.opacity(0.35), radius: 3, x: 0, y: 1)
                 .padding(.horizontal, 12)
                 .padding(.bottom, 12)

@@ -77,7 +77,7 @@ struct SoleilDetailView: View {
                 .shadow(color: ArboreDesign.Colors.shadow, radius: 10, x: 0, y: 4)
 
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: 14) {
+                AccessibleHStack(alignment: .center, spacing: 14) {
                     // Icône du CSV de la DA v2, comme sur la page Santé.
                     ArboreIcon(ArboreIcons.soleilFenetre, size: 64)
 
@@ -93,7 +93,7 @@ struct SoleilDetailView: View {
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             // Deux lignes au plus, comme sur le kit : une
                             // seule coupait la valeur en plein milieu.
-                            .lineLimit(2)
+                            .lineLimitHorsAccessibilite(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 

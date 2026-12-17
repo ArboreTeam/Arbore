@@ -2113,6 +2113,7 @@ func handleChat(c *gin.Context) {
 		respondInvalidBody(c, err)
 		return
 	}
+	chatLang := resolveChatLanguage(req.Language, c.GetHeader("Accept-Language"))
 	if err := validateAIImage(req.ImageData); err != nil {
 		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": err.Error()})
 		return
@@ -2121,7 +2122,7 @@ func handleChat(c *gin.Context) {
 	// Bornes des entrées (coût + surface d'injection).
 	req.NewMessage = truncateRunes(strings.TrimSpace(req.NewMessage), maxChatMessageLen)
 	if req.NewMessage == "" && req.ImageData == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Message vide."})
+		c.JSON(http.StatusBadRequest, gin.H{"error": chatErrorText(chatLang, chatErrEmpty)})
 		return
 	}
 	// Ne conserver que les derniers messages d'historique.
@@ -2137,7 +2138,6 @@ func handleChat(c *gin.Context) {
 		})
 	}
 
-	chatLang := resolveChatLanguage(req.Language, c.GetHeader("Accept-Language"))
 	chatPrompt := chatSystemPrompt(chatLang)
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 55*time.Second)
@@ -2183,7 +2183,7 @@ func handleChat(c *gin.Context) {
 			log.Printf("🚦 chat : porte d'étranglement saturée (provider %s)", providerName())
 			c.Header("Retry-After", "5")
 			c.JSON(http.StatusTooManyRequests, gin.H{
-				"error": "Le service est momentanément saturé. Réessaie dans quelques secondes.",
+				"error": chatErrorText(chatLang, chatErrBusy),
 				"code":  "AI_BUSY",
 			})
 			return
@@ -2196,7 +2196,7 @@ func handleChat(c *gin.Context) {
 			log.Printf("🔒 chat : le fournisseur %s refuse l'accès: %v", providerName(), err)
 			_ = c.Error(err)
 			c.JSON(http.StatusBadGateway, gin.H{
-				"error": "L'assistant est hors service. Ce n'est pas lié à ta connexion, et nous sommes prévenus.",
+				"error": chatErrorText(chatLang, chatErrNoAccess),
 				"code":  "AI_NO_ACCESS",
 			})
 			return
@@ -2208,7 +2208,7 @@ func handleChat(c *gin.Context) {
 		// route, jamais le pourquoi. Le corps de l'erreur ne part qu'à
 		// l'observabilité ; la réponse au client reste neutre.
 		_ = c.Error(err)
-		c.JSON(http.StatusBadGateway, gin.H{"error": "Le service d'assistance est temporairement indisponible."})
+		c.JSON(http.StatusBadGateway, gin.H{"error": chatErrorText(chatLang, chatErrUnavailable)})
 		return
 	}
 	if result.Blocked {

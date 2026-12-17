@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -93,5 +94,42 @@ func TestHandleChat_LangueDuCorpsPuisEntetePuisFrancais(t *testing.T) {
 	}
 	if p := chatPromptCapture(t, `{"newMessage":"hi"}`, ""); !strings.Contains(p, "TOUJOURS en français") {
 		t.Error("sans champ ni en-tête, repli français")
+	}
+}
+
+func TestChatErrorText_QuatreLanguesTousRenseignes(t *testing.T) {
+	for lang := range chatTexts {
+		for k := chatErrEmpty; k <= chatErrUnavailable; k++ {
+			if chatErrorText(lang, k) == "" {
+				t.Errorf("%s : message %d vide", lang, k)
+			}
+		}
+	}
+	if chatErrorText("fr", chatErrBusy) != "Le service est momentanément saturé. Réessaie dans quelques secondes." {
+		t.Error("le français doit rester identique")
+	}
+	if chatErrorText("zz", chatErrBusy) != chatErrorText("fr", chatErrBusy) {
+		t.Error("repli français attendu")
+	}
+}
+
+func TestHandleChat_ErreursDansLaLangueResolue(t *testing.T) {
+	setFakeProvider(t, func(context.Context, LLMRequest) (LLMResult, error) {
+		return LLMResult{}, ErrLLMSurcharge
+	})
+	w := doPOSTJSON(handleChat, "/chat", `{"newMessage":"hola","language":"es"}`)
+	if w.Code != http.StatusTooManyRequests || !strings.Contains(w.Body.String(), "saturado") || !strings.Contains(w.Body.String(), "AI_BUSY") {
+		t.Errorf("429 en espagnol attendu, obtenu %d %s", w.Code, w.Body.String())
+	}
+	w = doPOSTJSON(handleChat, "/chat", `{"newMessage":"  ","language":"de"}`)
+	if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "Leere Nachricht") {
+		t.Errorf("400 en allemand attendu, obtenu %d %s", w.Code, w.Body.String())
+	}
+	setFakeProvider(t, func(context.Context, LLMRequest) (LLMResult, error) {
+		return LLMResult{}, errors.New("panne")
+	})
+	w = doPOSTJSON(handleChat, "/chat", `{"newMessage":"hi","language":"en"}`)
+	if w.Code != http.StatusBadGateway || !strings.Contains(w.Body.String(), "temporarily unavailable") {
+		t.Errorf("502 en anglais attendu, obtenu %d %s", w.Code, w.Body.String())
 	}
 }

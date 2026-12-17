@@ -154,3 +154,48 @@ func chatSystemPrompt(lang string) string {
 - L'application Arbore permet aux utilisateurs de scanner leur jardin en 3D avec LiDAR, de gérer un catalogue de plantes, et de recevoir des suggestions personnalisées.
 - Si on te demande qui tu es, présente-toi comme « Arbore, l'assistant jardinage de l'application Arbore », dit en ` + t.name + `.`
 }
+
+type chatErrKind int
+
+const (
+	chatErrEmpty chatErrKind = iota
+	chatErrBusy
+	chatErrNoAccess
+	chatErrUnavailable
+)
+
+var chatErrors = map[string][4]string{
+	"fr": {
+		"Message vide.",
+		"Le service est momentanément saturé. Réessaie dans quelques secondes.",
+		"L'assistant est hors service. Ce n'est pas lié à ta connexion, et nous sommes prévenus.",
+		"Le service d'assistance est temporairement indisponible.",
+	},
+	"en": {
+		"Empty message.",
+		"The service is temporarily overloaded. Try again in a few seconds.",
+		"The assistant is out of service. This is not related to your connection, and we have been notified.",
+		"The assistant service is temporarily unavailable.",
+	},
+	"es": {
+		"Mensaje vacío.",
+		"El servicio está saturado momentáneamente. Inténtalo de nuevo en unos segundos.",
+		"El asistente está fuera de servicio. No está relacionado con tu conexión y ya estamos avisados.",
+		"El servicio de asistencia no está disponible temporalmente.",
+	},
+	"de": {
+		"Leere Nachricht.",
+		"Der Dienst ist vorübergehend überlastet. Versuche es in ein paar Sekunden erneut.",
+		"Der Assistent ist außer Betrieb. Das liegt nicht an deiner Verbindung, und wir sind bereits informiert.",
+		"Der Assistenzdienst ist vorübergehend nicht verfügbar.",
+	},
+}
+
+// chatErrorText renvoie la phrase d'erreur de /chat dans la langue résolue.
+func chatErrorText(lang string, k chatErrKind) string {
+	m, ok := chatErrors[lang]
+	if !ok {
+		m = chatErrors[chatDefaultLanguage]
+	}
+	return m[k]
+}

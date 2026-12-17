@@ -106,7 +106,7 @@ class AuthenticationView: ObservableObject {
         }
     }
 
-    private func finishSignIn(user: User, switchedFromGuest: Bool) {
+    private func finishSignIn(user: FirebaseAuth.User, switchedFromGuest: Bool) {
         saveUserToBackendIfNeeded(uid: user.uid, email: user.email ?? "", name: user.displayName ?? "", createdAt: Date())
 
         #if DEBUG

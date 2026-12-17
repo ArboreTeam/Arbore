@@ -6,6 +6,7 @@ struct CatalogueView: View {
     @State private var showArticleDetail = false
     @State private var selectedPlant: Plant?
     @EnvironmentObject var themeManager: ThemeManager
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     // Données et état
     @State private var searchText = ""
@@ -158,10 +159,13 @@ struct CatalogueView: View {
                 }
             } else {
                 ScrollView {
-                    LazyVGrid(columns: [
-                        GridItem(.flexible(), spacing: 16),
-                        GridItem(.flexible(), spacing: 16)
-                    ], spacing: 20) { // Espace vertical augmenté
+                    // Une seule colonne aux tailles Accessibilité : sur deux, le
+                    // nom des plantes n'avait que quelques lettres de large
+                    // (accessibilité A14).
+                    LazyVGrid(columns: Array(
+                        repeating: GridItem(.flexible(), spacing: 16),
+                        count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+                    ), spacing: 20) { // Espace vertical augmenté
                         
                         ForEach(filteredPlants) { plant in
                             NavigationLink(destination: PlantDetailView(plantID: plant.id, previewPlant: plant)) {

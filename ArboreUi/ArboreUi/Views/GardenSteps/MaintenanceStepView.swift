@@ -14,7 +14,7 @@ struct MaintenanceStepView: View {
             ArboreDesign.Colors.background
                 .ignoresSafeArea()
             
-            VStack(spacing: 24) {
+            WizardStepScaffold {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_MAINTENANCE_TITLE"))
                         .font(ArboreFont.scaled(size: 26, weight: .bold))
@@ -28,31 +28,24 @@ struct MaintenanceStepView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
-                
-                ScrollView {
-                    VStack(spacing: 16) {
-                        ForEach(MaintenanceLevel.allCases) { level in
-                            ImprovedSelectableCard(
-                                isSelected: state.maintenance == level,
-                                systemImage: level.iconName,
-                                title: level.title,
-                                subtitle: level.subtitle
-                            ) {
-                                state.maintenance = level
-                                onChoose()
-                            }
+            } choices: {
+                VStack(spacing: 16) {
+                    ForEach(MaintenanceLevel.allCases) { level in
+                        ImprovedSelectableCard(
+                            isSelected: state.maintenance == level,
+                            systemImage: level.iconName,
+                            title: level.title,
+                            subtitle: level.subtitle
+                        ) {
+                            state.maintenance = level
+                            onChoose()
                         }
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 15)
-                    .padding(.bottom, 12)
                 }
-                // Toute la hauteur entre le titre et les boutons, comme à
-                // l'étape « Choisir l'espace » : partagée avec un `Spacer`,
-                // la liste ne gardait qu'une bande où les cartes défilaient
-                // à moitié cachées.
-                .frame(maxHeight: .infinity)
-
+                .padding(.horizontal, 24)
+                .padding(.top, 15)
+                .padding(.bottom, 12)
+            } buttons: {
                 VStack(spacing: 12) {
                     Button(L10n.t("COMMON_CONTINUE")) { onNext() }
                         .buttonStyle(PrimaryWizardButtonStyle(isEnabled: state.maintenance != nil))

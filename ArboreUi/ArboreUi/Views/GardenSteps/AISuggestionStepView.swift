@@ -23,6 +23,11 @@ struct AISuggestionStepView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Aux tailles de texte Accessibilité, les trois boutons du bas prennent
+    /// plus de la moitié de l'écran : posés par-dessus la liste, ils couvraient
+    /// « Tout désélectionner » et le compteur (accessibilité A12). Ils
+    /// défilent alors avec la liste, à sa suite.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Lance l'animation du chargement. Elle doit CHANGER après l'affichage :
     /// liée à `isGenerating`, déjà vrai au premier rendu, elle ne démarrait
@@ -91,7 +96,7 @@ struct AISuggestionStepView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if !isGenerating {
+            if !isGenerating && !dynamicTypeSize.isAccessibilitySize {
                 bottomBar
             }
         }
@@ -219,7 +224,9 @@ struct AISuggestionStepView: View {
 
                 // « Tout sélectionner » sous le texte, avant les plantes (UI Kit
                 // v0.19, « Jardin suggéré »).
-                HStack(spacing: 12) {
+                (dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout(spacing: 12))) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
                             if acceptedPlantIds.count == suggestion.plants.count {
@@ -239,7 +246,9 @@ struct AISuggestionStepView: View {
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     }
 
-                    Spacer()
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer()
+                    }
 
                     Text(L10n.f("AI_SUGGESTION_SELECTED_COUNT_FORMAT", acceptedPlantIds.count))
                         .font(ArboreFont.scaled(size: 13, weight: .medium))
@@ -291,8 +300,12 @@ struct AISuggestionStepView: View {
                     }
                 }
 
-
-                Spacer(minLength: 120)
+                if dynamicTypeSize.isAccessibilitySize {
+                    bottomBar
+                        .padding(.horizontal, -24)
+                } else {
+                    Spacer(minLength: 120)
+                }
             }
             .padding(.horizontal, 24)
         }

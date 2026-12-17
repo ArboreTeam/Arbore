@@ -77,14 +77,14 @@ struct SanteDetailView: View {
         // par son icône, pas par un aplat qui lui était propre.
         AppCard {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: 14) {
+                AccessibleHStack(alignment: .center, spacing: 14) {
                     ArboreIcon(ArboreIcons.trousseSoin, size: 64)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("HEALTHDETAIL_HEADER_TITLE", comment: "")).font(ArboreDesign.Typography.pageTitle).foregroundColor(ArboreDesign.Colors.textPrimary)
                         // Friction n°37 : `lineLimit(1)` coupait le nom du
                         // probleme principal, seule information utile de ce
                         // sous-titre. Deux lignes au plus, sans rognage.
-                        Text(headerSubtitle).font(ArboreDesign.Typography.bodySmall).foregroundColor(ArboreDesign.Colors.textSecondary).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        Text(headerSubtitle).font(ArboreDesign.Typography.bodySmall).foregroundColor(ArboreDesign.Colors.textSecondary).lineLimitHorsAccessibilite(2).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()
                 }

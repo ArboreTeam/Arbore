@@ -35,6 +35,9 @@ type LLMRequest struct {
 	History         []LLMMessage // tours précédents
 	UserText        string       // message courant de l'utilisateur
 	ImageJPEGBase64 string       // image jointe (JPEG base64), "" si aucune
+	// Reminder : rappel court placé après le message de l'utilisateur, dernier
+	// élément envoyé au modèle. Jamais stocké dans l'historique. "" si aucun.
+	Reminder string
 }
 
 // LLMResult est la réponse, indépendante du fournisseur.

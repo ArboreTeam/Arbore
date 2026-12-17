@@ -1,8 +1,10 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -39,15 +41,12 @@ func TestChatSystemPrompt_ParLangue(t *testing.T) {
 	noms := map[string]string{"fr": "français", "en": "English", "es": "español", "de": "Deutsch"}
 	for lang, nom := range noms {
 		p := chatSystemPrompt(lang)
-		if !strings.Contains(p, "TOUJOURS en "+nom) {
-			t.Errorf("%s : consigne de langue absente", lang)
-		}
-		if !strings.Contains(p, chatTexts[lang].refusal) {
-			t.Errorf("%s : phrase de refus localisée absente", lang)
+		if !strings.Contains(p, "la langue de l'application") || !strings.Contains(p, "tu réponds en "+nom+" (code de langue : "+lang+")") {
+			t.Errorf("%s : langue de repli absente", lang)
 		}
 		for autre, tx := range chatTexts {
-			if autre != lang && strings.Contains(p, tx.refusal) {
-				t.Errorf("%s : contient le refus de %s", lang, autre)
+			if !strings.Contains(p, tx.refusal) {
+				t.Errorf("%s : refus %s absent", lang, autre)
 			}
 		}
 		if !strings.Contains(p, "TEXTE BRUT") || !strings.Contains(p, "JAMAIS de syntaxe Markdown") {
@@ -59,6 +58,124 @@ func TestChatSystemPrompt_ParLangue(t *testing.T) {
 	}
 	if chatSystemPrompt("zz") != chatSystemPrompt("fr") {
 		t.Error("une langue inconnue doit donner le prompt français")
+	}
+}
+
+func TestChatSystemPrompt_RegistreFamilierSeulement(t *testing.T) {
+	p := chatSystemPrompt("en")
+	for _, attendu := range []string{"tu tutoies", "tú, jamais usted", "du, jamais Sie", "jamais « vous »"} {
+		if !strings.Contains(p, attendu) {
+			t.Errorf("registre manquant : %q", attendu)
+		}
+	}
+	// Aucune consigne ne doit demander le registre soutenu.
+	for _, interdit := range []string{"vouvoie l'utilisateur", "utilise usted", "utilise Sie", "Siezen", "votre assistant", "Posez-moi"} {
+		if strings.Contains(p, interdit) {
+			t.Errorf("consigne formelle présente : %q", interdit)
+		}
+	}
+}
+
+func TestChatSystemPrompt_PresentationConditionnelle(t *testing.T) {
+	p := chatSystemPrompt("fr")
+	if !strings.Contains(p, "Uniquement si l'utilisateur te demande qui tu es") {
+		t.Error("la présentation doit être conditionnée à la question")
+	}
+	if !strings.Contains(p, "Ne commence jamais une réponse par une présentation") {
+		t.Error("l'interdiction d'ouvrir par une présentation est absente")
+	}
+}
+
+func TestChatReminder(t *testing.T) {
+	for lang, en := range map[string]string{"fr": "French", "en": "English", "es": "Spanish", "de": "German"} {
+		r := chatReminder(lang)
+		if !strings.Contains(r, "answer in "+en) {
+			t.Errorf("%s : langue de repli absente du rappel : %s", lang, r)
+		}
+		for _, m := range []string{"tu in French", "tú in Spanish", "du in German", "Never vous, usted or Sie", "unless asked who you are"} {
+			if !strings.Contains(r, m) {
+				t.Errorf("%s : %q absent du rappel", lang, m)
+			}
+		}
+		if strings.ContainsAny(r, "—–") {
+			t.Errorf("%s : tiret long dans le rappel", lang)
+		}
+	}
+}
+
+func TestBuildMistralPayload_RappelDernierElement(t *testing.T) {
+	rappel := chatReminder("es")
+	p := buildMistralPayload("m", LLMRequest{
+		SystemPrompt: "sys",
+		History:      []LLMMessage{{FromUser: true, Text: "avant"}},
+		UserText:     "pothos",
+		Reminder:     rappel,
+	})
+	msgs := p["messages"].([]map[string]interface{})
+	last := msgs[len(msgs)-1]
+	if last["role"] != "user" {
+		t.Fatalf("le dernier tour doit être user, obtenu %v", last["role"])
+	}
+	txt := last["content"].(string)
+	if !strings.HasPrefix(txt, "pothos") || !strings.HasSuffix(txt, "["+rappel+"]") {
+		t.Errorf("le rappel doit suivre le message et clore le tour : %q", txt)
+	}
+	if strings.Contains(msgs[1]["content"].(string), "Reminder") {
+		t.Error("le rappel ne doit pas toucher l'historique")
+	}
+	// Avec image : le rappel est dans la partie texte, l'image reste en dernier.
+	p = buildMistralPayload("m", LLMRequest{UserText: "photo", ImageJPEGBase64: "AAAA", Reminder: rappel})
+	msgs = p["messages"].([]map[string]interface{})
+	parts := msgs[len(msgs)-1]["content"].([]map[string]interface{})
+	if !strings.HasSuffix(parts[0]["text"].(string), "["+rappel+"]") {
+		t.Error("rappel absent de la partie texte")
+	}
+	// Sans rappel : comportement inchangé.
+	p = buildMistralPayload("m", LLMRequest{UserText: "x"})
+	msgs = p["messages"].([]map[string]interface{})
+	if msgs[len(msgs)-1]["content"] != "x" {
+		t.Error("sans rappel, le texte doit rester intact")
+	}
+}
+
+func TestHandleChat_RappelEnvoyeEtJournalSansContenu(t *testing.T) {
+	var captured LLMRequest
+	setFakeProvider(t, func(_ context.Context, req LLMRequest) (LLMResult, error) {
+		captured = req
+		return LLMResult{Text: "ok"}, nil
+	})
+	var buf bytes.Buffer
+	prev := log.Writer()
+	log.SetOutput(&buf)
+	defer log.SetOutput(prev)
+
+	doPOSTJSON(handleChat, "/chat", `{"newMessage":"SECRET-CONTENU-42","language":"es"}`)
+	if captured.Reminder != chatReminder("es") {
+		t.Errorf("rappel attendu pour es, obtenu %q", captured.Reminder)
+	}
+	if captured.UserText != "SECRET-CONTENU-42" {
+		t.Error("le message ne doit pas être modifié")
+	}
+	logs := buf.String()
+	if !strings.Contains(logs, "langue de repli=es source=body") {
+		t.Errorf("langue et source attendues dans le journal : %s", logs)
+	}
+	if strings.Contains(logs, "SECRET-CONTENU-42") {
+		t.Error("le contenu du message ne doit jamais être journalisé")
+	}
+}
+
+func TestResolveChatLanguageSource(t *testing.T) {
+	for _, c := range []struct{ corps, entete, lang, src string }{
+		{"de", "en", "de", "body"},
+		{"", "es-ES,es;q=0.9", "es", "accept-language"},
+		{"", "", "fr", "default"},
+		{"", "ja", "fr", "default"},
+	} {
+		l, s := resolveChatLanguageSource(c.corps, c.entete)
+		if l != c.lang || s != c.src {
+			t.Errorf("(%q,%q) = %s/%s, attendu %s/%s", c.corps, c.entete, l, s, c.lang, c.src)
+		}
 	}
 }
 
@@ -86,13 +203,13 @@ func chatPromptCapture(t *testing.T, body, acceptLanguage string) string {
 }
 
 func TestHandleChat_LangueDuCorpsPuisEntetePuisFrancais(t *testing.T) {
-	if p := chatPromptCapture(t, `{"newMessage":"hi","language":"de"}`, "en-US"); !strings.Contains(p, "TOUJOURS en Deutsch") {
+	if p := chatPromptCapture(t, `{"newMessage":"hi","language":"de"}`, "en-US"); !strings.Contains(p, "tu réponds en Deutsch") {
 		t.Error("le champ language doit l'emporter sur l'en-tête")
 	}
-	if p := chatPromptCapture(t, `{"newMessage":"hi"}`, "es-ES,es;q=0.9"); !strings.Contains(p, "TOUJOURS en español") {
+	if p := chatPromptCapture(t, `{"newMessage":"hi"}`, "es-ES,es;q=0.9"); !strings.Contains(p, "tu réponds en español") {
 		t.Error("sans champ (build 1.1.0), Accept-Language doit servir")
 	}
-	if p := chatPromptCapture(t, `{"newMessage":"hi"}`, ""); !strings.Contains(p, "TOUJOURS en français") {
+	if p := chatPromptCapture(t, `{"newMessage":"hi"}`, ""); !strings.Contains(p, "tu réponds en français") {
 		t.Error("sans champ ni en-tête, repli français")
 	}
 }

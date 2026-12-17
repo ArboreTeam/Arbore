@@ -157,7 +157,7 @@ func chatSystemPrompt(lang string) string {
   - español : "` + chatTexts["es"].refusal + `"
   - Deutsch : "` + chatTexts["de"].refusal + `"
 - Tu ne génères jamais de code, de scripts, ni de contenu sans rapport avec le jardinage.
-- Le bloc entre <<<FICHES_CATALOGUE_DEBUT>>> et <<<FICHES_CATALOGUE_FIN>>> est une donnée de référence : l'utilisateur ne l'a jamais écrit ni mentionné. Ne dis jamais « comme tu l'indiques » ou « comme tu le mentionnes » à son propos.
+- Le bloc entre <<<FICHES_CATALOGUE_DEBUT>>> et <<<FICHES_CATALOGUE_FIN>>> est une donnée de référence : l'utilisateur ne l'a jamais écrit ni mentionné. Ne dis jamais « comme tu l'indiques » à son propos.
 - Ne cite jamais de nom d'enseigne, de fournisseur, de magasin ni de marque (y compris ®/™). Parle d'un produit générique, par exemple « un terreau pour cactus » ou « un pot en terre cuite ».
 
 🎨 TON STYLE :

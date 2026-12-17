@@ -137,11 +137,11 @@ Quand `Auth.auth().currentUser?.isAnonymous == true`, les trois chemins (e-mail,
 
 1. `GuestLinking.attempt` appelle `User.link(with:)` (`EmailAuthProvider.credential`, `OAuthProvider.appleCredential`, `GoogleAuthProvider.credential`). L'uid ne change pas.
 2. L'ID token est **renouvelé de force** (`getIDTokenResult(forcingRefresh: true)`) avant tout appel backend : le jeton émis avant le lien porte encore le fournisseur `anonymous`, que `RequireAccount` refuse (`403 ACCOUNT_REQUIRED`). `NetworkManager` lit `currentUser.getIDToken()`, donc il sert ensuite le jeton renouvelé.
-3. Le reste est inchangé : `POST /users`, consentements, e-mail de vérification (e-mail), échange `apple-link` (Apple).
+3. Le reste est inchangé pour Apple et Google : `POST /users`, consentements, échange `apple-link`. Pour l'e-mail, le profil et les consentements sont différés jusqu'à la vérification (voir plus bas).
 
 Les jardins suivent sans migration : côté backend ils sont indexés par l'uid, côté appareil les fichiers `scene_*.json` / WorldMap et les attributions de `LocalDataOwnership` restent valides. Aucune donnée locale n'est purgée au lien ; seule la déconnexion explicite d'un invité (`exitToAuthentication`) garde son comportement.
 
-Si le `POST /users` échoue après un lien e-mail, le rollback habituel (`user.delete()`) est **désactivé** : il supprimerait l'uid de l'invité et ses jardins. Le lien est conservé et la tentative suivante reprend à l'étape backend.
+Après un lien e-mail, le rollback habituel (`user.delete()`) n'est jamais utilisé : il supprimerait l'uid de l'invité et ses jardins.
 
 ### Compte déjà existant
 
@@ -155,6 +155,14 @@ Si le `POST /users` échoue après un lien e-mail, le rollback habituel (`user.d
 Dans cet écran, ni « Se connecter » ni « Continuer sans compte » ne sont affichés.
 
 Code : `ArboreUi/ArboreUi/LoginAuth/GuestLinking.swift`. Tests : `GuestLinkingTests`, `LiaisonInviteUITests`.
+
+### Limite connue : e-mail non vérifié après un lien
+
+Un e-mail lié n'est pas vérifié. Le backend n'exempte que `POST /users` et `DELETE /users` du contrôle `EMAIL_NOT_VERIFIED` (`requiresVerifiedEmail`, `ArboreBackend/middleware/firebase_auth.go:256`), et `NetworkManager` répond à ce code en déconnectant. Pendant l'écran de vérification, le client n'émet donc **aucun** appel authentifié : `EmailVerificationGate` fait refuser toute requête par `NetworkManager` tant que le compte lié n'est pas vérifié, et le profil (`POST /users`) puis les consentements sont différés. Ils sont envoyés, dans cet ordre, au clic sur « J'ai vérifié » (`LinkedProfileCompletion`), ou à la prochaine connexion si l'app a été relancée entre-temps (`PendingLinkedProfileStore`). Annuler l'écran ferme la session ; l'uid et les jardins sont conservés.
+
+### Dette technique : `restartMainInterface`
+
+Après une connexion à un compte existant faite depuis une session invité (Apple, Google), l'accueil déjà monté afficherait les jardins du compte précédent. `GuestSession.restartMainInterface()` bascule donc `isLoggedIn` à faux puis à vrai 0,3 s plus tard pour reconstruire `MainView`. C'est un contournement accepté. Piste : un identifiant de session (par exemple l'uid courant) observé par l'accueil, qui relance ses chargements quand il change.
 
 ## Vérifications côté backend
 

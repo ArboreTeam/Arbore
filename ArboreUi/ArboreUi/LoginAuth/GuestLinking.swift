@@ -159,3 +159,148 @@ extension View {
         modifier(GuestLinkConflictAlert(conflict: conflict))
     }
 }
+
+// MARK: - E-mail lié mais pas encore vérifié
+
+// Après un lien par e-mail, le compte est NON VÉRIFIÉ. Le backend refuse alors
+// presque tout à un compte e-mail non vérifié (`EMAIL_NOT_VERIFIED`, #110) et
+// seules `POST /users` et `DELETE /users` y échappent
+// (`requiresVerifiedEmail`, ArboreBackend/middleware/firebase_auth.go:256).
+// Pire : `NetworkManager.forbiddenError` répond à ce code en DÉCONNECTANT.
+//
+// Donc, tant que l'e-mail n'est pas vérifié, l'app n'émet AUCUN appel
+// authentifié : profil, consentements et tout le reste attendent. Le profil
+// (`POST /users`) est mémorisé, puis envoyé à la vérification.
+
+/// Session « en attente de vérification de l'e-mail » : `NetworkManager` refuse
+/// d'émettre toute requête authentifiée tant qu'elle est active. Liée à l'uid,
+/// elle s'éteint d'elle-même à la déconnexion ou au changement de compte.
+enum EmailVerificationGate {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var uid: String?
+
+    static var pendingUID: String? {
+        lock.lock(); defer { lock.unlock() }
+        return uid
+    }
+
+    static var isPending: Bool {
+        guard let pending = pendingUID else { return false }
+        return pending == Auth.auth().currentUser?.uid
+    }
+
+    static func begin(uid newUID: String) {
+        lock.lock(); defer { lock.unlock() }
+        uid = newUID
+    }
+
+    static func clear() {
+        lock.lock(); defer { lock.unlock() }
+        uid = nil
+    }
+}
+
+/// Profil à créer côté backend une fois l'e-mail vérifié.
+struct PendingLinkedProfile: Codable, Equatable {
+    let uid: String
+    let name: String
+}
+
+protocol LinkedProfileProvisioning {
+    /// Recharge l'utilisateur et dit si son e-mail est vérifié.
+    func reloadEmailIsVerified() async throws -> Bool
+    func refreshIDToken() async throws
+    func createProfile(_ profile: PendingLinkedProfile) async throws
+    func recordConsents(uid: String)
+}
+
+enum LinkedProfileCompletion {
+    enum Result {
+        case notVerified
+        case completed
+        case failed(Error)
+    }
+
+    /// Tant que l'e-mail n'est pas vérifié : AUCUN appel backend. Ensuite :
+    /// jeton renouvelé (il porte `email_verified`), profil, puis consentements.
+    static func complete(
+        _ profile: PendingLinkedProfile,
+        using provisioning: LinkedProfileProvisioning
+    ) async -> Result {
+        do {
+            guard try await provisioning.reloadEmailIsVerified() else { return .notVerified }
+        } catch {
+            return .failed(error)
+        }
+
+        EmailVerificationGate.clear()
+        try? await provisioning.refreshIDToken()
+        do {
+            try await provisioning.createProfile(profile)
+        } catch {
+            EmailVerificationGate.begin(uid: profile.uid)
+            return .failed(error)
+        }
+        provisioning.recordConsents(uid: profile.uid)
+        return .completed
+    }
+}
+
+struct FirebaseLinkedProfileProvisioning: LinkedProfileProvisioning {
+    func reloadEmailIsVerified() async throws -> Bool {
+        guard let user = Auth.auth().currentUser else { throw NetworkError.noUser }
+        try await user.reload()
+        return user.isEmailVerified
+    }
+
+    func refreshIDToken() async throws {
+        try await FirebaseGuestLinkingSession().refreshIDToken()
+    }
+
+    func createProfile(_ profile: PendingLinkedProfile) async throws {
+        try await saveUserToBackendThrowing(
+            uid: profile.uid,
+            email: Auth.auth().currentUser?.email ?? "",
+            name: profile.name,
+            createdAt: Date()
+        )
+    }
+
+    func recordConsents(uid: String) {
+        recordInitialConsents(uid: uid)
+    }
+}
+
+/// Mémoire du profil en attente. Persistée pour survivre à un redémarrage de
+/// l'app pendant que l'utilisateur lit son e-mail.
+enum PendingLinkedProfileStore {
+    private static let defaultsKey = "pendingLinkedProfile"
+
+    static func save(_ profile: PendingLinkedProfile) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(profile), forKey: defaultsKey)
+    }
+
+    static func load() -> PendingLinkedProfile? {
+        guard let data = UserDefaults.standard.data(forKey: defaultsKey) else { return nil }
+        return try? JSONDecoder().decode(PendingLinkedProfile.self, from: data)
+    }
+
+    static func clear() {
+        UserDefaults.standard.removeObject(forKey: defaultsKey)
+    }
+
+    /// Vrai s'il n'y a rien à faire ou si le profil vient d'être créé ; faux si
+    /// l'e-mail n'est pas encore vérifié ou si le backend a échoué (le profil
+    /// reste alors en attente).
+    @discardableResult
+    static func completeIfPending(
+        using provisioning: LinkedProfileProvisioning = FirebaseLinkedProfileProvisioning()
+    ) async -> Bool {
+        guard let pending = load(), pending.uid == Auth.auth().currentUser?.uid else { return true }
+        if case .completed = await LinkedProfileCompletion.complete(pending, using: provisioning) {
+            clear()
+            return true
+        }
+        return false
+    }
+}

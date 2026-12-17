@@ -250,3 +250,69 @@ func TestHandleChat_ErreursDansLaLangueResolue(t *testing.T) {
 		t.Errorf("502 en anglais attendu, obtenu %d %s", w.Code, w.Body.String())
 	}
 }
+
+func TestEpurerEnseignes(t *testing.T) {
+	got := epurerEnseignes("Mix de cactus Botanic® en pot, BOTANIC™ aussi. Botanique reste.")
+	for _, interdit := range []string{"®", "™", "otanic®", "BOTANIC"} {
+		if strings.Contains(got, interdit) {
+			t.Errorf("%q encore présent : %s", interdit, got)
+		}
+	}
+	if !strings.Contains(got, "Botanique reste") {
+		t.Errorf("un mot voisin ne doit pas être touché : %s", got)
+	}
+	if epurerEnseignes("Arroser une fois par semaine.") != "Arroser une fois par semaine." {
+		t.Error("un texte sans enseigne doit rester intact")
+	}
+}
+
+func TestFichesDansLeBlocDelimiteEtPasDansLeTourUtilisateur(t *testing.T) {
+	p := fichePourTest("Cactus", nil)
+	d := p.Translations["fr"]
+	d.Water.Frequency = "Mix de cactus Botanic® tous les mois"
+	p.Translations["fr"] = d
+	bloc := formaterFiches([]Plant{p}, "fr", false)
+	if !strings.HasPrefix(strings.TrimSpace(bloc), marqueurFichesDebut) || !strings.HasSuffix(strings.TrimSpace(bloc), marqueurFichesFin) {
+		t.Fatalf("marqueurs d'ouverture et de fermeture attendus : %q", bloc)
+	}
+	if !strings.Contains(bloc, "à ne jamais attribuer à l'utilisateur") {
+		t.Error("l'en-tête de données de référence est absent")
+	}
+	if strings.Contains(bloc, "®") || strings.Contains(strings.ToLower(bloc), "botanic") {
+		t.Errorf("enseigne non retirée : %s", bloc)
+	}
+
+	var captured LLMRequest
+	setFakeProvider(t, func(_ context.Context, req LLMRequest) (LLMResult, error) {
+		captured = req
+		return LLMResult{Text: "ok"}, nil
+	})
+	doPOSTJSON(handleChat, "/chat", `{"newMessage":"question","language":"es"}`)
+	if strings.Contains(captured.UserText, "FICHES_CATALOGUE") || strings.Contains(captured.UserText, "®") {
+		t.Error("les fiches ne doivent jamais être dans le tour utilisateur")
+	}
+	if !strings.HasPrefix(captured.Reminder, "Reminder:") {
+		t.Error("le rappel doit rester le dernier élément")
+	}
+	p2 := buildMistralPayload("m", LLMRequest{SystemPrompt: "sys" + bloc, UserText: "q", Reminder: "R"})
+	msgs := p2["messages"].([]map[string]interface{})
+	if !strings.Contains(msgs[0]["content"].(string), marqueurFichesDebut) || strings.Contains(msgs[len(msgs)-1]["content"].(string), marqueurFichesDebut) {
+		t.Error("les fiches vont dans le message système, pas dans le dernier tour")
+	}
+	if !strings.HasSuffix(msgs[len(msgs)-1]["content"].(string), "[R]") {
+		t.Error("le rappel doit clore le dernier tour")
+	}
+	// Sans fiche : rien n'est injecté.
+	if formaterFiches(nil, "fr", false) != "" {
+		t.Error("sans fiche, le bloc doit rester vide")
+	}
+}
+
+func TestChatSystemPrompt_RegleFichesEtEnseignes(t *testing.T) {
+	p := chatSystemPrompt("es")
+	for _, m := range []string{marqueurFichesDebut, marqueurFichesFin, "ne l'a jamais écrit ni mentionné", "Ne cite jamais de nom d'enseigne"} {
+		if !strings.Contains(p, m) {
+			t.Errorf("règle absente : %q", m)
+		}
+	}
+}

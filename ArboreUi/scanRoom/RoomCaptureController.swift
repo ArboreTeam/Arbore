@@ -20,7 +20,16 @@ class RoomCaptureController: RoomCaptureViewDelegate, RoomCaptureSessionDelegate
        fatalError("Not needed.")
     }
     
-    var roomCaptureView: RoomCaptureView
+    /// Vue RoomPlan créée seulement au premier accès, jamais au lancement.
+    /// Construire une `RoomCaptureView` ouvre une session ARKit et RoomPlan :
+    /// l'app crée un contrôleur dès son démarrage, y compris sur les appareils
+    /// sans LiDAR (iPad en mode compatibilité), qui ne doivent rien ouvrir.
+    @ObservationIgnored
+    private(set) lazy var roomCaptureView: RoomCaptureView = makeRoomCaptureView()
+
+    /// `true` seulement sur un appareil où RoomPlan fonctionne (LiDAR).
+    static var isSupported: Bool { RoomCaptureSession.isSupported }
+
     var showSaveButton = false
     var isScanComplete = false
     var showNameInputSheet = false
@@ -31,10 +40,14 @@ class RoomCaptureController: RoomCaptureViewDelegate, RoomCaptureSessionDelegate
     var finalResult: CapturedRoom?
     
     init() {
-        roomCaptureView = RoomCaptureView(frame: CGRect(x: 0, y: 0, width: 42, height: 42))
         sessionConfig = RoomCaptureSession.Configuration()
-        roomCaptureView.captureSession.delegate = self
-        roomCaptureView.delegate = self
+    }
+
+    private func makeRoomCaptureView() -> RoomCaptureView {
+        let view = RoomCaptureView(frame: CGRect(x: 0, y: 0, width: 42, height: 42))
+        view.captureSession.delegate = self
+        view.delegate = self
+        return view
     }
     
     func startSession() {
@@ -44,7 +57,7 @@ class RoomCaptureController: RoomCaptureViewDelegate, RoomCaptureSessionDelegate
         }
 
         // Vérifier que RoomPlan est supporté sur l’appareil
-        guard RoomCaptureSession.isSupported else {
+        guard Self.isSupported else {
             print("[RoomCaptureController] RoomCaptureSession.isSupported == false — RoomPlan non supporté sur cet appareil.")
             return
         }

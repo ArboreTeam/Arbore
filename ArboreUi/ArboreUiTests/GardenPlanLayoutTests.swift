@@ -206,4 +206,79 @@ final class GardenPlanLayoutTests: XCTestCase {
         XCTAssertEqual(GardenPlanMap.meters(0.5), "50 cm")
         XCTAssertTrue(GardenPlanMap.meters(1).hasPrefix("1"))
     }
+
+    // MARK: Données défectueuses (rejet App Review 1.1.0, guideline 2.1)
+
+    private let cadre = CGSize(width: 324, height: 224)
+
+    func testUnJardinVideNeDonneAucunCadrageNiAlerte() {
+        XCTAssertNil(L.fit(boundary: [], plants: [], in: cadre))
+        XCTAssertTrue(L.crowding([]).isEmpty)
+        XCTAssertTrue(L.groundBoundary([]).isEmpty)
+    }
+
+    func testUnJardinDUnSeulPointGardeUnCadrageFini() throws {
+        let c = try XCTUnwrap(L.fit(boundary: [(x: 2, z: 3)], plants: [], in: cadre))
+        XCTAssertTrue(c.scale.isFinite && c.scale > 0)
+        let p = c.project(x: 2, z: 3, in: cadre)
+        XCTAssertEqual(p.x, cadre.width / 2, accuracy: 0.001)
+        XCTAssertEqual(p.y, cadre.height / 2, accuracy: 0.001)
+    }
+
+    func testUnePlanteSansLargeurPrendLeDiametreParDefautEtNeDeclencheAucuneAlerte() throws {
+        let seule = plante("a", 1, 1)
+        XCTAssertEqual(seule.drawnDiameter, L.unknownDiameter)
+        XCTAssertFalse(seule.isDiameterKnown)
+        let c = try XCTUnwrap(L.fit(boundary: [], plants: [seule], in: cadre))
+        XCTAssertTrue(c.scale.isFinite && c.scale > 0)
+        XCTAssertTrue(L.crowding([seule, plante("b", 1, 1)]).isEmpty)
+    }
+
+    func testUnDiametreNulNegatifOuNaNCompteCommeAbsent() {
+        for d in [0, -1, Double.nan, .infinity] {
+            let p = plante("a", 0, 0, d)
+            XCTAssertFalse(p.isDiameterKnown, "diamètre \(d)")
+            XCTAssertEqual(p.drawnDiameter, L.unknownDiameter, "diamètre \(d)")
+        }
+        let estime = L.Plant(id: "e", name: "e", x: 0, z: 0, adultDiameter: nil, estimatedDiameter: .nan)
+        XCTAssertFalse(estime.isDiameterEstimated)
+    }
+
+    func testDesPositionsNaNOuInfiniesSontIgnoreesDuCadrage() throws {
+        let plantes = [plante("nan", .nan, 0, 1), plante("inf", 0, .infinity, 1), plante("ok", 1, 1, 0.5)]
+        let c = try XCTUnwrap(L.fit(boundary: [(x: .nan, z: 0)], plants: plantes, in: cadre))
+        XCTAssertTrue(c.scale.isFinite && c.center.x.isFinite && c.center.y.isFinite)
+        XCTAssertNil(L.fit(boundary: [(x: .nan, z: .nan)], plants: [plante("nan", .nan, .nan)], in: cadre))
+        XCTAssertTrue(L.crowding([plante("x", .nan, 0, 2), plante("y", 0, 0, 2)]).isEmpty)
+    }
+
+    func testLesPositionsIncompletesSontEcarteesSansPlanter() {
+        XCTAssertNil(L.groundPoint([]))
+        XCTAssertNil(L.groundPoint([1, 2]))
+        XCTAssertNil(L.groundPoint([.nan, 0, 1]))
+        XCTAssertNil(L.groundPoint([0, 0, .infinity]))
+        let point = L.groundPoint([1, 9, 2])
+        XCTAssertEqual(point?.x, 1)
+        XCTAssertEqual(point?.z, 2)
+        let contour = L.groundBoundary([[0, 0, 0], [1], [], [4, 0, 2], [.nan, 0, 1]])
+        XCTAssertEqual(contour.count, 2)
+    }
+
+    func testLesConversionsEnEntierResistentANaNEtALInfini() {
+        XCTAssertEqual(L.safeInt(.nan), 0)
+        XCTAssertEqual(L.safeInt(.infinity, fallback: 7), 7)
+        XCTAssertEqual(L.safeInt(-.infinity), 0)
+        XCTAssertEqual(L.safeInt(1e30), Int.max)
+        XCTAssertEqual(L.safeInt(-1e30), Int.min)
+        XCTAssertEqual(L.safeInt(42.9), 42)
+        XCTAssertEqual(GardenPlanMap.meters(.nan), "0 cm")
+        let serre = L.Crowding(first: plante("a", 0, 0, 1), second: plante("b", 0, 0, 1), overlap: .nan)
+        XCTAssertEqual(serre.suggestedSpacingCm, 0)
+    }
+
+    func testLaBarreDEchelleResisteAUneEchelleNulleOuNaN() {
+        XCTAssertEqual(L.scaleBar(scale: 0).width, 0)
+        XCTAssertEqual(L.scaleBar(scale: .nan).width, 0)
+        XCTAssertEqual(L.scaleBar(scale: .infinity).width, 0)
+    }
 }

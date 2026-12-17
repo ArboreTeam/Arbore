@@ -316,3 +316,18 @@ func TestChatSystemPrompt_RegleFichesEtEnseignes(t *testing.T) {
 		}
 	}
 }
+
+func TestChatLogLabelsNeRendQueDesConstantes(t *testing.T) {
+	cas := []struct{ lang, source, wantLang, wantSource string }{
+		{"es", chatSourceBody, "es", chatSourceBody},
+		{"de", chatSourceHeader, "de", chatSourceHeader},
+		{"en", chatSourceDefault, "en", chatSourceDefault},
+		{"fr\nFAUSSE LIGNE", "x\ny", chatDefaultLanguage, chatSourceDefault},
+	}
+	for _, c := range cas {
+		l, s := chatLogLabels(c.lang, c.source)
+		if l != c.wantLang || s != c.wantSource {
+			t.Errorf("chatLogLabels(%q, %q) = %q, %q ; attendu %q, %q", c.lang, c.source, l, s, c.wantLang, c.wantSource)
+		}
+	}
+}

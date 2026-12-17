@@ -43,6 +43,29 @@ const (
 	chatSourceDefault = "default"
 )
 
+// chatLogLabels rend, pour le journal, des constantes du code et jamais la
+// valeur dérivée de la requête : la langue et la source passent par une table
+// fermée, ce qui ferme toute injection de lignes de journal.
+func chatLogLabels(lang, source string) (string, string) {
+	l := chatDefaultLanguage
+	switch lang {
+	case "en":
+		l = "en"
+	case "es":
+		l = "es"
+	case "de":
+		l = "de"
+	}
+	s := chatSourceDefault
+	switch source {
+	case chatSourceBody:
+		s = chatSourceBody
+	case chatSourceHeader:
+		s = chatSourceHeader
+	}
+	return l, s
+}
+
 // resolveChatLanguageSource est resolveChatLanguage, et dit d'où vient la langue.
 func resolveChatLanguageSource(body, acceptLanguage string) (string, string) {
 	if l := chatLangCode(body); l != "" {

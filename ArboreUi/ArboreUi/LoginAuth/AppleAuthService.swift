@@ -163,7 +163,7 @@ final class AppleAuthService: NSObject, ObservableObject {
 
     /// Suite commune au lien et à la connexion : nom, profil backend, code Apple.
     private func finishSignIn(
-        user: User,
+        user: FirebaseAuth.User,
         fullName: String,
         appleEmail: String,
         authorizationCode: String?,

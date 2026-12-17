@@ -460,7 +460,7 @@ struct SignUpView: View {
     ///
     /// Réservé à un utilisateur NEUF : le rollback le supprime. Un invité
     /// converti n'y passe jamais (profil différé, voir `registerUser`).
-    private func provisionBackend(for user: User, fullName: String) async {
+    private func provisionBackend(for user: FirebaseAuth.User, fullName: String) async {
         // 1) POST /users (Mongo) AVANT l'email de vérif — si ça échoue on
         // supprime le compte Firebase pour que l'utilisateur puisse
         // recommencer proprement (sinon: orphan Firebase user, cf #137).

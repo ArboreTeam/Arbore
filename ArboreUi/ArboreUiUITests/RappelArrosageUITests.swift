@@ -119,11 +119,24 @@ final class RappelArrosageUITests: XCTestCase {
         return app
     }
 
+    /// Le menu des plantes s'ouvre avec une animation : un toucher trop tôt se
+    /// perd et le menu reste ouvert sur la plante d'avant. On attend que le
+    /// basilic soit touchable, puis que le choix soit pris, et on retouche une
+    /// fois si besoin.
     private func choisirLeBasilic(_ app: XCUIApplication) {
-        app.buttons["routine.plant"].tap()
+        let plante = app.buttons["routine.plant"]
         let basilic = app.buttons["Basilic grand vert"]
-        XCTAssertTrue(basilic.waitForExistence(timeout: 5), "le basilic n'est pas proposé")
-        basilic.tap()
+        let estChoisi = NSPredicate(format: "label CONTAINS %@", "Basilic grand vert")
+        for _ in 0..<2 {
+            if !basilic.exists { plante.tap() }
+            XCTAssertTrue(basilic.waitForExistence(timeout: 5), "le basilic n'est pas proposé")
+            let touchable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: basilic)
+            _ = XCTWaiter().wait(for: [touchable], timeout: 5)
+            basilic.tap()
+            let pris = XCTNSPredicateExpectation(predicate: estChoisi, object: plante)
+            if XCTWaiter().wait(for: [pris], timeout: 3) == .completed { return }
+        }
+        XCTFail("le basilic n'a pas été choisi")
     }
 
     func test_5_laFicheArriveeApresNEcrasePasLeChoix() {
@@ -133,9 +146,16 @@ final class RappelArrosageUITests: XCTestCase {
         for _ in 0..<4 where !(mensuel.exists && mensuel.isHittable) { app.swipeUp() }
         mensuel.tap()                               // l'utilisateur choisit avant
         capture(app, "5-choix-mensuel-avant-la-fiche")
-        Thread.sleep(forTimeInterval: 6)            // la fiche est arrivée
-        XCTAssertTrue(frequence(app, "monthly").isSelected, "le choix de l'utilisateur doit rester")
-        XCTAssertFalse(frequence(app, "daily").isSelected)
+        // La fiche est arrivée : on attend son marqueur, pas un délai fixe.
+        XCTAssertTrue(app.otherElements["routine.ficheLue"].waitForExistence(timeout: 20),
+                      "la lecture de la fiche ne s'est pas terminée")
+        // Après le défilement, les boutons peuvent être sortis de l'écran.
+        let quotidien = frequence(app, "daily")
+        for _ in 0..<4 where !quotidien.exists { app.swipeDown() }
+        XCTAssertTrue(mensuel.waitForExistence(timeout: 5), "le bouton mensuel a disparu")
+        XCTAssertTrue(quotidien.waitForExistence(timeout: 5), "le bouton quotidien est introuvable")
+        XCTAssertTrue(mensuel.isSelected, "le choix de l'utilisateur doit rester")
+        XCTAssertFalse(quotidien.isSelected)
         capture(app, "5-choix-garde-apres-la-fiche")
     }
 

@@ -14,7 +14,7 @@ struct ExposureStepView: View {
             ArboreDesign.Colors.background
                 .ignoresSafeArea()
             
-            VStack(spacing: 24) {
+            WizardStepScaffold {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_EXPOSURE_TITLE"))
                         .font(ArboreFont.scaled(size: 26, weight: .bold))
@@ -27,31 +27,24 @@ struct ExposureStepView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
-                
-                ScrollView {
-                    VStack(spacing: 16) {
-                        ForEach(SunExposure.allCases) { exposure in
-                            ImprovedSelectableCard(
-                                isSelected: state.exposure == exposure,
-                                systemImage: exposure.iconName,
-                                title: exposure.title,
-                                subtitle: exposure.subtitle
-                            ) {
-                                state.exposure = exposure
-                                onChoose()
-                            }
+            } choices: {
+                VStack(spacing: 16) {
+                    ForEach(SunExposure.allCases) { exposure in
+                        ImprovedSelectableCard(
+                            isSelected: state.exposure == exposure,
+                            systemImage: exposure.iconName,
+                            title: exposure.title,
+                            subtitle: exposure.subtitle
+                        ) {
+                            state.exposure = exposure
+                            onChoose()
                         }
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 15)
-                    .padding(.bottom, 12)
                 }
-                // Toute la hauteur entre le titre et les boutons, comme à
-                // l'étape « Choisir l'espace » : partagée avec un `Spacer`,
-                // la liste ne gardait que la moitié de la place et rognait
-                // ses cartes au-dessus d'un vide.
-                .frame(maxHeight: .infinity)
-
+                .padding(.horizontal, 24)
+                .padding(.top, 15)
+                .padding(.bottom, 12)
+            } buttons: {
                 VStack(spacing: 12) {
                     Button(action: onNext) {
                         HStack {

@@ -391,6 +391,7 @@ struct GardenWizardView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     // ✅ router tab
     @EnvironmentObject private var tabRouter: TabRouter
@@ -749,9 +750,12 @@ struct GardenWizardView: View {
             VStack(spacing: 0) {
 
                 // Progress header
+                // Aux tailles Accessibilité, la croix de fermeture mesure
+                // jusqu'à 65 pt : l'en-tête descend sous elle au lieu de passer
+                // dessous (accessibilité A13).
                 WizardProgressHeader(currentIndex: currentIndex, total: visibleSteps.count)
                     .padding(.horizontal, 24)
-                    .padding(.top, 60)
+                    .padding(.top, dynamicTypeSize.isAccessibilitySize ? 96 : 60)
                     .padding(.bottom, 12)
 
                 // Une seule étape est montée à la fois, et seuls `goToNext` /
@@ -784,7 +788,12 @@ struct GardenWizardView: View {
                     .background(
                         Circle().fill((colorScheme == .dark ? Color.white : Color.black).opacity(0.08))
                     )
+                    // Plafonnée pour rester une commande, pas un titre : au
+                    // texte le plus grand, elle recouvrait « ÉTAPE 1 SUR 7 »
+                    // (accessibilité A13).
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
+            .accessibilityLabel(L10n.t("COMMON_CLOSE"))
             .padding(.top, 16)
             .padding(.leading, 20)
         }
@@ -1048,6 +1057,11 @@ struct WizardProgressHeader: View {
                 .font(ArboreFont.scaled(size: 12, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                 .tracking(1.2)
+                .multilineTextAlignment(.center)
+                // Un repère, pas un contenu : il grandit, mais s'arrête à la
+                // première taille Accessibilité pour laisser l'écran à la
+                // question (accessibilité A13).
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
@@ -1066,6 +1080,46 @@ struct WizardProgressHeader: View {
     }
 }
 
+// MARK: - Squelette d'une étape
+
+/// Une étape du questionnaire : le titre, les choix qui défilent, les boutons
+/// en bas.
+///
+/// Aux tailles de texte Accessibilité, le titre et les boutons prennent à eux
+/// seuls toute la hauteur : la liste des choix n'avait plus de place, le titre
+/// était coupé, et l'en-tête remontait sous la barre d'état (accessibilité
+/// A13 et A14). Tout défile alors d'un seul bloc, boutons compris.
+struct WizardStepScaffold<Header: View, Choices: View, Buttons: View>: View {
+    var spacing: CGFloat = 24
+    @ViewBuilder let header: () -> Header
+    @ViewBuilder let choices: () -> Choices
+    @ViewBuilder let buttons: () -> Buttons
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            ScrollView {
+                VStack(spacing: spacing) {
+                    header()
+                    choices()
+                    buttons()
+                }
+            }
+        } else {
+            VStack(spacing: spacing) {
+                header()
+                ScrollView {
+                    choices()
+                }
+                // Toute la hauteur entre le titre et les boutons.
+                .frame(maxHeight: .infinity)
+                buttons()
+            }
+        }
+    }
+}
+
 // MARK: - Button Styles
 
 struct PrimaryWizardButtonStyle: ButtonStyle {
@@ -1075,8 +1129,12 @@ struct PrimaryWizardButtonStyle: ButtonStyle {
         configuration.label
             .font(ArboreDesign.Typography.button)
             .foregroundColor(.white)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
-            .frame(height: 52)
+            // Hauteur minimale, pas fixe : au texte le plus grand, le
+            // libellé passe à la ligne au lieu d'être coupé (accessibilité A14).
+            .frame(minHeight: 52)
             .background(isEnabled ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary.opacity(0.35))
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1.0)
@@ -1090,8 +1148,12 @@ struct SecondaryWizardButtonStyle: ButtonStyle {
         configuration.label
             .font(ArboreDesign.Typography.button)
             .foregroundColor(ArboreDesign.Colors.primaryGreen)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
-            .frame(height: 50)
+            // Hauteur minimale, pas fixe : au texte le plus grand, le
+            // libellé passe à la ligne au lieu d'être coupé (accessibilité A14).
+            .frame(minHeight: 50)
             .background(ArboreDesign.Colors.softSurface)
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
             .opacity(configuration.isPressed ? 0.5 : 1.0)
@@ -1105,8 +1167,12 @@ struct GhostWizardButtonStyle: ButtonStyle {
         configuration.label
             .font(ArboreDesign.Typography.button)
             .foregroundColor(ArboreDesign.Colors.primaryGreen)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
-            .frame(height: 48)
+            // Hauteur minimale, pas fixe : au texte le plus grand, le
+            // libellé passe à la ligne au lieu d'être coupé (accessibilité A14).
+            .frame(minHeight: 48)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.5 : 1.0)
     }
@@ -1123,6 +1189,7 @@ struct ImprovedSelectableCard: View {
     let action: () -> Void
     
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     init(
         isSelected: Bool,
@@ -1162,68 +1229,26 @@ struct ImprovedSelectableCard: View {
     
     var body: some View {
         Button(action: { ArboreFeedback.shared.play(.choix); action() }) {
-            HStack(spacing: 16) {
-                ZStack {
-                    if let gradient = gradient {
-                        LinearGradient(
-                            colors: gradient,
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                        .frame(width: 50, height: 50)
-                        .cornerRadius(12)
-                    } else {
-                        iconBackground
-                            .frame(width: 50, height: 50)
-                            .cornerRadius(12)
+            Group {
+                // Aux tailles Accessibilité, l'icône et la coche passent au-dessus
+                // du texte : à côté, elles ne lui laissaient qu'une colonne étroite
+                // où les mots se coupaient (« Évite… », accessibilité A14 et A15).
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            icon
+                            Spacer()
+                            radio
+                        }
+                        texts
                     }
-                    
-                    // Les noms de la direction artistique v2 commencent par
-                    // leur patte (`p2-…`, `p2b-…`) ; un symbole SF, jamais.
-                    // On distingue là-dessus plutôt que d'ajouter un paramètre
-                    // à la dizaine d'appelants de cette carte.
-                    if systemImage.hasPrefix("p2") {
-                        ArboreIcon(systemImage, size: 34)
-                    } else {
-                        Image(systemName: systemImage)
-                            .font(ArboreFont.scaled(size: 22, weight: .semibold))
-                            .foregroundColor(gradient == nil ? ArboreDesign.Colors.primaryGreen : .white)
-                    }
-                }
-                
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(ArboreFont.scaled(size: 16, weight: .semibold))
-                        .foregroundColor(titleColor)
-                        .multilineTextAlignment(.leading)
-                    
-                    if let subtitle = subtitle {
-                        Text(subtitle)
-                            .font(ArboreFont.scaled(size: 13))
-                            .foregroundColor(subtitleColor)
-                            .multilineTextAlignment(.leading)
-                            // Le sous-titre explique le choix : il passe à
-                            // la ligne autant qu'il faut. Deux lignes au plus
-                            // coupaient l'explication de la mesure au sol.
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                
-                Spacer()
-                
-                ZStack {
-                    Circle()
-                        .stroke(isSelected ? ArboreDesign.Colors.primaryGreen : Color.gray.opacity(0.3), lineWidth: 2)
-                        .frame(width: 24, height: 24)
-                    
-                    if isSelected {
-                        Circle()
-                            .fill(ArboreDesign.Colors.primaryGreen)
-                            .frame(width: 16, height: 16)
-                        
-                        Image(systemName: "checkmark")
-                            .font(ArboreFont.scaled(size: 10, weight: .bold))
-                            .foregroundColor(.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    HStack(spacing: 16) {
+                        icon
+                        texts
+                        Spacer()
+                        radio
                     }
                 }
             }
@@ -1249,6 +1274,75 @@ struct ImprovedSelectableCard: View {
         // choisie et les autres s'annonçaient pareil (accessibilité A5).
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
+
+    private var icon: some View {
+        ZStack {
+            if let gradient = gradient {
+                LinearGradient(
+                    colors: gradient,
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .frame(width: 50, height: 50)
+                .cornerRadius(12)
+            } else {
+                iconBackground
+                    .frame(width: 50, height: 50)
+                    .cornerRadius(12)
+            }
+            
+            // Les noms de la direction artistique v2 commencent par
+            // leur patte (`p2-…`, `p2b-…`) ; un symbole SF, jamais.
+            // On distingue là-dessus plutôt que d'ajouter un paramètre
+            // à la dizaine d'appelants de cette carte.
+            if systemImage.hasPrefix("p2") {
+                ArboreIcon(systemImage, size: 34)
+            } else {
+                Image(systemName: systemImage)
+                    .font(ArboreFont.scaled(size: 22, weight: .semibold))
+                    .foregroundColor(gradient == nil ? ArboreDesign.Colors.primaryGreen : .white)
+            }
+        }
+    }
+
+    private var texts: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(ArboreFont.scaled(size: 16, weight: .semibold))
+                .foregroundColor(titleColor)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            
+            if let subtitle = subtitle {
+                Text(subtitle)
+                    .font(ArboreFont.scaled(size: 13))
+                    .foregroundColor(subtitleColor)
+                    .multilineTextAlignment(.leading)
+                    // Le sous-titre explique le choix : il passe à
+                    // la ligne autant qu'il faut. Deux lignes au plus
+                    // coupaient l'explication de la mesure au sol.
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var radio: some View {
+        ZStack {
+            Circle()
+                .stroke(isSelected ? ArboreDesign.Colors.primaryGreen : Color.gray.opacity(0.3), lineWidth: 2)
+                .frame(width: 24, height: 24)
+            
+            if isSelected {
+                Circle()
+                    .fill(ArboreDesign.Colors.primaryGreen)
+                    .frame(width: 16, height: 16)
+                
+                Image(systemName: "checkmark")
+                    .font(ArboreFont.scaled(size: 10, weight: .bold))
+                    .foregroundColor(.white)
+            }
+        }
+    }
 }
 
 struct StyleCard: View {
@@ -1261,6 +1355,13 @@ struct StyleCard: View {
 
     private var isNoPreference: Bool {
         style == .noPreference
+    }
+
+    /// 160 pt sur deux colonnes ; toute la largeur sur une seule aux tailles
+    /// Accessibilité, où « Moderne & minimaliste » se coupait au milieu
+    /// des mots (accessibilité A14 et A15).
+    private var cardWidth: CGFloat? {
+        dynamicTypeSize.isAccessibilitySize ? nil : 160
     }
 
     /// Fond pour "Sans préférence"
@@ -1328,7 +1429,8 @@ struct StyleCard: View {
                             )
                     }
                 }
-                .frame(width: 160, height: 200)
+                .frame(width: cardWidth, height: 200)
+                .frame(maxWidth: cardWidth == nil ? .infinity : nil)
                 .clipped()
 
                 // --- TEXT AREA ---
@@ -1352,12 +1454,13 @@ struct StyleCard: View {
                         .font(ArboreFont.scaled(size: 18, weight: .bold))
                         .foregroundColor(isNoPreference ? (colorScheme == .dark ? ArboreDesign.Colors.textPrimaryDark : ArboreDesign.Colors.textPrimaryLight) : .white)
                         .multilineTextAlignment(.leading)
-                        .lineLimit(2)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2)
                 }
                 .padding(14)
 
             }
-            .frame(width: 160, height: 200)
+            .frame(width: cardWidth, height: 200)
+            .frame(maxWidth: cardWidth == nil ? .infinity : nil)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)

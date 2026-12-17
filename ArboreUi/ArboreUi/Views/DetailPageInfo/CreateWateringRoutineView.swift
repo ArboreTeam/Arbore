@@ -196,6 +196,11 @@ struct CreateWateringRoutineView: View {
     /// Vrai dès que l'utilisateur choisit lui-même une fréquence : la fiche,
     /// chargée après coup, ne l'écrase plus.
     @State private var frequencyChosenByUser = false
+    #if DEBUG
+    /// Tests UI seulement : passe à vrai quand la lecture de la fiche est
+    /// terminée, pour que le test attende ce moment au lieu d'un délai fixe.
+    @State private var ficheLuePourLesTests = false
+    #endif
     @State private var firstActionDate = Date()
     @State private var reminderTime = Date()
     @State private var detailValue: String = ""
@@ -326,6 +331,16 @@ struct CreateWateringRoutineView: View {
                 Text(errorMessage)
             }
         }
+        #if DEBUG
+        .overlay(alignment: .topLeading) {
+            if MockGarden.estActif && ficheLuePourLesTests {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityIdentifier("routine.ficheLue")
+            }
+        }
+        #endif
         .onAppear {
             if selectedAction.isWatering {
                 prefillFromWaterInfo()
@@ -871,9 +886,13 @@ struct CreateWateringRoutineView: View {
     }
 
     private func loadIntervalFromCatalog(plantID: String) async {
-        guard let fiche: Plant = try? await NetworkManager.shared.request(
+        let fiche: Plant? = try? await NetworkManager.shared.request(
             endpoint: "/plants/\(plantID)", method: .GET
-        ) else { return }
+        )
+        #if DEBUG
+        defer { Task { @MainActor in ficheLuePourLesTests = true } }
+        #endif
+        guard let fiche else { return }
         await MainActor.run {
             guard selectedPlantId == plantID, let fait = fiche.botanicalProfile?.wateringIntervalDays,
                   fait.hasValue else { return }

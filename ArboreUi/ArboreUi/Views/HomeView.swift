@@ -209,8 +209,8 @@ private extension HomeView {
                 //
                 // La route est désormais ouverte aux sessions anonymes, le
                 // parcours aboutit donc. Un invité qui crée ensuite un compte
-                // repart en revanche de zéro, `linkWithCredential` n'existant
-                // pas encore (#391, section 4).
+                // conserve ses jardins : l'inscription est rattachée à sa
+                // session (F17, `GuestLinking`), l'uid ne change pas.
                 goToQuestionnaire = true
             } label: {
                 HStack(spacing: 10) {

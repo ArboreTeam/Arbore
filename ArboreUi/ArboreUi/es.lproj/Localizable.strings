@@ -1206,7 +1206,7 @@
 "AUTH_SIGN_IN" = "Iniciar sesión";
 "AUTH_SIGN_UP" = "Registrarse";
 "AUTH_CONTINUE_AS_GUEST" = "Continuar sin cuenta";
-"AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Explora el catálogo y las plantas. Tus jardines no se guardarán.";
+"AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Explora el catálogo y crea tus jardines. Podrás crear una cuenta más tarde sin perderlos.";
 "GUEST_ACCOUNT_REQUIRED_TITLE" = "Se necesita una cuenta";
 "GUEST_ACCOUNT_REQUIRED_MESSAGE" = "Esta función guarda tus datos en nuestros servidores. Crea una cuenta gratuita para encontrar tus jardines en todos tus dispositivos.";
 "GUEST_ACCOUNT_REQUIRED_CTA" = "Crear una cuenta";
@@ -2209,3 +2209,9 @@
 "GARDEN_PLAN_ADULT_FORMAT" = "Adulta: %@";
 "GARDEN_PLAN_ADULT_ESTIMATED_FORMAT" = "Tamaño adulto estimado: %@";
 "GARDEN_PLAN_ADULT_HEIGHT_FORMAT" = "%@ de alto";
+"GUEST_LINK_CONFLICT_TITLE" = "Esta cuenta ya existe";
+"GUEST_LINK_CONFLICT_MESSAGE" = "Ya existe una cuenta con este acceso. Si continúas, iniciarás sesión en esa cuenta y los jardines que creaste como invitado no se transferirán a ella.";
+"GUEST_LINK_CONFLICT_CONTINUE" = "Iniciar sesión de todos modos";
+"GUEST_LINK_SIGNUP_HINT" = "Tus jardines se conservarán en tu nueva cuenta.";
+"GUEST_LINK_PROFILE_HINT" = "Crea una cuenta para conservar tus jardines y encontrarlos en todos tus dispositivos.";
+"CHATBOT_RENAME_ACTION" = "Renombrar";

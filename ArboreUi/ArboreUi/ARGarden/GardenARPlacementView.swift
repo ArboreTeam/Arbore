@@ -341,12 +341,7 @@ struct GardenARPlacementView: View {
                         .presentationDetents([.height(380)])
                         .presentationDragIndicator(.visible)
                 }
-                .accountRequiredAlert(isPresented: $showAccountRequired) {
-                    // Le jardin reste sur l'appareil : ce sont des fichiers
-                    // locaux, indépendants de la session (#391, section 4).
-                    GuestSession.exitToAuthentication()
-                    dismiss()
-                }
+                .accountRequiredAlert(isPresented: $showAccountRequired)
         }
     }
 

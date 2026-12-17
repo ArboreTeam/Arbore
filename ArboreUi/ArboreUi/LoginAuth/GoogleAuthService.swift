@@ -7,6 +7,8 @@ import FirebaseCore
 class AuthenticationView: ObservableObject {
 
     @Published var isLoginSuccessed = false
+    /// F17 : le compte Google existe déjà. En attente du choix de l'invité.
+    @Published var linkConflict: GuestLinkConflict?
     @AppStorage("isLoggedIn") var isLoggedIn = false
 
     // Returns the topmost visible UIViewController that is not being dismissed,
@@ -62,29 +64,58 @@ class AuthenticationView: ObservableObject {
                 accessToken: accessToken
             )
 
-            Auth.auth().signIn(with: credential) { authResult, error in
-                if let error = error {
-                    print("❌ Firebase Auth Error:", error.localizedDescription)
-                    return
-                }
-
-                guard let user = authResult?.user else {
-                    print("❌ Firebase user is nil")
-                    return
-                }
-
-                saveUserToBackendIfNeeded(uid: user.uid, email: user.email ?? "", name: user.displayName ?? "", createdAt: Date())
-
-                #if DEBUG
-                print("✅ Google user signed in:", user.email ?? "unknown")
-                #endif
-
-                DispatchQueue.main.async {
-                    self.isLoginSuccessed = true
-                    self.isLoggedIn = true
+            // F17 : depuis une session invité, on rattache Google à cette session
+            // (même uid, mêmes jardins), jeton renouvelé avant le backend.
+            Task { @MainActor in
+                switch await GuestLinking.attempt(credential: credential) {
+                case .notGuest:
+                    self.signInToFirebase(with: credential, switchedFromGuest: false)
+                case .linked:
+                    guard let user = Auth.auth().currentUser else { return }
+                    self.finishSignIn(user: user, switchedFromGuest: false)
+                case .alreadyInUse(let updated):
+                    self.linkConflict = GuestLinkConflict { [weak self] in
+                        // Aucune fusion : session invité fermée, puis connexion
+                        // au compte existant.
+                        GuestSession.leaveGuestSession()
+                        self?.signInToFirebase(with: updated ?? credential, switchedFromGuest: true)
+                    }
+                case .failed(let error):
+                    print("❌ Firebase link Error:", error.localizedDescription)
                 }
             }
         }
+    }
+
+    private func signInToFirebase(with credential: AuthCredential, switchedFromGuest: Bool) {
+        Auth.auth().signIn(with: credential) { authResult, error in
+            if let error = error {
+                print("❌ Firebase Auth Error:", error.localizedDescription)
+                if switchedFromGuest { UserDefaults.standard.set(false, forKey: "isLoggedIn") }
+                return
+            }
+
+            guard let user = authResult?.user else {
+                print("❌ Firebase user is nil")
+                return
+            }
+
+            DispatchQueue.main.async {
+                self.finishSignIn(user: user, switchedFromGuest: switchedFromGuest)
+            }
+        }
+    }
+
+    private func finishSignIn(user: User, switchedFromGuest: Bool) {
+        saveUserToBackendIfNeeded(uid: user.uid, email: user.email ?? "", name: user.displayName ?? "", createdAt: Date())
+
+        #if DEBUG
+        print("✅ Google user signed in:", user.email ?? "unknown")
+        #endif
+
+        isLoginSuccessed = true
+        isLoggedIn = true
+        if switchedFromGuest { GuestSession.restartMainInterface() }
     }
 
     func reauthenticateWithGoogle(completion: @escaping (Bool) -> Void) {

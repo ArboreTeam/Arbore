@@ -131,6 +131,31 @@ Le mail de vérification est asynchrone côté Firebase. L'utilisateur arrive su
 | Mail Firebase invalide (`tooManyRequests`) | Le mail de vérification n'est pas envoyé, mais le compte est bien créé en base. L'utilisateur voit un message inline et peut retenter via le bouton « Renvoyer » sur `VerifyEmailView`. |
 | Connexion réseau coupée pendant l'appel | Retry une fois (cf. `performWithRetry` dans `NetworkManager`) puis échec → rollback. |
 
+## Inscription depuis une session invité (F17)
+
+Quand `Auth.auth().currentUser?.isAnonymous == true`, les trois chemins (e-mail, Sign in with Apple, Google) **rattachent** le nouvel identifiant à la session au lieu d'en créer une :
+
+1. `GuestLinking.attempt` appelle `User.link(with:)` (`EmailAuthProvider.credential`, `OAuthProvider.appleCredential`, `GoogleAuthProvider.credential`). L'uid ne change pas.
+2. L'ID token est **renouvelé de force** (`getIDTokenResult(forcingRefresh: true)`) avant tout appel backend : le jeton émis avant le lien porte encore le fournisseur `anonymous`, que `RequireAccount` refuse (`403 ACCOUNT_REQUIRED`). `NetworkManager` lit `currentUser.getIDToken()`, donc il sert ensuite le jeton renouvelé.
+3. Le reste est inchangé : `POST /users`, consentements, e-mail de vérification (e-mail), échange `apple-link` (Apple).
+
+Les jardins suivent sans migration : côté backend ils sont indexés par l'uid, côté appareil les fichiers `scene_*.json` / WorldMap et les attributions de `LocalDataOwnership` restent valides. Aucune donnée locale n'est purgée au lien ; seule la déconnexion explicite d'un invité (`exitToAuthentication`) garde son comportement.
+
+Si le `POST /users` échoue après un lien e-mail, le rollback habituel (`user.delete()`) est **désactivé** : il supprimerait l'uid de l'invité et ses jardins. Le lien est conservé et la tentative suivante reprend à l'étape backend.
+
+### Compte déjà existant
+
+`credentialAlreadyInUse` ou `emailAlreadyInUse` : **aucune fusion**. Une alerte (`GUEST_LINK_CONFLICT_*`) prévient que les jardins de l'invité ne seront pas transférés au compte existant. Sur confirmation, repli sur le comportement d'avant F17 : session invité fermée (consentements locaux effacés, fichiers conservés mais masqués au compte suivant), puis connexion au compte existant. Pour Apple et Google, le credential mis à jour fourni par Firebase est utilisé.
+
+### Points d'entrée
+
+- l'alerte « Créer un compte » (`AccountRequiredAlert`, ex. depuis le placement AR) ouvre l'inscription sans fermer la session ;
+- le profil d'un invité propose « Créer un compte ».
+
+Dans cet écran, ni « Se connecter » ni « Continuer sans compte » ne sont affichés.
+
+Code : `ArboreUi/ArboreUi/LoginAuth/GuestLinking.swift`. Tests : `GuestLinkingTests`, `LiaisonInviteUITests`.
+
 ## Vérifications côté backend
 
 Le handler `createUser` dans `main.go` applique une discipline stricte :

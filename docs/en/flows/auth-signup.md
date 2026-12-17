@@ -131,6 +131,31 @@ The verification email is asynchronous on the Firebase side. The user lands on `
 | Invalid Firebase email (`tooManyRequests`) | The verification email is not sent, but the account is properly created in the database. The user sees an inline message and can retry via the "Resend" button on `VerifyEmailView`. |
 | Network connection dropped during the call | Retry once (see `performWithRetry` in `NetworkManager`) then failure → rollback. |
 
+## Signing up from a guest session (F17)
+
+When `Auth.auth().currentUser?.isAnonymous == true`, all three paths (email, Sign in with Apple, Google) **link** the new credential to the session instead of creating another one:
+
+1. `GuestLinking.attempt` calls `User.link(with:)` (`EmailAuthProvider.credential`, `OAuthProvider.appleCredential`, `GoogleAuthProvider.credential`). The uid does not change.
+2. The ID token is **force-refreshed** (`getIDTokenResult(forcingRefresh: true)`) before any backend call: the token issued before the link still carries the `anonymous` provider, which `RequireAccount` rejects (`403 ACCOUNT_REQUIRED`). `NetworkManager` reads `currentUser.getIDToken()`, so it then serves the refreshed token.
+3. Everything else is unchanged: `POST /users`, consents, verification email (email), `apple-link` exchange (Apple).
+
+Gardens follow without migration: on the backend they are keyed by uid, on the device the `scene_*.json` / WorldMap files and the `LocalDataOwnership` claims stay valid. No local data is purged at link time; only a guest's explicit log out (`exitToAuthentication`) keeps its behaviour.
+
+If `POST /users` fails after an email link, the usual rollback (`user.delete()`) is **disabled**: it would delete the guest's uid and gardens. The link is kept and the next attempt resumes at the backend step.
+
+### Account already exists
+
+`credentialAlreadyInUse` or `emailAlreadyInUse`: **no merge**. An alert (`GUEST_LINK_CONFLICT_*`) warns that the guest's gardens will not be transferred to the existing account. On confirmation, the pre-F17 behaviour applies: the guest session is closed (local consents cleared, files kept but hidden from the next account), then the user signs in to the existing account. For Apple and Google, the updated credential provided by Firebase is used.
+
+### Entry points
+
+- the "Create an account" alert (`AccountRequiredAlert`, e.g. from AR placement) opens sign-up without closing the session;
+- a guest's profile offers "Create an account".
+
+That screen shows neither "Log in" nor "Continue without an account".
+
+Code: `ArboreUi/ArboreUi/LoginAuth/GuestLinking.swift`. Tests: `GuestLinkingTests`, `LiaisonInviteUITests`.
+
 ## Backend-side checks
 
 The `createUser` handler in `main.go` enforces strict discipline:

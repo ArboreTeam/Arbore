@@ -35,6 +35,8 @@ struct ProfileView: View {
     }
 
     @State private var selectedDestination: DestinationItem? = nil
+    /// F17 : un invité peut convertir sa session en compte sans perdre ses jardins.
+    @State private var showGuestSignUp = false
 
     var body: some View {
         // Friction F5 : les réglages étaient ouverts en plein écran, sans pile
@@ -263,6 +265,21 @@ struct ProfileView: View {
             Text(String(format: NSLocalizedString("PROFILE_VERSION", comment: ""), appVersion))
                 .font(ArboreDesign.Typography.caption)
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
+
+            if GuestSession.isGuest {
+                VStack(spacing: ArboreDesign.Spacing.xs) {
+                    Text(L10n.t("GUEST_LINK_PROFILE_HINT"))
+                        .font(ArboreDesign.Typography.caption)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .multilineTextAlignment(.center)
+                    Button { showGuestSignUp = true } label: {
+                        Text(L10n.t("GUEST_ACCOUNT_REQUIRED_CTA"))
+                    }
+                    .buttonStyle(.arborePrimary)
+                    .accessibilityIdentifier("profile.createAccount")
+                }
+                .guestSignUpSheet(isPresented: $showGuestSignUp)
+            }
 
             Button(action: logout) {
                 HStack(spacing: ArboreDesign.Spacing.xs) {

@@ -59,8 +59,8 @@ The `.github/workflows/ci.yml` workflow orchestrates the tests, with **path-filt
 | Job | Scope | Content |
 |---|---|---|
 | `backend` | `ArboreBackend/**`, `.golangci.yml` | `go vet`, `go test -race -coverprofile`, Codecov upload, `golangci-lint`, **`govulncheck` (blocking)**, cross-build linux/amd64 + darwin/arm64. |
-| `ios_ui` | `ArboreUi/**` | Build + `xcodebuild test` (iPhone 16 Pro / iOS 18.2 simulator), **coverage** (`-enableCodeCoverage`, summary + the 20 least covered files), `.xcresult` parsing (CLI/txt/html/JUnit). |
-| `ios_ar` | `ArboreARkit/**` | Build + AR project tests (`continue-on-error`). |
+| `ios_ui` | `ArboreUi/**` | A single build (`build-for-testing`, with the test settings) then `test-without-building` on `macos-15` (iPhone 16 Pro simulator), CocoaPods and Swift Package Manager cache, **coverage** (`-enableCodeCoverage`, summary + the 20 least covered files), `.xcresult` parsing (CLI/txt/html/JUnit). |
+| `ios_ar` | `ArboreARkit/**` | Build + AR project tests (`continue-on-error`), on `macos-15`. |
 | `🌱 Web (Next.js)` | `web/**` | `typecheck`, `lint`, `npm run test:coverage`, coverage summary, `npm run build`. |
 | `🐍 Outillage (Python)` | `scripts/**`, `vignettes/**` | `python3 -m unittest discover -s scripts`. No dependency to install. |
 | `security` | PR / main | Trivy (filesystem), in two passes: a **full SARIF report** to the Security tab (non-blocking, for visibility) then a **blocking gate on CRITICAL** (`--ignore-unfixed`). |

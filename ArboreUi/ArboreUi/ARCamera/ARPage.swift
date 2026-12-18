@@ -403,6 +403,10 @@ struct ARPage: View {
                     .animation(.easeInOut(duration: 0.5), value: navigateToLogin)
             }
             .onAppear {
+                AccountIdentityState.shared.refresh()
+                fetchUserName()
+            }
+            .onReceive(AccountIdentityState.shared.$snapshot) { _ in
                 fetchUserName()
             }
         }

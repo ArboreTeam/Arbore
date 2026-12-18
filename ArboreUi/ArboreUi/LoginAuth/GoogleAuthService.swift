@@ -53,6 +53,10 @@ class AuthenticationView: ObservableObject {
 
             let idToken = result.user.idToken?.tokenString
             let accessToken = result.user.accessToken.tokenString
+            // Après un `link(with:)`, le displayName Firebase est encore vide :
+            // le nom vient du profil Google, sinon il serait perdu pour le
+            // backend (constaté sur dev le 18/12).
+            let googleName = result.user.profile?.name
 
             guard let idToken = idToken else {
                 print("❌ Missing idToken.")
@@ -69,16 +73,16 @@ class AuthenticationView: ObservableObject {
             Task { @MainActor in
                 switch await GuestLinking.attempt(credential: credential) {
                 case .notGuest:
-                    self.signInToFirebase(with: credential, switchedFromGuest: false)
+                    self.signInToFirebase(with: credential, providerName: googleName, switchedFromGuest: false)
                 case .linked:
                     guard let user = Auth.auth().currentUser else { return }
-                    self.finishSignIn(user: user, switchedFromGuest: false)
+                    self.finishSignIn(user: user, providerName: googleName, switchedFromGuest: false)
                 case .alreadyInUse(let updated):
                     self.linkConflict = GuestLinkConflict { [weak self] in
                         // Aucune fusion : session invité fermée, puis connexion
                         // au compte existant.
                         GuestSession.leaveGuestSession()
-                        self?.signInToFirebase(with: updated ?? credential, switchedFromGuest: true)
+                        self?.signInToFirebase(with: updated ?? credential, providerName: googleName, switchedFromGuest: true)
                     }
                 case .failed(let error):
                     print("❌ Firebase link Error:", error.localizedDescription)
@@ -87,7 +91,7 @@ class AuthenticationView: ObservableObject {
         }
     }
 
-    private func signInToFirebase(with credential: AuthCredential, switchedFromGuest: Bool) {
+    private func signInToFirebase(with credential: AuthCredential, providerName: String?, switchedFromGuest: Bool) {
         Auth.auth().signIn(with: credential) { authResult, error in
             if let error = error {
                 print("❌ Firebase Auth Error:", error.localizedDescription)
@@ -101,13 +105,17 @@ class AuthenticationView: ObservableObject {
             }
 
             DispatchQueue.main.async {
-                self.finishSignIn(user: user, switchedFromGuest: switchedFromGuest)
+                self.finishSignIn(user: user, providerName: providerName, switchedFromGuest: switchedFromGuest)
             }
         }
     }
 
-    private func finishSignIn(user: FirebaseAuth.User, switchedFromGuest: Bool) {
-        saveUserToBackendIfNeeded(uid: user.uid, email: user.email ?? "", name: user.displayName ?? "", createdAt: Date())
+    private func finishSignIn(user: FirebaseAuth.User, providerName: String?, switchedFromGuest: Bool) {
+        let name = AccountIdentity.resolvedName(providerName: providerName, currentDisplayName: user.displayName)
+        let email = user.email ?? ""
+        AccountIdentity.commitDisplayNameIfMissing(name, for: user) {
+            saveUserToBackendIfNeeded(uid: user.uid, email: email, name: name, createdAt: Date())
+        }
 
         #if DEBUG
         print("✅ Google user signed in:", user.email ?? "unknown")

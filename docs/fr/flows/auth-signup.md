@@ -151,6 +151,9 @@ Après un lien e-mail, le rollback habituel (`user.delete()`) n'est jamais utili
 
 - l'alerte « Créer un compte » (`AccountRequiredAlert`, ex. depuis le placement AR) ouvre l'inscription sans fermer la session ;
 - le profil d'un invité propose « Créer un compte ». Il observe `GuestSessionState` : le bouton disparaît dès le lien acquis. `addStateDidChangeListener` ne se déclenche pas sur un `link(with:)`, puisque l'uid ne change pas ; c'est donc `GuestLinking.attempt` qui signale le lien (`markLinked()`), et les écouteurs Firebase (utilisateur et jeton) couvrent la connexion et la déconnexion.
+- le nom, les initiales et le message d'accueil de la caméra suivent `AccountIdentityState` (`AccountIdentity.swift`), relu au lien et après l'enregistrement du nom : Firebase ne signale pas un changement de `displayName`.
+
+**Nom du compte.** Le nom du fournisseur prime (`AccountIdentity.resolvedName`) : Apple ne le donne qu'à la première autorisation. Juste après un `link(with:)` Google, le `displayName` Firebase est encore vide : le nom vient du profil Google. Il est écrit dans Firebase s'il y manque, puis envoyé au profil backend.
 
 Dans cet écran, ni « Se connecter » ni « Continuer sans compte » ne sont affichés.
 

@@ -112,6 +112,57 @@ enum GuestSession {
     }
 }
 
+/// L'état invité, OBSERVABLE par les vues.
+///
+/// `GuestSession.isGuest` est une lecture ponctuelle : une vue qui s'en sert
+/// garde la valeur lue à son dernier rendu. Après une liaison F17, le Profil
+/// affichait donc encore « Créer un compte » jusqu'au changement d'onglet.
+///
+/// Deux sources tiennent cet état à jour :
+///   - `markLinked()`, appelé par `GuestLinking` juste après un `link(with:)`
+///     réussi. C'est la source sûre : la liaison garde le même uid, et
+///     `addStateDidChangeListener` ne se déclenche pas quand l'uid ne change pas ;
+///   - les écouteurs Firebase (changement d'utilisateur ET changement de jeton),
+///     pour la connexion, la déconnexion et le renouvellement du jeton qui suit
+///     la liaison.
+@MainActor
+final class GuestSessionState: ObservableObject {
+    static let shared = GuestSessionState()
+
+    @Published private(set) var isGuest: Bool
+
+    private let read: () -> Bool
+    private var handles: [NSObjectProtocol] = []
+
+    init(read: @escaping () -> Bool = { GuestSession.isGuest }) {
+        self.read = read
+        self.isGuest = read()
+    }
+
+    /// Branche les écouteurs Firebase. Idempotent. À appeler après
+    /// `FirebaseApp.configure()`.
+    func startListening() {
+        guard handles.isEmpty else { return }
+        handles.append(Auth.auth().addStateDidChangeListener { [weak self] _, _ in
+            Task { @MainActor in self?.refresh() }
+        })
+        handles.append(Auth.auth().addIDTokenDidChangeListener { [weak self] _, _ in
+            Task { @MainActor in self?.refresh() }
+        })
+    }
+
+    /// Relit l'état de la session.
+    func refresh() {
+        let value = read()
+        if value != isGuest { isGuest = value }
+    }
+
+    /// La session invité vient d'être liée à un compte : elle n'est plus anonyme.
+    func markLinked() {
+        if isGuest { isGuest = false }
+    }
+}
+
 // MARK: - 2. Invitation à créer un compte
 
 /// Modificateur présentant l'invitation quand une action est refusée à un

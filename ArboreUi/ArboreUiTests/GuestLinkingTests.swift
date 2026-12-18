@@ -190,4 +190,65 @@ final class GuestLinkingTests: XCTestCase {
         XCTAssertTrue((table["GUEST_LINK_CONFLICT_MESSAGE"] ?? "").contains("transférés"))
         XCTAssertFalse((table["AUTH_CONTINUE_AS_GUEST_SUBTITLE"] ?? "").contains("ne seront pas sauvegardés"))
     }
+    // MARK: - Le Profil apprend la liaison tout de suite
+
+    /// Après `link(with:)`, l'uid ne change pas et `addStateDidChangeListener`
+    /// ne se déclenche pas : sans signal explicite, le Profil gardait
+    /// « Créer un compte » affiché.
+    @MainActor
+    func testSuccessfulLinkFlipsGuestStateImmediately() async {
+        let state = GuestSessionState(read: { true })
+        XCTAssertTrue(state.isGuest)
+        let session = FakeSession(isAnonymous: true)
+
+        let outcome = await GuestLinking.attempt(
+            credential: credential, session: session, onLinked: { state.markLinked() }
+        )
+
+        guard case .linked = outcome else { return XCTFail("liaison attendue, obtenu \(outcome)") }
+        XCTAssertFalse(state.isGuest, "l'état invité doit tomber dès le lien acquis")
+    }
+
+    /// Même si le renouvellement du jeton échoue, le lien est acquis : l'état
+    /// invité doit tomber quand même.
+    @MainActor
+    func testGuestStateFlipsEvenWhenTokenRefreshFails() async {
+        let state = GuestSessionState(read: { true })
+        let session = FakeSession(isAnonymous: true)
+        session.refreshError = NSError(domain: "test", code: 1)
+
+        _ = await GuestLinking.attempt(
+            credential: credential, session: session, onLinked: { state.markLinked() }
+        )
+
+        XCTAssertFalse(state.isGuest)
+    }
+
+    @MainActor
+    func testConflictOrFailureKeepsGuestState() async {
+        for error in [authError(.credentialAlreadyInUse), NSError(domain: "réseau", code: -1009)] {
+            let state = GuestSessionState(read: { true })
+            let session = FakeSession(isAnonymous: true)
+            session.linkResult = .failure(error)
+
+            _ = await GuestLinking.attempt(
+                credential: credential, session: session, onLinked: { state.markLinked() }
+            )
+
+            XCTAssertTrue(state.isGuest, "sans lien, la session reste invitée (\(error))")
+        }
+    }
+
+    /// Déconnexion puis nouvelle session invité : `refresh()` relit la session.
+    @MainActor
+    func testRefreshFollowsTheSession() {
+        var anonyme = false
+        let state = GuestSessionState(read: { anonyme })
+        XCTAssertFalse(state.isGuest)
+        anonyme = true
+        state.refresh()
+        XCTAssertTrue(state.isGuest)
+        state.markLinked()
+        XCTAssertFalse(state.isGuest)
+    }
 }

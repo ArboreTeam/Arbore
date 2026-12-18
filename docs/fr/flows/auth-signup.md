@@ -150,7 +150,7 @@ Après un lien e-mail, le rollback habituel (`user.delete()`) n'est jamais utili
 ### Points d'entrée
 
 - l'alerte « Créer un compte » (`AccountRequiredAlert`, ex. depuis le placement AR) ouvre l'inscription sans fermer la session ;
-- le profil d'un invité propose « Créer un compte ».
+- le profil d'un invité propose « Créer un compte ». Il observe `GuestSessionState` : le bouton disparaît dès le lien acquis. `addStateDidChangeListener` ne se déclenche pas sur un `link(with:)`, puisque l'uid ne change pas ; c'est donc `GuestLinking.attempt` qui signale le lien (`markLinked()`), et les écouteurs Firebase (utilisateur et jeton) couvrent la connexion et la déconnexion.
 
 Dans cet écran, ni « Se connecter » ni « Continuer sans compte » ne sont affichés.
 

@@ -78,9 +78,11 @@ jobs:
             ios_ui:
               - 'ArboreUi/**'
               - '.github/workflows/ci.yml'
+              - 'scripts/pick-ios-simulator.sh'
             ios_ar:
               - 'ArboreARkit/**'
               - '.github/workflows/ci.yml'
+              - 'scripts/pick-ios-simulator.sh'
             web:
               - 'web/**'
               - '.github/workflows/ci.yml'
@@ -503,11 +505,17 @@ jobs:
           # compilait avec d'autres réglages de signature et de clé : l'étape
           # de test recompilait TOUT (~5 min perdues). On compile ici une fois,
           # avec les réglages du test, puis on teste sans recompiler.
+          # Les simulateurs livrés changent d'une image macos-15 à l'autre (plus
+          # d'« iPhone 16 Pro » depuis l'image du 15/12/2026) : on prend un
+          # iPhone qui existe vraiment, sur le runtime iOS le plus récent, et le
+          # même pour la compilation et les tests.
+          xcrun simctl list devices available
+          UDID=$(../scripts/pick-ios-simulator.sh) || { echo "::error::aucun simulateur iPhone disponible sur l'image"; exit 1; }
           mkdir -p build
           xcodebuild build-for-testing \
             -workspace ArboreUi.xcworkspace \
             -scheme ArboreUi \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath build/ \
             -enableCodeCoverage YES \
             CODE_SIGN_IDENTITY="-" \
@@ -528,7 +536,7 @@ jobs:
           xcodebuild test-without-building \
             -workspace ArboreUi.xcworkspace \
             -scheme ArboreUi \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath build/ \
             -resultBundlePath build/TestResults.xcresult \
             -enableCodeCoverage YES \
@@ -782,9 +790,7 @@ jobs:
           # Les simulateurs livrés changent d'une image macos-15 à l'autre : on
           # prend un iPhone qui existe vraiment, sur le runtime iOS le plus récent.
           xcrun simctl list devices available
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(k for k in d if '.iOS-' in k) for x in d[k] if x['name'].startswith('iPhone')]; print(ids[-1] if ids else '')")
-          if [ -z "$UDID" ]; then echo "::error::aucun simulateur iPhone disponible sur l'image"; exit 1; fi
-          echo "Simulateur retenu : $UDID"
+          UDID=$(../scripts/pick-ios-simulator.sh) || { echo "::error::aucun simulateur iPhone disponible sur l'image"; exit 1; }
           xcodebuild test \
             -project ArboreARkit.xcodeproj \
             -scheme ArboreARkit \

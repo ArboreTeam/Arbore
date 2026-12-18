@@ -44,7 +44,7 @@ Arbore's test pyramid is deliberately **thick at the base** for components carry
 |---|---|
 | Backend (Go) | `make test-backend` or `cd ArboreBackend && go test -race -coverprofile=coverage.out ./...` |
 | Backend (lint) | `cd ArboreBackend && golangci-lint run --config=../.golangci.yml --timeout=5m ./...` |
-| iOS (full suite) | `cd ArboreUi && xcodebuild test -workspace ArboreUi.xcworkspace -scheme ArboreUi -destination 'platform=iOS Simulator,name=iPhone 16 Pro'` |
+| iOS (full suite) | `cd ArboreUi && xcodebuild test -workspace ArboreUi.xcworkspace -scheme ArboreUi -destination "platform=iOS Simulator,id=$(../scripts/pick-ios-simulator.sh)"` |
 | iOS (single suite) | add `-only-testing:ArboreUiTests/TSDFGridTests` (or use the `ci-ui-local.sh` menu) |
 | Web (Vitest) | `cd web && npm test` (or `npm run test:watch`) |
 | Web (coverage) | `cd web && npm run test:coverage` |
@@ -59,7 +59,7 @@ The `.github/workflows/ci.yml` workflow orchestrates the tests, with **path-filt
 | Job | Scope | Content |
 |---|---|---|
 | `backend` | `ArboreBackend/**`, `.golangci.yml` | `go vet`, `go test -race -coverprofile`, Codecov upload, `golangci-lint`, **`govulncheck` (blocking)**, cross-build linux/amd64 + darwin/arm64. |
-| `ios_ui` | `ArboreUi/**` | A single build (`build-for-testing`, with the test settings) then `test-without-building` on `macos-15` (iPhone 16 Pro simulator), CocoaPods and Swift Package Manager cache, **coverage** (`-enableCodeCoverage`, summary + the 20 least covered files), `.xcresult` parsing (CLI/txt/html/JUnit). |
+| `ios_ui` | `ArboreUi/**` | A single build (`build-for-testing`, with the test settings) then `test-without-building` on `macos-15` (an iPhone actually present on the image, picked by `scripts/pick-ios-simulator.sh`, the same for build and tests), CocoaPods and Swift Package Manager cache, **coverage** (`-enableCodeCoverage`, summary + the 20 least covered files), `.xcresult` parsing (CLI/txt/html/JUnit). |
 | `ios_ar` | `ArboreARkit/**` | Build + AR project tests (`continue-on-error`), on `macos-15`. |
 | `🌱 Web (Next.js)` | `web/**` | `typecheck`, `lint`, `npm run test:coverage`, coverage summary, `npm run build`. |
 | `🐍 Outillage (Python)` | `scripts/**`, `vignettes/**` | `python3 -m unittest discover -s scripts`. No dependency to install. |

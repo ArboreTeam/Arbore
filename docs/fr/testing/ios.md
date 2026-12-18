@@ -179,9 +179,12 @@ kit se passe par `--kit-zip` ou `ARBORE_KIT_ZIP` et se décompresse dans
 > **Lister avant de copier.** Les destinations codées en dur se périment à
 > chaque version de Xcode : relevé le 2026-11-13 sur une machine de
 > développement, le seul runtime installé était **iOS 26.2** et aucun
-> « iPhone 16 Pro » n'existait. Les commandes ci-dessous **ne fixent donc plus
-> de version d'OS** — `xcodebuild` prend le runtime disponible — et la CI fait
-> de même. Pour savoir ce que porte votre machine :
+> « iPhone 16 Pro » n'existait ; le 15/12/2026, il a aussi disparu de l'image
+> `macos-15` de la CI. Les commandes ci-dessous **ne demandent donc plus de
+> simulateur par son nom** : `scripts/pick-ios-simulator.sh` affiche l'UDID d'un
+> iPhone qui existe vraiment, sur le runtime iOS le plus récent (la CI fait de
+> même ; `ARBORE_SIMULATOR_UDID` impose un simulateur précis). Pour savoir ce
+> que porte ta machine :
 >
 > ```sh
 > xcrun simctl list devices available
@@ -195,7 +198,7 @@ kit se passe par `--kit-zip` ou `ARBORE_KIT_ZIP` et se décompresse dans
 # Toute la suite (simulateur)
 cd ArboreUi && xcodebuild test \
   -workspace ArboreUi.xcworkspace -scheme ArboreUi \
-  -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+  -destination "platform=iOS Simulator,id=$(../scripts/pick-ios-simulator.sh)" \
   -resultBundlePath build/TestResults.xcresult
 
 # Intégrations Firebase/backend (hôte signé, environnement de test uniquement)
@@ -210,7 +213,7 @@ ARBORE_RUN_LIVE_INTEGRATION_TESTS=1 xcodebuild test \
 # Une suite ciblée
 cd ArboreUi && xcodebuild test \
   -workspace ArboreUi.xcworkspace -scheme ArboreUi \
-  -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+  -destination "platform=iOS Simulator,id=$(../scripts/pick-ios-simulator.sh)" \
   -only-testing:ArboreUiTests/TSDFGridTests
 
 # Menu interactif local

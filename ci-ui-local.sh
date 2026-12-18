@@ -41,7 +41,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 UI_DIR="$SCRIPT_DIR/ArboreUi"
 WORKSPACE="ArboreUi.xcworkspace"
 SCHEME="ArboreUi"
-SIMULATOR_ID="046F5A7A-BC91-4ACF-8D48-47BDE6B2D51D"  # iPhone 17 Pro, iOS 26.2
+# Simulateur choisi parmi ceux qui existent vraiment sur la machine (iPhone,
+# runtime iOS le plus récent) ; ARBORE_SIMULATOR_UDID impose un UDID précis.
+SIMULATOR_ID=""
 
 # Vérification des dépendances
 check_dependencies() {
@@ -65,11 +67,12 @@ check_dependencies() {
         missing_deps=1
     fi
 
-    # Vérifier le simulateur
-    if xcrun simctl list devices | grep -q "$SIMULATOR_ID"; then
-        print_success "Simulateur trouvé: iPhone 17 Pro"
+    # Choisir le simulateur
+    if SIMULATOR_ID=$("$SCRIPT_DIR/scripts/pick-ios-simulator.sh"); then
+        print_success "Simulateur retenu: $SIMULATOR_ID"
     else
-        print_warning "Simulateur iPhone 17 Pro non trouvé, utilisation du simulateur par défaut"
+        print_error "Aucun simulateur iPhone disponible (xcrun simctl list devices available)"
+        missing_deps=1
     fi
 
     if [ $missing_deps -eq 1 ]; then

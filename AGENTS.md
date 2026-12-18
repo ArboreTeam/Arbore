@@ -67,7 +67,7 @@ Build iOS for simulator without signing:
 cd ArboreUi && xcodebuild clean build \
   -workspace ArboreUi.xcworkspace \
   -scheme ArboreUi \
-  -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+  -destination 'generic/platform=iOS Simulator' \
   -configuration Debug \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGN_IDENTITY=""
@@ -79,7 +79,7 @@ Run all iOS tests:
 cd ArboreUi && xcodebuild test \
   -workspace ArboreUi.xcworkspace \
   -scheme ArboreUi \
-  -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+  -destination "platform=iOS Simulator,id=$(../scripts/pick-ios-simulator.sh)" \
   -resultBundlePath build/TestResults.xcresult
 ```
 
@@ -89,12 +89,13 @@ Run one iOS test suite:
 cd ArboreUi && xcodebuild test \
   -workspace ArboreUi.xcworkspace \
   -scheme ArboreUi \
-  -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+  -destination "platform=iOS Simulator,id=$(../scripts/pick-ios-simulator.sh)" \
   -only-testing:ArboreUiTests/TSDFGridTests
 ```
 
-The hardcoded simulator destinations above go stale — list what is actually
-available before relying on them.
+Never ask for a simulator by name ("iPhone 16 Pro" vanished from the
+`macos-15` image on 2026-12-15): `scripts/pick-ios-simulator.sh` prints the UDID
+of an iPhone that actually exists, on the newest iOS runtime. CI uses it too.
 
 Local service startup:
 

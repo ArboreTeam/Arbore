@@ -33,6 +33,9 @@ import FirebaseAuth
 final class AppleAuthService: NSObject, ObservableObject {
 
     @Published var isLoginSuccessed = false
+    /// F17 : l'identifiant Apple appartient déjà à un compte. En attente du
+    /// choix de l'invité (avertissement sur ses jardins).
+    @Published var linkConflict: GuestLinkConflict?
     @AppStorage("isLoggedIn") var isLoggedIn = false
 
     private var currentNonce: String?
@@ -98,46 +101,97 @@ final class AppleAuthService: NSObject, ObservableObject {
             fullName: appleCredential.fullName
         )
 
+        // F17 : depuis une session invité, on rattache Apple à cette session
+        // (même uid, mêmes jardins). Le jeton est renouvelé avant toute requête
+        // backend, qui refuse les jetons anonymes.
+        Task { [weak self] in
+            switch await GuestLinking.attempt(credential: credential) {
+            case .notGuest:
+                self?.signInToFirebase(
+                    with: credential, fullName: fullName, appleEmail: appleEmail,
+                    authorizationCode: authorizationCode, switchedFromGuest: false
+                )
+            case .linked:
+                guard let user = Auth.auth().currentUser else { return }
+                self?.finishSignIn(
+                    user: user, fullName: fullName, appleEmail: appleEmail,
+                    authorizationCode: authorizationCode, switchedFromGuest: false
+                )
+            case .alreadyInUse(let updated):
+                await MainActor.run {
+                    self?.linkConflict = GuestLinkConflict {
+                        // Aucune fusion : la session invité est fermée, puis
+                        // connexion au compte existant. Le credential mis à jour
+                        // fourni par Firebase est préféré : celui d'origine est
+                        // lié à un nonce déjà consommé par la tentative de lien.
+                        GuestSession.leaveGuestSession()
+                        self?.signInToFirebase(
+                            with: updated ?? credential, fullName: fullName, appleEmail: appleEmail,
+                            authorizationCode: authorizationCode, switchedFromGuest: true
+                        )
+                    }
+                }
+            case .failed(let error):
+                print("❌ Firebase Apple link Error:", error.localizedDescription)
+            }
+        }
+    }
+
+    private func signInToFirebase(
+        with credential: AuthCredential,
+        fullName: String,
+        appleEmail: String,
+        authorizationCode: String?,
+        switchedFromGuest: Bool
+    ) {
         Auth.auth().signIn(with: credential) { [weak self] authResult, error in
             if let error = error {
                 print("❌ Firebase Apple Auth Error:", error.localizedDescription)
+                if switchedFromGuest { UserDefaults.standard.set(false, forKey: "isLoggedIn") }
                 return
             }
             guard let user = authResult?.user else {
                 print("❌ Firebase user is nil after Apple sign-in")
                 return
             }
+            self?.finishSignIn(
+                user: user, fullName: fullName, appleEmail: appleEmail,
+                authorizationCode: authorizationCode, switchedFromGuest: switchedFromGuest
+            )
+        }
+    }
 
-            // Premier signup : Apple a fourni le nom. On le pousse à Firebase
-            // displayName (si pas déjà set) ET au backend Mongo. Aux signins
-            // suivants, fullName est nil — on trust ce qui existe déjà.
-            let resolvedName = fullName.isEmpty
-                ? (user.displayName ?? "")
-                : fullName
-            let resolvedEmail = user.email ?? appleEmail
+    /// Suite commune au lien et à la connexion : nom, profil backend, code Apple.
+    private func finishSignIn(
+        user: FirebaseAuth.User,
+        fullName: String,
+        appleEmail: String,
+        authorizationCode: String?,
+        switchedFromGuest: Bool
+    ) {
+        // Premier signup : Apple a fourni le nom. On le pousse à Firebase
+        // displayName (si pas déjà set) ET au backend Mongo. Aux signins
+        // suivants, fullName est nil — on trust ce qui existe déjà.
+        let resolvedName = AccountIdentity.resolvedName(
+            providerName: fullName, currentDisplayName: user.displayName
+        )
+        let resolvedEmail = user.email ?? appleEmail
 
-            let completeBackendSignIn = { [weak self] in
-                self?.completeBackendSignIn(
-                    uid: user.uid,
-                    email: resolvedEmail,
-                    name: resolvedName,
-                    authorizationCode: authorizationCode
-                )
-            }
+        let completeBackendSignIn = { [weak self] in
+            self?.completeBackendSignIn(
+                uid: user.uid,
+                email: resolvedEmail,
+                name: resolvedName,
+                authorizationCode: authorizationCode,
+                switchedFromGuest: switchedFromGuest
+            )
+        }
 
-            if !fullName.isEmpty,
-               (user.displayName ?? "").isEmpty {
-                let change = user.createProfileChangeRequest()
-                change.displayName = fullName
-                change.commitChanges { commitError in
-                    if let commitError = commitError {
-                        print("⚠️ Failed to commit Firebase displayName for Apple user:", commitError.localizedDescription)
-                    }
-                    completeBackendSignIn()
-                }
-            } else {
-                completeBackendSignIn()
-            }
+        // Le nom est écrit dans Firebase AVANT le profil backend, puis
+        // l'identité affichée est relue : Firebase ne signale pas un
+        // changement de displayName.
+        AccountIdentity.commitDisplayNameIfMissing(resolvedName, for: user) {
+            completeBackendSignIn()
         }
     }
 
@@ -150,7 +204,8 @@ final class AppleAuthService: NSObject, ObservableObject {
         uid: String,
         email: String,
         name: String,
-        authorizationCode: String?
+        authorizationCode: String?,
+        switchedFromGuest: Bool
     ) {
         Task { [weak self] in
             do {
@@ -171,11 +226,13 @@ final class AppleAuthService: NSObject, ObservableObject {
                 #endif
 
                 await self?.setLoginState(success: true)
+                if switchedFromGuest { await MainActor.run { GuestSession.restartMainInterface() } }
             } catch {
                 // Ne pas ouvrir une session locale partiellement provisionnée :
                 // elle ne pourrait pas être supprimée proprement ensuite.
                 try? Auth.auth().signOut()
                 await self?.setLoginState(success: false)
+                if switchedFromGuest { await MainActor.run { UserDefaults.standard.set(false, forKey: "isLoggedIn") } }
                 print("❌ Apple Sign-In backend provisioning failed:", error.localizedDescription)
             }
         }

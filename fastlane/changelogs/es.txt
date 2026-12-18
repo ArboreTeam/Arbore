@@ -1,1 +1,10 @@
-Vibraciones rediseñadas: cada acción tiene su respuesta, con un ajuste Vibraciones en Perfil > Accesibilidad.
+Nuevo aspecto y RA renovada:
+- Trazado del jardín, elección de la exposición e indicaciones bajo el visor rediseñados; iluminación más natural de las plantas.
+- Las plantas que marcas llegan a una cola «Por colocar» y se colocan una a una, con una sombra suave en el suelo.
+- Nuevo plano del jardín: círculos al tamaño adulto, aviso de «plantas demasiado juntas», «Recentrar» tras hacer zoom.
+
+También para probar:
+- Jardín sugerido: nada viene marcado de antemano, carga animada, botón «Atrás».
+- Recordatorios de riego: el intervalo propuesto viene de la ficha de la planta; ajuste por defecto en Perfil > Notificaciones.
+- Vibraciones renovadas, ajuste en Perfil > Accesibilidad.
+- Fechas en el idioma de la app, miniaturas actualizadas en todas partes.

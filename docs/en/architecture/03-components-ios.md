@@ -122,7 +122,7 @@ flowchart TB
 | `Services/GardenSuggestionEngine.swift` | Weighted multi-axis scoring (style, exposure, soil, maintenance, safety) that suggests plants suited to the wizard profile. Applies the `.offerable` policy **before** ranking: what the app offers excludes conflicts AND undetermined toxicity, whereas the catalogs show the latter, flagged. |
 | `Services/CalendarService.swift` | Generates the watering calendar from the `WateringRoutine` entries. |
 | `Services/PlantHealthScanner.swift` | Health scan: image-quality → Vision detection → colorimetry → AI diagnosis (`POST /diagnose`) pipeline, with an offline colorimetry fallback. See [`../screens/plant-health-scan.md`](../screens/plant-health-scan.md). |
-| `Services/LLMService.swift` | Conversational assistant (`actor`): relays the history + message to `POST /chat`. **Formerly `GeminiService`** — the provider's name no longer appears in the app, the backend picks it (#555). Consults `AIProcessingPreference` before any send. |
+| `Services/LLMService.swift` | Conversational assistant (`actor`): relays the history + message to `POST /chat`, with the app language (`language`: `fr`, `en`, `es`, `de`, from `AppLanguage`) which is the fallback language: the assistant answers in the language of the message, and in the app language only when the message is ambiguous. **Formerly `GeminiService`** — the provider's name no longer appears in the app, the backend picks it (#555). Consults `AIProcessingPreference` before any send. |
 | `Models/PlantCatalogContext.swift` | Catalog filter dimensions + `PlantSuitabilityEvaluator` (plant ↔ garden-profile compatibility, 9 criteria). See [`../screens/plant-catalog.md`](../screens/plant-catalog.md). |
 | `Notifications/NotificationManager.swift` + `ArboreNotificationPlanner.swift` | **Local** watering and care notifications (authorization, categories/quick actions, scheduling, weather adjustment). See [`notifications.md`](notifications.md). |
 | `LoginAuth/saveAuthDB.swift` | Bridge between Firebase Auth and `POST /users` — implements exponential retry and Firebase rollback (issue #137). |
@@ -167,7 +167,7 @@ flowchart TB
 - **ARKit** for AR tracking and `ARWorldMap` serialization.
 - **SceneKit** for 3D rendering of plants — migration to RealityKit tracked by issue #83.
 - **RealityKit** for admin thumbnail generation and pot measurement; the customer-facing catalog only consumes pre-generated PNGs.
-- **RoomPlan** (LiDAR only) for structured room scanning.
+- **RoomPlan** (LiDAR only) for structured room scanning. `RoomCaptureController` creates its `RoomCaptureView` (and so the ARKit and RoomPlan session) only on first use, never at launch, and starts the session only if `RoomCaptureSession.isSupported`.
 - **FirebaseAuth** for user auth; **GoogleSignIn** for Google; **AuthenticationServices** for Sign in with Apple.
 
 ## Out of scope for this view
@@ -198,7 +198,7 @@ All haptic feedback goes through `ArboreFeedback` (`ArboreUi/ArboreUi/Feedback/A
 
 ### Plan with several plants (UI Kit v0.20 and v0.21)
 
-`GardenPlanMap` (`Views/GardenPlanMap.swift`) draws the plan; its geometry lives in `GardenPlanLayout`, tested off device.
+`GardenPlanMap` (`Views/GardenPlanMap.swift`) draws the plan; its geometry lives in `GardenPlanLayout`, tested off device. Faulty data never crashes it: an outline point or a plant position without three finite coordinates is dropped (`GardenPlanLayout.groundPoint`), a zero, negative or NaN diameter counts as missing, and integer conversions go through `GardenPlanLayout.safeInt`.
 
 - Framing fitted to the outline and the adult circles on opening, 12 pt margin; "Recenter" (`plan.recenter`, scope icon) returns to it, and only appears after a pinch or a drag (`GardenPlanLayout.isAdjusted`). No more + and - buttons.
 - Outline in guide green with a white edge (`ARGuideStyle.guide` and `halo`), like the AR trace. 50 cm grid, scale bar in a round length. Planting zones are no longer drawn: they doubled the outline with a pale, offset line.

@@ -131,6 +131,44 @@ Le mail de vérification est asynchrone côté Firebase. L'utilisateur arrive su
 | Mail Firebase invalide (`tooManyRequests`) | Le mail de vérification n'est pas envoyé, mais le compte est bien créé en base. L'utilisateur voit un message inline et peut retenter via le bouton « Renvoyer » sur `VerifyEmailView`. |
 | Connexion réseau coupée pendant l'appel | Retry une fois (cf. `performWithRetry` dans `NetworkManager`) puis échec → rollback. |
 
+## Inscription depuis une session invité (F17)
+
+Quand `Auth.auth().currentUser?.isAnonymous == true`, les trois chemins (e-mail, Sign in with Apple, Google) **rattachent** le nouvel identifiant à la session au lieu d'en créer une :
+
+1. `GuestLinking.attempt` appelle `User.link(with:)` (`EmailAuthProvider.credential`, `OAuthProvider.appleCredential`, `GoogleAuthProvider.credential`). L'uid ne change pas.
+2. L'ID token est **renouvelé de force** (`getIDTokenResult(forcingRefresh: true)`) avant tout appel backend : le jeton émis avant le lien porte encore le fournisseur `anonymous`, que `RequireAccount` refuse (`403 ACCOUNT_REQUIRED`). `NetworkManager` lit `currentUser.getIDToken()`, donc il sert ensuite le jeton renouvelé.
+3. Le reste est inchangé pour Apple et Google : `POST /users`, consentements, échange `apple-link`. Pour l'e-mail, le profil et les consentements sont différés jusqu'à la vérification (voir plus bas).
+
+Les jardins suivent sans migration : côté backend ils sont indexés par l'uid, côté appareil les fichiers `scene_*.json` / WorldMap et les attributions de `LocalDataOwnership` restent valides. Aucune donnée locale n'est purgée au lien ; seule la déconnexion explicite d'un invité (`exitToAuthentication`) garde son comportement.
+
+Après un lien e-mail, le rollback habituel (`user.delete()`) n'est jamais utilisé : il supprimerait l'uid de l'invité et ses jardins.
+
+### Compte déjà existant
+
+`credentialAlreadyInUse` ou `emailAlreadyInUse` : **aucune fusion**. Une alerte (`GUEST_LINK_CONFLICT_*`) prévient que les jardins de l'invité ne seront pas transférés au compte existant. Sur confirmation, repli sur le comportement d'avant F17 : session invité fermée (consentements locaux effacés, fichiers conservés mais masqués au compte suivant), puis connexion au compte existant. Pour Apple et Google, le credential mis à jour fourni par Firebase est utilisé.
+
+### Points d'entrée
+
+- l'alerte « Créer un compte » (`AccountRequiredAlert`, ex. depuis le placement AR) ouvre l'inscription sans fermer la session ;
+- le profil d'un invité propose « Créer un compte ». Il observe `GuestSessionState` : le bouton disparaît dès le lien acquis. `addStateDidChangeListener` ne se déclenche pas sur un `link(with:)`, puisque l'uid ne change pas ; c'est donc `GuestLinking.attempt` qui signale le lien (`markLinked()`), et les écouteurs Firebase (utilisateur et jeton) couvrent la connexion et la déconnexion.
+- le nom, les initiales et le message d'accueil de la caméra suivent `AccountIdentityState` (`AccountIdentity.swift`), relu au lien et après l'enregistrement du nom : Firebase ne signale pas un changement de `displayName`.
+
+**Nom du compte.** Le nom du fournisseur prime (`AccountIdentity.resolvedName`) : Apple ne le donne qu'à la première autorisation. Juste après un `link(with:)` Google, le `displayName` Firebase est encore vide : le nom vient du profil Google. Il est écrit dans Firebase s'il y manque, puis envoyé au profil backend.
+
+Dans cet écran, ni « Se connecter » ni « Continuer sans compte » ne sont affichés.
+
+Code : `ArboreUi/ArboreUi/LoginAuth/GuestLinking.swift`. Tests : `GuestLinkingTests`, `LiaisonInviteUITests`.
+
+### Limite connue : e-mail non vérifié après un lien
+
+Un e-mail lié n'est pas vérifié. Le backend n'exempte que `POST /users` et `DELETE /users` du contrôle `EMAIL_NOT_VERIFIED` (`requiresVerifiedEmail`, `ArboreBackend/middleware/firebase_auth.go:256`), et `NetworkManager` répond à ce code en déconnectant. Pendant l'écran de vérification, le client n'émet donc **aucun** appel authentifié : `EmailVerificationGate` fait refuser toute requête par `NetworkManager` tant que le compte lié n'est pas vérifié, et le profil (`POST /users`) puis les consentements sont différés. Ils sont envoyés, dans cet ordre, au clic sur « J'ai vérifié » (`LinkedProfileCompletion`). Annuler l'écran ferme la session ; l'uid et les jardins sont conservés.
+
+Le verrou ne vit qu'en mémoire, alors que le profil en attente est enregistré sur l'appareil (`PendingLinkedProfileStore`). Si l'app est relancée avant la vérification, `EmailVerificationResume.rearmIfNeeded()` réarme le verrou dès le lancement (`AppDelegate`, juste après `FirebaseApp.configure()`), et `LoginView` rouvre l'écran de vérification à la place de l'accueil. Les trois conditions : fournisseur e-mail (`password`), e-mail non vérifié, profil en attente pour ce même uid. Sans ce réarmement, le premier appel authentifié recevrait `EMAIL_NOT_VERIFIED` et l'app se déconnecterait. Sur cet écran rouvert, « Annuler » ferme aussi la session ; la connexion par e-mail termine le profil une fois l'adresse vérifiée.
+
+### Dette technique : `restartMainInterface`
+
+Après une connexion à un compte existant faite depuis une session invité (Apple, Google), l'accueil déjà monté afficherait les jardins du compte précédent. `GuestSession.restartMainInterface()` bascule donc `isLoggedIn` à faux puis à vrai 0,3 s plus tard pour reconstruire `MainView`. C'est un contournement accepté. Piste : un identifiant de session (par exemple l'uid courant) observé par l'accueil, qui relance ses chargements quand il change.
+
 ## Vérifications côté backend
 
 Le handler `createUser` dans `main.go` applique une discipline stricte :

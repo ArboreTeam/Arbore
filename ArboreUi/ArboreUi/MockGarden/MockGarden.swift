@@ -32,6 +32,10 @@ enum MockGarden {
 
     // MARK: Réglages des tests d'interface
 
+    /// `-mockInvite` : la session est présentée comme une session invité
+    /// (`GuestSession.isGuest`), sans appeler Firebase.
+    static let estInvite = ProcessInfo.processInfo.arguments.contains("-mockInvite")
+
     /// `-mockSansIntervalle` : les fiches n'ont pas de `wateringIntervalDays`,
     /// pour tester l'intervalle proposé par défaut.
     static let sansIntervalle = ProcessInfo.processInfo.arguments.contains("-mockSansIntervalle")

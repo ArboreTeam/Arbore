@@ -163,17 +163,44 @@ final class GuestLocalizationTests: XCTestCase {
         }
     }
 
-    /// Le sous-titre doit annoncer ce que l'invité PERD. Sans cela, la
-    /// déception arrive au premier jardin non sauvegardé, après plusieurs
-    /// minutes de travail.
-    func testGuestSubtitleWarnsAboutTheLimitation() {
-        let subtitle = L10n.t("AUTH_CONTINUE_AS_GUEST_SUBTITLE").lowercased()
-        let warnsInSomeLanguage = ["sauvegard", "saved", "guardar", "gespeichert"]
-            .contains { subtitle.contains($0) }
+    /// Depuis F17, la session invité se lie au compte créé ensuite : les
+    /// jardins sont conservés. Le sous-titre doit le promettre dans chaque
+    /// langue, sinon l'invité croit perdre son travail et crée un compte trop
+    /// tôt, ou renonce. Les deux idées sont exigées : on peut créer un compte
+    /// PLUS TARD, et SANS PERDRE les jardins.
+    func testGuestSubtitlePromisesGardensAreKeptWhenSigningUpLater() throws {
+        let attendus: [(langue: String, plusTard: String, conserves: String)] = [
+            ("fr", "plus tard", "sans les perdre"),
+            ("en", "later", "without losing them"),
+            ("es", "más tarde", "sin perderlos"),
+            ("de", "später", "ohne sie zu verlieren"),
+        ]
+        for attendu in attendus {
+            let chemin = try XCTUnwrap(
+                Bundle(for: Self.self).path(forResource: attendu.langue, ofType: "lproj")
+                    ?? Bundle.main.path(forResource: attendu.langue, ofType: "lproj"),
+                "dossier \(attendu.langue).lproj introuvable"
+            )
+            let bundle = try XCTUnwrap(Bundle(path: chemin))
+            let cle = "AUTH_CONTINUE_AS_GUEST_SUBTITLE"
+            let sousTitre = bundle.localizedString(forKey: cle, value: nil, table: nil)
+            XCTAssertNotEqual(sousTitre, cle, "[\(attendu.langue)] clé absente")
 
-        XCTAssertTrue(
-            warnsInSomeLanguage,
-            "le sous-titre doit prévenir que les jardins ne seront pas sauvegardés — reçu : « \(subtitle) »"
-        )
+            let texte = sousTitre.lowercased()
+            XCTAssertTrue(
+                texte.contains(attendu.plusTard),
+                "[\(attendu.langue)] le sous-titre doit dire qu'on peut créer un compte plus tard — reçu : « \(sousTitre) »"
+            )
+            XCTAssertTrue(
+                texte.contains(attendu.conserves),
+                "[\(attendu.langue)] le sous-titre doit promettre que les jardins sont conservés — reçu : « \(sousTitre) »"
+            )
+            for ancienAvertissement in ["ne seront pas sauvegard", "won't be saved", "no se guardar", "nicht gespeichert"] {
+                XCTAssertFalse(
+                    texte.contains(ancienAvertissement),
+                    "[\(attendu.langue)] l'ancien avertissement de perte est revenu — reçu : « \(sousTitre) »"
+                )
+            }
+        }
     }
 }

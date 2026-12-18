@@ -961,7 +961,6 @@
 "HOME_YOUR_GARDENS" = "Deine Gärten";
 "HOME_EMPTY_TITLE" = "Noch kein Garten";
 "HOME_EMPTY_SUBTITLE" = "Erstelle zuerst ein Projekt, um deine Pläne hier wiederzufinden.";
-"PLANT_COUNT_FORMAT" = "%d Pflanzen";
 "LAST_MODIFIED_FORMAT" = "Zuletzt geändert: %@";
 
 // Garden wizard
@@ -1168,11 +1167,9 @@
 "SUGGESTION_SUMMARY_QUALITY_EXCELLENT" = "Ausgezeichnete Übereinstimmung mit deinen Kriterien!";
 "SUGGESTION_SUMMARY_QUALITY_GOOD" = "Gute Übereinstimmung mit deinen Kriterien.";
 "SUGGESTION_SUMMARY_QUALITY_MODERATE" = "Mäßige Übereinstimmung — einige Pflanzen sind Kompromisse.";
-"SUGGESTION_SUMMARY_COUNT_FORMAT" = "%d Pflanzen ausgewählt.";
 "AI_SUGGESTION_LOADING_TITLE" = "Analyse läuft…";
 "AI_SUGGESTION_RESULT_TITLE" = "Vorgeschlagener Garten";
 "AI_SUGGESTION_SEE_OTHERS_FORMAT" = "Die anderen %d anzeigen";
-"AI_SUGGESTION_SELECTED_COUNT_FORMAT" = "%d Pflanze(n) ausgewählt";
 "AI_SUGGESTION_COMPATIBILITY_TITLE" = "Gesamtkompatibilität";
 "AI_SUGGESTION_COMPATIBILITY_EXCELLENT" = "Ausgezeichnete Eignung für deine Kriterien";
 "AI_SUGGESTION_COMPATIBILITY_GOOD" = "Gute Eignung";
@@ -1213,7 +1210,7 @@
 "AUTH_SIGN_IN" = "Anmelden";
 "AUTH_SIGN_UP" = "Registrieren";
 "AUTH_CONTINUE_AS_GUEST" = "Ohne Konto fortfahren";
-"AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Entdecke den Katalog und die Pflanzen. Deine Gärten werden nicht gespeichert.";
+"AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Entdecke den Katalog und lege deine Gärten an. Ein Konto kannst du später erstellen, ohne sie zu verlieren.";
 "GUEST_ACCOUNT_REQUIRED_TITLE" = "Ein Konto ist erforderlich";
 "GUEST_ACCOUNT_REQUIRED_MESSAGE" = "Diese Funktion speichert deine Daten auf unseren Servern. Erstelle ein kostenloses Konto, um deine Gärten auf allen Geräten wiederzufinden.";
 "GUEST_ACCOUNT_REQUIRED_CTA" = "Konto erstellen";
@@ -1279,7 +1276,6 @@
 "ALL_GARDENS_DELETE_CONFIRM_MESSAGE" = "Diese Aktion löscht den Garten und seine gespeicherten Daten. Sie kann nicht rückgängig gemacht werden.";
 "ALL_GARDENS_DELETE_ERROR_TITLE" = "Löschen nicht möglich";
 "ALL_GARDENS_DELETE_ACCESSIBILITY_FORMAT" = "%@ löschen";
-"WATER_REMINDER_ROW_FORMAT" = "%@ - In %d Tag(en) gießen";
 
 "INTERMEDIATE_GARDEN_SAVED_TITLE" = "Gartenmaße gespeichert";
 "INTERMEDIATE_GARDEN_SAVED_SUBTITLE" = "Du kannst jetzt deinen zukünftigen Garten erstellen.";
@@ -1339,7 +1335,6 @@
 "CARE_CALENDAR_SECTION" = "Pflegekalender";
 "CARE_PREVIOUS_MONTH" = "Vorheriger Monat";
 "CARE_NEXT_MONTH" = "Nächster Monat";
-"CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT" = "%d, %d Aktion(en)";
 "CARE_DEFER" = "Verschieben";
 "CARE_NO_ACTIVE_ROUTINE" = "Keine aktive Routine";
 "CARE_EMPTY_ROUTINE_FORMAT" = "Beginne mit %@. Du kannst Gießen, Schneiden, Reinigen, Düngen oder eine eigene Aktion planen.";
@@ -1381,7 +1376,6 @@
 "AR_AUTOPLACE_STABILIZING_SUBTITLE" = "Die automatische Platzierung startet, sobald Stabilität erreicht ist.";
 "AR_AUTOPLACE_PLACING" = "Platzierung läuft…";
 "AR_AUTOPLACE_DOWNLOADING_MODELS" = "Modelle werden geladen…";
-"AR_AUTOPLACE_PLACED_FORMAT" = "%d von %d Pflanzen platziert";
 "AR_SHARE_PREVIEW_TITLE" = "Teilen-Vorschau";
 "AR_SHARE_PHOTO" = "Foto teilen";
 "AR_RETAKE_PHOTO" = "Foto neu aufnehmen";
@@ -1393,7 +1387,6 @@
 "AR_SHARE_MEDIA" = "Teilen";
 "AR_RETAKE_CAPTURE" = "Neu aufnehmen";
 "AR_SHARE_GALLERY_TITLE" = "AR-Galerie";
-"AR_SHARE_GALLERY_COUNT_FORMAT" = "%d Aufnahme(n)";
 "AR_SHARE_GALLERY_EMPTY" = "Keine Aufnahmen";
 "AR_SHARE_DELETE_CONFIRM_TITLE" = "Diese Aufnahme löschen?";
 "AR_SHARE_OPTIONS_TITLE" = "Beitrag";
@@ -1615,7 +1608,6 @@
 "SHOP_CATEGORY_CARE" = "Pflege";
 "SHOP_CATEGORY_ACCESSORIES" = "Zubehör";
 "SHOP_CHECKOUT_READY_TITLE" = "Bestellung vorbereitet";
-"SHOP_CHECKOUT_SUMMARY_FORMAT" = "Deine Liste enthält %d Artikel für einen geschätzten Gesamtwert von %@. Sie bleibt in diesem Garten gespeichert.";
 "SHOP_GARDEN_PLANTS_SECTION" = "Pflanzen im Garten";
 "SHOP_ADD_ALL" = "Alle hinzufügen";
 "SHOP_NO_GARDEN_PLANTS" = "In diesem Garten sind momentan keine Pflanzen platziert.";
@@ -1650,7 +1642,6 @@
 "SHOP_REC_FALLBACK_SOIL" = "Nützliche Alternative, falls Pflanzenprofile noch kein Substrat angeben.";
 "SHOP_ITEM_WATERING_CAN_NAME" = "Gießkanne mit feiner Tülle";
 "SHOP_ITEM_WATERING_CAN_SUBTITLE" = "Zum Gießen am Fuß, ohne die Blätter zu durchnässen.";
-"SHOP_REC_USEFUL_FOR_PLANTS_FORMAT" = "Nützlich für %d platzierte Pflanze(n).";
 "SHOP_ITEM_MOISTURE_METER_NAME" = "Bodenfeuchtigkeitsmesser";
 "SHOP_ITEM_MOISTURE_METER_SUBTITLE" = "Hilft, Überwässerung zwischen Routinen zu vermeiden.";
 "SHOP_REC_MULTIPLE_NEEDS" = "Empfohlen, wenn mehrere Pflanzen unterschiedliche Bedürfnisse haben.";
@@ -1949,7 +1940,6 @@
 "GARDEN_PROFILE_CONFIDENCE_HIGH" = "Hohe Sicherheit";
 "GARDEN_PROFILE_CONFIDENCE_MEDIUM" = "Zu bestätigen";
 "GARDEN_PROFILE_CONFIDENCE_LOW" = "Geringe Sicherheit";
-"GARDEN_PROFILE_ZONES_FORMAT" = "%d nutzbare Zone(n)";
 "GARDEN_PROFILE_ZONES_EMPTY" = "Keine Zone definiert";
 "GARDEN_PROFILE_ZONES_EMPTY_HELP" = "Füge nur Flächen hinzu, die tatsächlich bepflanzt werden können.";
 "GARDEN_PROFILE_ZONE_EXCLUDED" = "Ausgeschlossene Zone";
@@ -2157,8 +2147,6 @@
 "AR_MORPH_WATCH_TITLE" = "%d Pflanze beobachten";
 "AR_MORPH_WATCH_TITLE_PLURAL" = "%d Pflanzen beobachten";
 "AR_MORPH_WATCH_SUBTITLE" = "Leichte Formunterschiede erkannt";
-"AR_TOAST_PLACED_FORMAT" = "%d Pflanzen platziert. Verschiebe sie nach Belieben.";
-"AR_TOAST_PLACED_WITH_SKIPPED_FORMAT" = "%d Pflanzen platziert (%d ohne Modell). Verschiebe sie nach Belieben.";
 "CALENDAR_ERROR_INVALID_DATE" = "Das Datum des Termins konnte nicht berechnet werden.";
 "CALENDAR_ERROR_ACCESS_DENIED" = "Der Kalenderzugriff wurde verweigert.";
 "GARDEN_SAVE_FAILED" = "Der Garten konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.";
@@ -2225,3 +2213,9 @@
 "GARDEN_PLAN_ADULT_FORMAT" = "Ausgewachsen: %@";
 "GARDEN_PLAN_ADULT_ESTIMATED_FORMAT" = "Geschätzte Endgröße: %@";
 "GARDEN_PLAN_ADULT_HEIGHT_FORMAT" = "%@ hoch";
+"GUEST_LINK_CONFLICT_TITLE" = "Dieses Konto existiert bereits";
+"GUEST_LINK_CONFLICT_MESSAGE" = "Mit dieser Anmeldung existiert bereits ein Konto. Wenn du fortfährst, meldest du dich bei diesem Konto an, und die als Gast angelegten Gärten werden nicht auf dieses Konto übertragen.";
+"GUEST_LINK_CONFLICT_CONTINUE" = "Trotzdem anmelden";
+"GUEST_LINK_SIGNUP_HINT" = "Deine Gärten bleiben in deinem neuen Konto erhalten.";
+"GUEST_LINK_PROFILE_HINT" = "Erstelle ein Konto, um deine Gärten zu behalten und auf allen Geräten wiederzufinden.";
+"CHATBOT_RENAME_ACTION" = "Umbenennen";

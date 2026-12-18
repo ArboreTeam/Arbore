@@ -7,6 +7,8 @@ import FirebaseCore
 class AuthenticationView: ObservableObject {
 
     @Published var isLoginSuccessed = false
+    /// F17 : le compte Google existe déjà. En attente du choix de l'invité.
+    @Published var linkConflict: GuestLinkConflict?
     @AppStorage("isLoggedIn") var isLoggedIn = false
 
     // Returns the topmost visible UIViewController that is not being dismissed,
@@ -51,6 +53,10 @@ class AuthenticationView: ObservableObject {
 
             let idToken = result.user.idToken?.tokenString
             let accessToken = result.user.accessToken.tokenString
+            // Après un `link(with:)`, le displayName Firebase est encore vide :
+            // le nom vient du profil Google, sinon il serait perdu pour le
+            // backend (constaté sur dev le 18/12).
+            let googleName = result.user.profile?.name
 
             guard let idToken = idToken else {
                 print("❌ Missing idToken.")
@@ -62,29 +68,62 @@ class AuthenticationView: ObservableObject {
                 accessToken: accessToken
             )
 
-            Auth.auth().signIn(with: credential) { authResult, error in
-                if let error = error {
-                    print("❌ Firebase Auth Error:", error.localizedDescription)
-                    return
-                }
-
-                guard let user = authResult?.user else {
-                    print("❌ Firebase user is nil")
-                    return
-                }
-
-                saveUserToBackendIfNeeded(uid: user.uid, email: user.email ?? "", name: user.displayName ?? "", createdAt: Date())
-
-                #if DEBUG
-                print("✅ Google user signed in:", user.email ?? "unknown")
-                #endif
-
-                DispatchQueue.main.async {
-                    self.isLoginSuccessed = true
-                    self.isLoggedIn = true
+            // F17 : depuis une session invité, on rattache Google à cette session
+            // (même uid, mêmes jardins), jeton renouvelé avant le backend.
+            Task { @MainActor in
+                switch await GuestLinking.attempt(credential: credential) {
+                case .notGuest:
+                    self.signInToFirebase(with: credential, providerName: googleName, switchedFromGuest: false)
+                case .linked:
+                    guard let user = Auth.auth().currentUser else { return }
+                    self.finishSignIn(user: user, providerName: googleName, switchedFromGuest: false)
+                case .alreadyInUse(let updated):
+                    self.linkConflict = GuestLinkConflict { [weak self] in
+                        // Aucune fusion : session invité fermée, puis connexion
+                        // au compte existant.
+                        GuestSession.leaveGuestSession()
+                        self?.signInToFirebase(with: updated ?? credential, providerName: googleName, switchedFromGuest: true)
+                    }
+                case .failed(let error):
+                    print("❌ Firebase link Error:", error.localizedDescription)
                 }
             }
         }
+    }
+
+    private func signInToFirebase(with credential: AuthCredential, providerName: String?, switchedFromGuest: Bool) {
+        Auth.auth().signIn(with: credential) { authResult, error in
+            if let error = error {
+                print("❌ Firebase Auth Error:", error.localizedDescription)
+                if switchedFromGuest { UserDefaults.standard.set(false, forKey: "isLoggedIn") }
+                return
+            }
+
+            guard let user = authResult?.user else {
+                print("❌ Firebase user is nil")
+                return
+            }
+
+            DispatchQueue.main.async {
+                self.finishSignIn(user: user, providerName: providerName, switchedFromGuest: switchedFromGuest)
+            }
+        }
+    }
+
+    private func finishSignIn(user: FirebaseAuth.User, providerName: String?, switchedFromGuest: Bool) {
+        let name = AccountIdentity.resolvedName(providerName: providerName, currentDisplayName: user.displayName)
+        let email = user.email ?? ""
+        AccountIdentity.commitDisplayNameIfMissing(name, for: user) {
+            saveUserToBackendIfNeeded(uid: user.uid, email: email, name: name, createdAt: Date())
+        }
+
+        #if DEBUG
+        print("✅ Google user signed in:", user.email ?? "unknown")
+        #endif
+
+        isLoginSuccessed = true
+        isLoggedIn = true
+        if switchedFromGuest { GuestSession.restartMainInterface() }
     }
 
     func reauthenticateWithGoogle(completion: @escaping (Bool) -> Void) {

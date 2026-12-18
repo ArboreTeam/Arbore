@@ -102,18 +102,21 @@ struct GardenPlanMap: View {
     // MARK: Données
 
     private var boundary: [(x: Double, z: Double)] {
-        viewModel.boundaryPoints.filter { $0.count >= 3 }.map { (Double($0[0]), Double($0[2])) }
+        GardenPlanLayout.groundBoundary(viewModel.boundaryPoints)
     }
 
     /// Les plantes posées, avec leur diamètre adulte s'il est connu.
     private var layoutPlants: [GardenPlanLayout.Plant] {
-        viewModel.displayPlants.map { p in
+        // Une plante sans position [x, y, z] complète et finie n'est pas
+        // dessinée, plutôt que de faire planter le plan.
+        viewModel.displayPlants.compactMap { p in
+            guard let point = GardenPlanLayout.groundPoint(p.data.position) else { return nil }
             let fiche = viewModel.catalogPlants[p.data.plantID]
             return GardenPlanLayout.Plant(
                 id: p.id.uuidString,
                 name: fiche?.displayName ?? PlantDisplayName.clean(p.data.plantName),
-                x: Double(p.data.position[0]),
-                z: Double(p.data.position[2]),
+                x: point.x,
+                z: point.z,
                 adultDiameter: fiche?.adultDiameterMeters,
                 estimatedDiameter: fiche?.estimatedAdultDiameterMeters
             )
@@ -348,8 +351,9 @@ struct GardenPlanMap: View {
     private func resetPan() { pan = .zero; lastPan = .zero }
 
     static func meters(_ m: Double) -> String {
-        m < 1 ? "\(Int((m * 100).rounded())) cm"
-              : m.formatted(.number.precision(.fractionLength(0...1))) + " m"
+        guard m.isFinite else { return "0 cm" }
+        return m < 1 ? "\(GardenPlanLayout.safeInt((m * 100).rounded())) cm"
+              : m.formatted(.number.precision(.fractionLength(0...1)).locale(AppLocale.current)) + " m"
     }
 }
 

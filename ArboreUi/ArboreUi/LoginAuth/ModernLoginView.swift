@@ -353,6 +353,8 @@ struct ModernLoginView: View {
                 }
 
                 self.isLoggedIn = true
+                // F17 : profil d'un invité converti, différé jusqu'à la vérification.
+                Task { await PendingLinkedProfileStore.completeIfPending() }
             }
         }
     }
@@ -390,7 +392,7 @@ struct ArborTextField: View {
         isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary
     }
     private var borderColor: Color {
-        isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary.opacity(0.25)
+        isFocused ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder
     }
     private var shadowColor: Color {
         isFocused ? ArboreDesign.Colors.primaryGreen.opacity(0.12) : .clear

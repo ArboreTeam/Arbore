@@ -214,8 +214,8 @@ struct PlantDetailView: View {
                 let offset = geo.frame(in: .named("scroll")).minY
 
                 ZStack {
-                    if let imageURL = displayPlant?.imageURLs.first, !imageURL.isEmpty {
-                        AsyncImage(url: URL(string: imageURL)) { image in
+                    if let imageURL = displayPlant?.currentThumbnailURL {
+                        AsyncImage(url: imageURL) { image in
                             image
                                 .resizable()
                                 .scaledToFill()
@@ -479,7 +479,7 @@ struct PlantDetailView: View {
 
     private func gallerySection(for plant: Plant) -> some View {
         Group {
-            if plant.imageURLs.count > 1 {
+            if plant.displayImageURLs.count > 1 {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 12) {
                         Text(L10n.t("PLANTDETAIL_GALLERY_TITLE"))
@@ -502,8 +502,8 @@ struct PlantDetailView: View {
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 12) {
-                            ForEach(plant.imageURLs.indices, id: \.self) { index in
-                                AsyncImage(url: URL(string: plant.imageURLs[index])) { image in
+                            ForEach(plant.displayImageURLs.indices, id: \.self) { index in
+                                AsyncImage(url: plant.displayImageURLs[index]) { image in
                                     image
                                         .resizable()
                                         .scaledToFill()
@@ -544,7 +544,7 @@ struct PlantDetailView: View {
     private var galleryOverlay: some View {
         Group {
             if showGallery, let plant = plant {
-                PlantPhotoGallery(images: plant.imageURLs, isPresented: $showGallery)
+                PlantPhotoGallery(images: plant.displayImageURLs.map(\.absoluteString), isPresented: $showGallery)
             } else {
                 Color.clear
             }
@@ -585,6 +585,7 @@ struct SkeletonBlock: View {
     var height: CGFloat?
     var cornerRadius: CGFloat = ArboreDesign.Radius.medium
     @State private var isPulsing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -597,6 +598,8 @@ struct SkeletonBlock: View {
             .frame(width: width, height: height)
             .frame(maxWidth: width == nil ? .infinity : nil)
             .onAppear {
+                // « Réduire les animations » : le bloc reste fixe (WCAG 2.3.3).
+                guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 1.05).repeatForever(autoreverses: true)) {
                     isPulsing = true
                 }

@@ -1,5 +1,9 @@
-The health scan no longer closes the app on iPad.
+Augmented reality and the garden plan get a new look.
 
-• When taking the photo, the app asked for the flash without checking that it exists. iPads have none on the back, and the app closed. The flash is now set only on devices that have one.
-
-The catalogue, the filters and augmented reality placement are unchanged.
+• Redesigned AR: the garden outline, the exposure choice and the hints under the viewfinder have been redrawn, and plants are lit more naturally.
+• The plants you tick arrive in a "To place" queue: you place them one by one, with a soft shadow on the ground.
+• New garden plan: each plant takes up its adult size, an alert warns you when plants are too close, and "Recenter" brings you back to the overview after zooming.
+• Suggested garden: nothing is ticked by default, you choose.
+• Watering reminders: the suggested interval comes from the plant card. Set the default in Profile > Notifications.
+• Redesigned vibrations, adjustable in Profile > Accessibility.
+• Dates follow the app language, and plant thumbnails are up to date everywhere.

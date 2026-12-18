@@ -35,6 +35,12 @@ struct ProfileView: View {
     }
 
     @State private var selectedDestination: DestinationItem? = nil
+    /// F17 : un invité peut convertir sa session en compte sans perdre ses jardins.
+    @State private var showGuestSignUp = false
+    @ObservedObject private var guestState = GuestSessionState.shared
+    /// Nom et initiales suivent le compte sans attendre un nouveau `onAppear`
+    /// (F17 : après une liaison, l'uid ne change pas).
+    @ObservedObject private var identity = AccountIdentityState.shared
 
     var body: some View {
         // Friction F5 : les réglages étaient ouverts en plein écran, sans pile
@@ -66,6 +72,11 @@ struct ProfileView: View {
             }
         }
         .onAppear {
+            identity.refresh()
+            loadUserData()
+            fetchProfileImage()
+        }
+        .onChange(of: identity.snapshot) { _, _ in
             loadUserData()
             fetchProfileImage()
         }
@@ -264,6 +275,20 @@ struct ProfileView: View {
                 .font(ArboreDesign.Typography.caption)
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
 
+            if guestState.isGuest {
+                VStack(spacing: ArboreDesign.Spacing.xs) {
+                    Text(L10n.t("GUEST_LINK_PROFILE_HINT"))
+                        .font(ArboreDesign.Typography.caption)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .multilineTextAlignment(.center)
+                    Button { showGuestSignUp = true } label: {
+                        Text(L10n.t("GUEST_ACCOUNT_REQUIRED_CTA"))
+                    }
+                    .buttonStyle(.arborePrimary)
+                    .accessibilityIdentifier("profile.createAccount")
+                }
+            }
+
             Button(action: logout) {
                 HStack(spacing: ArboreDesign.Spacing.xs) {
                     Image(systemName: "rectangle.portrait.and.arrow.right")
@@ -274,6 +299,11 @@ struct ProfileView: View {
         }
         .padding(.top, ArboreDesign.Spacing.sm)
         .padding(.bottom, ArboreDesign.Spacing.xxl)
+        // Hors du `if` : la liaison rend `isGuest` faux pendant que l'inscription
+        // est encore ouverte (vérification de l'e-mail). Attachée au bouton, la
+        // feuille se fermerait au milieu du parcours.
+        .guestSignUpSheet(isPresented: $showGuestSignUp)
+        .onAppear { guestState.refresh() }
     }
 
     // MARK: - Networking / helpers
@@ -333,16 +363,14 @@ struct ProfileView: View {
 
     private func loadUserData() {
         #if DEBUG
-        if MockGarden.estActif { firstName = MockGarden.prenom; lastName = MockGarden.nom }
+        if MockGarden.estActif { firstName = MockGarden.prenom; lastName = MockGarden.nom; return }
         #endif
-        if let user = Auth.auth().currentUser {
-            let nameComponents = user.displayName?
-                .split(separator: " ")
-                .map(String.init) ?? []
-            self.firstName = nameComponents.first
-                ?? NSLocalizedString("PROFILE_USER_DEFAULT", comment: "")
-            self.lastName = nameComponents.count > 1 ? nameComponents.dropFirst().joined(separator: " ") : ""
-        }
+        guard Auth.auth().currentUser != nil else { return }
+        let parts = identity.snapshot.nameParts
+        self.firstName = parts.first.isEmpty
+            ? NSLocalizedString("PROFILE_USER_DEFAULT", comment: "")
+            : parts.first
+        self.lastName = parts.last
     }
 
     private func loadFallbackFromAuth() {

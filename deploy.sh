@@ -901,6 +901,24 @@ prepare_generator_dir() {
         "${DOCKER_PRIVILEGE[@]}" chmod o+rx "$(dirname "$dir")"
         ok "Dossier de l'atelier préparé ($dir, uid 1001, groupe $grp)"
     fi
+
+    # Le `mkdir -p` ci-dessus, lancé avec les droits élevés, crée aussi le
+    # parent `data/` en root:root. Or `data/` est dans le dépôt : le jour où un
+    # commit y ajoute un dossier suivi (`data/corrections/`), le `git pull`
+    # fait sous l'utilisateur de déploiement échoue en « Permission denied » à
+    # mi-chemin et laisse le checkout entre deux versions (prod, 2026-12-14).
+    # On rend donc ce seul dossier à l'utilisateur réel, SANS -R : son contenu
+    # (dont l'atelier, uid 1001) garde ses propriétaires.
+    local parent
+    parent="$(dirname "$dir")"
+    if [ "$parent" = "$SCRIPT_DIR/data" ]; then
+        local proprio
+        proprio="$(stat -c '%U' "$parent" 2>/dev/null || echo inconnu)"
+        if [ "$proprio" != "$UTILISATEUR_REEL" ]; then
+            "${DOCKER_PRIVILEGE[@]}" chown "$UTILISATEUR_REEL:$(id -gn "$UTILISATEUR_REEL")" "$parent"
+            ok "Dossier $parent rendu à $UTILISATEUR_REEL (sans récursion)"
+        fi
+    fi
 }
 
 # Montages à ne pas partager entre deux environnements, et ce qu'on en fait.

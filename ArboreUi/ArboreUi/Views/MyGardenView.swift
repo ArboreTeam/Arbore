@@ -296,8 +296,8 @@ struct PlantGardenCard: View {
     
     var body: some View {
         HStack(spacing: 12) {
-            // Image de la plante (utilise la première image du tableau imageURLs)
-            AsyncImage(url: URL(string: plant.imageURLs.first ?? "")) { image in
+            // Vignette actuelle de la plante (voir `PlantImages.swift`).
+            AsyncImage(url: plant.currentThumbnailURL) { image in
                 image
                     .resizable()
                     .aspectRatio(contentMode: .fill)
@@ -347,8 +347,8 @@ struct WishlistPlantCard: View {
     
     var body: some View {
         HStack(spacing: 12) {
-            // Image de la plante (utilise la première image du tableau imageURLs)
-            AsyncImage(url: URL(string: plant.imageURLs.first ?? "")) { image in
+            // Vignette actuelle de la plante (voir `PlantImages.swift`).
+            AsyncImage(url: plant.currentThumbnailURL) { image in
                 image
                     .resizable()
                     .aspectRatio(contentMode: .fill)

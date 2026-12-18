@@ -13,7 +13,7 @@
   --background:#F0EEEA; --card:#FFFFFF; --elevatedCard:#FFFFFF;
   --primaryGreen:#234632; --onPrimary:#FFFFFF;
   --textPrimary:#1B1F1A; --textSecondary:#565C53; --textMuted:#646A61;
-  --softSurface:#E3EBDF; --border:#DDD8CF;
+  --softSurface:#E3EBDF; --border:#DDD8CF; --fieldBorder:#857F74;
   --accentGold:#D8A85B; --secondaryGreen:#8FAF8A;
   --danger:#D9534F; --success:#4F8F5B;
   /* jetons texte ajoutés le 7/12 (contraste AA) */
@@ -26,7 +26,7 @@
     --background:#10100E; --card:#1B1A17; --elevatedCard:#24231F;
     --primaryGreen:#2F6B46; --onPrimary:#FFFFFF;
     --textPrimary:#F7F4EF; --textSecondary:#C5CBBF; --textMuted:#9EA79D;
-    --softSurface:#2A2924; --border:#3B3932;
+    --softSurface:#2A2924; --border:#3B3932; --fieldBorder:#7A776C;
     --textSecondaryAA:#C5CBBF; --textMutedAA:#9EA79D; --dangerText:#E8807C; --successText:#7DBA88;
     --kit-ink:#F7F4EF; --kit-rule:#3B3932; --kit-note:#2E2717; --kit-note-ink:#F0DDA8;
   }
@@ -35,7 +35,7 @@
   --background:#10100E; --card:#1B1A17; --elevatedCard:#24231F;
   --primaryGreen:#2F6B46; --onPrimary:#FFFFFF;
   --textPrimary:#F7F4EF; --textSecondary:#C5CBBF; --textMuted:#9EA79D;
-  --softSurface:#2A2924; --border:#3B3932;
+  --softSurface:#2A2924; --border:#3B3932; --fieldBorder:#7A776C;
   --textSecondaryAA:#C5CBBF; --textMutedAA:#9EA79D; --dangerText:#E8807C; --successText:#7DBA88;
   --kit-ink:#F7F4EF; --kit-rule:#3B3932; --kit-note:#2E2717; --kit-note-ink:#F0DDA8;
 }
@@ -775,6 +775,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
     <div class="sw"><div class="chip" style="background:var(--primaryGreen)"></div><div class="meta"><b>primaryGreen</b><small>#234632 · #2F6B46</small><small>Marque, bouton principal</small></div></div>
     <div class="sw"><div class="chip" style="background:var(--softSurface)"></div><div class="meta"><b>softSurface</b><small>#E3EBDF · #2A2924</small><small>Pastilles, fonds doux</small></div></div>
     <div class="sw"><div class="chip" style="background:var(--border)"></div><div class="meta"><b>border</b><small>#DDD8CF · #3B3932</small><small>Séparateurs, contours</small></div></div>
+    <div class="sw"><div class="chip" style="background:var(--fieldBorder)"></div><div class="meta"><b>fieldBorder</b><small>#857F74 · #7A776C</small><small>Contour d’un champ au repos (≥ 3:1, WCAG 1.4.11)</small></div></div>
     <div class="sw"><div class="chip" style="background:var(--textPrimary)"></div><div class="meta"><b>textPrimary</b><small>#1B1F1A · #F7F4EF</small><small>Texte principal</small></div></div>
     <div class="sw"><div class="chip" style="background:var(--textSecondary)"></div><div class="meta"><b>textSecondary</b><small>code : #6E746B · #C5CBBF</small><small>adopté en clair : #565C53</small><small>Texte secondaire</small></div></div>
     <div class="sw"><div class="chip" style="background:var(--textMuted)"></div><div class="meta"><b>textMuted</b><small>code : #8A8F87 · #9EA79D</small><small>adopté en clair : #646A61</small><small>Texte atténué</small></div></div>

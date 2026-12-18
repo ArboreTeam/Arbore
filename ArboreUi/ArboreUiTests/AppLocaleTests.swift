@@ -24,3 +24,21 @@ final class AppLocaleTests: XCTestCase {
         }
     }
 }
+
+/// Le corps de `POST /chat` porte la langue de l'app : l'assistant répond dans
+/// cette langue. Les builds sans ce champ retombent sur `Accept-Language`.
+final class LLMServiceLanguageTests: XCTestCase {
+    func testLeCorpsPorteLaLangueDeLApp() {
+        for langue in AppLanguage.supported {
+            let corps = LLMService.requestBody(
+                history: [MessageDTO(content: "salut", isUser: true)],
+                newMessage: "bonjour",
+                base64Image: nil,
+                language: langue
+            )
+            XCTAssertEqual(corps?["language"] as? String, langue)
+            XCTAssertEqual(corps?["newMessage"] as? String, "bonjour")
+            XCTAssertEqual((corps?["history"] as? [[String: Any]])?.count, 1)
+        }
+    }
+}

@@ -341,12 +341,7 @@ struct GardenARPlacementView: View {
                         .presentationDetents([.height(380)])
                         .presentationDragIndicator(.visible)
                 }
-                .accountRequiredAlert(isPresented: $showAccountRequired) {
-                    // Le jardin reste sur l'appareil : ce sont des fichiers
-                    // locaux, indépendants de la session (#391, section 4).
-                    GuestSession.exitToAuthentication()
-                    dismiss()
-                }
+                .accountRequiredAlert(isPresented: $showAccountRequired)
         }
     }
 
@@ -1970,6 +1965,7 @@ struct GardenARPlacementView: View {
     }
 
     @State private var leafPulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var gardenLoadingOverlay: some View {
         ZStack {
@@ -1982,7 +1978,7 @@ struct GardenARPlacementView: View {
                     .foregroundStyle(.green)
                     .scaleEffect(leafPulse ? 1.15 : 0.9)
                     .opacity(leafPulse ? 1.0 : 0.6)
-                    .animation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true), value: leafPulse)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.0).repeatForever(autoreverses: true), value: leafPulse)
 
                 Text(NSLocalizedString("GARDEN_LOADING_TITLE", comment: ""))
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
@@ -2120,11 +2116,17 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
         sceneView.delegate = context.coordinator
         sceneView.session.delegate = context.coordinator
         
-        let config = ARWorldTrackingConfiguration()
-        config.planeDetection = [.horizontal, .vertical]
-        config.environmentTexturing = ARQuality.recommended.environmentTexturing
-
-        sceneView.session.run(config, options: [.resetTracking, .removeExistingAnchors])
+        // Sans suivi du monde (appareil non pris en charge), ne lance aucune
+        // session : `run` lèverait une exception au lieu d'un écran vide.
+        let worldTrackingSupported = ARWorldTrackingConfiguration.isSupported
+        if worldTrackingSupported {
+            let config = ARWorldTrackingConfiguration()
+            config.planeDetection = [.horizontal, .vertical]
+            config.environmentTexturing = ARQuality.recommended.environmentTexturing
+            sceneView.session.run(config, options: [.resetTracking, .removeExistingAnchors])
+        } else {
+            AppLog.gardenLoad.error("ARWorldTrackingConfiguration non prise en charge : session AR non lancée")
+        }
 
         // Load WorldMap on a background thread so main thread is not blocked.
         // Once loaded, restart the session with the world map as initialWorldMap.
@@ -2140,7 +2142,7 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
             if mode == .reopen, let gardenId = existingGardenId { return gardenId }
             return nil
         }()
-        if let mapId = worldMapToLoad {
+        if worldTrackingSupported, let mapId = worldMapToLoad {
             context.coordinator.isWaitingForWorldMapLoad = true
             let mapURL = GardenLocalStore.worldMapURL(for: mapId)
             DispatchQueue.global(qos: .userInitiated).async {
@@ -6237,6 +6239,15 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 }
             }
 
+            // MARK: - ARSessionDelegate (échec de session)
+
+            /// Caméra refusée, capteur indisponible, configuration rejetée :
+            /// ARKit arrête la session. On le consigne au lieu de laisser un
+            /// écran noir sans trace.
+            func session(_ session: ARSession, didFailWithError error: Error) {
+                AppLog.gardenLoad.error("Session AR en échec : \(error.localizedDescription, privacy: .public)")
+            }
+
             // MARK: - ARSCNViewDelegate (anchor lifecycle)
             //
             // ARKit calls these on the rendering thread. We marshal the work to
@@ -7505,7 +7516,7 @@ private struct GardenShareGalleryView: View {
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textPrimary)
 
-                Text(String(format: L10n.t("AR_SHARE_GALLERY_COUNT_FORMAT"), captures.count))
+                Text(L10n.f("AR_SHARE_GALLERY_COUNT_FORMAT", captures.count))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textSecondary)
             }

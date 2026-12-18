@@ -113,9 +113,10 @@ private extension HomeView {
                 self.gardens = list
             }
         } catch {
-            // #391 — un invité n'a pas accès à /gardens. Sans ce cas, la liste
-            // restait simplement vide : l'utilisateur lisait « aucun jardin »
-            // là où la vraie raison était l'absence de compte.
+            // `/gardens` est ouvert aux invités (#393, main.go:2728) : ce cas ne
+            // se présente que si une route fermée par `RequireAccount` répondait
+            // un jour 403 ACCOUNT_REQUIRED ici. On garde la liste vide plutôt
+            // que de journaliser une erreur attendue.
             if error.isAccountRequired {
                 await MainActor.run { self.gardens = [] }
                 return
@@ -209,8 +210,8 @@ private extension HomeView {
                 //
                 // La route est désormais ouverte aux sessions anonymes, le
                 // parcours aboutit donc. Un invité qui crée ensuite un compte
-                // repart en revanche de zéro, `linkWithCredential` n'existant
-                // pas encore (#391, section 4).
+                // conserve ses jardins : l'inscription est rattachée à sa
+                // session (F17, `GuestLinking`), l'uid ne change pas.
                 goToQuestionnaire = true
             } label: {
                 HStack(spacing: 10) {

@@ -114,5 +114,197 @@
 			<string>%d plants too close</string>
 		</dict>
 	</dict>
+	<key>AI_SUGGESTION_SELECTED_COUNT_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d plant selected</string>
+			<key>other</key>
+			<string>%d plants selected</string>
+		</dict>
+	</dict>
+	<key>WATER_REMINDER_ROW_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$@ - Water in %2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d day</string>
+			<key>other</key>
+			<string>%2$d days</string>
+		</dict>
+	</dict>
+	<key>CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d, %2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d action</string>
+			<key>other</key>
+			<string>%2$d actions</string>
+		</dict>
+	</dict>
+	<key>AR_SHARE_GALLERY_COUNT_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d capture</string>
+			<key>other</key>
+			<string>%d captures</string>
+		</dict>
+	</dict>
+	<key>SHOP_CHECKOUT_SUMMARY_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Your list contains %1$#@n@ for an estimated total of %2$@. It remains saved in this garden.</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d item</string>
+			<key>other</key>
+			<string>%1$d items</string>
+		</dict>
+	</dict>
+	<key>SHOP_REC_USEFUL_FOR_PLANTS_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Useful for %#@n@.</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d placed plant</string>
+			<key>other</key>
+			<string>%d placed plants</string>
+		</dict>
+	</dict>
+	<key>GARDEN_PROFILE_ZONES_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d usable zone</string>
+			<key>other</key>
+			<string>%d usable zones</string>
+		</dict>
+	</dict>
+	<key>PLANT_COUNT_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d plant</string>
+			<key>other</key>
+			<string>%d plants</string>
+		</dict>
+	</dict>
+	<key>SUGGESTION_SUMMARY_COUNT_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d plant selected.</string>
+			<key>other</key>
+			<string>%d plants selected.</string>
+		</dict>
+	</dict>
+	<key>AR_TOAST_PLACED_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d plant placed. Move it as you like.</string>
+			<key>other</key>
+			<string>%d plants placed. Move them as you like.</string>
+		</dict>
+	</dict>
+	<key>AR_TOAST_PLACED_WITH_SKIPPED_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@ (%2$d without a model). Move them as you like.</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d plant placed</string>
+			<key>other</key>
+			<string>%1$d plants placed</string>
+		</dict>
+	</dict>
+	<key>AR_AUTOPLACE_PLACED_FORMAT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d of %2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d plant placed</string>
+			<key>other</key>
+			<string>%2$d plants placed</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

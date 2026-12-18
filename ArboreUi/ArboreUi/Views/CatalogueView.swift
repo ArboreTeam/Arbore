@@ -12,6 +12,8 @@ struct CatalogueView: View {
     @State private var plants: [Plant] = []
     @State private var isLoading = true
     @State private var errorMessage: String?
+    /// Requête qui a rempli `plants` : elle porte la langue (`?lang=`).
+    @State private var loadedEndpoint: String?
     
     // Filtres
     @State private var filters = PlantFilters()
@@ -43,7 +45,7 @@ struct CatalogueView: View {
                     .environmentObject(themeManager)
             }
             .onAppear {
-                fetchPlants()
+                loadPlantsIfNeeded()
             }
             #if DEBUG
             .modifier(MockGardenPileCatalogue())
@@ -210,18 +212,33 @@ struct CatalogueView: View {
         return result
     }
 
+    /// Au retour d'une fiche, la liste est déjà là : on ne la recharge pas.
+    /// La recharger remplaçait la grille par l'indicateur de chargement, et la
+    /// grille recréée repartait en haut du catalogue (friction 30).
+    private func loadPlantsIfNeeded() {
+        let endpoint = AppLanguage.plantsEndpoint("/plants")
+        guard CatalogueReload.shouldFetch(
+            hasPlants: !plants.isEmpty,
+            loadedEndpoint: loadedEndpoint,
+            endpoint: endpoint
+        ) else { return }
+        fetchPlants()
+    }
+
     func fetchPlants() {
         self.isLoading = true
+        let endpoint = AppLanguage.plantsEndpoint("/plants")
 
         Task {
             do {
                 let plants: [Plant] = try await NetworkManager.shared.request(
-                    endpoint: AppLanguage.plantsEndpoint("/plants"),
+                    endpoint: endpoint,
                     method: .GET
                 )
 
                 await MainActor.run {
                     self.plants = plants
+                    self.loadedEndpoint = endpoint
                     self.errorMessage = nil
                     self.isLoading = false
                 }
@@ -233,5 +250,16 @@ struct CatalogueView: View {
                 }
             }
         }
+    }
+}
+
+/// Quand le catalogue doit relire `/plants` en revenant à l'écran.
+enum CatalogueReload {
+    /// Vrai au premier affichage, ou si la langue de l'app a changé depuis la
+    /// dernière lecture (la requête porte `?lang=`). Faux au retour d'une
+    /// fiche : la liste reste en place, et sa position avec elle.
+    static func shouldFetch(hasPlants: Bool, loadedEndpoint: String?, endpoint: String) -> Bool {
+        guard hasPlants, let loadedEndpoint else { return true }
+        return loadedEndpoint != endpoint
     }
 }

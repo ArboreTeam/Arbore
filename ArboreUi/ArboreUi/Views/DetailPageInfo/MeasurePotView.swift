@@ -170,7 +170,7 @@ struct MeasurePotView: View {
                 MeasurementBadge(
                     icon: "arrow.left.and.right",
                     label: NSLocalizedString("MEASURE_DIAMETER", comment: ""),
-                    value: String(format: "%.1f cm", diameter * 100)
+                    value: MeasureFormat.centimeters(Double(diameter * 100))
                 )
             }
             
@@ -178,7 +178,7 @@ struct MeasurePotView: View {
                 MeasurementBadge(
                     icon: "arrow.up.and.down",
                     label: NSLocalizedString("MEASURE_HEIGHT", comment: ""),
-                    value: String(format: "%.1f cm", height * 100)
+                    value: MeasureFormat.centimeters(Double(height * 100))
                 )
             }
         }

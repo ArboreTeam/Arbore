@@ -84,8 +84,13 @@ enum AppLanguage {
 // MARK: - Texte à afficher
 
 /// Le texte à afficher pour un champ : le court s'il existe, sinon le texte long
-/// tronqué proprement, sinon « non renseigné ». Le court d'une autre langue
-/// n'est jamais utilisé (le serveur ne l'envoie pas).
+/// ENTIER, sinon « non renseigné ». Le court d'une autre langue n'est jamais
+/// utilisé (le serveur ne l'envoie pas).
+///
+/// Sans texte court, le long n'est pas tronqué (décision du 14/12, avant la
+/// 1.1.0) : tant que le serveur ne sert pas `display` et que les textes courts
+/// ne sont pas versés, les tuiles gardent le texte complet, comme avant.
+/// `truncate` reste disponible et testé pour le jour où on voudra y revenir.
 enum PlantDisplayText {
     private static let finDeMot = CharacterSet.whitespacesAndNewlines
     private static let ponctuationFinale = CharacterSet(charactersIn: ",;:.-")
@@ -102,9 +107,7 @@ enum PlantDisplayText {
             return court
         }
         let long = long?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !long.isEmpty else { return nil }
-        guard let max = limits.maxChars(for: key) else { return long }
-        return truncate(long, maxChars: max)
+        return long.isEmpty ? nil : long
     }
 
     /// Premier champ renseigné d'une liste de repli, sinon `unavailable`.

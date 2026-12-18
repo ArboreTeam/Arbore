@@ -466,7 +466,7 @@ struct ExportableView: View {
             VStack(spacing: 20) {
                 Text(L10n.t("MEASURE_GARDEN_PLAN_TITLE")).font(.headline).tracking(4).foregroundColor(.black).padding(.top, 40)
                 VStack {
-                    Text("\(String(format: "%.2f", manager.area)) m²").font(.system(size: 60, weight: .bold)).foregroundColor(.black)
+                    Text(MeasureFormat.squareMeters(Double(manager.area))).font(.system(size: 60, weight: .bold)).foregroundColor(.black)
                     Text(L10n.f("MEASURE_PERIMETER_FORMAT", Double(manager.perimeter))).font(.subheadline).foregroundColor(.gray)
                 }
                 Divider().padding(.horizontal)
@@ -909,7 +909,7 @@ struct ARViewContainerMesure: View {
     /// Une mesure affichée : deux décimales au plus, dans le format de la
     /// langue (« 0,33 »), et « 0 » plutôt que « 0,00 ».
     private func measure(_ value: Float) -> String {
-        Double(value).formatted(.number.precision(.fractionLength(0...2)))
+        Double(value).formatted(.number.precision(.fractionLength(0...2)).locale(AppLocale.current))
     }
 
     /// Le réticule du kit : pointillés blancs en recherche, couleur guide et

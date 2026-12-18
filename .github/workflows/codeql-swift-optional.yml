@@ -1,18 +1,27 @@
 name: "🔒 CodeQL Swift Analysis (Optional)"
 
-# Ce workflow est désactivé par défaut car l'analyse Swift sur iOS
-# nécessite une configuration complexe et des ressources importantes.
-# 
-# Pour l'activer, changez 'workflow_dispatch' en ajoutant d'autres triggers
-# comme 'push' ou 'pull_request'
+# Analyse Swift : lourde (~30 min de runner macOS), donc ni sur chaque PR ni
+# sur chaque push. Elle tourne chaque semaine, à chaque promotion dev -> main,
+# et à la demande.
 
 on:
-  workflow_dispatch:  # Exécution manuelle uniquement
+  workflow_dispatch:
+  # Hebdomadaire : une analyse Swift complète coûte ~30 min de runner macOS,
+  # trop pour chaque PR. Le lundi à 3 h UTC, après l'analyse Go/Python (2 h 30).
+  schedule:
+    - cron: '0 3 * * 1'
+  # Et à chaque promotion dev -> main : le code qui part en production est
+  # analysé avant la fusion.
+  pull_request:
+    branches: ["main"]
 
 jobs:
   analyze-swift:
     name: Analyze Swift
-    runs-on: macos-14
+    # Sur une PR vers main, seulement la promotion depuis dev.
+    if: github.event_name != 'pull_request' || github.head_ref == 'dev'
+    # macos-14 est retirée depuis le 2 novembre 2026.
+    runs-on: macos-15
     timeout-minutes: 90
     permissions:
       actions: read
@@ -26,7 +35,7 @@ jobs:
     - name: Setup Xcode
       uses: maxim-lobanov/setup-xcode@v1
       with:
-        xcode-version: '15.2'
+        xcode-version: latest-stable
 
     - name: Setup Ruby for CocoaPods
       uses: ruby/setup-ruby@v1
@@ -35,7 +44,7 @@ jobs:
 
     - name: Install CocoaPods
       run: |
-        sudo gem install cocoapods -v 1.15.2
+        sudo gem install cocoapods -v 1.16.2 --no-document
         pod --version
 
     - name: Initialize CodeQL
@@ -55,7 +64,7 @@ jobs:
         xcodebuild clean build \
           -workspace ArboreUi.xcworkspace \
           -scheme ArboreUi \
-          -destination 'platform=iOS Simulator,name=iPhone 15 Pro,OS=latest' \
+          -destination 'generic/platform=iOS Simulator' \
           -configuration Debug \
           CODE_SIGNING_ALLOWED=NO \
           CODE_SIGN_IDENTITY=""
@@ -66,7 +75,7 @@ jobs:
         xcodebuild clean build \
           -project ArboreARkit.xcodeproj \
           -scheme ArboreARkit \
-          -destination 'platform=iOS Simulator,name=iPhone 15 Pro,OS=latest' \
+          -destination 'generic/platform=iOS Simulator' \
           -configuration Debug \
           CODE_SIGNING_ALLOWED=NO \
           CODE_SIGN_IDENTITY=""

@@ -60,8 +60,8 @@ Le workflow `.github/workflows/ci.yml` orchestre les tests, avec des jobs **filt
 | Job | Périmètre | Contenu |
 |---|---|---|
 | `backend` | `ArboreBackend/**`, `.golangci.yml` | `go vet`, `go test -race -coverprofile`, upload Codecov, `golangci-lint`, **`govulncheck` (bloquant)**, cross-build linux/amd64 + darwin/arm64. |
-| `ios_ui` | `ArboreUi/**` | Build + `xcodebuild test` (simulateur iPhone 16 Pro / iOS 18.2), **couverture** (`-enableCodeCoverage`, résumé + 20 fichiers les moins couverts), parsing `.xcresult` (CLI/txt/html/JUnit). |
-| `ios_ar` | `ArboreARkit/**` | Build + tests du projet AR (`continue-on-error`). |
+| `ios_ui` | `ArboreUi/**` | Une seule compilation (`build-for-testing`, avec les réglages du test) puis `test-without-building` sur `macos-15` (simulateur iPhone 16 Pro), cache CocoaPods et Swift Package Manager, **couverture** (`-enableCodeCoverage`, résumé + 20 fichiers les moins couverts), parsing `.xcresult` (CLI/txt/html/JUnit). |
+| `ios_ar` | `ArboreARkit/**` | Build + tests du projet AR (`continue-on-error`), sur `macos-15`. |
 | `🌱 Web (Next.js)` | `web/**` | `typecheck`, `lint`, `npm run test:coverage`, résumé de couverture, `npm run build`. |
 | `🐍 Outillage (Python)` | `scripts/**`, `vignettes/**` | `python3 -m unittest discover -s scripts`. Aucune dépendance à installer. |
 | `security` | PR / main | Trivy (système de fichiers), en deux passes : un **rapport SARIF complet** vers l'onglet Security (non bloquant, pour la visibilité) puis un **gate bloquant en CRITICAL** (`--ignore-unfixed`). |

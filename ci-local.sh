@@ -190,7 +190,7 @@ test_ios_ui() {
         xcodebuild clean build \
             -workspace ArboreUi.xcworkspace \
             -scheme ArboreUi \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -223,7 +223,7 @@ test_ios_ar() {
         xcodebuild clean build \
             -project ArboreARkit.xcodeproj \
             -scheme ArboreARkit \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \

@@ -155,6 +155,12 @@ After an email link, the usual rollback (`user.delete()`) is never used: it woul
 
 **Account name.** The provider's name wins (`AccountIdentity.resolvedName`): Apple only gives it on the first authorization. Right after a Google `link(with:)`, the Firebase `displayName` is still empty, so the name comes from the Google profile. It is written to Firebase if missing, then sent to the backend profile.
 
+**Name typed at email sign-up.** The Profile only reads the Firebase `displayName`. The typed name (first and last name, `AccountIdentity.signUpFullName`) is therefore written there, never over an existing name (`commitDisplayNameIfMissing`):
+- regular sign-up: after `POST /users`, before the verification email;
+- guest session linking: right at linking (a Firebase call, which the verification gate does not block), then again after the deferred profile is created (`LinkedProfileCompletion`), in case the app was closed in between.
+
+Up to 1.1.1 (2), neither path wrote the name, and the Profile showed "User". For those accounts, `DisplayNameRepair.repairIfNeeded()` copies the backend profile name (`GET /users/:uid`) into Firebase when the Profile loads, only if Firebase has none and never for a guest session.
+
 That screen shows neither "Log in" nor "Continue without an account".
 
 Code: `ArboreUi/ArboreUi/LoginAuth/GuestLinking.swift`. Tests: `GuestLinkingTests`, `LiaisonInviteUITests`.

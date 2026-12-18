@@ -13,7 +13,8 @@
 #
 # Usage : scripts/verify-display.sh [options]
 #   --udid <UDID>           simulateur à employer (défaut : « verif-affichage »,
-#                           iPhone 17 sous iOS 26.2, créé s'il manque)
+#                           iPhone 17 sur le runtime iOS le plus récent,
+#                           créé s'il manque)
 #   --derived-data <dossier> DerivedData (défaut : build/verify-display dans ArboreUi/)
 #   --out <dossier>         rapport (défaut : ~/Desktop/Arbore-refonte/verification)
 #   --work <dossier>        captures intermédiaires (défaut : /tmp/arbore-verify-display)
@@ -37,7 +38,9 @@ SCHEMA="ArboreUi"
 PAQUET="com.arboreteam.arbore"
 NOM_SIMULATEUR="verif-affichage"
 TYPE_APPAREIL="com.apple.CoreSimulator.SimDeviceType.iPhone-17"
-SYSTEME="com.apple.CoreSimulator.SimRuntime.iOS-26-2"
+# Le runtime n'est pas fixé : une version de Xcode retire les anciens. On prend
+# le plus récent installé au moment de créer le simulateur.
+SYSTEME=""
 # Simulateurs qui portent un compte réel : jamais employés, même sur demande.
 INTERDITS="A8F8501A-21E3-4505-9B6B-88DD614AC4A6 9EF11D01-D91E-4C38-827D-CFF452F823E8"
 FILE_DE_BUILD="/tmp/arbore-lot-final/outils.sh"
@@ -97,7 +100,13 @@ for appareils in json.load(sys.stdin)['devices'].values():
         if a['name'] == '$NOM_SIMULATEUR':
             print(a['udid']); sys.exit(0)")
   if [ -z "$UDID" ]; then
-    UDID=$(xcrun simctl create "$NOM_SIMULATEUR" "$TYPE_APPAREIL" "$SYSTEME") || echec "création du simulateur impossible (iPhone 17, iOS 26.2 installés ?)"
+    SYSTEME=$(xcrun simctl list runtimes available -j | python3 -c "
+import json,re,sys
+ids=[r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r.get('platform')=='iOS']
+cle=lambda i: tuple(int(p) for p in re.search(r'iOS-([0-9-]+)$',i).group(1).split('-'))
+print(max(ids,key=cle) if ids else '')")
+    [ -n "$SYSTEME" ] || echec "aucun runtime iOS installé"
+    UDID=$(xcrun simctl create "$NOM_SIMULATEUR" "$TYPE_APPAREIL" "$SYSTEME") || echec "création du simulateur impossible (iPhone 17 sur $SYSTEME)"
     echo "simulateur créé : $UDID"
   fi
 fi

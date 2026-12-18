@@ -383,7 +383,7 @@ struct SignUpView: View {
         let trimmedPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedFirst = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedLast = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let fullName = "\(trimmedFirst) \(trimmedLast)"
+        let fullName = AccountIdentity.signUpFullName(first: trimmedFirst, last: trimmedLast)
 
         // F17 : depuis une session invité, on rattache l'e-mail à cette session
         // (même uid, donc mêmes jardins) au lieu de créer un autre utilisateur.
@@ -404,6 +404,10 @@ struct SignUpView: View {
                 // vérification de l'e-mail.
                 PendingLinkedProfileStore.save(PendingLinkedProfile(uid: uid, name: fullName))
                 EmailVerificationGate.begin(uid: uid)
+                // Le Profil ne lit que le `displayName` Firebase : sans ça, il
+                // afficherait « User ». Appel Firebase, pas backend : la porte
+                // de vérification ne le bloque pas.
+                await AccountIdentity.commitDisplayNameIfMissing(fullName, for: user)
                 await MainActor.run { self.linkedPendingVerification = true }
                 user.sendEmailVerification { error in
                     DispatchQueue.main.async {
@@ -472,10 +476,14 @@ struct SignUpView: View {
                 createdAt: Date()
             )
 
-            // 2) Consentements RGPD (best-effort, on n'annule pas si ça loupe)
+            // 2) Nom dans le `displayName` Firebase, que lit le Profil
+            // (sans lui, il affichait « User »).
+            await AccountIdentity.commitDisplayNameIfMissing(fullName, for: user)
+
+            // 3) Consentements RGPD (best-effort, on n'annule pas si ça loupe)
             recordInitialConsents(uid: user.uid)
 
-            // 3) Envoyer l'email de vérification (best-effort aussi —
+            // 4) Envoyer l'email de vérification (best-effort aussi —
             // l'utilisateur peut le renvoyer depuis l'écran de vérif)
             user.sendEmailVerification { error in
                 DispatchQueue.main.async {

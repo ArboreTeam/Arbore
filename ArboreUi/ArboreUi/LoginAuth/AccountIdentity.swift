@@ -60,6 +60,15 @@ enum AccountIdentity {
         !name.isEmpty && (currentDisplayName ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// Nom complet saisi à l'inscription par e-mail : prénom et nom nettoyés,
+    /// joints par un espace, sans espace de trop si l'un manque.
+    static func signUpFullName(first: String, last: String) -> String {
+        [first, last]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+
     /// Lecture de la session Firebase courante.
     static func readFirebase() -> AccountIdentitySnapshot {
         guard let user = Auth.auth().currentUser else { return .signedOut }
@@ -92,6 +101,88 @@ enum AccountIdentity {
             Task { @MainActor in AccountIdentityState.shared.refresh() }
             completion()
         }
+    }
+}
+
+extension AccountIdentity {
+    /// Variante async de `commitDisplayNameIfMissing`.
+    static func commitDisplayNameIfMissing(_ name: String, for user: FirebaseAuth.User) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            commitDisplayNameIfMissing(name, for: user) { continuation.resume() }
+        }
+    }
+}
+
+// MARK: - Réparation du nom des comptes existants
+
+// Jusqu'à la 1.1.1 (2), l'inscription par e-mail (classique ou liaison d'une
+// session invité) n'écrivait jamais le nom dans le `displayName` Firebase : le
+// Profil, qui ne lit que Firebase, affichait « User ». Le nom saisi, lui, était
+// bien parti au backend (`POST /users`). Au chargement du Profil, on le recopie
+// donc dans Firebase, seulement si Firebase n'a pas de nom.
+
+/// Ce dont la réparation a besoin. Séparé de Firebase et du réseau pour les tests.
+protocol DisplayNameRepairSource {
+    /// Compte courant : uid, nom Firebase, session invité ou non. `nil` si déconnecté.
+    func currentAccount() -> (uid: String, displayName: String?, isAnonymous: Bool)?
+    /// Nom du profil backend (`GET /users/:uid`).
+    func backendName(uid: String) async throws -> String?
+    /// Écrit le nom dans Firebase s'il y manque, puis rafraîchit l'identité affichée.
+    func commitDisplayName(_ name: String) async
+}
+
+enum DisplayNameRepair {
+    /// Nom à recopier : celui du backend, seulement si Firebase n'en a pas.
+    static func nameToCopy(firebaseDisplayName: String?, backendName: String?) -> String? {
+        guard (firebaseDisplayName ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return nil
+        }
+        let name = backendName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return name.isEmpty ? nil : name
+    }
+
+    /// Recopie le nom du backend dans Firebase si Firebase n'en a pas. Aucun appel
+    /// réseau si Firebase a déjà un nom ou pour une session invité. Rend le nom
+    /// recopié, `nil` sinon.
+    @discardableResult
+    static func repairIfNeeded(
+        using source: DisplayNameRepairSource = FirebaseDisplayNameRepairSource()
+    ) async -> String? {
+        guard let account = source.currentAccount(), !account.isAnonymous,
+              (account.displayName ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else { return nil }
+        guard let backend = try? await source.backendName(uid: account.uid),
+              let name = nameToCopy(firebaseDisplayName: account.displayName, backendName: backend)
+        else { return nil }
+        await source.commitDisplayName(name)
+        return name
+    }
+}
+
+struct FirebaseDisplayNameRepairSource: DisplayNameRepairSource {
+    /// Seul le nom nous intéresse : décoder le profil entier (dates, photo)
+    /// ferait échouer la réparation pour un champ sans rapport.
+    private struct ProfileNameResponse: Decodable {
+        struct Profile: Decodable { let name: String? }
+        let user: Profile?
+    }
+
+    func currentAccount() -> (uid: String, displayName: String?, isAnonymous: Bool)? {
+        guard let user = Auth.auth().currentUser else { return nil }
+        return (user.uid, user.displayName, user.isAnonymous)
+    }
+
+    func backendName(uid: String) async throws -> String? {
+        let response: ProfileNameResponse = try await NetworkManager.shared.request(
+            endpoint: "/users/\(uid)",
+            method: .GET
+        )
+        return response.user?.name
+    }
+
+    func commitDisplayName(_ name: String) async {
+        guard let user = Auth.auth().currentUser else { return }
+        await AccountIdentity.commitDisplayNameIfMissing(name, for: user)
     }
 }
 

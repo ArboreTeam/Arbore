@@ -71,7 +71,7 @@ Ajouter ensuite `GoogleService-Info.plist` (Firebase) et compiler sur un apparei
 | Cible | Commande |
 |---|---|
 | Backend (Go) | `make test-backend` |
-| iOS | `cd ArboreUi && xcodebuild test -workspace ArboreUi.xcworkspace -scheme ArboreUi -destination 'platform=iOS Simulator,name=iPhone 16 Pro'` |
+| iOS | `cd ArboreUi && xcodebuild test -workspace ArboreUi.xcworkspace -scheme ArboreUi -destination "platform=iOS Simulator,id=$(../scripts/pick-ios-simulator.sh)"` |
 | Web | `cd web && npm test` |
 
 Stratégie de test complète : [`docs/fr/testing/`](docs/fr/testing/).

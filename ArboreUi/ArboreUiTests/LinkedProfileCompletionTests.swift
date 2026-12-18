@@ -21,6 +21,7 @@ private final class FakeProvisioning: LinkedProfileProvisioning {
         calls.append("POST /users")
         if let createError { throw createError }
     }
+    func commitDisplayName(_ name: String) async { calls.append("displayName=\(name)") }
     func recordConsents(uid: String) { calls.append("POST /consents") }
 
     var backendCalls: [String] { calls.filter { $0.hasPrefix("POST") } }
@@ -43,7 +44,7 @@ final class LinkedProfileCompletionTests: XCTestCase {
         let result = await LinkedProfileCompletion.complete(profile, using: fake)
 
         guard case .notVerified = result else { return XCTFail("obtenu \(result)") }
-        XCTAssertEqual(fake.calls, ["reload"], "seul le rechargement local est permis")
+        XCTAssertEqual(fake.calls, ["reload"], "seul le rechargement local est permis (ni profil ni nom)")
         XCTAssertTrue(fake.backendCalls.isEmpty)
         XCTAssertEqual(EmailVerificationGate.pendingUID, profile.uid, "la porte reste fermée")
     }
@@ -55,7 +56,7 @@ final class LinkedProfileCompletionTests: XCTestCase {
         let result = await LinkedProfileCompletion.complete(profile, using: fake)
 
         guard case .completed = result else { return XCTFail("obtenu \(result)") }
-        XCTAssertEqual(fake.calls, ["reload", "refresh", "POST /users", "POST /consents"])
+        XCTAssertEqual(fake.calls, ["reload", "refresh", "POST /users", "displayName=Camille Test", "POST /consents"])
         XCTAssertNil(EmailVerificationGate.pendingUID, "la porte s'ouvre à la vérification")
     }
 
@@ -67,6 +68,7 @@ final class LinkedProfileCompletionTests: XCTestCase {
 
         guard case .failed = result else { return XCTFail("obtenu \(result)") }
         XCTAssertFalse(fake.calls.contains("POST /consents"), "pas de consentements sans profil")
+        XCTAssertFalse(fake.calls.contains { $0.hasPrefix("displayName") }, "le filet n'agit qu'après le profil")
         XCTAssertEqual(EmailVerificationGate.pendingUID, profile.uid)
     }
 

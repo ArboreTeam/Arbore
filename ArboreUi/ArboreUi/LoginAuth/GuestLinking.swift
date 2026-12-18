@@ -223,6 +223,8 @@ protocol LinkedProfileProvisioning {
     func reloadEmailIsVerified() async throws -> Bool
     func refreshIDToken() async throws
     func createProfile(_ profile: PendingLinkedProfile) async throws
+    /// Écrit le nom dans le `displayName` Firebase s'il y manque.
+    func commitDisplayName(_ name: String) async
     func recordConsents(uid: String)
 }
 
@@ -234,7 +236,10 @@ enum LinkedProfileCompletion {
     }
 
     /// Tant que l'e-mail n'est pas vérifié : AUCUN appel backend. Ensuite :
-    /// jeton renouvelé (il porte `email_verified`), profil, puis consentements.
+    /// jeton renouvelé (il porte `email_verified`), profil, nom Firebase, puis
+    /// consentements. Le nom est déjà écrit à la liaison ; on le réécrit ici
+    /// (sans jamais écraser un nom existant) au cas où l'app aurait été fermée
+    /// entre la liaison et cette écriture.
     static func complete(
         _ profile: PendingLinkedProfile,
         using provisioning: LinkedProfileProvisioning
@@ -253,6 +258,7 @@ enum LinkedProfileCompletion {
             EmailVerificationGate.begin(uid: profile.uid)
             return .failed(error)
         }
+        await provisioning.commitDisplayName(profile.name)
         provisioning.recordConsents(uid: profile.uid)
         return .completed
     }
@@ -276,6 +282,11 @@ struct FirebaseLinkedProfileProvisioning: LinkedProfileProvisioning {
             name: profile.name,
             createdAt: Date()
         )
+    }
+
+    func commitDisplayName(_ name: String) async {
+        guard let user = Auth.auth().currentUser else { return }
+        await AccountIdentity.commitDisplayNameIfMissing(name, for: user)
     }
 
     func recordConsents(uid: String) {

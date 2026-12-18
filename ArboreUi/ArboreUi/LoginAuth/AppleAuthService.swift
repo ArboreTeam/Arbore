@@ -172,9 +172,9 @@ final class AppleAuthService: NSObject, ObservableObject {
         // Premier signup : Apple a fourni le nom. On le pousse à Firebase
         // displayName (si pas déjà set) ET au backend Mongo. Aux signins
         // suivants, fullName est nil — on trust ce qui existe déjà.
-        let resolvedName = fullName.isEmpty
-            ? (user.displayName ?? "")
-            : fullName
+        let resolvedName = AccountIdentity.resolvedName(
+            providerName: fullName, currentDisplayName: user.displayName
+        )
         let resolvedEmail = user.email ?? appleEmail
 
         let completeBackendSignIn = { [weak self] in
@@ -187,17 +187,10 @@ final class AppleAuthService: NSObject, ObservableObject {
             )
         }
 
-        if !fullName.isEmpty,
-           (user.displayName ?? "").isEmpty {
-            let change = user.createProfileChangeRequest()
-            change.displayName = fullName
-            change.commitChanges { commitError in
-                if let commitError = commitError {
-                    print("⚠️ Failed to commit Firebase displayName for Apple user:", commitError.localizedDescription)
-                }
-                completeBackendSignIn()
-            }
-        } else {
+        // Le nom est écrit dans Firebase AVANT le profil backend, puis
+        // l'identité affichée est relue : Firebase ne signale pas un
+        // changement de displayName.
+        AccountIdentity.commitDisplayNameIfMissing(resolvedName, for: user) {
             completeBackendSignIn()
         }
     }

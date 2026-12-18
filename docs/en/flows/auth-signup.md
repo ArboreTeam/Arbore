@@ -151,6 +151,9 @@ After an email link, the usual rollback (`user.delete()`) is never used: it woul
 
 - the "Create an account" alert (`AccountRequiredAlert`, e.g. from AR placement) opens sign-up without closing the session;
 - a guest's profile offers "Create an account". It observes `GuestSessionState`, so the button disappears as soon as the link succeeds. `addStateDidChangeListener` does not fire on `link(with:)`, since the uid does not change; `GuestLinking.attempt` therefore signals the link (`markLinked()`), and the Firebase listeners (user and token) cover sign-in and sign-out.
+- the name, the initials and the camera greeting follow `AccountIdentityState` (`AccountIdentity.swift`), re-read on link and after the name is saved: Firebase does not signal a `displayName` change.
+
+**Account name.** The provider's name wins (`AccountIdentity.resolvedName`): Apple only gives it on the first authorization. Right after a Google `link(with:)`, the Firebase `displayName` is still empty, so the name comes from the Google profile. It is written to Firebase if missing, then sent to the backend profile.
 
 That screen shows neither "Log in" nor "Continue without an account".
 

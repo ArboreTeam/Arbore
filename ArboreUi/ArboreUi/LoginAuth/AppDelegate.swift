@@ -46,6 +46,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         // connexion/déconnexion.
         // État invité observable (F17) : le Profil s'y abonne.
         GuestSessionState.shared.startListening()
+        AccountIdentityState.shared.startListening()
 
         Auth.auth().addStateDidChangeListener { _, user in
             if let uid = user?.uid {

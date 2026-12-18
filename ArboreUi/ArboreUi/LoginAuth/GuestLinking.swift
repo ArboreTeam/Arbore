@@ -316,3 +316,59 @@ enum PendingLinkedProfileStore {
         return false
     }
 }
+
+// MARK: - Reprise de la vérification au lancement
+
+// Le verrou ci-dessus ne vit qu'en mémoire. Si l'app est relancée pendant que
+// l'invité converti par e-mail lit son message, il a disparu : le premier appel
+// authentifié recevrait `EMAIL_NOT_VERIFIED`, et `NetworkManager` déconnecterait.
+// Au lancement, on le réarme donc, et l'écran de vérification est rouvert à la
+// place de l'accueil. Rien n'est perdu sans ça (même uid, profil en attente),
+// mais la déconnexion surprise l'est pour l'utilisateur.
+
+/// État Firebase utile à la décision, lu une fois. Séparé de `Auth` pour les tests.
+struct EmailVerificationSession: Equatable {
+    let uid: String
+    let providerIDs: [String]
+    let isEmailVerified: Bool
+    let email: String?
+
+    static func current() -> EmailVerificationSession? {
+        guard let user = Auth.auth().currentUser else { return nil }
+        return EmailVerificationSession(
+            uid: user.uid,
+            providerIDs: user.providerData.map(\.providerID),
+            isEmailVerified: user.isEmailVerified,
+            email: user.email
+        )
+    }
+}
+
+enum EmailVerificationResume {
+    /// Identifiant Firebase du fournisseur e-mail et mot de passe.
+    static let emailProviderID = "password"
+
+    /// Vrai seulement pour un invité converti par e-mail dont la vérification
+    /// n'est pas finie : fournisseur e-mail, e-mail non vérifié, et profil en
+    /// attente pour CE compte.
+    static func shouldResume(
+        session: EmailVerificationSession?,
+        pending: PendingLinkedProfile?
+    ) -> Bool {
+        guard let session, let pending, pending.uid == session.uid else { return false }
+        return session.providerIDs.contains(emailProviderID) && !session.isEmailVerified
+    }
+
+    /// Réarme le verrou si la vérification est à reprendre, et renvoie l'e-mail
+    /// à afficher sur l'écran rouvert ; `nil` s'il n'y a rien à reprendre.
+    /// Idempotent : appelé au lancement (`AppDelegate`), puis par l'écran racine.
+    @discardableResult
+    static func rearmIfNeeded(
+        session: EmailVerificationSession? = EmailVerificationSession.current(),
+        pending: PendingLinkedProfile? = PendingLinkedProfileStore.load()
+    ) -> String? {
+        guard let session, shouldResume(session: session, pending: pending) else { return nil }
+        EmailVerificationGate.begin(uid: session.uid)
+        return session.email ?? ""
+    }
+}

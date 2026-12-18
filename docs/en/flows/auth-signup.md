@@ -150,7 +150,7 @@ After an email link, the usual rollback (`user.delete()`) is never used: it woul
 ### Entry points
 
 - the "Create an account" alert (`AccountRequiredAlert`, e.g. from AR placement) opens sign-up without closing the session;
-- a guest's profile offers "Create an account".
+- a guest's profile offers "Create an account". It observes `GuestSessionState`, so the button disappears as soon as the link succeeds. `addStateDidChangeListener` does not fire on `link(with:)`, since the uid does not change; `GuestLinking.attempt` therefore signals the link (`markLinked()`), and the Firebase listeners (user and token) cover sign-in and sign-out.
 
 That screen shows neither "Log in" nor "Continue without an account".
 

@@ -44,6 +44,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         // Le contexte user Sentry suit l'état d'auth Firebase (login → UID,
         // logout → nil). Centralisé ici : inutile de toucher chaque écran de
         // connexion/déconnexion.
+        // État invité observable (F17) : le Profil s'y abonne.
+        GuestSessionState.shared.startListening()
+
         Auth.auth().addStateDidChangeListener { _, user in
             if let uid = user?.uid {
                 SentryManager.setUser(uid: uid)

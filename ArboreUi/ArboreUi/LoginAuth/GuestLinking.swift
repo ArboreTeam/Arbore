@@ -78,9 +78,15 @@ enum GuestLinking {
     ///
     /// Ne touche à AUCUNE donnée locale : ni scènes, ni attributions, ni
     /// consentements. L'uid ne bouge pas, il n'y a rien à déplacer.
+    ///
+    /// `onLinked` est appelé dès que le lien est acquis, avant le renouvellement
+    /// du jeton : par défaut il signale à `GuestSessionState` que la session
+    /// n'est plus anonyme, pour que le Profil retire « Créer un compte » sans
+    /// attendre un nouveau rendu.
     static func attempt(
         credential: AuthCredential,
-        session: GuestLinkingSession = FirebaseGuestLinkingSession()
+        session: GuestLinkingSession = FirebaseGuestLinkingSession(),
+        onLinked: @MainActor () -> Void = { GuestSessionState.shared.markLinked() }
     ) async -> GuestLinkOutcome {
         guard session.isAnonymous else { return .notGuest }
 
@@ -93,6 +99,8 @@ enum GuestLinking {
             }
             return .failed(error)
         }
+
+        await onLinked()
 
         do {
             try await session.refreshIDToken()

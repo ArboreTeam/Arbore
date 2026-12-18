@@ -374,20 +374,31 @@ struct AISuggestionStepView: View {
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 32)
-        .background(
+        // Fond de la barre, aligné sur `.fadebar` du UI Kit (« Jardin
+        // suggéré ») : la zone des boutons est OPAQUE, et seul un fondu de
+        // 40 pt au-dessus d'elle laisse deviner les cartes qui défilent.
+        // L'ancien dégradé, figé à 180 pt et centré, restait presque
+        // transparent derrière « Continuer sans plantes » dès que la barre
+        // comptait trois boutons : le texte se superposait aux cartes.
+        .background {
+            ArboreDesign.Colors.background
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .overlay(alignment: .top) {
             LinearGradient(
-                colors: [
-                    ArboreDesign.Colors.background.opacity(0.0),
-                    ArboreDesign.Colors.background.opacity(0.9),
-                    ArboreDesign.Colors.background
-                ],
+                colors: [ArboreDesign.Colors.background.opacity(0), ArboreDesign.Colors.background],
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: 180)
-            .ignoresSafeArea(edges: .bottom)
-        )
+            .frame(height: Self.fondBarreHauteur)
+            .offset(y: -Self.fondBarreHauteur)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
+
+    /// Hauteur du fondu au-dessus de la barre (`.fadebar` : padding-top 40px).
+    static let fondBarreHauteur: CGFloat = 40
 
     // MARK: - Actions
 

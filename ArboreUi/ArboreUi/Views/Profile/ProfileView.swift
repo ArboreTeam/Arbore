@@ -37,6 +37,7 @@ struct ProfileView: View {
     @State private var selectedDestination: DestinationItem? = nil
     /// F17 : un invité peut convertir sa session en compte sans perdre ses jardins.
     @State private var showGuestSignUp = false
+    @ObservedObject private var guestState = GuestSessionState.shared
 
     var body: some View {
         // Friction F5 : les réglages étaient ouverts en plein écran, sans pile
@@ -266,7 +267,7 @@ struct ProfileView: View {
                 .font(ArboreDesign.Typography.caption)
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
 
-            if GuestSession.isGuest {
+            if guestState.isGuest {
                 VStack(spacing: ArboreDesign.Spacing.xs) {
                     Text(L10n.t("GUEST_LINK_PROFILE_HINT"))
                         .font(ArboreDesign.Typography.caption)
@@ -278,7 +279,6 @@ struct ProfileView: View {
                     .buttonStyle(.arborePrimary)
                     .accessibilityIdentifier("profile.createAccount")
                 }
-                .guestSignUpSheet(isPresented: $showGuestSignUp)
             }
 
             Button(action: logout) {
@@ -291,6 +291,11 @@ struct ProfileView: View {
         }
         .padding(.top, ArboreDesign.Spacing.sm)
         .padding(.bottom, ArboreDesign.Spacing.xxl)
+        // Hors du `if` : la liaison rend `isGuest` faux pendant que l'inscription
+        // est encore ouverte (vérification de l'e-mail). Attachée au bouton, la
+        // feuille se fermerait au milieu du parcours.
+        .guestSignUpSheet(isPresented: $showGuestSignUp)
+        .onAppear { guestState.refresh() }
     }
 
     // MARK: - Networking / helpers

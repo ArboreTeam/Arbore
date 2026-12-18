@@ -29,6 +29,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         SentryManager.start()
 
         FirebaseApp.configure()
+        // F17 : avant tout appel réseau, réarme le verrou d'un invité converti
+        // par e-mail dont la vérification n'est pas finie (cf. GuestLinking.swift).
+        EmailVerificationResume.rearmIfNeeded()
         NotificationManager.shared.configureCategories()
         UNUserNotificationCenter.current().delegate = self
 

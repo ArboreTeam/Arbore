@@ -77,3 +77,57 @@ final class LinkedProfileCompletionTests: XCTestCase {
         XCTAssertNil(PendingLinkedProfileStore.load())
     }
 }
+
+// F17 : reprise après un redémarrage pendant la vérification de l'e-mail. Le
+// verrou ne vit qu'en mémoire ; sans réarmement, le premier appel authentifié
+// recevrait `EMAIL_NOT_VERIFIED` et déconnecterait.
+final class EmailVerificationResumeTests: XCTestCase {
+
+    private let pending = PendingLinkedProfile(uid: "uid-invite", name: "Camille Test")
+
+    private func session(
+        uid: String = "uid-invite",
+        providers: [String] = ["password"],
+        verified: Bool = false
+    ) -> EmailVerificationSession {
+        EmailVerificationSession(uid: uid, providerIDs: providers, isEmailVerified: verified, email: "camille@example.com")
+    }
+
+    override func tearDown() {
+        EmailVerificationGate.clear()
+        super.tearDown()
+    }
+
+    func testUnverifiedEmailLinkWithPendingProfileIsResumed() {
+        XCTAssertTrue(EmailVerificationResume.shouldResume(session: session(), pending: pending))
+    }
+
+    func testNothingToResumeInOtherCases() {
+        let cases: [(String, EmailVerificationSession?, PendingLinkedProfile?)] = [
+            ("e-mail déjà vérifié", session(verified: true), pending),
+            ("aucun profil en attente", session(), nil),
+            ("profil en attente d'un autre compte", session(uid: "autre-uid"), pending),
+            ("compte Apple, pas e-mail", session(providers: ["apple.com"]), pending),
+            ("aucune session", nil, pending),
+        ]
+        for (label, current, waiting) in cases {
+            XCTAssertFalse(EmailVerificationResume.shouldResume(session: current, pending: waiting), label)
+        }
+    }
+
+    func testRearmClosesTheGateAndReturnsTheEmailToShow() {
+        XCTAssertNil(EmailVerificationGate.pendingUID)
+
+        let email = EmailVerificationResume.rearmIfNeeded(session: session(), pending: pending)
+
+        XCTAssertEqual(email, "camille@example.com")
+        XCTAssertEqual(EmailVerificationGate.pendingUID, "uid-invite", "aucun appel authentifié avant la vérification")
+    }
+
+    func testRearmLeavesTheGateOpenWhenThereIsNothingToResume() {
+        let email = EmailVerificationResume.rearmIfNeeded(session: session(verified: true), pending: pending)
+
+        XCTAssertNil(email)
+        XCTAssertNil(EmailVerificationGate.pendingUID)
+    }
+}

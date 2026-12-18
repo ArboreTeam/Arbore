@@ -16,6 +16,9 @@ struct LoginView: View {
     @State private var errorMessage = ""
     @AppStorage("isLoggedIn") var isLoggedIn = false
     @FocusState private var focusedField: Field?
+    /// F17 : e-mail d'un invité converti dont la vérification est à reprendre
+    /// après un redémarrage ; l'écran de vérification passe alors avant l'accueil.
+    @State private var resumedVerificationEmail = EmailVerificationResume.rearmIfNeeded()
 
     enum Field {
         case email, password
@@ -27,7 +30,9 @@ struct LoginView: View {
     }
 
     var body: some View {
-        if isLoggedIn {
+        if let email = resumedVerificationEmail {
+            resumedVerificationScreen(email: email)
+        } else if isLoggedIn {
             MainView()
         } else {
             ZStack(alignment: .top) {
@@ -326,6 +331,34 @@ struct LoginView: View {
             self.isLoggedIn = true
             // F17 : profil d'un invité converti, différé jusqu'à la vérification.
             Task { await PendingLinkedProfileStore.completeIfPending() }
+        }
+    }
+}
+
+extension LoginView {
+    /// Écran de vérification rouvert au lancement (F17). « Annuler » ferme la
+    /// session sans rien perdre : même uid, profil toujours en attente, et la
+    /// connexion par e-mail le terminera une fois l'adresse vérifiée.
+    @ViewBuilder
+    func resumedVerificationScreen(email: String) -> some View {
+        VerifyEmailView(
+            email: email,
+            onResend: {},
+            onBackToLogin: { resumedVerificationEmail = nil },
+            provisionAfterVerification: {
+                await PendingLinkedProfileStore.completeIfPending()
+            }
+        )
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(L10n.t("COMMON_CANCEL")) {
+                    EmailVerificationGate.clear()
+                    try? Auth.auth().signOut()
+                    isLoggedIn = false
+                    resumedVerificationEmail = nil
+                }
+                .accessibilityIdentifier("verifyEmail.resume.cancel")
+            }
         }
     }
 }

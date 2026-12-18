@@ -75,6 +75,9 @@ struct ProfileView: View {
             identity.refresh()
             loadUserData()
             fetchProfileImage()
+            // Comptes inscrits par e-mail avant la 1.1.1 (3) : nom absent de
+            // Firebase, présent au backend. La recopie rafraîchit `identity`.
+            Task { await DisplayNameRepair.repairIfNeeded() }
         }
         .onChange(of: identity.snapshot) { _, _ in
             loadUserData()

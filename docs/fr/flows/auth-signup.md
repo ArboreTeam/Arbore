@@ -155,6 +155,12 @@ Après un lien e-mail, le rollback habituel (`user.delete()`) n'est jamais utili
 
 **Nom du compte.** Le nom du fournisseur prime (`AccountIdentity.resolvedName`) : Apple ne le donne qu'à la première autorisation. Juste après un `link(with:)` Google, le `displayName` Firebase est encore vide : le nom vient du profil Google. Il est écrit dans Firebase s'il y manque, puis envoyé au profil backend.
 
+**Nom saisi à l'inscription par e-mail.** Le Profil ne lit que le `displayName` Firebase. Le nom saisi (prénom et nom, `AccountIdentity.signUpFullName`) y est donc écrit, toujours sans écraser un nom existant (`commitDisplayNameIfMissing`) :
+- inscription classique : après le `POST /users`, avant l'e-mail de vérification ;
+- liaison d'une session invité : dès la liaison (c'est un appel Firebase, que le verrou de vérification ne bloque pas), puis de nouveau après la création du profil différé (`LinkedProfileCompletion`), au cas où l'app aurait été fermée entre les deux.
+
+Jusqu'à la 1.1.1 (2), aucun de ces deux chemins n'écrivait le nom, et le Profil affichait « User ». Pour ces comptes, `DisplayNameRepair.repairIfNeeded()` recopie au chargement du Profil le nom du profil backend (`GET /users/:uid`) dans Firebase, seulement si Firebase n'en a pas et jamais pour une session invité.
+
 Dans cet écran, ni « Se connecter » ni « Continuer sans compte » ne sont affichés.
 
 Code : `ArboreUi/ArboreUi/LoginAuth/GuestLinking.swift`. Tests : `GuestLinkingTests`, `LiaisonInviteUITests`.

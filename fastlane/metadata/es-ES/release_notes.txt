@@ -1,9 +1,10 @@
-La realidad aumentada y el plano del jardín se renuevan.
+Tus jardines de invitado te acompañan cuando creas tu cuenta.
 
-• RA renovada: el trazado del jardín, la elección de la exposición y las indicaciones bajo el visor se han rediseñado, y las plantas se iluminan de forma más natural.
-• Las plantas que marcas llegan a una cola «Por colocar»: las colocas una a una, con una sombra suave en el suelo.
-• Nuevo plano del jardín: cada planta ocupa su tamaño adulto, un aviso te indica cuando hay plantas demasiado juntas y «Recentrar» te devuelve a la vista general tras hacer zoom.
-• Jardín sugerido: nada viene marcado de antemano, tú eliges.
-• Recordatorios de riego: el intervalo propuesto viene de la ficha de la planta. Ajusta el valor por defecto en Perfil > Notificaciones.
-• Vibraciones renovadas, ajustables en Perfil > Accesibilidad.
-• Las fechas siguen el idioma de la app y las miniaturas de las plantas están actualizadas en todas partes.
+• ¿Empezaste sin cuenta? Al crear la tuya conservas tus jardines, sin cerrar sesión.
+• La verificación de tu correo continúa donde la dejaste, aunque cierres la app antes de pulsar el enlace.
+• Tu nombre ya aparece en tu perfil después de registrarte con correo.
+• «Reducir movimiento» ahora detiene las animaciones en bucle.
+• El cuestionario y los campos se leen mejor con VoiceOver.
+• Las medidas siguen el formato de tu idioma, y las cantidades concuerdan por fin.
+• El catálogo conserva tu posición al volver de una ficha.
+• Arranque más sólido en todos los iPhone.

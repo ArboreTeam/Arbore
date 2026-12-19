@@ -162,6 +162,55 @@ platform :ios do
     numero
   end
 
+  # Garantit que la case « Sign-in required » (compte de démo requis) de la
+  # version App Store est cochée.
+  #
+  # `deliver` ne coche cette case que s'il reçoit LUI-MÊME l'identifiant ET le
+  # mot de passe du compte de démo ; sinon il la décoche, à chaque envoi des
+  # textes. Notre `metadata/review_information/` ne contient que `notes.txt`
+  # (le compte vit dans ASC, jamais dans git) : `upload_metadata` la décochait
+  # donc en silence. Mesuré le 2026-12-19 sur la 1.1.1, alors que la 1.0.4 et la
+  # 1.1.0 l'avaient cochée et que nos notes pour l'examinateur renvoient à ce
+  # compte.
+  #
+  # `corriger: true` recoche la case si le compte est bien rempli dans ASC, puis
+  # relit pour vérifier ; `corriger: false` se contente de refuser. Dans les deux
+  # cas, un compte absent arrête la lane : aucune valeur n'est affichée.
+  def exiger_compte_demo(version, corriger:)
+    require "spaceship"
+    Spaceship::ConnectAPI.token =
+      Spaceship::ConnectAPI::Token.from_json_file(AUTH_KEY)
+    app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER)
+    v = app.get_app_store_versions(
+      filter: { versionString: version }, limit: 1
+    ).first
+    UI.user_error!("Aucune version #{version} dans App Store Connect.") if v.nil?
+
+    detail = v.fetch_app_store_review_detail
+    rempli = !detail.demo_account_name.to_s.strip.empty? &&
+             !detail.demo_account_password.to_s.strip.empty?
+    unless rempli
+      UI.user_error!(
+        "Compte de démo absent de la version #{version} dans ASC (App Review " \
+        "Information). Le renseigner à la main : l'examinateur ne pourrait pas se connecter."
+      )
+    end
+    return if detail.demo_account_required
+
+    unless corriger
+      UI.user_error!(
+        "« Sign-in required » est décoché sur la version #{version}. " \
+        "Relancer `upload_metadata`, qui le recoche. Rien n'a été soumis."
+      )
+    end
+
+    detail.update(attributes: { demo_account_required: true })
+    unless v.fetch_app_store_review_detail.demo_account_required
+      UI.user_error!("« Sign-in required » toujours décoché sur #{version} après correction.")
+    end
+    UI.message("« Sign-in required » recoché sur #{version} (deliver l'avait décoché).")
+  end
+
   desc "Affiche le dernier build_number actuellement sur TestFlight."
   lane :current_build do
     n = latest_testflight_build_number(api_key_path: AUTH_KEY)
@@ -676,6 +725,7 @@ platform :ios do
       run_precheck_before_submit: false,
       precheck_include_in_app_purchases: false
     )
+    exiger_compte_demo(version, corriger: true)
     UI.success("✅ Textes poussés dans le brouillon ASC (version #{version}). Rien n'a été soumis.")
     UI.message("Prérequis : une version App Store éditable doit exister dans ASC (App Store → + VERSION).")
   end
@@ -779,6 +829,8 @@ platform :ios do
       UI.user_error!("Aucune capture pour #{loc.locale}.") if captures.zero?
       UI.message("#{loc.locale} : #{captures} capture(s), notes présentes")
     end
+
+    exiger_compte_demo(version, corriger: false)
 
     publication = if v.release_type == "AFTER_APPROVAL"
                     "AUTOMATIQUE dès l'approbation, y compris la nuit"

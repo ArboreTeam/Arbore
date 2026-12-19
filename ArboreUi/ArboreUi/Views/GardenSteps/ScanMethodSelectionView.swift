@@ -16,7 +16,7 @@ struct ScanMethodStepView: View {
         ZStack {
             ArboreDesign.Colors.background.ignoresSafeArea()
 
-            VStack(spacing: 24) {
+            WizardStepScaffold {
                 // Titre
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_SCAN_TITLE"))
@@ -26,25 +26,21 @@ struct ScanMethodStepView: View {
                     Text(L10n.t("WIZARD_SCAN_SUBTITLE"))
                         .font(ArboreFont.scaled(size: 15))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
                 .padding(.top, 15)
-
+            } choices: {
                 // Cartes de choix
-                ScrollView {
-                    VStack(spacing: 16) {
-                        gardenMeasureCard
-                        roomScanCard
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 40)
-                    .padding(.top, 20)
+                VStack(spacing: 16) {
+                    gardenMeasureCard
+                    roomScanCard
                 }
-
-                Spacer()
-
-                // Boutons bas
+                .padding(.horizontal, 24)
+                .padding(.bottom, 40)
+                .padding(.top, 20)
+            } buttons: {
                 VStack(spacing: 12) {
                     Button {
                         onStartScan()

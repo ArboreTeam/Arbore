@@ -396,6 +396,7 @@ struct GardenDetailsPage: View {
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject private var notificationRouter: NotificationRouter
     @Environment(\.dismiss) var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     // ViewModel pour la Map
     @StateObject private var mapViewModel = Garden2DViewModel()
@@ -802,10 +803,17 @@ struct GardenDetailsPage: View {
     private var careContent: some View {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xl) {
             VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
-                HStack {
+                // « + Planifier » passe sous le titre aux tailles Accessibilité :
+                // à côté, il devenait « + Pla… » et coupait « Aujourd'hui »
+                // (accessibilité A14 et A15).
+                (dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: ArboreDesign.Spacing.sm))
+                    : AnyLayout(HStackLayout())) {
                     SectionTitle(title: L10n.t("CARE_TODAY_SECTION"))
 
-                    Spacer()
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer()
+                    }
 
                     if !placedPlants.isEmpty {
                         Button(action: { openRoutineCreation() }) {
@@ -817,7 +825,8 @@ struct GardenDetailsPage: View {
                             }
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
-                            .frame(height: 30)
+                            .padding(.vertical, 4)
+                            .frame(minHeight: 30)
                             .background(ArboreDesign.Colors.softSurface)
                             .clipShape(Capsule())
                         }
@@ -2741,21 +2750,26 @@ private struct GardenStatBadge: View {
     let title: String
     let value: String
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             // Une icône par carte, sans pastille : elle porte déjà ses couleurs.
             SettingsIconBadge(icon: icon, size: 38)
 
+            // Une ligne au réglage habituel ; autant qu'il faut aux tailles
+            // Accessibilité, où « Surface » devenait « Sur… » et la valeur
+            // disparaissait (accessibilité A14).
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(ArboreDesign.Typography.caption)
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
 
                 Text(value)
                     .font(ArboreFont.scaled(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(0.8)
             }
 
@@ -2778,10 +2792,15 @@ private struct GardenStatsGrid: View {
     let plantCount: Int
     let taskCount: Int
 
-    private let columns = [
-        GridItem(.flexible(), spacing: ArboreDesign.Spacing.sm),
-        GridItem(.flexible(), spacing: ArboreDesign.Spacing.sm)
-    ]
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Deux colonnes, une seule aux tailles Accessibilité (accessibilité A14).
+    private var columns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: ArboreDesign.Spacing.sm),
+            count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        )
+    }
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: ArboreDesign.Spacing.sm) {
@@ -3114,13 +3133,24 @@ private struct CareTaskCard: View {
     let onComplete: () -> Void
     let onSkip: () -> Void
 
+    /// Aux tailles de texte Accessibilité, les éléments côte à côte passent
+    /// les uns sous les autres : à côté de l'icône et de la pastille, le titre
+    /// n'avait plus que quelques lettres de large (« Arro/ser », « Auj… »,
+    /// accessibilité A14 et A15).
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    private var empile: Bool { dynamicTypeSize.isAccessibilitySize }
+
     var body: some View {
         AppCard {
-            HStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
+            (empile
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: ArboreDesign.Spacing.md))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: ArboreDesign.Spacing.md))) {
                 SettingsIconBadge(systemImage: systemImage, tint: tint, size: 44)
 
                 VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
-                    HStack(alignment: .firstTextBaseline, spacing: ArboreDesign.Spacing.sm) {
+                    (empile
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: ArboreDesign.Spacing.xs))
+                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: ArboreDesign.Spacing.sm))) {
                         Text(title)
                             .font(ArboreDesign.Typography.cardTitle)
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
@@ -3132,10 +3162,11 @@ private struct CareTaskCard: View {
                             .font(ArboreFont.scaled(size: 12, weight: .bold))
                             .foregroundColor(tint)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
-                            .frame(height: 26)
+                            .padding(.vertical, 4)
+                            .frame(minHeight: 26)
                             .background(tint.opacity(0.12))
                             .clipShape(Capsule())
-                            .lineLimit(1)
+                            .lineLimit(empile ? nil : 1)
                     }
 
                     Text("\(PlantDisplayName.clean(plantName)) • \(subtitle)")
@@ -3143,7 +3174,9 @@ private struct CareTaskCard: View {
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    HStack(spacing: ArboreDesign.Spacing.sm) {
+                    (empile
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: ArboreDesign.Spacing.sm))
+                        : AnyLayout(HStackLayout(spacing: ArboreDesign.Spacing.sm))) {
                         Button(action: onComplete) {
                             HStack(spacing: 6) {
                                 Image(systemName: "checkmark")
@@ -3153,7 +3186,8 @@ private struct CareTaskCard: View {
                             }
                             .foregroundColor(Color.white)
                             .padding(.horizontal, ArboreDesign.Spacing.md)
-                            .frame(height: 34)
+                            .padding(.vertical, 6)
+                            .frame(minHeight: 34)
                             .background(ArboreDesign.Colors.primaryButton)
                             .clipShape(Capsule())
                         }
@@ -3164,7 +3198,8 @@ private struct CareTaskCard: View {
                                 .font(ArboreFont.scaled(size: 13, weight: .bold))
                                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                                 .padding(.horizontal, ArboreDesign.Spacing.md)
-                                .frame(height: 34)
+                                .padding(.vertical, 6)
+                                .frame(minHeight: 34)
                                 .background(ArboreDesign.Colors.softSurface)
                                 .clipShape(Capsule())
                         }

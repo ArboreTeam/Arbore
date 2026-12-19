@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "languages": [
+    "fr",
+    "en",
+    "es",
+    "de"
+  ],
+  "fields": {
+    "plantType": {
+      "source": "plantType",
+      "maxChars": 39,
+      "lines": 1
+    },
+    "sunLightType": {
+      "source": "sun.lightType",
+      "maxChars": 28,
+      "lines": 2
+    },
+    "sunDurationPerDay": {
+      "source": "sun.durationPerDay",
+      "maxChars": 22,
+      "lines": 2
+    },
+    "sunOrientation": {
+      "source": "sun.orientation",
+      "maxChars": 25,
+      "lines": 2
+    },
+    "waterFrequency": {
+      "source": "water.frequency",
+      "maxChars": 24,
+      "lines": 2
+    },
+    "waterAmount": {
+      "source": "water.amount",
+      "maxChars": 22,
+      "lines": 2
+    },
+    "waterMethod": {
+      "source": "water.method",
+      "maxChars": 22,
+      "lines": 2
+    },
+    "lifeCycleGrowth": {
+      "source": "lifeCycle.growth",
+      "maxChars": 24,
+      "lines": 2
+    },
+    "lifeCycleDormancy": {
+      "source": "lifeCycle.dormancy",
+      "maxChars": 24,
+      "lines": 2
+    },
+    "soilPotSize": {
+      "source": "soilAndPot.potSize",
+      "maxChars": 25,
+      "lines": 2
+    },
+    "soilRepotFrequency": {
+      "source": "soilAndPot.repotFrequency",
+      "maxChars": 27,
+      "lines": 2
+    },
+    "soilSubstrate": {
+      "source": "soilAndPot.substrate",
+      "maxChars": 50,
+      "lines": 2
+    },
+    "healthHeadline": {
+      "source": "health.commonProblems.0",
+      "maxChars": 52,
+      "lines": 2
+    }
+  }
+}

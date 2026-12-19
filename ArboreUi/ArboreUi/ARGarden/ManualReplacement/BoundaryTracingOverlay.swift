@@ -1,48 +1,46 @@
 import SwiftUI
 
-/// Top hint banner shown during the boundary-tracing phase. Designed to
-/// sit inside the main HUD VStack just under the topBar so it never
-/// collides with back/undo/redo buttons.
+/// Panneau du haut pendant le retracé d'un jardin rouvert (UI Kit v0.16,
+/// « RA · rouvrir un jardin, retracer »). Il se place dans le HUD, juste sous
+/// la barre du haut, et ne recouvre donc jamais le retour.
+///
+/// Texte foncé sur verre clair : la consigne doit se lire devant un mur blanc
+/// (friction 51).
 struct BoundaryTracingHintBanner: View {
     let pointCount: Int
     let area: Float  // m²
 
-    var body: some View {
-        VStack(spacing: 4) {
-            Text(L10n.t("AR_BOUNDARY_TRACE_TITLE"))
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-            Text(L10n.t("AR_BOUNDARY_TRACE_SUBTITLE"))
-                .font(.system(size: 12))
-                .foregroundStyle(.white.opacity(0.75))
+    private var meta: String {
+        let points = L10n.plural("AR_RETRACE_POINT_COUNT", pointCount)
+        guard pointCount >= 3 else { return points }
+        let surface = area.formatted(.number.precision(.fractionLength(1)).locale(AppLocale.current))
+        return points + " · " + L10n.f("AR_RETRACE_AREA_FORMAT", surface)
+    }
 
-            HStack(spacing: 18) {
-                Label(L10n.f("AR_BOUNDARY_POINT_COUNT_FORMAT", pointCount), systemImage: "circle.dotted")
-                    .font(.system(size: 12, weight: .medium))
-                if pointCount >= 3 {
-                    Text(String(format: "%.1f m²", area))
-                        .font(.system(size: 12, weight: .medium))
-                }
-            }
-            .foregroundStyle(.white)
-            .padding(.top, 4)
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(L10n.t("AR_RETRACE_TITLE"))
+                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(ArboreDesign.Colors.textPrimary)
+            Text(L10n.t("AR_RETRACE_SUBTITLE"))
+                .font(.system(size: 13, weight: .regular, design: .rounded))
+                .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(meta)
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundStyle(ArboreDesign.Colors.primaryGreen)
+                .padding(.top, 4)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(.ultraThinMaterial)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14)
-                        .strokeBorder(.white.opacity(0.12), lineWidth: 1)
-                )
-        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Bottom action row for the boundary-tracing phase. Lives inside the
-/// main HUD VStack just above the safe-area bottom so it never overlaps
-/// with editing HUDs or the dock.
+/// Rangée d'actions du retracé. Une seule action principale, en vert de
+/// marque ; Annuler et Effacer sur verre clair (friction 48).
 struct BoundaryTracingActionButtons: View {
     let pointCount: Int
     let onCancel: () -> Void
@@ -52,25 +50,25 @@ struct BoundaryTracingActionButtons: View {
     private var canValidate: Bool { pointCount >= 3 }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             actionButton(
-                title: "Annuler",
-                icon: "xmark",
-                tint: .red.opacity(0.85),
+                title: L10n.t("COMMON_CANCEL"),
+                icon: nil,
+                isPrimary: false,
                 enabled: true,
                 action: onCancel
             )
             actionButton(
-                title: "Effacer",
+                title: L10n.t("AR_RETRACE_ERASE"),
                 icon: "arrow.uturn.backward",
-                tint: .gray.opacity(0.85),
+                isPrimary: false,
                 enabled: pointCount > 0,
                 action: onUndoLast
             )
             actionButton(
-                title: "Valider la zone",
-                icon: "checkmark.circle.fill",
-                tint: Color(hex: "#2BEE79"),
+                title: L10n.t("AR_RETRACE_VALIDATE"),
+                icon: "checkmark",
+                isPrimary: true,
                 enabled: canValidate,
                 action: onValidate
             )
@@ -79,29 +77,41 @@ struct BoundaryTracingActionButtons: View {
     }
 
     @ViewBuilder
-    private func actionButton(title: String, icon: String, tint: Color, enabled: Bool, action: @escaping () -> Void) -> some View {
+    private func actionButton(
+        title: String,
+        icon: String?,
+        isPrimary: Bool,
+        enabled: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        let shape = RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
         Button(action: { if enabled { action() } }) {
-            VStack(spacing: 4) {
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
+            HStack(spacing: 6) {
+                if let icon {
+                    Image(systemName: icon)
+                        .font(.system(size: 13, weight: .bold))
+                        .accessibilityHidden(true)
+                }
                 Text(title)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .minimumScaleFactor(0.7)
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(enabled ? tint : Color.gray.opacity(0.4))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .strokeBorder(.white.opacity(0.2), lineWidth: 1)
-                    )
-            )
+            .foregroundStyle(isPrimary ? ArboreDesign.Colors.cardLight : ArboreDesign.Colors.textPrimary)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background {
+                if isPrimary {
+                    shape.fill(ArboreDesign.Colors.primaryButton)
+                } else {
+                    shape.fill(ArboreDesign.Colors.card.opacity(0.82))
+                        .background(shape.fill(.ultraThinMaterial))
+                        .overlay(shape.strokeBorder(ArboreDesign.Colors.border.opacity(0.82), lineWidth: 1))
+                }
+            }
             .opacity(enabled ? 1.0 : 0.5)
         }
+        .buttonStyle(.plain)
         .disabled(!enabled)
     }
 }

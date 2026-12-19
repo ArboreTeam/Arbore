@@ -1,0 +1,86 @@
+identifiant,écran,endroit,emoji actuel,patte,concept,idée,variante,fichier
+accueil.arbore,Accueil,Arbore,speech_balloon,p2b-sticker-organic,speech_balloon,idea-2-chat-duo,v4-expressive,p2b-sticker-organic__speech_balloon__idea-2-chat-duo__v4-expressive.svg
+accueil.creer-un-nouveau-jardin,Accueil,Créer un nouveau jardin,seedling,p2-sticker-bold,seedling,idea-4-nursery-cup,v4-expressive,p2-sticker-bold__seedling__idea-4-nursery-cup__v4-expressive.svg
+fiche.lumiere,Fiche plante,Lumière,sun,p2b-sticker-organic,sun,idea-3-sunbeam-badge,v4-expressive,p2b-sticker-organic__sun__idea-3-sunbeam-badge__v4-expressive.svg
+fiche.eau,Fiche plante,Eau,droplet,p2b-sticker-organic,droplet,idea-4-splash-duo,v4-expressive,p2b-sticker-organic__droplet__idea-4-splash-duo__v4-expressive.svg
+fiche.difficulte,Fiche plante,Difficulté,seedling,p2-sticker-bold,seedling,idea-1-soil-sprout,v4-expressive,p2-sticker-bold__seedling__idea-1-soil-sprout__v4-expressive.svg
+fiche.temperature,Fiche plante,Température,thermometer,p2b-sticker-organic,thermometer,idea-2-sun-gauge,v4-expressive,p2b-sticker-organic__thermometer__idea-2-sun-gauge__v4-expressive.svg
+fiche.lumiere.sun,Fiche plante,Lumière,sun,p2b-sticker-organic,sun,idea-4-window-rays,v4-expressive,p2b-sticker-organic__sun__idea-4-window-rays__v4-expressive.svg
+fiche.eau.droplet,Fiche plante,Eau,droplet,p2b-sticker-organic,droplet,idea-4-splash-duo,v4-expressive,p2b-sticker-organic__droplet__idea-4-splash-duo__v4-expressive.svg
+fiche.sante,Fiche plante,Santé,stethoscope,p2b-sticker-organic,stethoscope,idea-2-care-kit,v4-expressive,p2b-sticker-organic__stethoscope__idea-2-care-kit__v4-expressive.svg
+sante.sante,Page santé,Santé,stethoscope,p2b-sticker-organic,stethoscope,idea-2-care-kit,v4-expressive,p2b-sticker-organic__stethoscope__idea-2-care-kit__v4-expressive.svg
+sante.problemes-frequents,Page santé,Problèmes fréquents,warning,p2b-sticker-organic,warning,idea-2-wilted-leaf,v4-expressive,p2b-sticker-organic__warning__idea-2-wilted-leaf__v4-expressive.svg
+sante.parasites,Page santé,Parasites,lady_beetle,p2b-sticker-organic,lady_beetle,idea-1-classic-ladybug,v4-expressive,p2b-sticker-organic__lady_beetle__idea-1-classic-ladybug__v4-expressive.svg
+sante.problemes-frequents.warning,Page santé,Problèmes fréquents,warning,p2b-sticker-organic,warning,idea-2-wilted-leaf,v4-expressive,p2b-sticker-organic__warning__idea-2-wilted-leaf__v4-expressive.svg
+sante.parasites-et-traitements,Page santé,Parasites et traitements,lady_beetle,p2b-sticker-organic,lady_beetle,idea-1-classic-ladybug,v4-expressive,p2b-sticker-organic__lady_beetle__idea-1-classic-ladybug__v4-expressive.svg
+sante.prevention,Page santé,Prévention,shield,p2b-sticker-organic,shield,idea-2-shield-check,v4-expressive,p2b-sticker-organic__shield__idea-2-shield-check__v4-expressive.svg
+sante.outils-utiles,Page santé,Outils utiles,hammer_and_wrench,p2b-sticker-organic,hammer_and_wrench,idea-3-spray-bottle,v4-expressive,p2b-sticker-organic__hammer_and_wrench__idea-3-spray-bottle__v4-expressive.svg
+sante.loupe-ou-zoom-camera,Page santé,Loupe ou zoom caméra,magnifying_glass,p2b-sticker-organic,magnifying_glass,idea-3-loupe-alert,v4-expressive,p2b-sticker-organic__magnifying_glass__idea-3-loupe-alert__v4-expressive.svg
+sante.photos-regulieres,Page santé,Photos régulières,camera,p2b-sticker-organic,camera,idea-3-viewfinder-leaf,v4-expressive,p2b-sticker-organic__camera__idea-3-viewfinder-leaf__v4-expressive.svg
+g-lumiere.lumiere,Guide · Lumière,Lumière,sun,p2b-sticker-organic,sun,idea-4-window-rays,v4-expressive,p2b-sticker-organic__sun__idea-4-window-rays__v4-expressive.svg
+g-lumiere.duree-ideale,Guide · Lumière,Durée idéale,hourglass,p2b-sticker-organic,hourglass,idea-3-sun-clock,v4-expressive,p2b-sticker-organic__hourglass__idea-3-sun-clock__v4-expressive.svg
+g-lumiere.exposition,Guide · Lumière,Exposition,compass,p2b-sticker-organic,compass,idea-3-north-arrow,v4-expressive,p2b-sticker-organic__compass__idea-3-north-arrow__v4-expressive.svg
+g-lumiere.lumiere-quotidienne,Guide · Lumière,Lumière quotidienne,sun,p2b-sticker-organic,sun,idea-2-horizon-glow,v4-expressive,p2b-sticker-organic__sun__idea-2-horizon-glow__v4-expressive.svg
+g-lumiere.astuces-et-conseils,Guide · Lumière,Astuces et conseils,light_bulb,p2b-sticker-organic,light_bulb,idea-3-bulb-spark,v4-expressive,p2b-sticker-organic__light_bulb__idea-3-bulb-spark__v4-expressive.svg
+g-lumiere.outils-utiles,Guide · Lumière,Outils utiles,hammer_and_wrench,p2b-sticker-organic,hammer_and_wrench,idea-3-spray-bottle,v4-expressive,p2b-sticker-organic__hammer_and_wrench__idea-3-spray-bottle__v4-expressive.svg
+g-lumiere.luxmetre,Guide · Lumière,Luxmètre,light_bulb,p2b-sticker-organic,thermometer,idea-3-comfort-dial,v4-expressive,p2b-sticker-organic__thermometer__idea-3-comfort-dial__v4-expressive.svg
+g-lumiere.boussole,Guide · Lumière,Boussole,compass,p2b-sticker-organic,compass,idea-1-classic-compass,v4-expressive,p2b-sticker-organic__compass__idea-1-classic-compass__v4-expressive.svg
+g-eau.eau,Guide · Eau,Eau,droplet,p2b-sticker-organic,droplet,idea-4-splash-duo,v4-expressive,p2b-sticker-organic__droplet__idea-4-splash-duo__v4-expressive.svg
+g-eau.methode,Guide · Eau,Méthode,droplet,p2b-sticker-organic,droplet,idea-3-dew-leaf,v4-expressive,p2b-sticker-organic__droplet__idea-3-dew-leaf__v4-expressive.svg
+g-eau.quantite,Guide · Eau,Quantité,warning,p2b-sticker-organic,warning,idea-2-wilted-leaf,v4-expressive,p2b-sticker-organic__warning__idea-2-wilted-leaf__v4-expressive.svg
+g-eau.arrosage,Guide · Eau,Arrosage,droplet,p2b-sticker-organic,droplet,idea-2-watering-can,v4-expressive,p2b-sticker-organic__droplet__idea-2-watering-can__v4-expressive.svg
+g-eau.humidite-et-environnement,Guide · Eau,Humidité et environnement,water_wave,p2b-sticker-organic,water_wave,idea-2-drops-and-waves,v4-expressive,p2b-sticker-organic__water_wave__idea-2-drops-and-waves__v4-expressive.svg
+g-eau.signes-a-surveiller,Guide · Eau,Signes à surveiller,warning,p2b-sticker-organic,warning,idea-2-wilted-leaf,v4-expressive,p2b-sticker-organic__warning__idea-2-wilted-leaf__v4-expressive.svg
+g-eau.manque-deau,Guide · Eau,Manque d’eau,wilted_flower,p2b-sticker-organic,warning,idea-3-alert-octagon,v4-expressive,p2b-sticker-organic__warning__idea-3-alert-octagon__v4-expressive.svg
+g-eau.exces-deau,Guide · Eau,Excès d’eau,water_wave,p2b-sticker-organic,water_wave,idea-3-overflowing-pot,v4-expressive,p2b-sticker-organic__water_wave__idea-3-overflowing-pot__v4-expressive.svg
+g-eau.outils-utiles,Guide · Eau,Outils utiles,hammer_and_wrench,p2b-sticker-organic,hammer_and_wrench,idea-3-spray-bottle,v4-expressive,p2b-sticker-organic__hammer_and_wrench__idea-3-spray-bottle__v4-expressive.svg
+g-eau.arrosoir-a-bec-fin,Guide · Eau,Arrosoir à bec fin,droplet,p2b-sticker-organic,droplet,idea-2-watering-can,v4-expressive,p2b-sticker-organic__droplet__idea-2-watering-can__v4-expressive.svg
+g-eau.testeur-dhumidite,Guide · Eau,Testeur d’humidité,thermometer,p2b-sticker-organic,thermometer,idea-3-comfort-dial,v4-expressive,p2b-sticker-organic__thermometer__idea-3-comfort-dial__v4-expressive.svg
+g-sol.sol-et-pot,Guide · Sol et pot,Sol et pot,herb,p2b-sticker-organic,potted_plant,idea-2-monstera-pot,v4-expressive,p2b-sticker-organic__potted_plant__idea-2-monstera-pot__v4-expressive.svg
+g-sol.taille-du-pot,Guide · Sol et pot,Taille du pot,potted_plant,p2b-sticker-organic,potted_plant,idea-4-hanging-planter,v4-expressive,p2b-sticker-organic__potted_plant__idea-4-hanging-planter__v4-expressive.svg
+g-sol.rempotage,Guide · Sol et pot,Rempotage,arrows,p2b-sticker-organic,arrows,idea-3-rootball-lift,v4-expressive,p2b-sticker-organic__arrows__idea-3-rootball-lift__v4-expressive.svg
+g-sol.substrat,Guide · Sol et pot,Substrat,herb,p2b-sticker-organic,seedling,idea-1-soil-sprout,v4-expressive,p2b-sticker-organic__seedling__idea-1-soil-sprout__v4-expressive.svg
+g-sol.pot-et-drainage,Guide · Sol et pot,Pot et drainage,potted_plant,p2b-sticker-organic,water_wave,idea-1-clean-waves,v4-expressive,p2b-sticker-organic__water_wave__idea-1-clean-waves__v4-expressive.svg
+g-sol.rempotage.arrows,Guide · Sol et pot,Rempotage,arrows,p2b-sticker-organic,arrows,idea-3-rootball-lift,v4-expressive,p2b-sticker-organic__arrows__idea-3-rootball-lift__v4-expressive.svg
+g-sol.outils-utiles,Guide · Sol et pot,Outils utiles,hammer_and_wrench,p2b-sticker-organic,hammer_and_wrench,idea-3-spray-bottle,v4-expressive,p2b-sticker-organic__hammer_and_wrench__idea-3-spray-bottle__v4-expressive.svg
+g-sol.secateur-propre,Guide · Sol et pot,Sécateur propre,scissors,p2b-sticker-organic,scissors,idea-3-scissors-leaf,v4-expressive,p2b-sticker-organic__scissors__idea-3-scissors-leaf__v4-expressive.svg
+g-sol.billes-dargile,Guide · Sol et pot,Billes d’argile,rock,p2b-sticker-organic,rock,idea-1-clay-pebbles,v4-expressive,p2b-sticker-organic__rock__idea-1-clay-pebbles__v4-expressive.svg
+g-securite.pour-les-animaux,Guide · Sécurité du foyer,Pour les animaux,paw_prints,p2b-sticker-organic,paw_print,idea-2-paw-shield,v4-expressive,p2b-sticker-organic__paw_print__idea-2-paw-shield__v4-expressive.svg
+g-securite.pour-les-enfants,Guide · Sécurité du foyer,Pour les enfants,child,p2b-sticker-organic,child,idea-3-child-shield,v4-expressive,p2b-sticker-organic__child__idea-3-child-shield__v4-expressive.svg
+g-securite.ce-que-vaut-cette,Guide · Sécurité du foyer,Ce que vaut cette information,information,p2b-sticker-organic,information,idea-3-info-leaf,v4-expressive,p2b-sticker-organic__information__idea-3-info-leaf__v4-expressive.svg
+g-cycle.cycle-de-vie,Guide · Cycle de vie,Cycle de vie,tearoff_calendar,p2b-sticker-organic,tearoff_calendar,idea-3-sun-snow-calendar,v4-expressive,p2b-sticker-organic__tearoff_calendar__idea-3-sun-snow-calendar__v4-expressive.svg
+g-cycle.periode-de-croissance,Guide · Cycle de vie,Période de croissance,seedling,p2b-sticker-organic,seedling,idea-3-three-stage,v4-expressive,p2b-sticker-organic__seedling__idea-3-three-stage__v4-expressive.svg
+g-cycle.periode-de-repos,Guide · Cycle de vie,Période de repos,hourglass,p2b-sticker-organic,hourglass,idea-3-sun-clock,v4-expressive,p2b-sticker-organic__hourglass__idea-3-sun-clock__v4-expressive.svg
+g-cycle.phases-du-cycle,Guide · Cycle de vie,Phases du cycle,hourglass,p2b-sticker-organic,hourglass,idea-3-sun-clock,v4-expressive,p2b-sticker-organic__hourglass__idea-3-sun-clock__v4-expressive.svg
+g-cycle.entretien-selon-le-cycle,Guide · Cycle de vie,Entretien selon le cycle,seedling,p2b-sticker-organic,seedling,idea-4-nursery-cup,v4-expressive,p2b-sticker-organic__seedling__idea-4-nursery-cup__v4-expressive.svg
+g-cycle.outils-utiles,Guide · Cycle de vie,Outils utiles,hammer_and_wrench,p2b-sticker-organic,hammer_and_wrench,idea-3-spray-bottle,v4-expressive,p2b-sticker-organic__hammer_and_wrench__idea-3-spray-bottle__v4-expressive.svg
+g-cycle.agenda-dentretien,Guide · Cycle de vie,Agenda d’entretien,spiral_calendar,p2b-sticker-organic,spiral_calendar,idea-3-agenda-leaf,v4-expressive,p2b-sticker-organic__spiral_calendar__idea-3-agenda-leaf__v4-expressive.svg
+g-cycle.rappels-saisonniers,Guide · Cycle de vie,Rappels saisonniers,bell,p2b-sticker-organic,bell,idea-3-calendar-bell,v4-expressive,p2b-sticker-organic__bell__idea-3-calendar-bell__v4-expressive.svg
+g-entretien.entretien,Guide · Entretien,Entretien,brain,p2b-sticker-organic,brain,idea-1-head-leaf,v4-expressive,p2b-sticker-organic__brain__idea-1-head-leaf__v4-expressive.svg
+g-entretien.routines-hebdomadaires,Guide · Entretien,Routines hebdomadaires,calendar,p2b-sticker-organic,calendar,idea-2-checked-page,v4-expressive,p2b-sticker-organic__calendar__idea-2-checked-page__v4-expressive.svg
+g-entretien.routines-mensuelles,Guide · Entretien,Routines mensuelles,spiral_calendar,p2b-sticker-organic,spiral_calendar,idea-2-month-sheet,v4-expressive,p2b-sticker-organic__spiral_calendar__idea-2-month-sheet__v4-expressive.svg
+g-entretien.routines-annuelles,Guide · Entretien,Routines annuelles,tearoff_calendar,p2b-sticker-organic,tearoff_calendar,idea-3-sun-snow-calendar,v4-expressive,p2b-sticker-organic__tearoff_calendar__idea-3-sun-snow-calendar__v4-expressive.svg
+g-entretien.astuces-supplementaires,Guide · Entretien,Astuces supplémentaires,light_bulb,p2b-sticker-organic,light_bulb,idea-3-bulb-spark,v4-expressive,p2b-sticker-organic__light_bulb__idea-3-bulb-spark__v4-expressive.svg
+profil.arbore-gratuit,Profil,Arbore gratuit,seedling,p2b-sticker-organic,seedling,idea-4-nursery-cup,v4-expressive,p2b-sticker-organic__seedling__idea-4-nursery-cup__v4-expressive.svg
+profil.infos-personnelles,Profil,Infos personnelles,identification_card,p2b-sticker-organic,identification_card,idea-3-profile-booklet,v4-expressive,p2b-sticker-organic__identification_card__idea-3-profile-booklet__v4-expressive.svg
+profil.mot-de-passe,Profil,Mot de passe,key,p2b-sticker-organic,key,idea-3-keyhole-shield,v4-expressive,p2b-sticker-organic__key__idea-3-keyhole-shield__v4-expressive.svg
+profil.confidentialite,Profil,Confidentialité,locked,p2b-sticker-organic,locked,idea-3-sealed-leaf,v4-expressive,p2b-sticker-organic__locked__idea-3-sealed-leaf__v4-expressive.svg
+profil.notifications,Profil,Notifications,bell,p2b-sticker-organic,bell,idea-2-ringing-bell,v4-expressive,p2b-sticker-organic__bell__idea-2-ringing-bell__v4-expressive.svg
+profil.apparence,Profil,Apparence,artist_palette,p2b-sticker-organic,artist_palette,idea-1-paint-palette,v4-expressive,p2b-sticker-organic__artist_palette__idea-1-paint-palette__v4-expressive.svg
+profil.accessibilite,Profil,Accessibilité,person_walking,p2b-sticker-organic,person_walking,idea-3-a11y-emblem,v4-expressive,p2b-sticker-organic__person_walking__idea-3-a11y-emblem__v4-expressive.svg
+profil.a-propos-d-arbore,Profil,À propos d'Arbore,information,p2b-sticker-organic,information,idea-3-info-leaf,v4-expressive,p2b-sticker-organic__information__idea-3-info-leaf__v4-expressive.svg
+questionnaire.piece,Questionnaire · une étape,Pièce,couch_and_lamp,p2b-sticker-organic,couch_and_lamp,idea-3-living-room,v4-expressive,p2b-sticker-organic__couch_and_lamp__idea-3-living-room__v4-expressive.svg
+questionnaire.balcon,Questionnaire · une étape,Balcon,office_building,p2b-sticker-organic,office_building,idea-3-apartment-block,v4-expressive,p2b-sticker-organic__office_building__idea-3-apartment-block__v4-expressive.svg
+questionnaire.terrasse,Questionnaire · une étape,Terrasse,umbrella_on_ground,p2b-sticker-organic,house_with_garden,idea-1-cottage-tree,v4-expressive,p2b-sticker-organic__house_with_garden__idea-1-cottage-tree__v4-expressive.svg
+questionnaire.jardin,Questionnaire · une étape,Jardin,house_with_garden,p2b-sticker-organic,house_with_garden,idea-2-balcony-garden,v4-expressive,p2b-sticker-organic__house_with_garden__idea-2-balcony-garden__v4-expressive.svg
+plan.surface,Mon jardin · Plan,Surface,straight_ruler,p2b-sticker-organic,straight_ruler,idea-3-measured-square,v4-expressive,p2b-sticker-organic__straight_ruler__idea-3-measured-square__v4-expressive.svg
+plan.perimetre,Mon jardin · Plan,Périmètre,triangular_ruler,p2b-sticker-organic,triangular_ruler,idea-3-unrolled-tape,v4-expressive,p2b-sticker-organic__triangular_ruler__idea-3-unrolled-tape__v4-expressive.svg
+plan.plantes,Mon jardin · Plan,Plantes,potted_plant,p2b-sticker-organic,potted_plant,idea-2-monstera-pot,v4-expressive,p2b-sticker-organic__potted_plant__idea-2-monstera-pot__v4-expressive.svg
+plan.a-faire,Mon jardin · Plan,À faire,bell,p2b-sticker-organic,bell,idea-3-calendar-bell,v4-expressive,p2b-sticker-organic__bell__idea-3-calendar-bell__v4-expressive.svg
+plan.type-d-espace,Mon jardin · Plan,Type d'espace,umbrella_on_ground,p2b-sticker-organic,umbrella_on_ground,idea-3-lounger-chair,v4-expressive,p2b-sticker-organic__umbrella_on_ground__idea-3-lounger-chair__v4-expressive.svg
+plan.orientation,Mon jardin · Plan,Orientation,compass,p2b-sticker-organic,compass,idea-3-north-arrow,v4-expressive,p2b-sticker-organic__compass__idea-3-north-arrow__v4-expressive.svg
+plan.type-de-sol,Mon jardin · Plan,Type de sol,seedling,p2b-sticker-organic,seedling,idea-1-soil-sprout,v4-expressive,p2b-sticker-organic__seedling__idea-1-soil-sprout__v4-expressive.svg
+soins.aucune-routine-active,Mon jardin · Soins,Aucune routine active,spiral_calendar,p2b-sticker-organic,spiral_calendar,idea-3-agenda-leaf,v4-expressive,p2b-sticker-organic__spiral_calendar__idea-3-agenda-leaf__v4-expressive.svg
+soins.conseil-du-jour,Mon jardin · Soins,Conseil du jour,light_bulb,p2b-sticker-organic,light_bulb,idea-3-bulb-spark,v4-expressive,p2b-sticker-organic__light_bulb__idea-3-bulb-spark__v4-expressive.svg
+ra-fin.ton-jardin-est-replace,"RA · ajuster les plantes, puis la suite",Ton jardin est replacé,house_with_garden,p2b-sticker-organic,straight_ruler,idea-3-measured-square,v4-expressive,p2b-sticker-organic__straight_ruler__idea-3-measured-square__v4-expressive.svg
+celebration.ton-jardin-est-pret,Jardin créé · célébration,Ton jardin est prêt !,party_popper,p2b-sticker-organic,party_popper,idea-3-star-burst,v4-expressive,p2b-sticker-organic__party_popper__idea-3-star-burst__v4-expressive.svg

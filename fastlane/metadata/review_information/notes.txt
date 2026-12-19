@@ -1,0 +1,17 @@
+Use the demo account above to sign in (email/password). Then design a future garden: complete the questionnaire, accept the suggested plants, and place them in AR. Camera + LiDAR are used for AR plant placement during garden creation. Arbore is a free, non-commercial app: no in-app purchases, no ads, no cross-app tracking.
+
+What changed in version 1.1.1:
+
+A user who started as a guest now keeps their gardens and stays signed in when they create an account: the guest session is linked to the new account instead of being replaced. Email verification resumes after the app is closed and reopened, and the name entered at sign-up is shown in the profile. The launch is more defensive: RoomPlan and AR sessions are only created on first use and only when the device supports them, which addresses the guideline 2.1 issue raised on version 1.1.0. Reduce Motion now stops looping animations, and the questionnaire and text fields have better VoiceOver labels. No new permission, SDK, or data collection was added in this version: the usage descriptions, the privacy manifest and the third-party SDKs are the same as in version 1.1.0.
+
+Third-party AI service (guidelines 5.1.1(i) and 5.1.2(i)):
+
+Two features send user content off the device, and the user starts each one. The plant health scan sends the photo the user takes. The gardening assistant sends the message the user writes, plus a photo only if the user attaches one. Nothing else is sent for AI processing: not the user's identity, location, account data, or the ARKit camera feed.
+
+The content goes to our own backend, then to Mistral AI, hosted in the European Union. Mistral AI is our only AI provider. On our Mistral account, the "Data usage for improving our services" option and the Labs models option are both off, so this content is not used to train models.
+
+Before anything leaves the device, the app shows a screen stating what is sent, that it goes to Mistral AI in the European Union, what it is used for, and that it is not used for training. It offers "Turn on AI analysis" and "Not now", links to the privacy policy, and cannot be dismissed without answering. The feature is off by default. If the user declines, the health scan still works by analysing the foliage colours on the device, without sending the photo, and the assistant reports itself unavailable. The choice can be changed at any time in Profile > Privacy settings. The screen is available in English, French, Spanish and German.
+
+To see it: open any plant, go to the Health tab, tap "Start plant scan", then tap the shutter button. Or open the assistant, type a question and tap send.
+
+The privacy policy states this and lists Mistral AI among our subprocessors. It is reachable in the app under Profile > Privacy settings, and at https://arbore.app/privacy.

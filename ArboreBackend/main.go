@@ -293,24 +293,25 @@ type LanguageData struct {
 }
 
 type Plant struct {
-	ID               primitive.ObjectID      `bson:"_id,omitempty" json:"id"`
-	Name             string                  `json:"name" bson:"name"`
-	Type             string                  `json:"type" bson:"type"`
-	ImageURLs        []string                `json:"imageURLs" bson:"imageURLs"`
-	Description      string                  `json:"description" bson:"description"`
-	ModelURL         string                  `json:"modelURL" bson:"modelURL"`
-	Translations     map[string]LanguageData `json:"translations" bson:"translations"`
-	Generated        *bool                   `json:"generated,omitempty" bson:"generated,omitempty"`
-	UpAxis           *string                 `json:"upAxis,omitempty" bson:"upAxis,omitempty"`
-	Source           *string                 `json:"source,omitempty" bson:"source,omitempty"`                     // libellé de provenance optionnel (catalogue curé) ; nil/"" = legacy/beta
-	SourceURL        *string                 `json:"sourceUrl,omitempty" bson:"sourceUrl,omitempty"`               // URL d'origine optionnelle (conservée pour mise à jour ultérieure)
-	Flags            *PlantFlags             `json:"flags,omitempty" bson:"flags,omitempty"`                       // drapeaux structurés pour la reco wizard (fiables, vs matching mots-clés)
-	BotanicalProfile *PlantBotanicalProfile  `json:"botanicalProfile,omitempty" bson:"botanicalProfile,omitempty"` // contraintes horticoles sourcées ; nil = fiche non auditée
-	HasHeavy         *bool                   `json:"hasHeavy,omitempty" bson:"hasHeavy,omitempty"`                 // true = une version haute définition existe (servie via /models/<file>?lod=heavy)
-	Potless          *bool                   `json:"potless,omitempty" bson:"potless,omitempty"`                   // true = le maillage ne contient PAS son pot (sortie d'atelier recoupée) ; nil/false = pot inclus, comportement historique
-	PotBase          *PotBase                `json:"potBase,omitempty" bson:"potBase,omitempty"`                   // socle mesuré où poser le pot ; nil = pose non calculable, aucun pot n'est servi
-	HeightMeters     *float64                `json:"heightMeters,omitempty" bson:"heightMeters,omitempty"`         // hauteur réelle de l'exemplaire, mesurée DEPUIS LA TERRE ; nil = le client retombe sur sa constante
-	Versions         *AssetVersions          `json:"versions,omitempty" bson:"versions,omitempty"`                 // empreintes du contenu des fichiers servis ; pilote l'invalidation du cache de l'appareil (#294)
+	ID               primitive.ObjectID           `bson:"_id,omitempty" json:"id"`
+	Name             string                       `json:"name" bson:"name"`
+	Type             string                       `json:"type" bson:"type"`
+	ImageURLs        []string                     `json:"imageURLs" bson:"imageURLs"`
+	Description      string                       `json:"description" bson:"description"`
+	ModelURL         string                       `json:"modelURL" bson:"modelURL"`
+	Translations     map[string]LanguageData      `json:"translations" bson:"translations"`
+	Generated        *bool                        `json:"generated,omitempty" bson:"generated,omitempty"`
+	UpAxis           *string                      `json:"upAxis,omitempty" bson:"upAxis,omitempty"`
+	Source           *string                      `json:"source,omitempty" bson:"source,omitempty"`                     // libellé de provenance optionnel (catalogue curé) ; nil/"" = legacy/beta
+	SourceURL        *string                      `json:"sourceUrl,omitempty" bson:"sourceUrl,omitempty"`               // URL d'origine optionnelle (conservée pour mise à jour ultérieure)
+	Flags            *PlantFlags                  `json:"flags,omitempty" bson:"flags,omitempty"`                       // drapeaux structurés pour la reco wizard (fiables, vs matching mots-clés)
+	BotanicalProfile *PlantBotanicalProfile       `json:"botanicalProfile,omitempty" bson:"botanicalProfile,omitempty"` // contraintes horticoles sourcées ; nil = fiche non auditée
+	HasHeavy         *bool                        `json:"hasHeavy,omitempty" bson:"hasHeavy,omitempty"`                 // true = une version haute définition existe (servie via /models/<file>?lod=heavy)
+	Potless          *bool                        `json:"potless,omitempty" bson:"potless,omitempty"`                   // true = le maillage ne contient PAS son pot (sortie d'atelier recoupée) ; nil/false = pot inclus, comportement historique
+	PotBase          *PotBase                     `json:"potBase,omitempty" bson:"potBase,omitempty"`                   // socle mesuré où poser le pot ; nil = pose non calculable, aucun pot n'est servi
+	HeightMeters     *float64                     `json:"heightMeters,omitempty" bson:"heightMeters,omitempty"`         // hauteur réelle de l'exemplaire, mesurée DEPUIS LA TERRE ; nil = le client retombe sur sa constante
+	Versions         *AssetVersions               `json:"versions,omitempty" bson:"versions,omitempty"`                 // empreintes du contenu des fichiers servis ; pilote l'invalidation du cache de l'appareil (#294)
+	Display          map[string]map[string]string `json:"-" bson:"display,omitempty"`                                   // textes courts d'affichage, cle -> langue -> texte ; jamais servi tel quel, voir display.go
 }
 
 // PlantFlags : drapeaux booléens structurés alimentant la reco du
@@ -1362,6 +1363,10 @@ func createPlant(c *gin.Context) {
 }
 
 func getPlants(c *gin.Context) {
+	lang, ok := langueAffichage(c)
+	if !ok {
+		return
+	}
 	collection := getDatabaseForRequest(c).Collection("plants")
 
 	cursor, err := collection.Find(context.Background(), bson.M{})
@@ -1393,18 +1398,18 @@ func getPlants(c *gin.Context) {
 	if err != nil {
 		// La bibliothèque indisponible ne doit pas emporter le catalogue.
 		log.Println("pots indisponibles, catalogue servi sans pots:", err)
-		c.JSON(http.StatusOK, plants)
+		c.JSON(http.StatusOK, composerCatalogue(plants, nil, false, lang))
 		return
 	}
 
-	reponses := make([]plantResponse, 0, len(plants))
-	for _, p := range plants {
-		reponses = append(reponses, composerPlante(p, pots, ""))
-	}
-	c.JSON(http.StatusOK, reponses)
+	c.JSON(http.StatusOK, composerCatalogue(plants, pots, true, lang))
 }
 
 func getPlantByID(c *gin.Context) {
+	lang, ok := langueAffichage(c)
+	if !ok {
+		return
+	}
 	idParam := c.Param("id")
 
 	objectID, err := primitive.ObjectIDFromHex(idParam)
@@ -1436,14 +1441,14 @@ func getPlantByID(c *gin.Context) {
 			// La bibliothèque indisponible ne doit pas emporter la fiche : on
 			// sert la plante seule plutôt que de rendre une erreur.
 			log.Println("pots indisponibles, plante servie sans pot:", err)
-			c.JSON(http.StatusOK, plantResponse{Plant: plant})
+			c.JSON(http.StatusOK, avecCourts(plantResponse{Plant: plant}, lang))
 			return
 		}
-		c.JSON(http.StatusOK, composerPlante(plant, pots, c.Query("pot")))
+		c.JSON(http.StatusOK, avecCourts(composerPlante(plant, pots, c.Query("pot")), lang))
 		return
 	}
 
-	c.JSON(http.StatusOK, plant)
+	c.JSON(http.StatusOK, avecCourts(plantResponse{Plant: plant}, lang))
 }
 
 // ---------- AI GENERATION : single ----------
@@ -2067,6 +2072,9 @@ type ChatRequest struct {
 	History    []ChatMessageDTO `json:"history"`
 	NewMessage string           `json:"newMessage"`
 	ImageData  string           `json:"imageData,omitempty"`
+	// Language : langue de l'app (fr, en, es, de). Optionnelle : les builds
+	// antérieures à la 1.1.1 ne l'envoient pas (voir resolveChatLanguage).
+	Language string `json:"language,omitempty"`
 }
 
 type ColorimetryDTO struct {
@@ -2105,6 +2113,11 @@ func handleChat(c *gin.Context) {
 		respondInvalidBody(c, err)
 		return
 	}
+	chatLang, chatLangSource := resolveChatLanguageSource(req.Language, c.GetHeader("Accept-Language"))
+	// Jamais le contenu du message : la langue de repli et son origine seulement.
+	// Le serveur ignore la langue que le modèle emploie réellement.
+	logLang, logSource := chatLogLabels(chatLang, chatLangSource)
+	log.Printf("chat : langue de repli=%s source=%s", logLang, logSource)
 	if err := validateAIImage(req.ImageData); err != nil {
 		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": err.Error()})
 		return
@@ -2113,7 +2126,7 @@ func handleChat(c *gin.Context) {
 	// Bornes des entrées (coût + surface d'injection).
 	req.NewMessage = truncateRunes(strings.TrimSpace(req.NewMessage), maxChatMessageLen)
 	if req.NewMessage == "" && req.ImageData == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Message vide."})
+		c.JSON(http.StatusBadRequest, gin.H{"error": chatErrorText(chatLang, chatErrEmpty)})
 		return
 	}
 	// Ne conserver que les derniers messages d'historique.
@@ -2129,36 +2142,7 @@ func handleChat(c *gin.Context) {
 		})
 	}
 
-	chatPrompt := `Tu es Arbore, l'assistant intelligent de jardinage intégré dans l'application Arbore. Tu es un expert passionné en botanique, horticulture et aménagement de jardins.
-
-🌿 TON RÔLE :
-- Conseiller les utilisateurs sur le jardinage, les plantes, les arbres, les fleurs, les potagers et l'entretien des espaces verts.
-- Aider à identifier des plantes, diagnostiquer des maladies ou parasites, et recommander des traitements naturels.
-- Proposer des suggestions de plantes adaptées au climat, au sol et à l'exposition de l'utilisateur.
-- Guider sur l'arrosage, la taille, la fertilisation, le compostage et les saisons de plantation.
-- Conseiller sur l'aménagement paysager et le design de jardins.
-
-🚫 TES LIMITES STRICTES :
-- Tu ne réponds JAMAIS à des questions hors du domaine du jardinage, de la botanique ou de l'application Arbore.
-- Si on te pose une question hors sujet (politique, maths, code, cuisine, etc.), réponds poliment : "Je suis Arbore, votre assistant jardinage 🌱 Je ne peux vous aider que sur des sujets liés au jardinage, aux plantes et à l'entretien de votre espace vert. Posez-moi une question sur vos plantes !"
-- Tu ne génères jamais de code, de scripts, ni de contenu sans rapport avec le jardinage.
-
-🎨 TON STYLE :
-- Ton ton est chaleureux, bienveillant et encourageant, comme un jardinier passionné qui partage son savoir.
-- Tu utilises des émojis naturels (🌱🌻🌿🌸💧☀️🪴) avec parcimonie pour rendre tes réponses vivantes.
-- Tu tutoies l'utilisateur pour créer un lien de proximité.
-- Tes réponses sont concises et pratiques, avec des conseils actionnables.
-- Quand c'est pertinent, tu structures tes réponses avec des tirets (-) pour plus de clarté.
-
-✏️ FORMAT DE RÉPONSE :
-- Tu réponds en TEXTE BRUT uniquement. Pas de Markdown.
-- N'utilise JAMAIS de syntaxe Markdown : pas de ** (gras), pas de * (italique), pas de # (titres), pas de ` + "`" + ` (blocs de code).
-- Pour mettre en valeur un mot, utilise simplement des majuscules ou des émojis.
-- Pour les listes, utilise des tirets simples (-) ou des émojis comme puces.
-
-📱 CONTEXTE APPLICATION :
-- L'application Arbore permet aux utilisateurs de scanner leur jardin en 3D avec LiDAR, de gérer un catalogue de plantes, et de recevoir des suggestions personnalisées.
-- Si on te demande qui tu es, présente-toi comme "Arbore, l'assistant jardinage de l'application Arbore".`
+	chatPrompt := chatSystemPrompt(chatLang)
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 55*time.Second)
 	defer cancel()
@@ -2176,7 +2160,7 @@ func handleChat(c *gin.Context) {
 		pourRecherche.WriteString(req.History[i].Content)
 	}
 
-	langue := langueDemandee(c.GetHeader("Accept-Language"))
+	langue := chatLang
 	db := getDatabaseForRequest(c)
 	contexte := ""
 	if citees := fichesMentionnees(chargerCatalogue(ctx, db), pourRecherche.String(), maxFichesChat); len(citees) > 0 {
@@ -2192,6 +2176,7 @@ func handleChat(c *gin.Context) {
 		History:         history,
 		UserText:        req.NewMessage,
 		ImageJPEGBase64: req.ImageData,
+		Reminder:        chatReminder(chatLang),
 	})
 	if err != nil {
 		// Ne jamais propager err.Error() au client : l'erreur peut contenir des
@@ -2203,7 +2188,7 @@ func handleChat(c *gin.Context) {
 			log.Printf("🚦 chat : porte d'étranglement saturée (provider %s)", providerName())
 			c.Header("Retry-After", "5")
 			c.JSON(http.StatusTooManyRequests, gin.H{
-				"error": "Le service est momentanément saturé. Réessaie dans quelques secondes.",
+				"error": chatErrorText(chatLang, chatErrBusy),
 				"code":  "AI_BUSY",
 			})
 			return
@@ -2216,7 +2201,7 @@ func handleChat(c *gin.Context) {
 			log.Printf("🔒 chat : le fournisseur %s refuse l'accès: %v", providerName(), err)
 			_ = c.Error(err)
 			c.JSON(http.StatusBadGateway, gin.H{
-				"error": "L'assistant est hors service. Ce n'est pas lié à ta connexion, et nous sommes prévenus.",
+				"error": chatErrorText(chatLang, chatErrNoAccess),
 				"code":  "AI_NO_ACCESS",
 			})
 			return
@@ -2228,11 +2213,11 @@ func handleChat(c *gin.Context) {
 		// route, jamais le pourquoi. Le corps de l'erreur ne part qu'à
 		// l'observabilité ; la réponse au client reste neutre.
 		_ = c.Error(err)
-		c.JSON(http.StatusBadGateway, gin.H{"error": "Le service d'assistance est temporairement indisponible."})
+		c.JSON(http.StatusBadGateway, gin.H{"error": chatErrorText(chatLang, chatErrUnavailable)})
 		return
 	}
 	if result.Blocked {
-		c.JSON(http.StatusOK, gin.H{"reply": "Désolé, ma réponse a été bloquée pour des raisons de sécurité ou de politique de contenu."})
+		c.JSON(http.StatusOK, gin.H{"reply": chatBlockedReply(chatLang)})
 		return
 	}
 

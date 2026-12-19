@@ -136,6 +136,10 @@ class NetworkManager {
         body: [String: Any]? = nil
     ) async throws -> T {
 
+        #if DEBUG
+        if MockGarden.estActif { return try await MockGardenReseau.requete(endpoint: endpoint, method: method, body: body) }
+        #endif
+
         guard let url = URL(string: AppConfig.baseURL + endpoint) else {
             throw NetworkError.invalidURL
         }
@@ -147,6 +151,12 @@ class NetworkManager {
 
         guard Auth.auth().currentUser != nil else {
             throw NetworkError.noUser
+        }
+
+        // F17 : compte lié par e-mail, pas encore vérifié. Le backend répondrait
+        // `EMAIL_NOT_VERIFIED`, et ce code déconnecte. On n'émet donc rien.
+        if EmailVerificationGate.isPending {
+            throw NetworkError.emailNotVerified
         }
 
         do {
@@ -292,6 +302,10 @@ class NetworkManager {
         body: [String: Any]? = nil
     ) async throws -> [String: Any] {
 
+        #if DEBUG
+        if MockGarden.estActif { return try await MockGardenReseau.dictionnaire(endpoint: endpoint, method: method, body: body) }
+        #endif
+
         guard let url = URL(string: AppConfig.baseURL + endpoint) else {
             throw NetworkError.invalidURL
         }
@@ -302,6 +316,12 @@ class NetworkManager {
 
         guard Auth.auth().currentUser != nil else {
             throw NetworkError.noUser
+        }
+
+        // F17 : compte lié par e-mail, pas encore vérifié. Le backend répondrait
+        // `EMAIL_NOT_VERIFIED`, et ce code déconnecte. On n'émet donc rien.
+        if EmailVerificationGate.isPending {
+            throw NetworkError.emailNotVerified
         }
 
         let idToken = try await getFirebaseToken()
@@ -368,6 +388,10 @@ class NetworkManager {
         method: HTTPMethod = .GET,
         body: [String: Any]? = nil
     ) async throws -> T {
+
+        #if DEBUG
+        if MockGarden.estActif { return try await MockGardenReseau.requete(endpoint: endpoint, method: method, body: body) }
+        #endif
 
         guard let url = URL(string: AppConfig.baseURL + endpoint) else {
             throw NetworkError.invalidURL

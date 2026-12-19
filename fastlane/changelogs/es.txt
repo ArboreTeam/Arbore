@@ -1,5 +1,10 @@
-El escaneo de salud ya no cierra la aplicación en iPad.
+Nuevo aspecto y RA renovada:
+- Trazado del jardín, elección de la exposición e indicaciones bajo el visor rediseñados; iluminación más natural de las plantas.
+- Las plantas que marcas llegan a una cola «Por colocar» y se colocan una a una, con una sombra suave en el suelo.
+- Nuevo plano del jardín: círculos al tamaño adulto, aviso de «plantas demasiado juntas», «Recentrar» tras hacer zoom.
 
-• Al tomar la foto, la aplicación pedía el flash sin comprobar que existiera. Los iPad no lo tienen en la parte trasera, y la aplicación se cerraba. Ahora el flash solo se activa en los dispositivos que lo tienen.
-
-El resto de la aplicación no cambia desde la versión 1.0.3.
+También para probar:
+- Jardín sugerido: nada viene marcado de antemano, carga animada, botón «Atrás».
+- Recordatorios de riego: el intervalo propuesto viene de la ficha de la planta; ajuste por defecto en Perfil > Notificaciones.
+- Vibraciones renovadas, ajuste en Perfil > Accesibilidad.
+- Fechas en el idioma de la app, miniaturas actualizadas en todas partes.

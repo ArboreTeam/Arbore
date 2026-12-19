@@ -131,6 +131,50 @@ The verification email is asynchronous on the Firebase side. The user lands on `
 | Invalid Firebase email (`tooManyRequests`) | The verification email is not sent, but the account is properly created in the database. The user sees an inline message and can retry via the "Resend" button on `VerifyEmailView`. |
 | Network connection dropped during the call | Retry once (see `performWithRetry` in `NetworkManager`) then failure → rollback. |
 
+## Signing up from a guest session (F17)
+
+When `Auth.auth().currentUser?.isAnonymous == true`, all three paths (email, Sign in with Apple, Google) **link** the new credential to the session instead of creating another one:
+
+1. `GuestLinking.attempt` calls `User.link(with:)` (`EmailAuthProvider.credential`, `OAuthProvider.appleCredential`, `GoogleAuthProvider.credential`). The uid does not change.
+2. The ID token is **force-refreshed** (`getIDTokenResult(forcingRefresh: true)`) before any backend call: the token issued before the link still carries the `anonymous` provider, which `RequireAccount` rejects (`403 ACCOUNT_REQUIRED`). `NetworkManager` reads `currentUser.getIDToken()`, so it then serves the refreshed token.
+3. Everything else is unchanged for Apple and Google: `POST /users`, consents, `apple-link` exchange. For email, the profile and consents are deferred until verification (see below).
+
+Gardens follow without migration: on the backend they are keyed by uid, on the device the `scene_*.json` / WorldMap files and the `LocalDataOwnership` claims stay valid. No local data is purged at link time; only a guest's explicit log out (`exitToAuthentication`) keeps its behaviour.
+
+After an email link, the usual rollback (`user.delete()`) is never used: it would delete the guest's uid and gardens.
+
+### Account already exists
+
+`credentialAlreadyInUse` or `emailAlreadyInUse`: **no merge**. An alert (`GUEST_LINK_CONFLICT_*`) warns that the guest's gardens will not be transferred to the existing account. On confirmation, the pre-F17 behaviour applies: the guest session is closed (local consents cleared, files kept but hidden from the next account), then the user signs in to the existing account. For Apple and Google, the updated credential provided by Firebase is used.
+
+### Entry points
+
+- the "Create an account" alert (`AccountRequiredAlert`, e.g. from AR placement) opens sign-up without closing the session;
+- a guest's profile offers "Create an account". It observes `GuestSessionState`, so the button disappears as soon as the link succeeds. `addStateDidChangeListener` does not fire on `link(with:)`, since the uid does not change; `GuestLinking.attempt` therefore signals the link (`markLinked()`), and the Firebase listeners (user and token) cover sign-in and sign-out.
+- the name, the initials and the camera greeting follow `AccountIdentityState` (`AccountIdentity.swift`), re-read on link and after the name is saved: Firebase does not signal a `displayName` change.
+
+**Account name.** The provider's name wins (`AccountIdentity.resolvedName`): Apple only gives it on the first authorization. Right after a Google `link(with:)`, the Firebase `displayName` is still empty, so the name comes from the Google profile. It is written to Firebase if missing, then sent to the backend profile.
+
+**Name typed at email sign-up.** The Profile only reads the Firebase `displayName`. The typed name (first and last name, `AccountIdentity.signUpFullName`) is therefore written there, never over an existing name (`commitDisplayNameIfMissing`):
+- regular sign-up: after `POST /users`, before the verification email;
+- guest session linking: right at linking (a Firebase call, which the verification gate does not block), then again after the deferred profile is created (`LinkedProfileCompletion`), in case the app was closed in between.
+
+Up to 1.1.1 (2), neither path wrote the name, and the Profile showed "User". For those accounts, `DisplayNameRepair.repairIfNeeded()` copies the backend profile name (`GET /users/:uid`) into Firebase when the Profile loads, only if Firebase has none and never for a guest session.
+
+That screen shows neither "Log in" nor "Continue without an account".
+
+Code: `ArboreUi/ArboreUi/LoginAuth/GuestLinking.swift`. Tests: `GuestLinkingTests`, `LiaisonInviteUITests`.
+
+### Known limitation: unverified email after a link
+
+A linked email is not verified. The backend only exempts `POST /users` and `DELETE /users` from the `EMAIL_NOT_VERIFIED` check (`requiresVerifiedEmail`, `ArboreBackend/middleware/firebase_auth.go:256`), and `NetworkManager` answers that code by signing out. During the verification screen the client therefore makes **no** authenticated call: `EmailVerificationGate` makes `NetworkManager` refuse every request while the linked account is unverified, and the profile (`POST /users`) then the consents are deferred. They are sent, in that order, when the user taps "I've verified" (`LinkedProfileCompletion`). Cancelling the screen closes the session; the uid and gardens are kept.
+
+The gate lives only in memory, while the pending profile is stored on the device (`PendingLinkedProfileStore`). If the app is relaunched before verification, `EmailVerificationResume.rearmIfNeeded()` re-arms the gate at launch (`AppDelegate`, right after `FirebaseApp.configure()`), and `LoginView` reopens the verification screen instead of Home. The three conditions: email provider (`password`), unverified email, and a pending profile for that same uid. Without this, the first authenticated call would get `EMAIL_NOT_VERIFIED` and the app would sign out. On this reopened screen, "Cancel" also closes the session; signing in by email completes the profile once the address is verified.
+
+### Technical debt: `restartMainInterface`
+
+After signing in to an existing account from a guest session (Apple, Google), the already-mounted home screen would show the previous account's gardens. `GuestSession.restartMainInterface()` therefore flips `isLoggedIn` to false then back to true 0.3 s later to rebuild `MainView`. This workaround is accepted. Lead: a session identifier (for example the current uid) observed by the home screen, which reloads when it changes.
+
 ## Backend-side checks
 
 The `createUser` handler in `main.go` enforces strict discipline:

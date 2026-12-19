@@ -112,7 +112,7 @@ See [**ARWorldMap**](#arworldmap).
 
 ## Wizard
 
-Garden creation flow, carried by the `GardenWizardStep` enum: **eight steps**, nine when the space is a garden in open ground (the `soil` step is added). In order: intro, style, space type, exposure, maintenance, safety, soil, scan method, final suggestion. The `scanMethod` step opens AR tracing, which **creates the garden in the database** with its boundary; the wizard then takes over again on `aiSuggestion`, the final step, whose CTA opens AR placement. There is no recap screen. Implemented by `GardenWizardView`, in `QuestionnaireView.swift`. Documented in [`screens/questionnaire-wizard.md`](screens/questionnaire-wizard.md) and [`flows/garden-creation.md`](flows/garden-creation.md).
+Garden creation flow, carried by the `GardenWizardStep` enum: **seven steps**, eight when the space is a garden in open ground (the `soil` step is added). In order: space type, style, exposure, maintenance, safety, soil, scan method, final suggestion. The `scanMethod` step opens AR tracing, which **creates the garden in the database** with its boundary; the wizard then takes over again on `aiSuggestion`, the final step, whose CTA opens AR placement. There is no recap screen. Implemented by `GardenWizardView`, in `QuestionnaireView.swift`. Documented in [`screens/questionnaire-wizard.md`](screens/questionnaire-wizard.md) and [`flows/garden-creation.md`](flows/garden-creation.md).
 
 ---
 

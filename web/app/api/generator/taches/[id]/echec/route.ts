@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { echouer } from '@/lib/generator/depot';
-import { bonHote, corps, introuvable } from '@/lib/generator/http';
+import { bonHote, corps, introuvable, sessionValide, nonAuthentifie } from '@/lib/generator/http';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const { id } = await ctx.params;
   const c = await corps<{ reservation?: string; erreur?: string }>(req);
   if (!c?.reservation) {

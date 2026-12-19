@@ -3,7 +3,7 @@
 // La bibliothèque de pots. Ce qui compte : qu'un pot non mesurable soit refusé
 // À L'INGESTION et ne laisse rien derrière lui — une bibliothèque où certains
 // pots ne se posent pas, sans que rien ne les distingue, serait pire que vide.
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach, afterAll, beforeAll } from 'vitest';
 import { mkdtempSync, rmSync, existsSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,8 +11,18 @@ import { join } from 'node:path';
 const BAC = mkdtempSync(join(tmpdir(), 'biblio-'));
 process.env.GENERATOR_DATA_DIR = BAC;
 process.env.GENERATOR_HOST = 'generator.arbore.app';
+process.env.GENERATOR_SESSION_SECRET = 'secret-de-test-des-routes';
 
 import { NextRequest } from 'next/server';
+
+import { COOKIE_SESSION, emettre } from '@/lib/generator/session';
+
+// Les routes qui écrivent ou suppriment vérifient elles-mêmes la session :
+// toutes les requêtes de ce fichier en portent une.
+let SESSION = '';
+beforeAll(async () => {
+  SESSION = `${COOKIE_SESSION}=${await emettre('secret-de-test-des-routes')}`;
+});
 
 import { GET as liste } from './pots/route';
 import { GET, PUT, DELETE } from './pots/[fichier]/route';
@@ -24,7 +34,7 @@ const HOTE = 'generator.arbore.app';
 const params = (fichier: string) => ({ params: Promise.resolve({ fichier }) });
 
 function req(chemin: string, hote = HOTE) {
-  return new NextRequest(`https://${hote}${chemin}`, { headers: { host: hote } });
+  return new NextRequest(`https://${hote}${chemin}`, { headers: { host: hote, cookie: SESSION } });
 }
 function envoi(fichier: string, corps: Uint8Array, hote = HOTE) {
   return new NextRequest(`https://${hote}/api/generator/pots/${fichier}?position=0&final=1`,
@@ -32,7 +42,7 @@ function envoi(fichier: string, corps: Uint8Array, hote = HOTE) {
     // génériques sur leur tampon, et `Uint8Array<ArrayBufferLike>` n'est plus
     // assignable à `BodyInit`. Le corps est bien un flux d'octets valide — c'est
     // le type qui s'est resserré, pas la valeur qui est fausse.
-    { method: 'PUT', headers: { host: hote }, body: corps as unknown as BodyInit,
+    { method: 'PUT', headers: { host: hote, cookie: SESSION }, body: corps as unknown as BodyInit,
       duplex: 'half' });
 }
 
@@ -184,7 +194,7 @@ describe('bibliothèque de pots', () => {
     const trop = new NextRequest(
       `https://${HOTE}/api/generator/pots/gros.glb?position=0&final=1`,
       {
-        method: 'PUT', headers: { host: HOTE }, duplex: 'half',
+        method: 'PUT', headers: { host: HOTE, cookie: SESSION }, duplex: 'half',
         body: new Uint8Array(70 * 1024 * 1024) as unknown as BodyInit,
       },
     );

@@ -184,6 +184,18 @@ final class GardenSuggestionCategoryTests: XCTestCase {
 
     // MARK: - Fabrique
 
+    // MARK: Sélection de départ
+
+    func testAucunePlanteSuggereeNEstCocheeDOffice() throws {
+        // La personne choisit les siennes : une suggestion non vide part avec
+        // une sélection vide (UI Kit, « Jardin suggéré »).
+        let monstera = try plante(id: "monstera", kinds: ["greenPlant"], size: "medium")
+        let ficus = try plante(id: "ficus", kinds: ["greenPlant"], size: "medium")
+        let suggestion = moteur().suggest(from: questionnaire(), plants: [monstera, ficus])
+        XCTAssertFalse(suggestion.plants.isEmpty, "le cas d'essai doit proposer des plantes")
+        XCTAssertTrue(AISuggestionStepView.initialSelection(for: suggestion).isEmpty)
+    }
+
     private func moteur() -> GardenSuggestionEngine {
         GardenSuggestionEngine(targetPlantCount: 7)
     }

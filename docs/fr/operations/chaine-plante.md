@@ -250,6 +250,25 @@ Un import qui écrase appauvrit en prétendant enrichir. Mesuré : lors de
 l'import du corpus vers les fiches servies, **146 valeurs ont été conservées**
 parce qu'elles existaient déjà et étaient mieux renseignées que la source.
 
+### Corriger un texte déjà servi
+
+Une correction rédactionnelle (tutoiement, traduction d'un texte resté en
+anglais) ne passe pas par `appliquer-ops-mongo.py`, qui écrit sans regarder ce
+qu'il remplace. Elle passe par `scripts/appliquer-corrections-textes.py`, qui
+lit des lignes « avant → après » rangées dans `data/corrections/` et **n'écrit
+que si la base porte exactement l'« avant » qui a été relu**. Une fiche qui a
+bougé depuis est nommée, pas écrasée.
+
+Sa liste blanche ne contient que des textes : `description`,
+`translations.<langue>.…` et le `detail` des deux faits de toxicité. Le verdict
+(`value`), les drapeaux et la provenance n'y figurent pas, et un fichier qui
+les vise est refusé en entier.
+
+Les propositions de tutoiement viennent de `scripts/tutoyer-catalogue.py`, à
+lexique fermé : un verbe qu'il ne connaît pas n'est pas conjugué, la ligne est
+marquée « à relire ». La marche à suivre, dev puis prod, est dans
+[`data/corrections/README.md`](../../../data/corrections/README.md).
+
 ### Un champ qui décrit n'est pas un champ qui tranche
 
 `environments` (intérieur / extérieur) a été importé puis **retiré**. La raison

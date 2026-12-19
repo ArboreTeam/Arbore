@@ -23,26 +23,7 @@ struct PlantDetailView: View {
 
     // MARK: - Langue effective (UI + traductions)
     private var effectiveLanguageCode: String {
-        func normalize(_ raw: String) -> String {
-            let lower = raw.lowercased()
-            if let dash = lower.firstIndex(of: "-") {
-                return String(lower[..<dash])
-            }
-            if let underscore = lower.firstIndex(of: "_") {
-                return String(lower[..<underscore])
-            }
-            return lower
-        }
-
-        if selectedLanguage != "system" && !selectedLanguage.isEmpty {
-            return normalize(selectedLanguage)
-        }
-
-        let appLang = Bundle.main.preferredLocalizations.first
-            ?? Locale.current.language.languageCode?.identifier
-            ?? "en"
-
-        return normalize(appLang)
+        AppLanguage.code(selected: selectedLanguage, preferred: Bundle.main.preferredLocalizations.first)
     }
 
     private func translation(for plant: Plant) -> PlantTranslation? {
@@ -64,12 +45,11 @@ struct PlantDetailView: View {
     private var displayedPlantType: String? {
         guard let plant = displayPlant else { return nil }
 
-        let rawType: String
-        if let t = translation(for: plant) {
-            rawType = t.plantType
-        } else {
-            rawType = plant.type
-        }
+        let rawType = PlantDisplayText.resolve(
+            key: "plantType",
+            display: plant.display,
+            long: translation(for: plant)?.plantType ?? plant.type
+        ) ?? ""
 
         let cleanType = rawType.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanType.isEmpty else { return nil }
@@ -78,7 +58,10 @@ struct PlantDetailView: View {
         if lowered.contains("unknown") || lowered.contains("inconnu") {
             return nil
         }
-        return cleanType.capitalized
+        // Seule l'initiale est relevée. `.capitalized` mettait une majuscule à
+        // chaque mot et abaissait le reste : le type est une phrase du
+        // catalogue, pas un titre.
+        return cleanType.prefix(1).uppercased() + cleanType.dropFirst()
     }
 
     var body: some View {
@@ -100,6 +83,9 @@ struct PlantDetailView: View {
         .navigationBarBackButtonHidden(true)
         .swipeBackEnabled()
         .onAppear(perform: fetchPlantDetails)
+        // Les courts sont servis dans une seule langue : un changement de langue
+        // impose de recharger la fiche.
+        .onChange(of: selectedLanguage) { _, _ in fetchPlantDetails() }
         .fullScreenCover(isPresented: $showGallery) {
             galleryOverlay
         }
@@ -140,9 +126,9 @@ struct PlantDetailView: View {
                 Spacer()
 
                 VStack(spacing: 2) {
-                    if let name = displayPlant?.name, !name.isEmpty {
+                    if let name = displayPlant?.displayName, !name.isEmpty {
                         Text(name)
-                            .font(.system(size: 19, weight: .bold))
+                            .font(ArboreFont.scaled(size: 19, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
                             .lineLimit(1)
                     } else {
@@ -198,13 +184,14 @@ struct PlantDetailView: View {
                         } else if let plant = displayPlant {
                             descriptionSection(t: t, plant: plant)
 
-                            essentialsSection(t: t)
+                            essentialsSection(t: t, display: plant.display)
 
                             GeneralInfoGridView(
                                 translation: t,
-                                plantName: plant.name,
+                                plantName: plant.displayName,
                                 botanicalProfile: plant.botanicalProfile,
-                                flags: plant.flags
+                                flags: plant.flags,
+                                display: plant.display
                             )
 
                             gallerySection(for: plant)
@@ -227,8 +214,8 @@ struct PlantDetailView: View {
                 let offset = geo.frame(in: .named("scroll")).minY
 
                 ZStack {
-                    if let imageURL = displayPlant?.imageURLs.first, !imageURL.isEmpty {
-                        AsyncImage(url: URL(string: imageURL)) { image in
+                    if let imageURL = displayPlant?.currentThumbnailURL {
+                        AsyncImage(url: imageURL) { image in
                             image
                                 .resizable()
                                 .scaledToFill()
@@ -324,7 +311,7 @@ struct PlantDetailView: View {
 
     // MARK: - ESSENTIALS
 
-    private func essentialsSection(t: PlantTranslation?) -> some View {
+    private func essentialsSection(t: PlantTranslation?, display: [String: String]?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "sparkle.magnifyingglass")
@@ -343,31 +330,33 @@ struct PlantDetailView: View {
                 spacing: 10
             ) {
                 EssentialPlantInfoCard(
-                    icon: "sun.max.fill",
+                    icon: ArboreIcons.soleilBadge,
                     title: L10n.t("PLANTDETAIL_SUN_TITLE"),
-                    value: firstAvailable(t?.sun?.lightType, t?.sun?.durationPerDay),
-                    tint: ArboreDesign.Colors.accentGold
+                    value: PlantDisplayText.text(display: display, fields: [
+                        ("sunLightType", t?.sun?.lightType), ("sunDurationPerDay", t?.sun?.durationPerDay)
+                    ])
                 )
 
                 EssentialPlantInfoCard(
-                    icon: "drop.fill",
+                    icon: ArboreIcons.gouttesDuo,
                     title: L10n.t("PLANTDETAIL_WATER_TITLE"),
-                    value: firstAvailable(t?.water?.frequency, t?.water?.amount),
-                    tint: ArboreDesign.Colors.primaryGreen
+                    value: PlantDisplayText.text(display: display, fields: [
+                        ("waterFrequency", t?.water?.frequency), ("waterAmount", t?.water?.amount)
+                    ])
                 )
 
                 EssentialPlantInfoCard(
-                    icon: "hand.raised.fill",
+                    icon: ArboreIcons.semisPousse,
                     title: L10n.t("PLANTDETAIL_CARE_TITLE"),
-                    value: firstAvailable(t?.care?.difficulty),
-                    tint: ArboreDesign.Colors.primaryGreen
+                    value: firstAvailable(t?.care?.difficulty)
                 )
 
                 EssentialPlantInfoCard(
-                    icon: "arrow.up.right",
+                    icon: ArboreIcons.semisTroisAges,
                     title: L10n.t("PLANTDETAIL_GROWTH_TITLE"),
-                    value: firstAvailable(t?.lifeCycle?.growth, t?.soilAndPot?.repotFrequency),
-                    tint: ArboreDesign.Colors.accentGold
+                    value: PlantDisplayText.text(display: display, fields: [
+                        ("lifeCycleGrowth", t?.lifeCycle?.growth), ("soilRepotFrequency", t?.soilAndPot?.repotFrequency)
+                    ])
                 )
             }
             .padding(.horizontal)
@@ -490,7 +479,7 @@ struct PlantDetailView: View {
 
     private func gallerySection(for plant: Plant) -> some View {
         Group {
-            if plant.imageURLs.count > 1 {
+            if plant.displayImageURLs.count > 1 {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 12) {
                         Text(L10n.t("PLANTDETAIL_GALLERY_TITLE"))
@@ -513,8 +502,8 @@ struct PlantDetailView: View {
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 12) {
-                            ForEach(plant.imageURLs.indices, id: \.self) { index in
-                                AsyncImage(url: URL(string: plant.imageURLs[index])) { image in
+                            ForEach(plant.displayImageURLs.indices, id: \.self) { index in
+                                AsyncImage(url: plant.displayImageURLs[index]) { image in
                                     image
                                         .resizable()
                                         .scaledToFill()
@@ -555,7 +544,7 @@ struct PlantDetailView: View {
     private var galleryOverlay: some View {
         Group {
             if showGallery, let plant = plant {
-                PlantPhotoGallery(images: plant.imageURLs, isPresented: $showGallery)
+                PlantPhotoGallery(images: plant.displayImageURLs.map(\.absoluteString), isPresented: $showGallery)
             } else {
                 Color.clear
             }
@@ -568,7 +557,7 @@ struct PlantDetailView: View {
         Task {
             do {
                 let plant: Plant = try await NetworkManager.shared.request(
-                    endpoint: "/plants/\(plantID)",
+                    endpoint: AppLanguage.plantsEndpoint("/plants/\(plantID)"),
                     method: .GET
                 )
 
@@ -596,6 +585,7 @@ struct SkeletonBlock: View {
     var height: CGFloat?
     var cornerRadius: CGFloat = ArboreDesign.Radius.medium
     @State private var isPulsing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -608,6 +598,8 @@ struct SkeletonBlock: View {
             .frame(width: width, height: height)
             .frame(maxWidth: width == nil ? .infinity : nil)
             .onAppear {
+                // « Réduire les animations » : le bloc reste fixe (WCAG 2.3.3).
+                guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 1.05).repeatForever(autoreverses: true)) {
                     isPulsing = true
                 }
@@ -621,17 +613,18 @@ struct EssentialPlantInfoCard: View {
     let icon: String
     let title: String
     let value: String
-    let tint: Color
-    @Environment(\.colorScheme) private var colorScheme
+    /// Hauteur plancher. 104 sur la fiche plante, où quatre tuiles forment une
+    /// grille régulière ; 0 dans l'en-tête des pages du guide, où la tuile
+    /// épouse son texte.
+    var minHeight: CGFloat = 104
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(tint)
-                .frame(width: 30, height: 30)
-                .background(tint.opacity(colorScheme == .dark ? 0.18 : 0.12))
-                .clipShape(Circle())
+            // DA icônes v2 : l'icône porte ses couleurs, la pastille teintée
+            // disparaît. La tuile reste **plate** — ni ombre, ni relief — pour
+            // ne pas se confondre avec les lignes du guide d'entretien, les
+            // seules à mener quelque part (friction n°12, #880).
+            ArboreIcon(icon, size: 30)
 
             Text(title)
                 .font(ArboreDesign.Typography.caption.weight(.semibold))
@@ -660,7 +653,7 @@ struct EssentialPlantInfoCard: View {
         // garde ses 104 pt et flotte au centre de sa cellule — les deux cartes
         // d'une meme rangee se retrouvent decalees l'une par rapport a
         // l'autre. Elle remplit donc sa cellule, et les deux fonds s'alignent.
-        .frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: .infinity, alignment: .topLeading)
         .background(ArboreDesign.Colors.card)
         .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
         .overlay(
@@ -685,6 +678,8 @@ struct GeneralInfoGridView: View {
     /// toxicité ne dépend pas de la langue.
     var botanicalProfile: PlantBotanicalProfile?
     var flags: PlantFlags?
+    /// Textes courts de la langue demandée, passés aux pages du guide.
+    var display: [String: String]?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -703,28 +698,33 @@ struct GeneralInfoGridView: View {
                     title: L10n.t("PLANTDETAIL_SUN_TITLE"),
                     description: L10n.t("PLANTDETAIL_SUN_SUBTITLE"),
                     color: ArboreDesign.Colors.accentGold,
-                    destination: SoleilDetailView(sun: translation?.sun)
+                    destination: SoleilDetailView(sun: translation?.sun, display: display),
+                    daIcon: ArboreIcons.soleilFenetre
                 )
                 GeneralInfoCard(
                     icon: "drop.fill",
                     title: L10n.t("PLANTDETAIL_WATER_TITLE"),
                     description: L10n.t("PLANTDETAIL_WATER_SUBTITLE"),
                     color: ArboreDesign.Colors.primaryGreen,
-                    destination: EauDetailView(water: translation?.water, plantName: plantName)
+                    destination: EauDetailView(water: translation?.water, plantName: plantName, display: display,
+                                               wateringIntervalDays: botanicalProfile?.wateringIntervalDays),
+                    daIcon: ArboreIcons.gouttesDuo
                 )
                 GeneralInfoCard(
                     icon: "leaf.fill",
                     title: L10n.t("PLANTDETAIL_SOIL_TITLE"),
                     description: L10n.t("PLANTDETAIL_SOIL_SUBTITLE"),
                     color: ArboreDesign.Colors.primaryGreen,
-                    destination: TerreDetailView(soil: translation?.soilAndPot, plantName: plantName)
+                    destination: TerreDetailView(soil: translation?.soilAndPot, plantName: plantName, display: display),
+                    daIcon: ArboreIcons.potMonstera
                 )
                 GeneralInfoCard(
                     icon: "cross.case.fill",
                     title: L10n.t("PLANTDETAIL_HEALTH_TITLE"),
                     description: L10n.t("PLANTDETAIL_HEALTH_SUBTITLE"),
                     color: ArboreDesign.Colors.danger,
-                    destination: SanteDetailView(health: translation?.health, plantName: plantName)
+                    destination: SanteDetailView(health: translation?.health, plantName: plantName, display: display),
+                    daIcon: ArboreIcons.trousseSoin
                 )
                 // La sûreté du foyer est une carte À PART de la santé de la
                 // plante : l'une parle de la plante, l'autre de qui vit avec.
@@ -740,21 +740,24 @@ struct GeneralInfoGridView: View {
                         profile: botanicalProfile,
                         flags: flags,
                         plantName: plantName
-                    )
+                    ),
+                    daIcon: ArboreIcons.patteBouclier
                 )
                 GeneralInfoCard(
                     icon: "calendar",
                     title: L10n.t("PLANTDETAIL_LIFECYCLE_TITLE"),
                     description: L10n.t("PLANTDETAIL_LIFECYCLE_SUBTITLE"),
                     color: ArboreDesign.Colors.accentGold,
-                    destination: CycleDeVieView(lifecycle: translation?.lifeCycle)
+                    destination: CycleDeVieView(lifecycle: translation?.lifeCycle, display: display),
+                    daIcon: ArboreIcons.calendrierSaisons
                 )
                 GeneralInfoCard(
                     icon: "brain.head.profile",
                     title: L10n.t("PLANTDETAIL_CARE_TITLE"),
                     description: L10n.t("PLANTDETAIL_CARE_SUBTITLE"),
                     color: ArboreDesign.Colors.primaryGreen,
-                    destination: EntretienView(care: translation?.care)
+                    destination: EntretienView(care: translation?.care),
+                    daIcon: ArboreIcons.cerveauFeuille
                 )
             }
             .padding(.horizontal)
@@ -768,19 +771,31 @@ struct GeneralInfoCard<Destination: View>: View {
     let description: String
     let color: Color
     let destination: Destination
+    /// Icône de la direction artistique v2. Quand elle est fournie, elle
+    /// remplace le symbole SF et sa pastille teintée.
+    ///
+    /// La ligne reste **une ligne cliquable** : elle garde son ombre et son
+    /// chevron. C'est cette forme — et non le pictogramme — qui la distingue
+    /// des tuiles Essentiels, restées plates et sans chevron depuis #880
+    /// (friction n°12).
+    var daIcon: String? = nil
     @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var themeManager: ThemeManager
 
     var body: some View {
         NavigationLink(destination: destination) {
             HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(color.opacity(colorScheme == .dark ? 0.18 : 0.12))
-                        .frame(width: 38, height: 38)
-                    Image(systemName: icon)
-                        .foregroundColor(color)
-                        .font(.system(size: 18, weight: .medium))
+                if let daIcon {
+                    ArboreIcon(daIcon, size: 38)
+                } else {
+                    ZStack {
+                        Circle()
+                            .fill(color.opacity(colorScheme == .dark ? 0.18 : 0.12))
+                            .frame(width: 38, height: 38)
+                        Image(systemName: icon)
+                            .foregroundColor(color)
+                            .font(ArboreFont.scaled(size: 18, weight: .medium))
+                    }
                 }
 
                 VStack(alignment: .leading, spacing: 1) {

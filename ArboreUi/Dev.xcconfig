@@ -23,3 +23,12 @@
 // casse pas le build, elle laisse les variables vides — et `AppConfig` retombe
 // alors sur https://api.arbore.app.
 #include? "./Secrets.dev.xcconfig"
+
+// Rubrique « Debug Tools » du Profil : drapeau à part, SHOW_DEBUG_TOOLS.
+// Il n'est défini que pour un lancement local (ACTION = build : Run et Test
+// depuis Xcode ou xcodebuild). Une archive (ACTION = install), donc tout ce
+// qui part sur TestFlight, ne le reçoit pas : la rubrique n'y est pas
+// compilée, même quand la configuration définit DEBUG.
+SHOW_DEBUG_TOOLS_FLAG_build = SHOW_DEBUG_TOOLS
+SHOW_DEBUG_TOOLS_FLAG_install =
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(SHOW_DEBUG_TOOLS_FLAG_$(ACTION))

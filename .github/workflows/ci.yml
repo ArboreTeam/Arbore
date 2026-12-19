@@ -45,14 +45,14 @@ env:
   # sans cache, et la version réellement utilisée n'était pas celle affichée
   # (audit #338 constat 6). Trois endroits à tenir ensemble : ici, `go.mod` et
   # `ArboreBackend/Dockerfile`.
-  GO_VERSION: "1.27.4"
+  GO_VERSION: "1.27.5"
   PYTHON_VERSION: "3.11"
   # Alignée sur web/Dockerfile (node:24-alpine). Tester sur une version autre
   # que celle de l'image publiée, c'est tester autre chose que ce qui tourne.
   NODE_VERSION: "26"
   # latest-stable : chaque runner prend son Xcode le plus récent.
   # ios_ui tourne sur macos-15 → Xcode 26 (SDK iOS 26 requis pour Liquid Glass,
-  # ex. .buttonStyle(.glass)). ios_ar reste sur macos-14 → Xcode 16.x.
+  # ex. .buttonStyle(.glass)). ios_ar aussi sur macos-15 (macos-14 retirée le 02/11/2026).
   XCODE_VERSION: "latest-stable"
 
 jobs:
@@ -78,9 +78,11 @@ jobs:
             ios_ui:
               - 'ArboreUi/**'
               - '.github/workflows/ci.yml'
+              - 'scripts/pick-ios-simulator.sh'
             ios_ar:
               - 'ArboreARkit/**'
               - '.github/workflows/ci.yml'
+              - 'scripts/pick-ios-simulator.sh'
             web:
               - 'web/**'
               - '.github/workflows/ci.yml'
@@ -308,6 +310,22 @@ jobs:
       - name: 📥 Checkout code
         uses: actions/checkout@v7
 
+      # Les valeurs visuelles de la RA ont une seule source, ARGuideStyle :
+      # c'est ce qui donne le même tracé à la création d'un jardin et à son
+      # retracé. Échoue tôt, avant la compilation, si une couleur est écrite
+      # en dur dans le code de la RA.
+      - name: 🎨 Pas de couleur en dur dans la RA
+        working-directory: .
+        run: |
+          python3 scripts/check-ar-hardcoded-colors.py --self-test
+          python3 scripts/check-ar-hardcoded-colors.py
+
+      - name: 📳 Retours haptiques par ArboreFeedback seulement
+        working-directory: .
+        run: |
+          python3 scripts/check-feedback-central.py --self-test
+          python3 scripts/check-feedback-central.py
+
       - name: 🔧 Setup Xcode ${{ env.XCODE_VERSION }}
         uses: maxim-lobanov/setup-xcode@v1
         with:
@@ -335,6 +353,16 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pods-
 
+
+      - name: 📦 Cache Swift Package Manager
+        uses: actions/cache@v6
+        with:
+          path: |
+            ArboreUi/build/SourcePackages
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-spm-${{ hashFiles('ArboreUi/ArboreUi.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
       - name: 🔧 Install CocoaPods, xcpretty and xcresultparser
         run: |
           sudo gem install cocoapods -v 1.16.2
@@ -395,22 +423,6 @@ jobs:
           if [ -d ~/Library/Developer/Xcode/DerivedData ]; then
             rm -rf ~/Library/Developer/Xcode/DerivedData
           fi
-
-      - name: 🏗️ Build iOS App for Simulator
-        run: |
-          set -o pipefail
-          xcodebuild clean build \
-            -workspace ArboreUi.xcworkspace \
-            -scheme ArboreUi \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
-            -configuration Debug \
-            -derivedDataPath build/ \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGN_IDENTITY="" \
-            ARBORE_API_KEY="${{ secrets.ARBORE_API_KEY }}" \
-            ARBORE_BACKEND_PROTOCOL="${{ secrets.ARBORE_BACKEND_PROTOCOL }}" \
-            ARBORE_BACKEND_HOST="${{ secrets.ARBORE_BACKEND_HOST }}" \
-            | xcpretty
 
       # Vers quel backend les tests tapent, et pourquoi c'est DEV. (#725)
       #
@@ -489,14 +501,23 @@ jobs:
           # Deux clones exécutant simultanément testLaunch et
           # test_launchPerformance saturaient le simulateur et faisaient
           # expirer la capture d'écran — faux rouge (cf. run 33640578003).
-          xcodebuild test \
+          # Une seule compilation (#940). L'ancienne étape « Build iOS App »
+          # compilait avec d'autres réglages de signature et de clé : l'étape
+          # de test recompilait TOUT (~5 min perdues). On compile ici une fois,
+          # avec les réglages du test, puis on teste sans recompiler.
+          # Les simulateurs livrés changent d'une image macos-15 à l'autre (plus
+          # d'« iPhone 16 Pro » depuis l'image du 15/12/2026) : on prend un
+          # iPhone qui existe vraiment, sur le runtime iOS le plus récent, et le
+          # même pour la compilation et les tests.
+          xcrun simctl list devices available
+          UDID=$(../scripts/pick-ios-simulator.sh) || { echo "::error::aucun simulateur iPhone disponible sur l'image"; exit 1; }
+          mkdir -p build
+          xcodebuild build-for-testing \
             -workspace ArboreUi.xcworkspace \
             -scheme ArboreUi \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath build/ \
-            -resultBundlePath build/TestResults.xcresult \
             -enableCodeCoverage YES \
-            -maximum-concurrent-test-simulator-destinations 4 \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_ALLOWED=YES \
             CODE_SIGNING_REQUIRED=NO \
@@ -505,6 +526,21 @@ jobs:
             ARBORE_API_KEY="$ARBORE_API_KEY_EFFECTIVE" \
             ARBORE_BACKEND_PROTOCOL="${{ secrets.ARBORE_BACKEND_PROTOCOL }}" \
             ARBORE_BACKEND_HOST="$ARBORE_BACKEND_HOST_EFFECTIF" \
+            > build/build-output.log 2>&1 || {
+              grep -E "error:" build/build-output.log | sort -u | head -40
+              tail -40 build/build-output.log
+              exit 1
+            }
+          grep -E "\*\* TEST BUILD" build/build-output.log || true
+
+          xcodebuild test-without-building \
+            -workspace ArboreUi.xcworkspace \
+            -scheme ArboreUi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build/ \
+            -resultBundlePath build/TestResults.xcresult \
+            -enableCodeCoverage YES \
+            -maximum-concurrent-test-simulator-destinations 4 \
             2>&1 | tee build/test-output.log
           
           # Show diagnostic logs
@@ -707,7 +743,8 @@ jobs:
     if: >-
       (needs.changes.outputs.ios_ar == 'true' && (github.base_ref != 'main' || github.head_ref != 'dev'))
       || github.event_name == 'workflow_dispatch'
-    runs-on: macos-14
+    # macos-14 est retirée depuis le 2 novembre 2026 : ce job ne démarrait plus.
+    runs-on: macos-15
     timeout-minutes: 30
     defaults:
       run:
@@ -739,7 +776,7 @@ jobs:
           xcodebuild clean build \
             -project ArboreARkit.xcodeproj \
             -scheme ArboreARkit \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             -derivedDataPath build/ \
             CODE_SIGNING_ALLOWED=NO \
@@ -750,10 +787,14 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
+          # Les simulateurs livrés changent d'une image macos-15 à l'autre : on
+          # prend un iPhone qui existe vraiment, sur le runtime iOS le plus récent.
+          xcrun simctl list devices available
+          UDID=$(../scripts/pick-ios-simulator.sh) || { echo "::error::aucun simulateur iPhone disponible sur l'image"; exit 1; }
           xcodebuild test \
             -project ArboreARkit.xcodeproj \
             -scheme ArboreARkit \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath build/ \
             CODE_SIGNING_ALLOWED=NO \
             | xcpretty

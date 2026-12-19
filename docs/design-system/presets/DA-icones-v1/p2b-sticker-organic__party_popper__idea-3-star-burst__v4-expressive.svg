@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Confettis / Célébration — Pluie d’étoiles" data-icon="party_popper" data-style="p2b-sticker-organic" data-idea="idea-3-star-burst" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 33 11 L 36.82 19.74 L 46.31 20.67 L 39.18 27.01 L 41.23 36.33 L 33 31.5 L 24.77 36.33 L 26.82 27.01 L 19.69 20.67 L 29.18 19.74 Z" stroke-width="6"/><path d="M 17 34.5 L 19.35 39.76 L 25.08 40.37 L 20.8 44.24 L 22 49.88 L 17 47 L 12 49.88 L 13.2 44.24 L 8.92 40.37 L 14.65 39.76 Z" stroke-width="5"/><path d="M 49 35.5 L 51.06 40.17 L 56.13 40.68 L 52.33 44.08 L 53.41 49.07 L 49 46.5 L 44.59 49.07 L 45.67 44.08 L 41.87 40.68 L 46.94 40.17 Z" stroke-width="5"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 33 11 L 36.82 19.74 L 46.31 20.67 L 39.18 27.01 L 41.23 36.33 L 33 31.5 L 24.77 36.33 L 26.82 27.01 L 19.69 20.67 L 29.18 19.74 Z" stroke-width="6"/><path d="M 17 34.5 L 19.35 39.76 L 25.08 40.37 L 20.8 44.24 L 22 49.88 L 17 47 L 12 49.88 L 13.2 44.24 L 8.92 40.37 L 14.65 39.76 Z" stroke-width="5"/><path d="M 49 35.5 L 51.06 40.17 L 56.13 40.68 L 52.33 44.08 L 53.41 49.07 L 49 46.5 L 44.59 49.07 L 45.67 44.08 L 41.87 40.68 L 46.94 40.17 Z" stroke-width="5"/>
+  </g>
+  <g class="icon-art" transform="rotate(-5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 15 17 L 22 22 M 51 17 L 44 22 M 33 43 V 54" stroke="#D9534F" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 33 11 L 36.82 19.74 L 46.31 20.67 L 39.18 27.01 L 41.23 36.33 L 33 31.5 L 24.77 36.33 L 26.82 27.01 L 19.69 20.67 L 29.18 19.74 Z" fill="#F8D87C" stroke="#DFA64B" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M 17 34.5 L 19.35 39.76 L 25.08 40.37 L 20.8 44.24 L 22 49.88 L 17 47 L 12 49.88 L 13.2 44.24 L 8.92 40.37 L 14.65 39.76 Z" fill="#DC8536" stroke="#4A9158" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M 49 35.5 L 51.06 40.17 L 56.13 40.68 L 52.33 44.08 L 53.41 49.07 L 49 46.5 L 44.59 49.07 L 45.67 44.08 L 41.87 40.68 L 46.94 40.17 Z" fill="#D9534F" stroke="#AD3B37" stroke-width="1.6" stroke-linejoin="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <circle cx="14" cy="13" r="3" fill="#DFA64B"/>
+  </g>
+</svg>

@@ -1,5 +1,10 @@
-The health scan no longer closes the app on iPad.
+New look and redesigned AR:
+- Garden outline, exposure choice and hints under the viewfinder redesigned; more natural lighting on the plants.
+- The plants you tick arrive in a "To place" queue, placed one by one, with a soft shadow on the ground.
+- New garden plan: circles at adult size, "plants too close" alert, "Recenter" after zooming.
 
-• When taking the photo, the app asked for the flash without checking that it exists. iPads have none on the back, and the app closed. The flash is now set only on devices that have one.
-
-Nothing else changes since version 1.0.3.
+Also to test:
+- Suggested garden: nothing is ticked by default, animated loading, "Back" button.
+- Watering reminders: the suggested interval comes from the plant card; default setting in Profile > Notifications.
+- Redesigned vibrations, setting in Profile > Accessibility.
+- Dates in the app language, thumbnails up to date everywhere.

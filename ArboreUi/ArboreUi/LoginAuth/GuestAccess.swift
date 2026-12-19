@@ -4,14 +4,33 @@ import SwiftUI
 // GuestAccess.swift — accès invité (issue #391).
 //
 // Le backend distingue le rôle `guest` (session Firebase anonyme) du rôle
-// `member`, et ferme aux invités tout ce qui suppose un compte durable :
-// jardins, profil, consentements, export RGPD. Ces routes répondent
+// `member`. Seul le sous-groupe `account` (`RequireAccount`,
+// ArboreBackend/main.go:2682-2683) est fermé aux invités, avec
 // `403 ACCOUNT_REQUIRED`, que `NetworkManager` remonte en
-// `NetworkError.accountRequired`.
+// `NetworkError.accountRequired` :
+//   - le profil : `POST /users`, `GET /users/:uid`, `PATCH /users/me`,
+//     la photo (`/users/:uid/photo`) ;
+//   - `POST /users/me/apple-link` ;
+//   - les consentements : `POST /consents`, `GET /consents`,
+//     `GET /consents/latest`.
+//
+// Restent OUVERTS aux invités (groupe `protected` seul) : les jardins
+// (`/gardens`, #393, main.go:2728 et suivantes), l'assistant `/chat` et
+// `/diagnose` (main.go:2743-2744, avec quotas), le catalogue (`/plants`,
+// `/pots`, `/models`), `/climate/profile`, et les deux routes du RGPD
+// `GET /users/export` (Art. 15) et `DELETE /users` (Art. 17, main.go:2715-2718).
+//
+// Les jardins d'un invité sont donc bien enregistrés côté serveur, sous son uid
+// anonyme. Ce que l'invité ne peut pas faire, c'est tenir un profil ni
+// consigner de consentements serveur. Le compte anonyme n'a, lui, aucune
+// identité à retrouver : le déconnecter ou attendre sa purge par Firebase (30
+// jours d'inactivité) fait perdre l'accès à ces jardins. Créer un compte les
+// conserve (F17, `GuestLinking.swift`).
 //
 // Ce fichier regroupe les trois éléments côté client :
 //   1. `GuestSession`  — savoir si la session courante est anonyme
-//   2. `AccountRequiredPresenter` — l'invitation à créer un compte
+//   2. `AccountRequiredAlert` — l'invitation à créer un compte (F17 : elle ouvre
+//      l'inscription EN GARDANT la session, voir `GuestLinking.swift`)
 //   3. `ContinueAsGuestButton`    — le point d'entrée sur login et inscription
 
 // MARK: - 1. État de la session
@@ -25,7 +44,11 @@ enum GuestSession {
     /// la déduit de `sign_in_provider` dans le token signé, que le client ne
     /// peut pas falsifier.
     static var isGuest: Bool {
-        Auth.auth().currentUser?.isAnonymous == true
+        #if DEBUG
+        // `-mockInvite` : état invité sans Firebase, pour les tests d'interface.
+        if MockGarden.estInvite { return true }
+        #endif
+        return Auth.auth().currentUser?.isAnonymous == true
     }
 
     /// Ouvre une session invité.
@@ -47,23 +70,96 @@ enum GuestSession {
         }
     }
 
-    /// Quitte la session invité pour rejoindre l'écran d'authentification.
+    /// Ferme la session invité SANS toucher à l'indicateur `isLoggedIn`.
     ///
-    /// La session anonyme est **fermée**. Tant que `linkWithCredential` n'est
-    /// pas en place (#391, section 4), l'uid anonyme ne peut pas être conservé
-    /// à travers une inscription ; le laisser ouvert derrière un écran de
-    /// connexion produirait un état incohérent — utilisateur Firebase présent,
-    /// application affichant « déconnecté ».
+    /// Sert au repli de F17 : l'invité a confirmé qu'il se connecte à un compte
+    /// existant (ses jardins ne lui seront pas transférés) et la connexion suit
+    /// aussitôt. Basculer `isLoggedIn` ici démonterait l'écran d'inscription en
+    /// plein parcours.
     ///
-    /// Les jardins déjà créés restent sur l'appareil : ce sont des fichiers
-    /// locaux (`scene_*.json`, WorldMap), indépendants de la session.
-    static func exitToAuthentication() {
+    /// Aucune donnée locale n'est supprimée : les jardins restent attribués à
+    /// l'uid anonyme et sont simplement masqués au compte suivant (#394).
+    static func leaveGuestSession() {
         // Même raison qu'à la déconnexion ordinaire (#394) : les bascules
         // `privacy_*` sont locales et survivraient à la session, faisant
         // hériter au compte suivant des choix d'un invité.
         LocalDataOwnership.clearConsentStateOnLogout()
         try? Auth.auth().signOut()
+    }
+
+    /// Quitte la session invité pour rejoindre l'écran d'authentification.
+    ///
+    /// C'est la déconnexion explicite d'un invité, et elle garde son
+    /// comportement : la session anonyme est fermée, l'uid est perdu pour
+    /// l'utilisateur. Le chemin de CRÉATION de compte n'y passe plus : il lie
+    /// l'inscription à la session (`GuestLinking`) et conserve l'uid.
+    ///
+    /// Les jardins déjà créés restent sur l'appareil : ce sont des fichiers
+    /// locaux (`scene_*.json`, WorldMap), indépendants de la session.
+    static func exitToAuthentication() {
+        leaveGuestSession()
         UserDefaults.standard.set(false, forKey: "isLoggedIn")
+    }
+
+    /// Reconstruit l'interface principale après un changement de compte fait
+    /// depuis une session invité (repli F17) : l'accueil déjà monté afficherait
+    /// sinon les jardins du compte précédent.
+    static func restartMainInterface() {
+        UserDefaults.standard.set(false, forKey: "isLoggedIn")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            UserDefaults.standard.set(true, forKey: "isLoggedIn")
+        }
+    }
+}
+
+/// L'état invité, OBSERVABLE par les vues.
+///
+/// `GuestSession.isGuest` est une lecture ponctuelle : une vue qui s'en sert
+/// garde la valeur lue à son dernier rendu. Après une liaison F17, le Profil
+/// affichait donc encore « Créer un compte » jusqu'au changement d'onglet.
+///
+/// Deux sources tiennent cet état à jour :
+///   - `markLinked()`, appelé par `GuestLinking` juste après un `link(with:)`
+///     réussi. C'est la source sûre : la liaison garde le même uid, et
+///     `addStateDidChangeListener` ne se déclenche pas quand l'uid ne change pas ;
+///   - les écouteurs Firebase (changement d'utilisateur ET changement de jeton),
+///     pour la connexion, la déconnexion et le renouvellement du jeton qui suit
+///     la liaison.
+@MainActor
+final class GuestSessionState: ObservableObject {
+    static let shared = GuestSessionState()
+
+    @Published private(set) var isGuest: Bool
+
+    private let read: () -> Bool
+    private var handles: [NSObjectProtocol] = []
+
+    init(read: @escaping () -> Bool = { GuestSession.isGuest }) {
+        self.read = read
+        self.isGuest = read()
+    }
+
+    /// Branche les écouteurs Firebase. Idempotent. À appeler après
+    /// `FirebaseApp.configure()`.
+    func startListening() {
+        guard handles.isEmpty else { return }
+        handles.append(Auth.auth().addStateDidChangeListener { [weak self] _, _ in
+            Task { @MainActor in self?.refresh() }
+        })
+        handles.append(Auth.auth().addIDTokenDidChangeListener { [weak self] _, _ in
+            Task { @MainActor in self?.refresh() }
+        })
+    }
+
+    /// Relit l'état de la session.
+    func refresh() {
+        let value = read()
+        if value != isGuest { isGuest = value }
+    }
+
+    /// La session invité vient d'être liée à un compte : elle n'est plus anonyme.
+    func markLinked() {
+        if isGuest { isGuest = false }
     }
 }
 
@@ -72,20 +168,26 @@ enum GuestSession {
 /// Modificateur présentant l'invitation quand une action est refusée à un
 /// invité. Centralisé pour que le message et les actions restent identiques
 /// partout — l'alternative serait une alerte réécrite dans chaque écran.
+///
+/// F17 : « Créer un compte » ouvre l'inscription SANS fermer la session. Le
+/// compte créé est rattaché à l'invité (même uid), donc ses jardins le suivent.
 struct AccountRequiredAlert: ViewModifier {
     @Binding var isPresented: Bool
-    var onCreateAccount: () -> Void
+    @State private var showSignUp = false
 
     func body(content: Content) -> some View {
-        content.alert(
-            L10n.t("GUEST_ACCOUNT_REQUIRED_TITLE"),
-            isPresented: $isPresented
-        ) {
-            Button(L10n.t("GUEST_ACCOUNT_REQUIRED_CTA")) { onCreateAccount() }
-            Button(L10n.t("COMMON_CANCEL"), role: .cancel) {}
-        } message: {
-            Text(L10n.t("GUEST_ACCOUNT_REQUIRED_MESSAGE"))
-        }
+        content
+            .alert(
+                L10n.t("GUEST_ACCOUNT_REQUIRED_TITLE"),
+                isPresented: $isPresented
+            ) {
+                Button(L10n.t("GUEST_ACCOUNT_REQUIRED_CTA")) { showSignUp = true }
+                    .accessibilityIdentifier("guest.createAccount")
+                Button(L10n.t("COMMON_CANCEL"), role: .cancel) {}
+            } message: {
+                Text(L10n.t("GUEST_ACCOUNT_REQUIRED_MESSAGE"))
+            }
+            .guestSignUpSheet(isPresented: $showSignUp)
     }
 }
 
@@ -94,11 +196,15 @@ extension View {
     ///
     /// À brancher sur un `@State` que l'appelant passe à `true` lorsqu'il
     /// intercepte `NetworkError.accountRequired`.
-    func accountRequiredAlert(
-        isPresented: Binding<Bool>,
-        onCreateAccount: @escaping () -> Void
-    ) -> some View {
-        modifier(AccountRequiredAlert(isPresented: isPresented, onCreateAccount: onCreateAccount))
+    func accountRequiredAlert(isPresented: Binding<Bool>) -> some View {
+        modifier(AccountRequiredAlert(isPresented: isPresented))
+    }
+
+    /// Présente l'inscription depuis une session invité (liaison F17).
+    func guestSignUpSheet(isPresented: Binding<Bool>) -> some View {
+        sheet(isPresented: isPresented) {
+            NavigationStack { SignUpView() }
+        }
     }
 }
 
@@ -163,7 +269,7 @@ struct ContinueAsGuestButton: View {
                         ProgressView().scaleEffect(0.8)
                     }
                     Text(L10n.t("AUTH_CONTINUE_AS_GUEST"))
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(ArboreFont.scaled(size: 15, weight: .semibold, design: .rounded))
                 }
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                 .frame(maxWidth: .infinity)
@@ -173,11 +279,10 @@ struct ContinueAsGuestButton: View {
             .disabled(isSigningIn)
             .buttonStyle(.plain)
 
-            // Le sous-titre annonce ce que l'invité PERD, pas ce qu'il gagne.
-            // Sans cela, la déception arrive au premier jardin non sauvegardé,
-            // c'est-à-dire après plusieurs minutes de travail.
+            // Le sous-titre rassure : les jardins d'un invité sont enregistrés,
+            // et créer un compte plus tard les conserve (F17).
             Text(L10n.t("AUTH_CONTINUE_AS_GUEST_SUBTITLE"))
-                .font(.system(size: 12))
+                .font(ArboreFont.scaled(size: 12))
                 .foregroundColor(ArboreDesign.Colors.placeholder)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -267,11 +372,11 @@ private struct GuestAcceptanceSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 Text(L10n.t("GUEST_ACCEPT_TITLE"))
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .font(ArboreFont.scaled(size: 22, weight: .bold, design: .rounded))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 Text(L10n.t("GUEST_ACCEPT_BODY"))
-                    .font(.system(size: 15))
+                    .font(ArboreFont.scaled(size: 15))
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -327,7 +432,7 @@ private struct GuestAcceptanceSheet: View {
 
                 Button(action: { dismiss() }) {
                     Text(L10n.t("COMMON_BACK"))
-                        .font(.system(size: 15, weight: .medium, design: .rounded))
+                        .font(ArboreFont.scaled(size: 15, weight: .medium, design: .rounded))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .frame(maxWidth: .infinity)
                 }

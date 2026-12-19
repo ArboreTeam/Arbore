@@ -12,6 +12,8 @@ struct CatalogueView: View {
     @State private var plants: [Plant] = []
     @State private var isLoading = true
     @State private var errorMessage: String?
+    /// Requête qui a rempli `plants` : elle porte la langue (`?lang=`).
+    @State private var loadedEndpoint: String?
     
     // Filtres
     @State private var filters = PlantFilters()
@@ -24,7 +26,7 @@ struct CatalogueView: View {
         NavigationStack {
             ZStack {
                 // 1. Fond général
-                themeManager.backgroundColor
+                ArboreDesign.Colors.background
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0) {
@@ -43,8 +45,11 @@ struct CatalogueView: View {
                     .environmentObject(themeManager)
             }
             .onAppear {
-                fetchPlants()
+                loadPlantsIfNeeded()
             }
+            #if DEBUG
+            .modifier(MockGardenPileCatalogue())
+            #endif
         }
     }
     
@@ -54,8 +59,8 @@ struct CatalogueView: View {
             
             // Titre de la page
             Text(L10n.t("CATALOG_TITLE"))
-                .font(.system(size: 34, weight: .bold, design: .rounded))
-                .foregroundColor(themeManager.textColor)
+                .font(ArboreFont.scaled(size: 34, weight: .bold, design: .rounded))
+                .foregroundColor(ArboreDesign.Colors.textPrimary)
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
             
@@ -63,8 +68,8 @@ struct CatalogueView: View {
             HStack(spacing: 12) {
                 // Loupe
                 Image(systemName: "magnifyingglass")
-                    .foregroundColor(themeManager.secondaryTextColor)
-                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                 
                 // Champ de texte
                 TextField(
@@ -72,7 +77,7 @@ struct CatalogueView: View {
                     text: $searchText
                 )
                 .focused($isSearchFocused)
-                .foregroundColor(themeManager.textColor)
+                .foregroundColor(ArboreDesign.Colors.textPrimary)
                 
                 // Bouton effacer (X)
                 if !searchText.isEmpty {
@@ -81,7 +86,7 @@ struct CatalogueView: View {
                         isSearchFocused = false
                     }) {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(themeManager.secondaryTextColor)
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
                     }
                 }
                 
@@ -93,12 +98,12 @@ struct CatalogueView: View {
                 Button(action: { showFilters = true }) {
                     ZStack {
                         Image(systemName: "slider.horizontal.3")
-                            .foregroundColor(themeManager.brandPrimary)
-                            .font(.system(size: 20))
+                            .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                            .font(ArboreFont.scaled(size: 20))
                         
                         if filters.isActive {
                             Circle()
-                                .fill(themeManager.systemRed)
+                                .fill(ArboreDesign.Colors.danger)
                                 .frame(width: 8, height: 8)
                                 .offset(x: 10, y: -10)
                         }
@@ -109,7 +114,7 @@ struct CatalogueView: View {
             .padding(.horizontal, 16)
             .background(
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(themeManager.cardBackgroundColor)
+                    .fill(ArboreDesign.Colors.card)
                     .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5) // Ombre très douce
             )
             .padding(.horizontal, 20)
@@ -120,13 +125,13 @@ struct CatalogueView: View {
                 Text(resultsCountText)
                     .font(.caption)
                     .fontWeight(.medium)
-                    .foregroundColor(themeManager.secondaryTextColor)
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 8)
                     .transition(.opacity)
             }
         }
-        .background(themeManager.backgroundColor) // Fond pour cacher le contenu qui scrolle dessous
+        .background(ArboreDesign.Colors.background) // Fond pour cacher le contenu qui scrolle dessous
         .padding(.bottom, 10)
     }
     
@@ -141,10 +146,10 @@ struct CatalogueView: View {
                 VStack(spacing: 10) {
                     Image(systemName: "exclamationmark.triangle")
                         .font(.largeTitle)
-                        .foregroundColor(themeManager.systemRed)
+                        .foregroundColor(ArboreDesign.Colors.danger)
                     Text(errorMessage)
                         .multilineTextAlignment(.center)
-                        .foregroundColor(themeManager.secondaryTextColor)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .padding()
                     Button(L10n.t("COMMON_RETRY")) {
                         fetchPlants()
@@ -192,7 +197,9 @@ struct CatalogueView: View {
         
         // Filtre par recherche texte
         if !searchText.isEmpty {
-            result = result.filter { $0.name.lowercased().contains(searchText.lowercased()) }
+            // Sur le nom affiché comme sur celui du catalogue : la recherche ne
+            // perd rien au nettoyage du nom.
+            result = result.filter { PlantDisplayName.matches($0.name, query: searchText) }
         }
         
         // Filtre par critères (lumière, eau, difficulté).
@@ -205,18 +212,33 @@ struct CatalogueView: View {
         return result
     }
 
+    /// Au retour d'une fiche, la liste est déjà là : on ne la recharge pas.
+    /// La recharger remplaçait la grille par l'indicateur de chargement, et la
+    /// grille recréée repartait en haut du catalogue (friction 30).
+    private func loadPlantsIfNeeded() {
+        let endpoint = AppLanguage.plantsEndpoint("/plants")
+        guard CatalogueReload.shouldFetch(
+            hasPlants: !plants.isEmpty,
+            loadedEndpoint: loadedEndpoint,
+            endpoint: endpoint
+        ) else { return }
+        fetchPlants()
+    }
+
     func fetchPlants() {
         self.isLoading = true
+        let endpoint = AppLanguage.plantsEndpoint("/plants")
 
         Task {
             do {
                 let plants: [Plant] = try await NetworkManager.shared.request(
-                    endpoint: "/plants",
+                    endpoint: endpoint,
                     method: .GET
                 )
 
                 await MainActor.run {
                     self.plants = plants
+                    self.loadedEndpoint = endpoint
                     self.errorMessage = nil
                     self.isLoading = false
                 }
@@ -228,5 +250,16 @@ struct CatalogueView: View {
                 }
             }
         }
+    }
+}
+
+/// Quand le catalogue doit relire `/plants` en revenant à l'écran.
+enum CatalogueReload {
+    /// Vrai au premier affichage, ou si la langue de l'app a changé depuis la
+    /// dernière lecture (la requête porte `?lang=`). Faux au retour d'une
+    /// fiche : la liste reste en place, et sa position avec elle.
+    static func shouldFetch(hasPlants: Bool, loadedEndpoint: String?, endpoint: String) -> Bool {
+        guard hasPlants, let loadedEndpoint else { return true }
+        return loadedEndpoint != endpoint
     }
 }

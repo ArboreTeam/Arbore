@@ -14,6 +14,11 @@ import UserNotifications
 
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool{
+        #if DEBUG
+        // Jardin factice (`-mockGarden`) : l'interception réseau se pose avant tout SDK.
+        MockGarden.installerSiDemande()
+        #endif
+
         // Sentry en premier (issue #205), AVANT Firebase, pour capturer aussi un
         // éventuel crash pendant l'init de Firebase. No-op sans DSN.
         //
@@ -24,6 +29,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         SentryManager.start()
 
         FirebaseApp.configure()
+        // F17 : avant tout appel réseau, réarme le verrou d'un invité converti
+        // par e-mail dont la vérification n'est pas finie (cf. GuestLinking.swift).
+        EmailVerificationResume.rearmIfNeeded()
         NotificationManager.shared.configureCategories()
         UNUserNotificationCenter.current().delegate = self
 
@@ -39,6 +47,10 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         // Le contexte user Sentry suit l'état d'auth Firebase (login → UID,
         // logout → nil). Centralisé ici : inutile de toucher chaque écran de
         // connexion/déconnexion.
+        // État invité observable (F17) : le Profil s'y abonne.
+        GuestSessionState.shared.startListening()
+        AccountIdentityState.shared.startListening()
+
         Auth.auth().addStateDidChangeListener { _, user in
             if let uid = user?.uid {
                 SentryManager.setUser(uid: uid)

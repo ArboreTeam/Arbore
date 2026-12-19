@@ -4,7 +4,7 @@ import { environnement, environnements } from '@/lib/generator/config';
 import {
   CLARTE_CIEL_MAX, REGLAGES_VIGNETTE, deposerVignettes, fileVignettes, reglagesValides,
 } from '@/lib/generator/depot';
-import { bonHote, corps, introuvable } from '@/lib/generator/http';
+import { bonHote, corps, introuvable, sessionValide, nonAuthentifie } from '@/lib/generator/http';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -30,6 +30,7 @@ export async function GET(req: NextRequest) {
  */
 export async function POST(req: NextRequest) {
   if (!bonHote(req)) return introuvable();
+  if (!(await sessionValide(req))) return nonAuthentifie();
   const c = await corps<{ env?: string; plantes?: unknown; reglages?: unknown }>(req);
 
   const env = typeof c?.env === 'string' ? environnement(c.env) : null;

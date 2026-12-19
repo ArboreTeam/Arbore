@@ -9,7 +9,7 @@ struct EntretienView: View {
 
     var body: some View {
         ZStack {
-            themeManager.backgroundColor
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
@@ -20,8 +20,8 @@ struct EntretienView: View {
                     if let care = care, hasAnyCareInfo(care) {
                         if let weekly = care.weekly, !weekly.isEmpty {
                             routineSection(
-                                icon: "clock.badge.checkmark",
-                                iconColor: Color(hex: "#22C55E"),
+                                icon: ArboreIcons.calendrierCoche,
+                                iconColor: ArboreDesign.Colors.success,
                                 title: NSLocalizedString("ENTDETAIL_SECTION_WEEKLY_TITLE", comment: ""),
                                 tips: weekly
                             )
@@ -29,8 +29,8 @@ struct EntretienView: View {
 
                         if let monthly = care.monthly, !monthly.isEmpty {
                             routineSection(
-                                icon: "calendar",
-                                iconColor: Color(hex: "#FACC15"),
+                                icon: ArboreIcons.calendrierMois,
+                                iconColor: ArboreDesign.Colors.success,
                                 title: NSLocalizedString("ENTDETAIL_SECTION_MONTHLY_TITLE", comment: ""),
                                 tips: monthly
                             )
@@ -38,8 +38,8 @@ struct EntretienView: View {
 
                         if let yearly = care.yearly, !yearly.isEmpty {
                             routineSection(
-                                icon: "calendar.badge.exclamationmark",
-                                iconColor: Color(hex: "#FB923C"),
+                                icon: ArboreIcons.calendrierSaisons,
+                                iconColor: ArboreDesign.Colors.success,
                                 title: NSLocalizedString("ENTDETAIL_SECTION_YEARLY_TITLE", comment: ""),
                                 tips: yearly
                             )
@@ -47,10 +47,11 @@ struct EntretienView: View {
 
                         if let extra = care.extraTips, !extra.isEmpty {
                             routineSection(
-                                icon: "lightbulb.fill",
-                                iconColor: Color(hex: "#38BDF8"),
+                                icon: ArboreIcons.ampoule,
+                                iconColor: ArboreDesign.Colors.accentGold,
                                 title: NSLocalizedString("ENTDETAIL_SECTION_EXTRA_TITLE", comment: ""),
-                                tips: extra
+                                tips: extra,
+                                asTasks: false
                             )
                         }
 
@@ -58,12 +59,12 @@ struct EntretienView: View {
                     } else {
                         // Aucune donnée -> message par défaut
                         CareSectionCard(
-                            icon: "brain.head.profile",
-                            iconColor: Color(hex: "#6366F1"),
+                            icon: ArboreIcons.cerveauFeuille,
+                            iconColor: ArboreDesign.Colors.primaryGreen,
                             title: NSLocalizedString("ENTDETAIL_INFO_UNAVAILABLE_TITLE", comment: "")
                         ) {
                             Text(NSLocalizedString("ENTDETAIL_INFO_UNAVAILABLE_BODY", comment: ""))
-                                .font(.system(size: 14))
+                                .font(ArboreFont.scaled(size: 14))
                                 .foregroundColor(secondaryTextColor)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -73,11 +74,17 @@ struct EntretienView: View {
                 }
                 .padding(.top, 16)
                 .padding(.horizontal, 16)
-                .padding(.bottom, 32)
+                .padding(.bottom, 56)
             }
         }
         .navigationTitle(NSLocalizedString("ENTDETAIL_NAV_TITLE", comment: ""))
         .navigationBarTitleDisplayMode(.inline)
+        // Friction F11, corrigée sur la fiche plante (#874) puis sur la page
+        // santé (#884), jamais sur les autres pages du guide : sans fond, la
+        // barre d'onglets reste transparente et la dernière carte se lit à
+        // travers. Même correctif, pour la même raison.
+        .toolbarBackground(ArboreDesign.Colors.background, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 
     // MARK: - Helpers couleurs
@@ -103,47 +110,39 @@ struct EntretienView: View {
 
     private var headerHero: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color(hex: "#1E293B"),
-                            Color(hex: "#111827")
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+            RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
+                .fill(ArboreDesign.Colors.card)
+                .overlay(
+                    RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(0.35), radius: 18, x: 0, y: 10)
+                .shadow(color: ArboreDesign.Colors.shadow, radius: 10, x: 0, y: 4)
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(Color.white.opacity(0.10))
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "brain.head.profile")
-                            .font(.system(size: 32))
-                            .foregroundColor(Color(hex: "#A855F7"))
-                    }
+                    // Icône du CSV de la DA v2, comme sur la page Santé.
+                    ArboreIcon(ArboreIcons.cerveauFeuille, size: 64)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(NSLocalizedString("ENTDETAIL_HEADER_TITLE", comment: ""))
-                            .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(.white)
+                            .font(ArboreFont.scaled(size: 24, weight: .bold))
+                            .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                         Text(subtitleText)
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.white.opacity(0.85))
-                            .lineLimit(1)
+                            .font(ArboreFont.scaled(size: 14, weight: .medium))
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
+                            // Deux lignes au plus, comme sur le kit : une
+                            // seule coupait la valeur en plein milieu.
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Spacer()
                 }
 
                 Text(NSLocalizedString("ENTDETAIL_HEADER_DESCRIPTION", comment: ""))
-                    .font(.system(size: 13))
-                    .foregroundColor(.white.opacity(0.85))
+                    .font(ArboreFont.scaled(size: 13))
+                    .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(18)
@@ -165,7 +164,10 @@ struct EntretienView: View {
         icon: String,
         iconColor: Color,
         title: String,
-        tips: [String]
+        tips: [String],
+        /// Une routine est une tâche : elle garde sa coche. Une astuce n'en
+        /// est pas une : elle prend la puce commune, comme sur le kit.
+        asTasks: Bool = true
     ) -> some View {
         CareSectionCard(
             icon: icon,
@@ -174,7 +176,11 @@ struct EntretienView: View {
         ) {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(tips, id: \.self) { tip in
-                    CareChecklistRow(text: tip)
+                    if asTasks {
+                        CareChecklistRow(text: tip)
+                    } else {
+                        GuideBulletRow(text: tip)
+                    }
                 }
             }
         }
@@ -190,23 +196,8 @@ struct EntretienView: View {
                 Image(systemName: "checklist")
                 Text(NSLocalizedString("ENTDETAIL_CTA_CREATE_CHECKLIST_TITLE", comment: ""))
             }
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundColor(.black)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity)
-            .background(
-                LinearGradient(
-                    colors: [
-                        Color(hex: "#E9D5FF"),
-                        Color(hex: "#C4B5FD")
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-            .cornerRadius(22)
-            .shadow(color: Color.black.opacity(0.25), radius: 10, x: 0, y: 6)
         }
+        .buttonStyle(.arborePrimary)
         .padding(.horizontal, 20)
     }
 }
@@ -241,23 +232,17 @@ private struct CareSectionCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(iconColor.opacity(0.18))
-                        .frame(width: 40, height: 40)
-                    Image(systemName: icon)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(iconColor)
-                }
+                ArboreIcon(icon, size: 40)
 
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
                     .foregroundColor(titleColor)
 
                 Spacer()
             }
 
             content
+                .environment(\.guideSectionColor, iconColor)
         }
         .padding(16)
         .background(
@@ -265,7 +250,7 @@ private struct CareSectionCard<Content: View>: View {
                 .fill(cardBackgroundColor)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                        .stroke(ArboreDesign.Colors.border, lineWidth: 1)
                 )
         )
     }
@@ -278,12 +263,12 @@ private struct CareChecklistRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 16))
-                .foregroundColor(Color(hex: "#22C55E"))
+                .font(ArboreFont.scaled(size: 16))
+                .foregroundColor(ArboreDesign.Colors.success)
                 .padding(.top, 2)
 
             Text(text)
-                .font(.system(size: 14))
+                .font(ArboreFont.scaled(size: 14))
                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.9) : .black.opacity(0.9))
                 .fixedSize(horizontal: false, vertical: true)
 

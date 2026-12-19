@@ -201,7 +201,7 @@ struct ChangePasswordView: View {
                     newPassword = ""
                     confirmPassword = ""
                     successMessage = L10n.t("CHANGE_PASSWORD_SUCCESS")
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    ArboreFeedback.shared.play(.enregistre)
                 }
             }
         }

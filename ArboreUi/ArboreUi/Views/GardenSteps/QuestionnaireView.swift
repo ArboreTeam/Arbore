@@ -1,18 +1,6 @@
 import SwiftUI
 import RoomPlan
 
-// MARK: - Theme Colors
-
-extension Color {
-    static let gardenPrimary = ArboreDesign.Colors.primaryGreen
-    static let gardenAccent = ArboreDesign.Colors.secondaryGreen
-    static let gardenCardBorder = ArboreDesign.Colors.primaryGreen.opacity(0.2)
-
-    static var gardenBackground: Color {
-        ArboreDesign.Colors.background
-    }
-}
-
 // MARK: - Answer Models
 
 enum ScanMethod: String {
@@ -97,12 +85,18 @@ enum GardenSpaceType: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Icône de la direction artistique v2 (`ArboreIcons`).
+    ///
+    /// Le CSV de la DA fait foi, identifiant par identifiant
+    /// (`questionnaire.piece`, `.balcon`, `.terrasse`, `.jardin`) : la
+    /// terrasse porte la maison au jardin, le jardin la maison au balcon
+    /// fleuri. Le transat, lui, appartient à `plan.type-d-espace`.
     var iconName: String {
         switch self {
-        case .interior: return "house"
-        case .balcony: return "building.2"
-        case .terrace: return "chair.lounge"
-        case .garden: return "house.and.flag"
+        case .interior: return ArboreIcons.salon
+        case .balcony: return ArboreIcons.immeuble
+        case .terrace: return ArboreIcons.maisonJardin
+        case .garden: return ArboreIcons.balconJardin
         }
     }
 
@@ -142,12 +136,17 @@ enum SunExposure: String, CaseIterable, Identifiable {
     
     var id: String { rawValue }
     
+    /// Icône de la direction artistique v2 (`ArboreIcons`), comme à l'étape
+    /// « Choisir l'espace ». Les symboles SF faisaient de cette étape la
+    /// seule du questionnaire à mélanger deux dessins d'icônes.
     var iconName: String {
         switch self {
-        case .fullSun: return "sun.max"
-        case .partialShade: return "cloud.sun"
-        case .shade: return "cloud"
-        case .unknown: return "questionmark.circle"
+        case .fullSun: return ArboreIcons.soleilPlein
+        case .partialShade: return ArboreIcons.soleilVoile
+        case .shade: return ArboreIcons.nuage
+        // « Je ne sais pas » n'a pas de concept météo : l'info-feuille, déjà
+        // employée ailleurs pour une précision, est le plus proche.
+        case .unknown: return ArboreIcons.infoFeuille
         }
     }
     
@@ -177,11 +176,18 @@ enum MaintenanceLevel: String, CaseIterable, Identifiable {
     
     var id: String { rawValue }
     
+    /// Icône de la direction artistique v2 (`ArboreIcons`), comme à l'étape
+    /// « Choisir l'espace ».
+    ///
+    /// Le pouce levé ne disait rien du jardinage : il félicitait. Les trois
+    /// niveaux se lisent maintenant par l'effort qu'ils demandent — une seule
+    /// goutte pour « arrosage minimal », une plante en pot pour « un peu
+    /// d'attention », des outils croisés pour « y consacrer du temps ».
     var iconName: String {
         switch self {
-        case .veryEasy: return "hand.thumbsup"
-        case .easy: return "leaf"
-        case .demanding: return "wrench.and.screwdriver"
+        case .veryEasy: return ArboreIcons.goutteUnique
+        case .easy: return ArboreIcons.potMonstera
+        case .demanding: return ArboreIcons.outilsCroises
         }
     }
     
@@ -291,9 +297,8 @@ final class GardenWizardState: ObservableObject {
 // MARK: - Wizard Steps
 
 enum GardenWizardStep: Int, CaseIterable, Identifiable {
-    case intro
-    case style
     case spaceType
+    case style
     case exposure
     case maintenance
     case safety
@@ -303,11 +308,40 @@ enum GardenWizardStep: Int, CaseIterable, Identifiable {
                          //   "Placer mes plantes en AR" CTA.
 
     var id: Int { rawValue }
+
+    /// Première étape du parcours : le type d'espace, sans écran
+    /// d'introduction. Le lieu conditionne la suite (l'étape `soil` n'existe
+    /// que pour un jardin), il se demande donc en premier.
+    static let first: GardenWizardStep = .spaceType
+
+    /// Étapes parcourues, dans l'ordre, pour un type d'espace donné.
+    static func flow(for spaceType: GardenSpaceType?) -> [GardenWizardStep] {
+        var steps: [GardenWizardStep] = [.spaceType, .style, .exposure, .maintenance, .safety]
+
+        if spaceType == .garden {
+            steps.append(.soil)
+        }
+
+        // 🆕 Ordre inversé : on trace d'abord (scanMethod déclenche le
+        // tracé AR + crée le jardin en base avec sa boundary), puis on
+        // suggère des plantes en s'appuyant sur les vraies dimensions
+        // mesurées. L'étape summary a été retirée — l'AI suggestion est
+        // désormais la dernière étape et expose le CTA placement.
+        steps.append(contentsOf: [.scanMethod, .aiSuggestion])
+        return steps
+    }
+
+    /// Étape qui précède `step` dans `steps`, ou `nil` s'il n'y en a pas :
+    /// « Retour » ferme alors le questionnaire au lieu de rester inerte.
+    static func previous(of step: GardenWizardStep, in steps: [GardenWizardStep]) -> GardenWizardStep? {
+        guard let index = steps.firstIndex(of: step), index > 0 else { return nil }
+        return steps[index - 1]
+    }
 }
 
 struct GardenWizardView: View {
     @StateObject private var state = GardenWizardState()
-    @State private var currentStep: GardenWizardStep = .intro
+    @State private var currentStep: GardenWizardStep = .first
 
     /// Sens de la dernière navigation, pour que la transition glisse du bon
     /// côté. Le geste est parti (#500), l'animation reste.
@@ -336,6 +370,11 @@ struct GardenWizardView: View {
     }
     @State private var finalPlacementData: FinalPlacementData? = nil
 
+    /// Date de modification du jardin sur le serveur, relevée avant le
+    /// placement. Elle sert à confirmer l'enregistrement d'un jardin sans
+    /// plante, où il n'y a rien d'autre à comparer (`GardenSaveConfirmation`).
+    @State private var placementBaselineUpdatedAt: Date? = nil
+
     // 🤖 AI Suggestion: all catalogue plants + user's selection
     @State private var allCataloguePlants: [Plant] = []
     @State private var aiSelectedPlants: [Plant] = []
@@ -361,19 +400,7 @@ struct GardenWizardView: View {
     let onFinish: (GardenWizardState) -> Void
 
     private var visibleSteps: [GardenWizardStep] {
-        var steps: [GardenWizardStep] = [.intro, .style, .spaceType, .exposure, .maintenance, .safety]
-
-        if state.spaceType == .garden {
-            steps.append(.soil)
-        }
-
-        // 🆕 Ordre inversé : on trace d'abord (scanMethod déclenche le
-        // tracé AR + crée le jardin en base avec sa boundary), puis on
-        // suggère des plantes en s'appuyant sur les vraies dimensions
-        // mesurées. L'étape summary a été retirée — l'AI suggestion est
-        // désormais la dernière étape et expose le CTA placement.
-        steps.append(contentsOf: [.scanMethod, .aiSuggestion])
-        return steps
+        GardenWizardStep.flow(for: state.spaceType)
     }
 
     private var currentIndex: Int {
@@ -386,8 +413,6 @@ struct GardenWizardView: View {
     @ViewBuilder
     private var currentStepView: some View {
         switch currentStep {
-        case .intro:
-            IntroStepView(onNext: goToNext)
         case .style:
             StyleStepView(
                 state: state,
@@ -485,11 +510,14 @@ struct GardenWizardView: View {
     }
 
     private func goToPrevious() {
-        let prevIndex = currentIndex - 1
-        if prevIndex >= 0 {
-            isMovingForward = false
-            withAnimation(.easeInOut) { currentStep = visibleSteps[prevIndex] }
+        // Sur la première étape, il n'y a rien avant : « Retour » ferme le
+        // questionnaire, comme la croix, plutôt que de ne rien faire.
+        guard let previous = GardenWizardStep.previous(of: currentStep, in: visibleSteps) else {
+            dismiss()
+            return
         }
+        isMovingForward = false
+        withAnimation(.easeInOut) { currentStep = previous }
     }
 
     /// Déclenché par le CTA primaire du step `scanMethod`. Ouvre la
@@ -641,9 +669,23 @@ struct GardenWizardView: View {
         finalPlacementPlants = plants
         aiSelectedPlants = plants
         let pendingPersistence = pendingWizardPersistence
+        // Relevé de l'état du serveur avant le placement, à part, pour ne pas
+        // retarder l'ouverture de la RA.
+        placementBaselineUpdatedAt = nil
+        if GardenSaveConfirmation.isCelebrationEnabled {
+            Task {
+                await pendingPersistence?.value
+                let baseline = try? await GardenSaveConfirmation.fetchFromAPI(gardenId: gardenId).updatedAt
+                await MainActor.run { placementBaselineUpdatedAt = baseline }
+            }
+        }
         Task {
             await pendingPersistence?.value
-            await prewarmSelectedPlantModels(plants)
+            // On entre en RA dès que le PREMIER modèle est prêt : les autres
+            // se téléchargent pendant la pose, dans la file « à placer »
+            // (UI Kit v0.19). Attendre toute la sélection laissait l'écran
+            // figé plusieurs secondes après la validation.
+            await prewarmSelectedPlantModels(Array(plants.prefix(1)))
             await MainActor.run {
                 finalPlacementData = FinalPlacementData(gardenId: gardenId, plants: plants)
             }
@@ -702,17 +744,15 @@ struct GardenWizardView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Color.gardenBackground.ignoresSafeArea()
+            ArboreDesign.Colors.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
 
-                // Progress header (pas sur intro)
-                if currentStep != .intro {
-                    WizardProgressHeader(currentIndex: currentIndex, total: visibleSteps.count)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 60)
-                        .padding(.bottom, 12)
-                }
+                // Progress header
+                WizardProgressHeader(currentIndex: currentIndex, total: visibleSteps.count)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 60)
+                    .padding(.bottom, 12)
 
                 // Une seule étape est montée à la fois, et seuls `goToNext` /
                 // `goToPrevious` la changent.
@@ -738,7 +778,7 @@ struct GardenWizardView: View {
             // bouton close
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 16, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .black)
                     .padding(10)
                     .background(
@@ -839,17 +879,58 @@ struct GardenWizardView: View {
                 perimeter: state.measuredPerimeter,
                 measurementWorldMapId: data.gardenId,
                 onValidated: {
+                    // Le placement vient d'enregistrer la scène sur disque :
+                    // on y lit les plantes réellement posées, la sélection
+                    // des suggestions n'étant qu'une intention.
+                    let gardenId = data.gardenId
+                    let sceneData = try? Data(contentsOf: GardenLocalStore.sceneURL(for: gardenId))
+                    let candidate = GardenCelebrationCoordinator.Celebration(
+                        gardenId: gardenId,
+                        plantCount: GardenCelebrationSummary.placedPlantCount(
+                            sceneData: sceneData,
+                            fallback: data.plants.count
+                        ),
+                        spaceType: state.spaceType
+                    )
+                    let baseline = placementBaselineUpdatedAt
+
+                    // La fin du parcours n'attend rien : retour à l'accueil.
                     finalPlacementData = nil
                     onFinish(state)
                     tabRouter.selectedTab = .home
                     dismiss()
+
+                    // `onValidated` arrive aussi quand l'envoi final a échoué
+                    // et que la scène n'est gardée que sur l'appareil. « Ton
+                    // jardin est prêt ! » ne s'affichera donc que si le
+                    // serveur confirme l'enregistrement, en arrière-plan, et
+                    // seulement si la personne est encore sur l'accueil.
+                    guard GardenSaveConfirmation.isCelebrationEnabled else { return }
+                    let router = tabRouter
+                    let probe = GardenCelebrationPresentationProbe(
+                        endTab: .home,
+                        currentTab: { router.selectedTab }
+                    )
+                    GardenCelebrationCoordinator.shared.verify(
+                        candidate,
+                        context: { probe.context() },
+                        confirm: {
+                            await GardenSaveConfirmation.confirm(
+                                gardenId: gardenId,
+                                sceneData: sceneData,
+                                baselineUpdatedAt: baseline,
+                                timeout: GardenCelebrationCoordinator.defaultTimeout,
+                                fetch: { try await GardenSaveConfirmation.fetchFromAPI(gardenId: $0) }
+                            )
+                        }
+                    )
                 }
             )
             .id(data.id)
         }
         // ✅ super important: quand tu ré-ouvres un wizard, on repart de 0
         .onAppear {
-            currentStep = .intro
+            currentStep = .first
             isMovingForward = true
             state.scanMethod = nil
             // Reset des champs liés au tracé pour éviter qu'un ancien tracé
@@ -879,6 +960,9 @@ struct GardenWizardView: View {
             Task {
                 await loadHouseholdSafetyProfile()
             }
+            #if DEBUG
+            if let etape = MockGarden.etapeDuQuestionnaire(state) { currentStep = etape }
+            #endif
         }
         .onChange(of: state.spaceType) { _, newValue in
             if newValue != .garden {
@@ -961,7 +1045,7 @@ struct WizardProgressHeader: View {
     var body: some View {
         VStack(spacing: 10) {
             Text(L10n.f("WIZARD_STEP_PROGRESS_FORMAT", currentIndex + 1, total))
-                .font(.system(size: 12, weight: .semibold))
+                .font(ArboreFont.scaled(size: 12, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                 .tracking(1.2)
             
@@ -972,7 +1056,7 @@ struct WizardProgressHeader: View {
                         .frame(height: 4)
                     
                     Capsule()
-                        .fill(Color.gardenPrimary)
+                        .fill(ArboreDesign.Colors.primaryGreen)
                         .frame(width: geometry.size.width * progress, height: 4)
                         .animation(.easeInOut(duration: 0.3), value: progress)
                 }
@@ -993,7 +1077,7 @@ struct PrimaryWizardButtonStyle: ButtonStyle {
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
             .frame(height: 52)
-            .background(isEnabled ? Color.gardenPrimary : ArboreDesign.Colors.textSecondary.opacity(0.35))
+            .background(isEnabled ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary.opacity(0.35))
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1.0)
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
@@ -1005,11 +1089,25 @@ struct SecondaryWizardButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(ArboreDesign.Typography.button)
-            .foregroundColor(Color.gardenPrimary)
+            .foregroundColor(ArboreDesign.Colors.primaryGreen)
             .frame(maxWidth: .infinity)
             .frame(height: 50)
             .background(ArboreDesign.Colors.softSurface)
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
+            .opacity(configuration.isPressed ? 0.5 : 1.0)
+    }
+}
+
+/// Bouton sans fond, en vert de marque : une action possible mais pas
+/// principale (UI Kit, bouton « ghost »).
+struct GhostWizardButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(ArboreDesign.Typography.button)
+            .foregroundColor(ArboreDesign.Colors.primaryGreen)
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.5 : 1.0)
     }
 }
@@ -1058,12 +1156,12 @@ struct ImprovedSelectableCard: View {
     
     private var iconBackground: Color {
         colorScheme == .dark
-        ? Color.gardenPrimary.opacity(0.28)
+        ? ArboreDesign.Colors.primaryGreen.opacity(0.28)
         : ArboreDesign.Colors.softGreenBackground
     }
     
     var body: some View {
-        Button(action: action) {
+        Button(action: { ArboreFeedback.shared.play(.choix); action() }) {
             HStack(spacing: 16) {
                 ZStack {
                     if let gradient = gradient {
@@ -1080,23 +1178,34 @@ struct ImprovedSelectableCard: View {
                             .cornerRadius(12)
                     }
                     
-                    Image(systemName: systemImage)
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundColor(gradient == nil ? Color.gardenPrimary : .white)
+                    // Les noms de la direction artistique v2 commencent par
+                    // leur patte (`p2-…`, `p2b-…`) ; un symbole SF, jamais.
+                    // On distingue là-dessus plutôt que d'ajouter un paramètre
+                    // à la dizaine d'appelants de cette carte.
+                    if systemImage.hasPrefix("p2") {
+                        ArboreIcon(systemImage, size: 34)
+                    } else {
+                        Image(systemName: systemImage)
+                            .font(ArboreFont.scaled(size: 22, weight: .semibold))
+                            .foregroundColor(gradient == nil ? ArboreDesign.Colors.primaryGreen : .white)
+                    }
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(ArboreFont.scaled(size: 16, weight: .semibold))
                         .foregroundColor(titleColor)
                         .multilineTextAlignment(.leading)
                     
                     if let subtitle = subtitle {
                         Text(subtitle)
-                            .font(.system(size: 13))
+                            .font(ArboreFont.scaled(size: 13))
                             .foregroundColor(subtitleColor)
                             .multilineTextAlignment(.leading)
-                            .lineLimit(2)
+                            // Le sous-titre explique le choix : il passe à
+                            // la ligne autant qu'il faut. Deux lignes au plus
+                            // coupaient l'explication de la mesure au sol.
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 
@@ -1104,16 +1213,16 @@ struct ImprovedSelectableCard: View {
                 
                 ZStack {
                     Circle()
-                        .stroke(isSelected ? Color.gardenPrimary : Color.gray.opacity(0.3), lineWidth: 2)
+                        .stroke(isSelected ? ArboreDesign.Colors.primaryGreen : Color.gray.opacity(0.3), lineWidth: 2)
                         .frame(width: 24, height: 24)
                     
                     if isSelected {
                         Circle()
-                            .fill(Color.gardenPrimary)
+                            .fill(ArboreDesign.Colors.primaryGreen)
                             .frame(width: 16, height: 16)
                         
                         Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(ArboreFont.scaled(size: 10, weight: .bold))
                             .foregroundColor(.white)
                     }
                 }
@@ -1125,17 +1234,20 @@ struct ImprovedSelectableCard: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: ArboreDesign.Radius.large, style: .continuous)
-                    .stroke(isSelected ? Color.gardenPrimary : ArboreDesign.Colors.border, lineWidth: isSelected ? 2 : 1)
+                    .stroke(isSelected ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: isSelected ? 2 : 1)
             )
             .shadow(
                 color: isSelected
-                    ? Color.gardenPrimary.opacity(0.4)
+                    ? ArboreDesign.Colors.primaryGreen.opacity(0.4)
                     : Color.black.opacity(colorScheme == .dark ? 0.6 : 0.05),
                 radius: isSelected ? 10 : 4,
                 x: 0, y: 2
             )
         }
         .buttonStyle(.plain)
+        // La coche ne se voit pas avec VoiceOver : sans ce trait, la carte
+        // choisie et les autres s'annonçaient pareil (accessibilité A5).
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -1145,6 +1257,7 @@ struct StyleCard: View {
     let action: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isNoPreference: Bool {
         style == .noPreference
@@ -1169,7 +1282,9 @@ struct StyleCard: View {
 
     private var borderColor: Color {
         if isSelected {
-            return Color.gardenAccent
+            // Aligné sur `ImprovedSelectableCard` : un seul état sélectionné
+            // dans tout le questionnaire.
+            return ArboreDesign.Colors.primaryGreen
         } else if isNoPreference {
             return Color.white.opacity(colorScheme == .dark ? 0.18 : 0.25)
         } else {
@@ -1178,13 +1293,13 @@ struct StyleCard: View {
     }
 
     private var borderWidth: CGFloat {
-        if isSelected { return 3 }
+        if isSelected { return 2 }
         if isNoPreference { return 1 }
         return 0
     }
 
     var body: some View {
-        Button(action: action) {
+        Button(action: { ArboreFeedback.shared.play(.choix); action() }) {
             ZStack(alignment: .bottomLeading) {
 
                 // --- BACKGROUND ---
@@ -1196,10 +1311,16 @@ struct StyleCard: View {
                             .resizable()
                             .scaledToFill()
                             .overlay(
+                                // Le titre blanc occupe le bas de la carte (au-dessus
+                                // de 65 % de la hauteur). Là, le voile atteint au
+                                // moins 55 % de noir : 4,7:1 même sur une photo
+                                // blanche, contre ~3,4:1 avant (accessibilité A10).
                                 LinearGradient(
-                                    colors: [
-                                        Color.black.opacity(0.05),
-                                        Color.black.opacity(0.55)
+                                    stops: [
+                                        .init(color: Color.black.opacity(0.0), location: 0.0),
+                                        .init(color: Color.black.opacity(0.15), location: 0.45),
+                                        .init(color: Color.black.opacity(0.55), location: 0.65),
+                                        .init(color: Color.black.opacity(0.75), location: 1.0)
                                     ],
                                     startPoint: .top,
                                     endPoint: .bottom
@@ -1213,9 +1334,13 @@ struct StyleCard: View {
                 // --- TEXT AREA ---
                 VStack(alignment: .leading, spacing: isNoPreference ? 6 : 2) {
 
-                    if isNoPreference {
+                    // L'étincelle n'est qu'un ornement. Aux tailles
+                    // d'accessibilité, le titre occupe seul les 200 pt de la
+                    // carte : l'ornement, poussé hors du cadre, n'y laissait
+                    // qu'un rectangle vide.
+                    if isNoPreference && !dynamicTypeSize.isAccessibilitySize {
                         Image(systemName: "sparkles")
-                            .font(.system(size: 18, weight: .medium))
+                            .font(ArboreFont.scaled(size: 18, weight: .medium))
                             .foregroundColor(
                                 colorScheme == .dark
                                 ? Color.white.opacity(0.65)
@@ -1224,9 +1349,8 @@ struct StyleCard: View {
                     }
 
                     Text(style.title)
-                        .font(.system(size: 18, weight: .bold))
+                        .font(ArboreFont.scaled(size: 18, weight: .bold))
                         .foregroundColor(isNoPreference ? (colorScheme == .dark ? ArboreDesign.Colors.textPrimaryDark : ArboreDesign.Colors.textPrimaryLight) : .white)
-                        .shadow(color: isNoPreference ? .clear : .black.opacity(0.8), radius: 4)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
                 }
@@ -1243,24 +1367,25 @@ struct StyleCard: View {
                 if isSelected {
                     ZStack {
                         Circle()
-                            .fill(Color.gardenAccent)
+                            .fill(ArboreDesign.Colors.primaryGreen)
                             .frame(width: 26, height: 26)
                         Image(systemName: "checkmark")
                             .foregroundColor(.white)
-                            .font(.system(size: 12, weight: .bold))
+                            .font(ArboreFont.scaled(size: 12, weight: .bold))
                     }
                     .padding(10)
                 }
             }
             .shadow(
                 color: isSelected
-                    ? Color.gardenAccent.opacity(0.4)
+                    ? ArboreDesign.Colors.primaryGreen.opacity(0.4)
                     : Color.black.opacity(0.12),
                 radius: isSelected ? 12 : 6,
                 x: 0, y: 4
             )
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -1272,18 +1397,18 @@ struct RecapRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(Color.gardenPrimary)
+                .font(ArboreFont.scaled(size: 18, weight: .semibold))
+                .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 28, height: 28)
             
             Text(title)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundColor(.secondary)
+                .font(ArboreFont.scaled(size: 14, weight: .medium))
+                .foregroundColor(ArboreDesign.Colors.textSecondary)
             
             Spacer()
             
             Text(value)
-                .font(.system(size: 14, weight: .semibold))
+                .font(ArboreFont.scaled(size: 14, weight: .semibold))
                 .foregroundColor(.primary)
                 .multilineTextAlignment(.trailing)
         }

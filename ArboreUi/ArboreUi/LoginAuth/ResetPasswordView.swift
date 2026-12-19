@@ -27,7 +27,7 @@ struct ResetPasswordView: View {
                     Spacer()
                     Button(action: { dismiss() }) {
                         Image(systemName: "xmark")
-                            .font(.system(size: 16, weight: .bold))
+                            .font(ArboreFont.scaled(size: 16, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
                             .frame(width: 42, height: 42)
                             .background(ArboreDesign.Colors.card)
@@ -39,11 +39,11 @@ struct ResetPasswordView: View {
 
                 VStack(spacing: 8) {
                     Text("Arbore")
-                        .font(.system(size: 42, weight: .bold, design: .rounded))
+                        .font(ArboreFont.scaled(size: 42, weight: .bold, design: .rounded))
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                     Text(L10n.t("AUTH_RESET_TITLE"))
-                        .font(.system(size: 18, weight: .medium, design: .rounded))
+                        .font(ArboreFont.scaled(size: 18, weight: .medium, design: .rounded))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                 }
 
@@ -65,7 +65,7 @@ struct ResetPasswordView: View {
                     .cornerRadius(ArboreDesign.Radius.medium)
                     .overlay(
                         RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium)
-                            .stroke(focusedField ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.border, lineWidth: 1)
+                            .stroke(focusedField ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                     )
                     .padding(.horizontal, 30)
                     .keyboardType(.emailAddress)
@@ -139,7 +139,7 @@ struct ResetPasswordView: View {
                     // Deliberately generic: do not disclose whether an account
                     // exists for this address.
                     successMessage = L10n.t("AUTH_RESET_SUCCESS")
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    ArboreFeedback.shared.play(.enregistre)
                 }
             }
         }

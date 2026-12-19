@@ -45,7 +45,7 @@ La pyramide de tests d'Arbore est volontairement **épaisse à la base** sur les
 |---|---|
 | Backend (Go) | `make test-backend` ou `cd ArboreBackend && go test -race -coverprofile=coverage.out ./...` |
 | Backend (lint) | `cd ArboreBackend && golangci-lint run --config=../.golangci.yml --timeout=5m ./...` |
-| iOS (toute la suite) | `cd ArboreUi && xcodebuild test -workspace ArboreUi.xcworkspace -scheme ArboreUi -destination 'platform=iOS Simulator,name=iPhone 16 Pro'` |
+| iOS (toute la suite) | `cd ArboreUi && xcodebuild test -workspace ArboreUi.xcworkspace -scheme ArboreUi -destination "platform=iOS Simulator,id=$(../scripts/pick-ios-simulator.sh)"` |
 | iOS (une suite) | ajouter `-only-testing:ArboreUiTests/TSDFGridTests` (ou utiliser le menu `ci-ui-local.sh`) |
 | Web (Vitest) | `cd web && npm test` (ou `npm run test:watch`) |
 | Web (couverture) | `cd web && npm run test:coverage` |
@@ -60,8 +60,8 @@ Le workflow `.github/workflows/ci.yml` orchestre les tests, avec des jobs **filt
 | Job | Périmètre | Contenu |
 |---|---|---|
 | `backend` | `ArboreBackend/**`, `.golangci.yml` | `go vet`, `go test -race -coverprofile`, upload Codecov, `golangci-lint`, **`govulncheck` (bloquant)**, cross-build linux/amd64 + darwin/arm64. |
-| `ios_ui` | `ArboreUi/**` | Build + `xcodebuild test` (simulateur iPhone 16 Pro / iOS 18.2), **couverture** (`-enableCodeCoverage`, résumé + 20 fichiers les moins couverts), parsing `.xcresult` (CLI/txt/html/JUnit). |
-| `ios_ar` | `ArboreARkit/**` | Build + tests du projet AR (`continue-on-error`). |
+| `ios_ui` | `ArboreUi/**` | Une seule compilation (`build-for-testing`, avec les réglages du test) puis `test-without-building` sur `macos-15` (un iPhone réellement présent sur l'image, choisi par `scripts/pick-ios-simulator.sh`, le même pour la compilation et les tests), cache CocoaPods et Swift Package Manager, **couverture** (`-enableCodeCoverage`, résumé + 20 fichiers les moins couverts), parsing `.xcresult` (CLI/txt/html/JUnit). |
+| `ios_ar` | `ArboreARkit/**` | Build + tests du projet AR (`continue-on-error`), sur `macos-15`. |
 | `🌱 Web (Next.js)` | `web/**` | `typecheck`, `lint`, `npm run test:coverage`, résumé de couverture, `npm run build`. |
 | `🐍 Outillage (Python)` | `scripts/**`, `vignettes/**` | `python3 -m unittest discover -s scripts`. Aucune dépendance à installer. |
 | `security` | PR / main | Trivy (système de fichiers), en deux passes : un **rapport SARIF complet** vers l'onglet Security (non bloquant, pour la visibilité) puis un **gate bloquant en CRITICAL** (`--ignore-unfixed`). |
@@ -142,7 +142,7 @@ couverture suit où le travail est allé.
 Les manques qui comptent, avec l'ordre proposé, sont dans #725.
 
 ## Autres limites connues
-- La version Go déclarée dans `ArboreBackend/go.mod` (**`go 1.26.10`**) et la variable `GO_VERSION` du CI (**`1.27.4`**) doivent rester compatibles : le mécanisme de toolchain télécharge la version déclarée si le runner en porte une plus ancienne, sans cache, et la version affichée n'est alors pas celle utilisée (audit #338 constat 6). Un `GO_VERSION` **plus récent** que `go.mod`, le cas actuel, ne déclenche pas ce téléchargement. Cette page a annoncé `go 1.25.12` et `testing/backend.md` `go 1.25.14`, aucune des deux n'étant la bonne : un numéro recopié en prose se périme en silence.
+- La version Go déclarée dans `ArboreBackend/go.mod` (**`go 1.26.10`**) et la variable `GO_VERSION` du CI (**`1.27.5`**) doivent rester compatibles : le mécanisme de toolchain télécharge la version déclarée si le runner en porte une plus ancienne, sans cache, et la version affichée n'est alors pas celle utilisée (audit #338 constat 6). Un `GO_VERSION` **plus récent** que `go.mod`, le cas actuel, ne déclenche pas ce téléchargement. Cette page a annoncé `go 1.25.12` et `testing/backend.md` `go 1.25.14`, aucune des deux n'étant la bonne : un numéro recopié en prose se périme en silence.
 - **Seuil des scans de sécurité** : le gate Trivy bloque en **CRITICAL** seulement. Il existe aujourd'hui des vulnérabilités **HIGH** dans les `package-lock.json` (`brace-expansion`, `sharp`/libvips) — bloquer en HIGH casserait la CI. Dependabot surveille désormais npm (`web/`, `Plant3DGenerator/`) et Docker en plus de Go, Python et les actions ; le seuil doit être resserré sur HIGH une fois ces PR passées.
 - Les tests d'intégration iOS dépendent du backend de test (DB `arbore_test`, routée par `ARBORE_API_KEY_TEST`) ; ils sont **skippés** automatiquement si `/health` ne répond pas.
 

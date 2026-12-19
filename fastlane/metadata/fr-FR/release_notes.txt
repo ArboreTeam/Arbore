@@ -1,5 +1,10 @@
-Le scan santé ne ferme plus l'application sur iPad.
+Tes jardins d'invité te suivent quand tu crées ton compte.
 
-• Au moment de déclencher la photo, l'application demandait le flash sans vérifier qu'il existe. Les iPad n'en ont pas à l'arrière, et l'application se fermait. Le flash n'est désormais réglé que sur les appareils qui en ont un.
-
-Le catalogue, les filtres et le placement en réalité augmentée ne changent pas.
+• Commencé sans compte ? En créant le tien, tu gardes tes jardins, et ta session reste ouverte.
+• La vérification de ton e-mail reprend là où tu l'as laissée, même si tu fermes l'app avant de cliquer sur le lien.
+• Ton nom s'affiche bien dans ton profil après l'inscription par e-mail.
+• « Réduire les animations » arrête maintenant les animations en boucle.
+• Questionnaire et champs mieux lus par VoiceOver.
+• Les mesures suivent le format de ta langue, et les quantités s'accordent enfin.
+• Le catalogue garde ta position quand tu reviens d'une fiche.
+• Démarrage plus solide sur tous les iPhone.

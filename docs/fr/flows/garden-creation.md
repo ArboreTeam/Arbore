@@ -1,10 +1,10 @@
 # Flux — Création d'un jardin (wizard)
 
-Ce document décrit le **flux de création d'un nouveau jardin** par l'utilisateur, depuis l'intro du wizard jusqu'à la sauvegarde finale du placement. Le code de référence est `Views/GardenSteps/QuestionnaireView.swift` qui pilote la `TabView` du wizard.
+Ce document décrit le **flux de création d'un nouveau jardin** par l'utilisateur, depuis la première question du wizard jusqu'à la sauvegarde finale du placement. Le code de référence est `Views/GardenSteps/QuestionnaireView.swift` qui pilote la `TabView` du wizard.
 
 ## Vue d'ensemble
 
-Le wizard est composé d'un nombre variable d'étapes (entre 8 et 9 selon les choix utilisateur), implémentées comme une `TabView` SwiftUI non-paginable dont la sélection est gouvernée par l'enum `GardenWizardStep`. La liste des étapes effectivement affichées est calculée par le computed `visibleSteps`.
+Le wizard est composé d'un nombre variable d'étapes (7, ou 8 pour un jardin en pleine terre), implémentées comme une `TabView` SwiftUI non-paginable dont la sélection est gouvernée par l'enum `GardenWizardStep`. La liste des étapes effectivement affichées est calculée par le computed `visibleSteps`.
 
 Le **scan du jardin** intervient à l'étape `scanMethod` (avant la suggestion AI) : le tap sur le CTA principal ouvre directement la vue de tracé AR, qui appelle `POST /gardens` à la fin du tracé pour créer le jardin en base avec sa boundary. Après le scan, la caméra se ferme et l'utilisateur peut fournir une localisation propre à ce jardin ; quand elle existe, cette localisation déclenche un enrichissement climat côté backend. Le wizard reprend ensuite la main et présente l'étape `aiSuggestion`, qui peut consommer les vraies mesures `state.measuredArea` / `state.measuredPerimeter` et le profil climat pour son ranking. Le CTA final de l'étape `aiSuggestion` ouvre `GardenARPlacementView` sur le jardin tout neuf en mode `.create` et déclenche l'auto-placement des plantes sélectionnées.
 
@@ -14,30 +14,28 @@ Le **scan du jardin** intervient à l'étape `scanMethod` (avant la suggestion A
 flowchart TB
     start_node([Tap Créer un jardin<br/>depuis Home])
 
-    intro["Étape 1 — Intro"]
+    spaceType["Étape 1 — Type d espace"]
     style_step["Étape 2 — Style"]
-    spaceType["Étape 3 — Type d espace"]
-    exposure["Étape 4 — Exposition"]
-    maintenance["Étape 5 — Entretien"]
-    safety["Étape 6 — Sécurité"]
-    soil["Étape 7 — Sol<br/>(spaceType garden uniquement)"]
-    scan["Étape 8 — Scan method<br/>perimeter vs roomScan"]
+    exposure["Étape 3 — Exposition"]
+    maintenance["Étape 4 — Entretien"]
+    safety["Étape 5 — Sécurité"]
+    soil["Étape 6 — Sol<br/>(spaceType garden uniquement)"]
+    scan["Étape 7 — Scan method<br/>perimeter vs roomScan"]
 
     trace_ar["fullScreenCover AR<br/>ARViewContainerMeasure ou LiDARScanWizardView<br/>user trace + valide"]
     post_garden["POST /gardens<br/>boundary + wizard + plants: []"]
     location["Localisation du jardin<br/>position approximative, ville ou passer"]
     climate["POST /climate/profile<br/>climat régional + gel + littoral"]
     update_garden["PUT /gardens/:id<br/>wizard.location + wizard.siteProfile"]
-    ai["Étape 9 — AI Suggestion<br/>sélection plantes (area-aware)"]
+    ai["Étape 8 — AI Suggestion<br/>sélection plantes (area-aware)"]
     placement["fullScreenCover<br/>GardenARPlacementView (.create + existingGardenId)"]
     auto_place["Auto-placement IA<br/>+ ajustement manuel"]
     put_garden["PUT /gardens/:id<br/>plants positions"]
 
-    home([Retour Home])
+    celebration["Écran Ton jardin est prêt<br/>GardenCelebrationView"]
+    home([Onglet Jardin<br/>sur le jardin créé])
 
-    start_node --> intro --> style_step --> spaceType
-    spaceType -->|indoor ou balcony| exposure
-    spaceType -->|garden| exposure
+    start_node --> spaceType --> style_step --> exposure
     exposure --> maintenance --> safety
     safety -->|garden| soil --> scan
     safety -->|sinon| scan
@@ -50,27 +48,29 @@ flowchart TB
     update_garden -->|retour wizard| ai
     ai -->|tap Placer mes plantes en AR| placement
     placement --> auto_place
-    auto_place -->|tap Valider et sauvegarder| put_garden
+    auto_place -->|chaque modification, puis Terminer| put_garden
     put_garden --> home
+    home -.->|enregistrement confirmé par le serveur| celebration
 
     classDef step  fill:#1168BD,stroke:#0B4884,color:#fff
     classDef cond  fill:#2E7D32,stroke:#1B5E20,color:#fff
     classDef ar    fill:#6A1B9A,stroke:#4A148C,color:#fff
     classDef io    fill:#999,stroke:#666,color:#fff
-    class intro,style_step,spaceType,exposure,maintenance,safety,soil,scan,location,ai step
+    class spaceType,style_step,exposure,maintenance,safety,soil,scan,location,ai step
     class post_garden,climate,update_garden,put_garden cond
     class trace_ar,placement,auto_place ar
     class start_node,home io
+    class celebration step
 ```
 
 ## Règles de skip et conditions
 
-Le computed `visibleSteps` dans `QuestionnaireView.swift` implémente la logique :
+`GardenWizardStep.flow(for:)`, dans `QuestionnaireView.swift`, porte la logique ; le computed `visibleSteps` de la vue l'appelle avec `state.spaceType`. La fonction est pure, donc testée (`GardenWizardFlowTests`) :
 
 ```swift
-private var visibleSteps: [GardenWizardStep] {
-    var steps: [GardenWizardStep] = [.intro, .style, .spaceType, .exposure, .maintenance, .safety]
-    if state.spaceType == .garden {
+static func flow(for spaceType: GardenSpaceType?) -> [GardenWizardStep] {
+    var steps: [GardenWizardStep] = [.spaceType, .style, .exposure, .maintenance, .safety]
+    if spaceType == .garden {
         steps.append(.soil)
     }
     steps.append(contentsOf: [.scanMethod, .aiSuggestion])
@@ -82,42 +82,38 @@ Conséquence :
 
 | Choix utilisateur | Étapes affichées |
 |---|---|
-| `spaceType == .indoor` ou `.balcony` | intro · style · spaceType · exposure · maintenance · safety · scanMethod · aiSuggestion (8 étapes) |
-| `spaceType == .garden` | intro · style · spaceType · exposure · maintenance · safety · **soil** · scanMethod · aiSuggestion (9 étapes) |
+| `spaceType == .indoor` ou `.balcony` | spaceType · style · exposure · maintenance · safety · scanMethod · aiSuggestion (7 étapes) |
+| `spaceType == .garden` | spaceType · style · exposure · maintenance · safety · **soil** · scanMethod · aiSuggestion (8 étapes) |
 
 L'étape `soil` n'a de sens qu'en pleine terre — c'est la seule règle de skip à ce jour.
 
 ## Détails par étape
 
-### Étape 1 — Intro
+### Étape 1 — Type d'espace
 
-Écran d'accueil. Décrit en deux phrases ce que le wizard va proposer et invite à commencer. Aucune entrée utilisateur. État `GardenWizardState` reste vierge.
+Le wizard s'ouvre directement sur cette question, sans écran d'introduction. Trois options : `indoor`, `balcony`, `garden`. Pose `state.spaceType`. **C'est l'étape qui détermine si `soil` sera affichée plus loin.** Comme il n'y a pas d'étape précédente, « Retour » y ferme le wizard, comme la croix.
 
 ### Étape 2 — Style
 
 Choix parmi plusieurs styles esthétiques (moderne, zen, sauvage, méditerranéen, etc.). Pose `state.style`.
 
-### Étape 3 — Type d'espace
-
-Trois options : `indoor`, `balcony`, `garden`. Pose `state.spaceType`. **C'est l'étape qui détermine si `soil` sera affichée plus loin.**
-
-### Étape 4 — Exposition
+### Étape 3 — Exposition
 
 Plein soleil, mi-ombre, ombre. Pose `state.exposure`.
 
-### Étape 5 — Entretien
+### Étape 4 — Entretien
 
 Faible, moyen, élevé. Pose `state.maintenance`.
 
-### Étape 6 — Sécurité
+### Étape 5 — Sécurité
 
 Sélection multiple : enfants, animaux, allergies. Pose `state.safetySelections`.
 
-### Étape 7 — Sol *(conditionnelle)*
+### Étape 6 — Sol *(conditionnelle)*
 
 Apparaît uniquement si `state.spaceType == .garden`. Type de sol qui servira au ranking AI ultérieur.
 
-### Étape 8 — Scan method
+### Étape 7 — Scan method
 
 Composant `ScanMethodStepView`. Deux cartes :
 
@@ -134,7 +130,9 @@ Lorsque l'utilisateur arrive dans `ARViewContainerMeasure` :
 2. L'utilisateur vise chaque limite de l'espace puis tape **Ajouter un point**. Le point est posé par raycast au centre de l'écran ; les doubles poses à moins de 12 cm sont refusées.
 3. Les points et les segments sont visibles directement dans la caméra. À partir de trois sommets, leur ordre cyclique est recalculé et les arêtes croisées sont supprimées automatiquement, y compris si les coins d'un rectangle ont été posés en diagonale.
 4. Le panneau affiche en direct le nombre de points, la surface et le périmètre. **Annuler** retire le dernier point effectivement posé, **Recommencer** efface le contour, et **Plan** ouvre la vue du dessus.
-5. Au tap sur **Valider le périmètre** :
+Cet écran suit le UI Kit v0.17 (« RA · tracer le jardin, à la création ») : consigne et compteurs dans un panneau en verre clair, une seule action principale à la fois (**Ajouter un point** sous trois points, puis **Valider le tracé**), et un contour dessiné par `GardenOutlineRenderer`, le même composant que pour le retracé d'un jardin rouvert (cf. « Repères visuels de la vue RA » dans `ar-placement.md`).
+
+5. Au tap sur **Valider le tracé** :
    1. Pour une pièce, un balcon ou une terrasse, les contrôles de tracé disparaissent mais la caméra reste ouverte. L'utilisateur vise la fenêtre principale, l'extérieur ou le côté le plus ouvert, puis tape **Définir cette exposition**. Arbore enregistre la direction horizontale dans le repère AR, l'orientation magnétique disponible et la luminosité ambiante instantanée.
    2. Pour un jardin, cette capture est ignorée : l'exposition pourra être estimée ultérieurement depuis la localisation et la géométrie.
    3. La WorldMap ARKit courante est sauvegardée sur disque sous `tempGardenId`.
@@ -153,19 +151,47 @@ Symétrique au flow perimeter, dans `LiDARScanWizardView` :
 3. `POST /gardens` puis migration de fichiers à l'identique.
 4. `state.createdGardenId` est posé (boundary 2D reste vide pour le LiDAR), retour au wizard.
 
-### Étape 9 — AI Suggestion
+### Étape 8 — AI Suggestion
 
 Composant `AISuggestionStepView`. L'étape **finale** du wizard. Utilise `GardenSuggestionEngine` pour proposer une sélection de plantes adaptée au profil construit (et potentiellement à la surface mesurée — enrichissement en cours, cf. issue #125). L'utilisateur peut :
 
-- Accepter la suggestion telle quelle.
-- Ajouter / retirer des plantes manuellement depuis le catalogue.
+- Cocher les plantes qu'elle veut, une par une ou avec « Tout sélectionner ».
+- N'en cocher aucune : le bouton principal disparaît et « Continuer sans plantes » reste seul. Avec des plantes cochées, le bouton principal les compte (« Placer 2 plantes »), et « Continuer sans plantes » reste dessous, sans fond. « Tout sélectionner » est sous le texte, avant les plantes (UI Kit v0.19).
+
+**Aucune plante n'est cochée d'office** (`AISuggestionStepView.initialSelection`) : la recommandation est facultative (UI Kit, « Jardin suggéré »).
+
+**Le chargement qui précède** est un calcul local, sans appel serveur : `GardenSuggestionEngine` classe le catalogue d'après les réponses du questionnaire, hors du fil principal. Il dure au moins 1,2 s (`generationAnimationFloor`), et environ 2 s mesurées sur un iPhone 17 Pro pour tout le catalogue (#499). Pendant ce temps, l'anneau tourne et un texte dit l'étape en cours (lecture de l'espace, tri des plantes, choix des plus adaptées). Avec « Réduire les animations », l'anneau est fixe mais le texte change toujours.
+
+Cocher une plante suggérée donne un retour haptique léger (`.sensoryFeedback(.impact(weight: .light))`). La décocher n'en donne pas, pas plus que « Tout sélectionner » : le retour signale un ajout fait à la main, et un seul retour par action.
 
 Le CTA primaire **« Placer X plantes en AR »** :
 
 1. Met à jour `aiSelectedPlants` à partir des cards acceptées.
 2. Appelle `startFinalPlacement()` qui ouvre `GardenARPlacementView` en mode `.create` avec `existingGardenId = state.createdGardenId`, `measurementWorldMapId = state.createdGardenId`, et la boundary mesurée.
 3. La vue AR charge la WorldMap depuis disque, démarre une session, et auto-place les plantes au moment où le tracking devient stable.
-4. À la validation finale, **`PUT /gardens/:id`** met à jour le jardin existant avec les positions des plantes (`POST` est évité parce que le jardin existe déjà).
+4. À chaque modification, puis une dernière fois au tap sur **Terminer**, **`PUT /gardens/:id`** met à jour le jardin existant avec les positions des plantes (`POST` est évité parce que le jardin existe déjà). L'utilisateur n'a rien à enregistrer lui-même, cf. « Enregistrement automatique » dans `ar-placement.md`.
+5. Une fois l'enregistrement terminé, la vue AR appelle `onValidated` : le wizard ferme la caméra et revient aussitôt à l'accueil. L'écran de célébration décrit ci-dessous ne vient s'y poser que si le serveur confirme l'enregistrement.
+
+### Écran « Ton jardin est prêt ! »
+
+Composant `GardenCelebrationView` (`Views/GardenCelebrationView.swift`), écran « Jardin créé · célébration » du kit. Ce n'est pas une étape du wizard, et la fin du parcours ne l'attend pas : `MainView` le pose en superposition au-dessus des onglets quand `GardenCelebrationCoordinator` le lui demande. Le placement AR et sa logique d'enregistrement ne le connaissent pas.
+
+- **Contenu** : la cocarde `ArboreIcons.cocarde` en 96 pt, le titre, une ligne de résumé et un seul bouton primaire « Voir mon jardin ».
+- **Ligne de résumé** : `GardenCelebrationSummary` choisit une phrase entière par type d'espace et par nombre (« 2 plantes posées sur ta terrasse. »), dans les quatre langues. Le singulier ne vaut que pour une plante ; zéro plante a sa propre phrase, sans nombre ; un type d'espace absent donne une phrase sans lieu.
+- **Nombre de plantes** : lu dans `scene_{id}.json`, que le placement vient d'écrire, et non dans la sélection de l'étape des suggestions, qui n'est qu'une intention. La sélection sert de repli si la scène est illisible.
+- **Sortie** : « Voir mon jardin » pose `tabRouter.targetGardenId`, bascule sur l'onglet Jardin et ferme la célébration. `ManageGardenView` s'ouvre alors sur le jardin qui vient d'être créé.
+- **Accessibilité** : le contenu est centré tant qu'il tient et défile au-delà (grandes tailles de texte), le bouton reste dans la zone sûre. L'apparition de la cocarde n'est pas animée quand « Réduire les animations » est activé. Aucun son.
+- **Retour haptique** : un retour de succès (`.sensoryFeedback(.success)`), une seule fois, à l'apparition. Comme à l'étape des suggestions, il passe par les générateurs de retour du système (`sensoryFeedback`, jamais `AudioServices` ni Core Haptics en direct), qui ne jouent rien quand les retours haptiques sont coupés dans Réglages > Sons et vibrations. Ce respect du réglage est le comportement du système et non une vérification faite par l'app : il se contrôle sur un appareil, le simulateur n'ayant pas de moteur haptique.
+- **Identifiants de test** : `celebration.title`, `celebration.summary`, `celebration.viewGarden`.
+
+**Quand il s'affiche.** `onValidated` est aussi appelé quand le `PUT` final a échoué pour une raison autre que l'absence de compte, la scène étant alors conservée en local (cf. « Cas d'erreur »). « Ton jardin est prêt ! » ne doit jamais s'afficher dans ce cas. Le wizard ne s'y fie donc pas :
+
+- dans `onValidated`, il termine le parcours comme il l'a toujours fait (retour à l'accueil), puis lance `GardenCelebrationCoordinator.verify` en arrière-plan ;
+- `GardenSaveConfirmation` relit le jardin par `GET /gardens/:id` et le compare à `scene_{id}.json`. Le jardin est créé sans plantes au tracé : retrouver sur le serveur les plantes de la scène prouve que l'envoi final est passé. Sans aucune plante posée, il faut que `updatedAt` ait avancé depuis un relevé fait avant le placement ;
+- la célébration s'affiche si cette confirmation arrive dans les **10 secondes** qui suivent la fermeture de la caméra. Au-delà, ou si le serveur est injoignable, ou si le jardin n'est gardé qu'en local, rien ne s'affiche et la vérification s'arrête ;
+- si la personne a déjà lancé autre chose (autre onglet, autre écran modal), rien ne s'affiche non plus, même si elle revient avant la confirmation. Les deux navigations que l'accueil pousse lui-même (un nouveau parcours, la liste des jardins) comptent aussi : `HomeView` les signale au coordinateur. Limite connue : une autre navigation poussée sans écran modal ne serait pas vue comme « autre chose ».
+
+`GardenSaveConfirmation.isCelebrationEnabled` est le coupe-circuit : à `false`, aucune relecture n'est lancée. Les règles sont couvertes par `GardenSaveConfirmationTests` et `GardenCelebrationCoordinatorTests`.
 
 ### Fiche de l'espace dans le plan 2D
 
@@ -184,7 +210,7 @@ Le `POST /gardens` historique avait lieu **à la toute fin** du placement (dans 
 
 - Le jardin existe en base dès l'étape `aiSuggestion`, ce qui permettrait à terme une étape `aiSuggestion` area-aware (issue #125).
 - L'utilisateur qui dismiss après le tracé mais avant de placer les plantes laisse un jardin orphelin avec `plants: []`. Il sera visible depuis la Home et supprimable manuellement.
-- Le save logic dans `GardenARPlacementView.handleValidateNotif` choisit `PUT` vs `POST` selon `existingGardenId` (et non plus selon `mode == .reopen`).
+- Le save logic dans `GardenARPlacementView` (`sendGardenSave`, via `GardenRemoteIdentity`) choisit `PUT` vs `POST` selon `existingGardenId` (et non plus selon `mode == .reopen`).
 
 ## Persistance pendant le wizard
 

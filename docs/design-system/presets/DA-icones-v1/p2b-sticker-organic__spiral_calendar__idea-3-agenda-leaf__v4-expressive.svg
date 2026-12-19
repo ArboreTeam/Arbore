@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Agenda spirale / Mensuel — Agenda &amp; feuille" data-icon="spiral_calendar" data-style="p2b-sticker-organic" data-idea="idea-3-agenda-leaf" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="10" y="14" width="38" height="40" rx="8"/><circle cx="46" cy="44" r="10"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="10" y="14" width="38" height="40" rx="8"/><circle cx="46" cy="44" r="10"/>
+  </g>
+  <g class="icon-art" transform="rotate(5 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <rect x="10" y="14" width="38" height="40" rx="8" fill="#2F6B46" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="14" y="25" width="30" height="24" rx="4.5" fill="#FFF6E0" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="18" y="10" width="5" height="9" rx="2.5" fill="#DFA64B" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="35" y="10" width="5" height="9" rx="2.5" fill="#DFA64B" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 19 33 H 33 M 19 41 H 29" stroke="#8FAF8A" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="46" cy="44" r="10" fill="#F8D87C" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 41 48 C 41 41 45 38 51 38.5 C 51 45 47 49 41 48 Z" fill="#234632" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 52 10 Q 53 13 56 14 Q 53 15 52 18 Q 51 15 48 14 Q 51 13 52 10 Z" fill="#DFA64B"/>
+  </g>
+</svg>

@@ -11,13 +11,13 @@ struct SoilStepView: View {
     
     var body: some View {
         ZStack {
-            Color.gardenBackground
+            ArboreDesign.Colors.background
                 .ignoresSafeArea()
             
             VStack(spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_SOIL_TITLE"))
-                        .font(.system(size: 26, weight: .bold))
+                        .font(ArboreFont.scaled(size: 26, weight: .bold))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
@@ -38,10 +38,14 @@ struct SoilStepView: View {
                     }
                     .padding(.horizontal, 24)
                     .padding(.top, 15)
+                    .padding(.bottom, 12)
                 }
-                
-                Spacer()
-                
+                // Toute la hauteur entre le titre et les boutons, comme à
+                // l'étape « Choisir l'espace » : partagée avec un `Spacer`,
+                // la liste ne gardait que la moitié de la place et rognait
+                // ses cartes au-dessus d'un vide.
+                .frame(maxHeight: .infinity)
+
                 VStack(spacing: 12) {
                     Button(L10n.t("COMMON_CONTINUE")) { onNext() }
                         .buttonStyle(PrimaryWizardButtonStyle(isEnabled: state.soil != nil))

@@ -35,11 +35,15 @@ struct Plant: Identifiable, Codable {
     /// Pot résolu par le serveur pour une plante recoupée. Présent seulement
     /// sur la fiche détaillée : la liste du catalogue ne le porte pas.
     let pot: Pot?
+    /// Textes courts d'affichage dans la langue demandée (`?lang=`), par clé
+    /// (`waterFrequency`...). nil si la langue n'a pas été demandée ou si le
+    /// serveur n'en envoie pas. Lecture : `PlantDisplayText`.
+    let display: [String: String]?
 
     enum CodingKeys: String, CodingKey {
         case id
         case name, type, imageURLs, description, modelURL, translations, generated, upAxis, source, sourceUrl, flags, botanicalProfile, hasHeavy
-        case potless, potBase, heightMeters, versions, pot
+        case potless, potBase, heightMeters, versions, pot, display
     }
 
     // Décode avec fallback safe
@@ -74,6 +78,9 @@ struct Plant: Identifiable, Codable {
         self.heightMeters = try container.decodeIfPresent(Double.self, forKey: .heightMeters)
         self.versions = try container.decodeIfPresent(PlantAssetVersions.self, forKey: .versions)
         self.pot = try container.decodeIfPresent(Pot.self, forKey: .pot)
+        // Un bloc illisible ne coûte que les courts : le texte long reste affiché.
+        let courts = (try? container.decodeIfPresent([String: String].self, forKey: .display)) ?? nil
+        self.display = courts?.filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
     /// Vrai si le maillage attend qu'on lui pose un pot.
@@ -225,12 +232,17 @@ struct PlantFlags: Codable {
 enum PlantDataReliability: String, Codable, Comparable {
     case low
     case moderate
+    /// Synonyme de `moderate` écrit par une partie des données (302 preuves
+    /// au 14/12). Même rang que `moderate` partout, SAUF pour la toxicité, qui
+    /// exige `moderate` ou `high` écrits tels quels (décision du 14/12) : un
+    /// verdict « sans danger » sourcé en `medium` ne vaut pas certification.
+    case medium
     case high
 
     private var rang: Int {
         switch self {
         case .low: return 0
-        case .moderate: return 1
+        case .moderate, .medium: return 1
         case .high: return 2
         }
     }

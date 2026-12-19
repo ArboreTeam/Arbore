@@ -18,11 +18,11 @@ struct AllGardensView: View {
     @State private var deleteErrorMessage: String? = nil
 
     // Style dynamique via themeManager
-    private var background: Color { themeManager.backgroundColor }
-    private var primary: Color { themeManager.accentColor }
-    private var textDark: Color { themeManager.textColor }
-    private var textSubtle: Color { themeManager.secondaryTextColor }
-    private var cardLight: Color { themeManager.cardBackgroundColor }
+    private var background: Color { ArboreDesign.Colors.background }
+    private var primary: Color { ArboreDesign.Colors.primaryGreen }
+    private var textDark: Color { ArboreDesign.Colors.textPrimary }
+    private var textSubtle: Color { ArboreDesign.Colors.textSecondary }
+    private var cardLight: Color { ArboreDesign.Colors.card }
 
     // Arrondis (aligné Home “moelleux”)
     private let cardCorner: CGFloat = 28
@@ -204,10 +204,10 @@ private extension AllGardensView {
                 }
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 16, weight: .semibold))
                     .foregroundColor(textDark)
                     .frame(width: 40, height: 40)
-                    .background(themeManager.cardBackgroundColor.opacity(0.9))
+                    .background(ArboreDesign.Colors.card.opacity(0.9))
                     .clipShape(Circle())
                     .shadow(color: .black.opacity(0.04), radius: 10, x: 0, y: 6)
             }
@@ -215,11 +215,11 @@ private extension AllGardensView {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.t("ALL_GARDENS_TITLE"))
-                    .font(.system(size: 26, weight: .bold, design: .serif))
+                    .font(ArboreFont.scaled(size: 26, weight: .bold, design: .serif))
                     .foregroundColor(textDark)
 
                 Text(isSelectionMode ? L10n.t("ALL_GARDENS_SELECTION_SUBTITLE") : L10n.f("ALL_GARDENS_TOTAL_FORMAT", gardens.count))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(ArboreFont.scaled(size: 13, weight: .medium))
                     .foregroundColor(textSubtle.opacity(0.9))
             }
 
@@ -231,16 +231,16 @@ private extension AllGardensView {
         HStack {
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t("ALL_GARDENS_EMPTY_TITLE"))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 16, weight: .semibold))
                     .foregroundColor(textDark)
 
                 Text(L10n.t("ALL_GARDENS_EMPTY_SUBTITLE"))
-                    .font(.system(size: 14))
+                    .font(ArboreFont.scaled(size: 14))
                     .foregroundColor(textSubtle)
             }
             Spacer()
             Image(systemName: "leaf")
-                .font(.system(size: 28))
+                .font(ArboreFont.scaled(size: 28))
                 .foregroundColor(primary)
         }
         .padding(16)
@@ -250,7 +250,7 @@ private extension AllGardensView {
                 .strokeBorder(Color.gray.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
                 .background(
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(themeManager.cardBackgroundColor.opacity(0.7))
+                        .fill(ArboreDesign.Colors.card.opacity(0.7))
                 )
         )
     }
@@ -285,9 +285,9 @@ private extension AllGardensView {
                 if isCurrent {
                     HStack(spacing: 6) {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(ArboreFont.scaled(size: 12, weight: .bold))
                         Text(L10n.t("ALL_GARDENS_CURRENT"))
-                            .font(.system(size: 12, weight: .bold))
+                            .font(ArboreFont.scaled(size: 12, weight: .bold))
                     }
                     .foregroundColor(.white)
                     .padding(.horizontal, 12)
@@ -308,16 +308,16 @@ private extension AllGardensView {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.displayGardenName(garden.name))
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 16, weight: .semibold))
                             .foregroundColor(textDark)
 
                         Text(L10n.f("PLANT_COUNT_FORMAT", garden.plants.count))
-                            .font(.system(size: 13))
+                            .font(ArboreFont.scaled(size: 13))
                             .foregroundColor(textSubtle)
 
                         if let d = garden.updatedAt {
                             Text(L10n.f("LAST_MODIFIED_FORMAT", d.formatted(date: .abbreviated, time: .omitted)))
-                                .font(.system(size: 12))
+                                .font(ArboreFont.scaled(size: 12))
                                 .foregroundColor(textSubtle.opacity(0.9))
                         }
                     }
@@ -335,7 +335,7 @@ private extension AllGardensView {
                                 .frame(width: 40, height: 36)
                         } else {
                             Image(systemName: "trash")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(ArboreFont.scaled(size: 14, weight: .semibold))
                                 .foregroundColor(ArboreDesign.Colors.danger)
                                 .frame(width: 40, height: 36)
                         }
@@ -350,7 +350,7 @@ private extension AllGardensView {
                         openGarden(garden)
                     } label: {
                         Text(isSelectionMode ? (isCurrent ? L10n.t("COMMON_SELECTED") : L10n.t("COMMON_CHOOSE")) : L10n.t("COMMON_OPEN"))
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 13, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 36)

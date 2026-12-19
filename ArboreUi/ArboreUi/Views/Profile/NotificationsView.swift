@@ -6,7 +6,9 @@ struct NotificationsView: View {
     
     @AppStorage("notificationsEnabled") private var notificationsEnabled: Bool = true
     @AppStorage("wateringReminders") private var wateringReminders: Bool = true
-    @AppStorage("wateringFrequency") private var wateringFrequency: Double = 2.0
+    /// Intervalle proposé à la création d'un rappel quand la fiche de la plante
+    /// n'en donne pas (`WateringIntervalSuggestion`).
+    @AppStorage(WateringIntervalSuggestion.settingsKey) private var wateringFrequency: Double = Double(WateringIntervalSuggestion.defaultDays)
     @AppStorage("diseaseAlerts") private var diseaseAlerts: Bool = true
     @AppStorage("seasonalTips") private var seasonalTips: Bool = true
     @AppStorage("weatherAlerts") private var weatherAlerts: Bool = true
@@ -93,6 +95,8 @@ struct NotificationsView: View {
                 if isEnabled {
                     authorizationState = await NotificationManager.shared.requestAuthorization()
                     if authorizationState.canScheduleNotifications {
+                        // Les rappels sont réellement actifs : iOS les a autorisés.
+                        ArboreFeedback.shared.play(.rappelActive)
                         await NotificationManager.shared.rescheduleAllRoutineNotifications(
                             watering: WateringRoutineStore.shared.routines,
                             care: WateringRoutineStore.shared.careRoutines
@@ -154,9 +158,14 @@ struct NotificationsView: View {
                                 : "NOTIF_WATERING_FREQUENCY_FORMAT_SINGULAR"
 
                             Text(String(format: NSLocalizedString(key, comment: ""), days))
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(ArboreFont.scaled(size: 14, weight: .semibold))
                                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                         }
+
+                        Text(NSLocalizedString("NOTIF_WATERING_FREQUENCY_HINT", comment: ""))
+                            .font(ArboreDesign.Typography.caption)
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
 
                         HStack(spacing: ArboreDesign.Spacing.xs) {
                             Text(NSLocalizedString("NOTIF_WATERING_MIN_LABEL", comment: ""))

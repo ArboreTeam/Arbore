@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Rempotage / Cycle — Motte &amp; flèche" data-icon="arrows" data-style="p2b-sticker-organic" data-idea="idea-3-rootball-lift" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 19 41 H 45 L 42 55 H 22 Z"/><rect x="16" y="37" width="32" height="5.5" rx="2.7"/><path d="M 31 28 C 22 27 17 21 19 15 C 26 15 31 20 31 28 Z"/><path d="M 33 27 C 34 19 40 14 47 15 C 46 22 40 27 33 27 Z"/><path d="M 52 38 V 18" stroke-width="8" fill="none"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 19 41 H 45 L 42 55 H 22 Z"/><rect x="16" y="37" width="32" height="5.5" rx="2.7"/><path d="M 31 28 C 22 27 17 21 19 15 C 26 15 31 20 31 28 Z"/><path d="M 33 27 C 34 19 40 14 47 15 C 46 22 40 27 33 27 Z"/><path d="M 52 38 V 18" stroke-width="8" fill="none"/>
+  </g>
+  <g class="icon-art" transform="rotate(4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 32 33 V 23" stroke="#2F6B46" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 31 28 C 22 27 17 21 19 15 C 26 15 31 20 31 28 Z" fill="#72BC7E" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 33 27 C 34 19 40 14 47 15 C 46 22 40 27 33 27 Z" fill="#4A9158" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="32" cy="33" rx="8" ry="4.5" fill="#6E5039" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 19 41 H 45 L 42 55 H 22 Z" fill="#DC8536" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="16" y="37" width="32" height="5.5" rx="2.7" fill="#F4B669" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 52 38 V 18 M 47 23 L 52 17 L 57 23" stroke="#4A9158" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 13 11 Q 14 14 17 15 Q 14 16 13 19 Q 12 16 9 15 Q 12 14 13 11 Z" fill="#DFA64B"/>
+  </g>
+</svg>

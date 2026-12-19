@@ -3,6 +3,15 @@ import PhotosUI
 
 // MARK: - Current plan card
 struct SubscriptionPlanCard: View {
+    /// Aux tailles d'accessibilité, la carte passe en colonne.
+    ///
+    /// En ligne, l'icône et la pastille « Gratuit / Actif » prennent une
+    /// largeur fixe et laissent à la description une colonne si étroite que les
+    /// mots se coupent en deux (« fonctionn / alités »). Empiler rend la
+    /// largeur entière au texte. Pas de `minimumScaleFactor` : réduire la
+    /// police irait contre le réglage que la personne vient de choisir.
+    @Environment(\.dynamicTypeSize) private var tailleTexte
+
     var body: some View {
         AppCard {
             VStack(alignment: .leading, spacing: ArboreDesign.Spacing.md) {
@@ -10,13 +19,13 @@ struct SubscriptionPlanCard: View {
                     .fill(ArboreDesign.Colors.primaryGreen)
                     .frame(width: 52, height: 4)
 
-                HStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
-                    Image(systemName: "leaf.fill")
-                        .font(.system(size: 21, weight: .semibold))
-                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                        .frame(width: 46, height: 46)
-                        .background(ArboreDesign.Colors.primaryGreen.opacity(0.14))
-                        .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+                let enColonne = tailleTexte.isAccessibilitySize
+                AnyLayout(enColonne
+                          ? AnyLayout(VStackLayout(alignment: .leading, spacing: ArboreDesign.Spacing.md))
+                          : AnyLayout(HStackLayout(alignment: .top, spacing: ArboreDesign.Spacing.md))) {
+                    // Slot `profil.arbore-gratuit` du CSV : godet de semis.
+                    // L'icône porte ses couleurs, donc plus de pastille teintée.
+                    ArboreIcon(ArboreIcons.semisGodetOrganique, size: 46)
 
                     VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                         Text(L10n.t("PLAN_TITLE_STANDARD"))
@@ -29,15 +38,16 @@ struct SubscriptionPlanCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    Spacer(minLength: ArboreDesign.Spacing.sm)
+                    if !enColonne { Spacer(minLength: ArboreDesign.Spacing.sm) }
 
-                    VStack(alignment: .trailing, spacing: ArboreDesign.Spacing.xs) {
+                    VStack(alignment: enColonne ? .leading : .trailing,
+                           spacing: ArboreDesign.Spacing.xs) {
                         Text(L10n.t("PLAN_FREE"))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 14, weight: .semibold))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
 
                         Text(L10n.t("SUBSCRIPTION_BADGE_ACTIVE"))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(ArboreFont.scaled(size: 11, weight: .semibold))
                             .foregroundColor(.white)
                             .padding(.horizontal, ArboreDesign.Spacing.xs)
                             .padding(.vertical, 5)
@@ -52,16 +62,15 @@ struct SubscriptionPlanCard: View {
 
 // MARK: - Setting Row Item
 struct SettingRowItem {
+    /// Nom d'icône de la direction artistique v2 (`ArboreIcons`).
     let icon: String
     let label: String
     let destination: AnyView
-    let iconColor: Color
 
-    init<V: View>(icon: String, label: String, destination: V, iconColor: Color = ArboreDesign.Colors.primaryGreen) {
+    init<V: View>(icon: String, label: String, destination: V) {
         self.icon = icon
         self.label = label
         self.destination = AnyView(destination)
-        self.iconColor = iconColor
     }
 }
 

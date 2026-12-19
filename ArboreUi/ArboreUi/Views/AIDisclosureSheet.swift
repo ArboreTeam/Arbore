@@ -60,7 +60,7 @@ struct AIDisclosureSheet: View {
     private var entete: some View {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: "sparkles")
-                .font(.system(size: 28, weight: .semibold))
+                .font(ArboreFont.scaled(size: 28, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.accentGold)
 
             Text(NSLocalizedString("AIDISCLOSURE_TITLE", comment: ""))
@@ -97,7 +97,7 @@ struct AIDisclosureSheet: View {
     private func point(icone: String, titre: String, texte: String) -> some View {
         HStack(alignment: .top, spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: icone)
-                .font(.system(size: 16, weight: .semibold))
+                .font(ArboreFont.scaled(size: 16, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 24, alignment: .center)
                 .padding(.top, 2)

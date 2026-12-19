@@ -9,8 +9,8 @@ struct PlantCard: View {
     private let cardHeight: CGFloat = 220
 
     private var thumbnailURL: URL? {
-        PlantThumbnailCache.remoteURL(for: plant.id, baseURL: AppConfig.baseURL,
-                                      empreinte: plant.versions?.thumbnail)
+        // Même adresse que le plan, la file et la fiche courte.
+        plant.currentThumbnailURL
     }
 
     var body: some View {
@@ -47,7 +47,7 @@ struct PlantCard: View {
             )
             .frame(height: 88)
 
-            Text(plant.name)
+            Text(plant.displayName)
                 .font(ArboreDesign.Typography.cardTitle)
                 .foregroundColor(.white)
                 .lineLimit(1)
@@ -77,7 +77,7 @@ struct PlantCard: View {
 
     private var botanicBadge: some View {
         Text("BOTANIC")
-            .font(.system(size: 10, weight: .semibold))
+            .font(ArboreFont.scaled(size: 10, weight: .semibold))
             .tracking(0.8)
             .foregroundStyle(.white)
             .padding(.horizontal, 8)
@@ -121,8 +121,7 @@ struct PlantCard: View {
         // device: doing that for several visible cards is slow, battery-heavy,
         // and can make the phone noticeably hot. 3D generation stays confined
         // to the dedicated debug/admin screen used before uploading PNGs.
-        if let rawURL = plant.imageURLs.first(where: { !$0.isEmpty }),
-           let url = URL(string: rawURL),
+        if let url = plant.storedPhotoURL,
            let image = await downloadPreparedImage(from: url) {
             await MainActor.run {
                 fetchedImage = image
@@ -209,7 +208,7 @@ struct PlantCard: View {
 
             VStack(spacing: ArboreDesign.Spacing.xs) {
                 Image(systemName: "leaf")
-                    .font(.system(size: 34, weight: .semibold))
+                    .font(ArboreFont.scaled(size: 34, weight: .semibold))
                     .foregroundColor(ArboreDesign.Colors.primaryGreen.opacity(0.6))
 
                 Text("Arbore")

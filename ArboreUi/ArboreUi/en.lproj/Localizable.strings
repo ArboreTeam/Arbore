@@ -210,6 +210,7 @@
 "NOTIF_WATERING_FREQUENCY_TITLE" = "Frequency";
 "NOTIF_WATERING_FREQUENCY_FORMAT_SINGULAR" = "Every %d day";
 "NOTIF_WATERING_FREQUENCY_FORMAT_PLURAL" = "Every %d days";
+"NOTIF_WATERING_FREQUENCY_HINT" = "Suggested when you create a reminder and the plant's card gives no interval. You can always change it.";
 "NOTIF_WATERING_MIN_LABEL" = "1d";
 "NOTIF_WATERING_MAX_LABEL" = "14d";
 
@@ -560,7 +561,7 @@
 "PLANTDETAIL_WATER_TITLE" = "Water";
 "PLANTDETAIL_WATER_SUBTITLE" = "Frequency, amount";
 
-"PLANTDETAIL_SOIL_TITLE" = "Soil & pot";
+"PLANTDETAIL_SOIL_TITLE" = "Substrate & pot";
 "PLANTDETAIL_SOIL_SUBTITLE" = "Soil, drainage, pot";
 
 "PLANTDETAIL_HEALTH_TITLE" = "Health";
@@ -588,6 +589,7 @@
 "SUNDETAIL_LIGHT_SECTION_TITLE" = "Daily light";
 "SUNDETAIL_LIGHT_TYPE_LABEL" = "Type";
 "SUNDETAIL_LIGHT_DURATION_LABEL" = "Ideal duration";
+"SUNDETAIL_HEADER_EXPOSURE_LABEL" = "Exposure";
 
 "SUNDETAIL_LIGHT_DESC_LIGHT_FORMAT" = "This plant prefers %@ light.";
 "SUNDETAIL_LIGHT_DESC_DURATION_FORMAT" = "Try to provide around %@ per day.";
@@ -659,12 +661,12 @@
 "WATERDETAIL_CTA_CREATE_ROUTINE" = "Create my watering routine";
 
 // SOIL
-"SOILDETAIL_NAV_TITLE" = "Soil & pot";
+"SOILDETAIL_NAV_TITLE" = "Substrate & pot";
 
 "SOILDETAIL_INFO_UNAVAILABLE_TITLE" = "Information unavailable";
 "SOILDETAIL_INFO_UNAVAILABLE_BODY" = "No soil information available for this plant.";
 
-"SOILDETAIL_HEADER_TITLE" = "Soil & pot";
+"SOILDETAIL_HEADER_TITLE" = "Substrate & pot";
 "SOILDETAIL_HEADER_DEFAULT_SUBTITLE" = "Soil, drainage, repotting";
 "SOILDETAIL_HEADER_FALLBACK_TEXT" = "Learn which soil to use and when to repot your plant.";
 
@@ -705,8 +707,7 @@
 "HEALTHDETAIL_HEADER_DEFAULT_SUBTITLE" = "Issues, pests & prevention";
 "HEALTHDETAIL_HEADER_FALLBACK_TEXT" = "Quickly identify common problems, pests and prevention methods.";
 
-"HEALTHDETAIL_HEADER_PROBLEMS_COUNT_FORMAT" = "%d common issue(s)";
-"HEALTHDETAIL_HEADER_PESTS_COUNT_FORMAT" = "%d pest(s)";
+"HEALTHDETAIL_HEADER_PESTS_LABEL" = "Pests";
 
 /* Section */
 "HEALTHDETAIL_SECTION_PROBLEMS_TITLE" = "Common problems";
@@ -775,7 +776,7 @@
 "LIFECYCLEDETAIL_CTA_PLAN_TITLE" = "Plan the plant’s year";
 
 // CARE
-"ENTDETAIL_NAV_TITLE" = "🧠 Care";
+"ENTDETAIL_NAV_TITLE" = "Care";
 
 "ENTDETAIL_HEADER_TITLE" = "Care";
 "ENTDETAIL_HEADER_SUBTITLE_WITH_DATA" = "Routines & best practices";
@@ -976,12 +977,9 @@
 "HOME_YOUR_GARDENS" = "Your gardens";
 "HOME_EMPTY_TITLE" = "No garden yet";
 "HOME_EMPTY_SUBTITLE" = "Start by creating a project to find your plans here.";
-"PLANT_COUNT_FORMAT" = "%d plants";
 "LAST_MODIFIED_FORMAT" = "Last modified: %@";
 
 // Garden wizard
-"WIZARD_INTRO_TITLE" = "Let's build\nyour future garden together";
-"WIZARD_INTRO_SUBTITLE" = "Answer a few questions to\npersonalize your space with our\nexpert advice.";
 "WIZARD_STEP_PROGRESS_FORMAT" = "STEP %d OF %d";
 "WIZARD_STYLE_TITLE" = "Which style inspires you?";
 "WIZARD_STYLE_SUBTITLE" = "Think of the garden you want to create, not the one you have today.";
@@ -1150,6 +1148,8 @@
 "AR_PLACEMENT_MODE_FLOOR" = "Floor";
 "AR_PLACEMENT_MODE_WALL" = "Wall";
 "AR_PLACEMENT_MODE_CEILING" = "Ceiling";
+"AR_HINT_TAP_TO_EDIT" = "Tap to edit";
+"AR_HINT_TAP_ELSEWHERE_TO_RELEASE" = "Tap elsewhere to release it";
 "AR_PLACEMENT_INCOMPATIBLE_WALL" = "Choose a climbing or trailing plant for the wall.";
 "AR_PLACEMENT_INCOMPATIBLE_HANGING" = "Choose a trailing plant intended for ceiling placement.";
 "AR_PLACEMENT_SURFACE_NEEDS_FLOOR" = "Aim at a floor, table, or shelf.";
@@ -1183,18 +1183,26 @@
 "SUGGESTION_SUMMARY_QUALITY_EXCELLENT" = "Excellent match with your criteria!";
 "SUGGESTION_SUMMARY_QUALITY_GOOD" = "Good match with your criteria.";
 "SUGGESTION_SUMMARY_QUALITY_MODERATE" = "Moderate match — some plants are compromises.";
-"SUGGESTION_SUMMARY_COUNT_FORMAT" = "%d plants selected.";
 "AI_SUGGESTION_LOADING_TITLE" = "Analyzing…";
-"AI_SUGGESTION_LOADING_SUBTITLE" = "Our AI is selecting the plants\nbest suited to your garden";
 "AI_SUGGESTION_RESULT_TITLE" = "Suggested garden";
 "AI_SUGGESTION_SEE_OTHERS_FORMAT" = "See the other %d";
-"AI_SUGGESTION_SELECTED_COUNT_FORMAT" = "%d plant(s) selected";
 "AI_SUGGESTION_COMPATIBILITY_TITLE" = "Overall compatibility";
 "AI_SUGGESTION_COMPATIBILITY_EXCELLENT" = "Excellent fit with your criteria";
 "AI_SUGGESTION_COMPATIBILITY_GOOD" = "Good fit";
 "AI_SUGGESTION_COMPATIBILITY_MODERATE" = "Moderate compatibility";
-"AI_SUGGESTION_PLACE_EMPTY" = "Place the garden without plants";
-"AI_SUGGESTION_PLACE_COUNT_FORMAT" = "Place %d plant(s) in AR";
+"CELEBRATION_TITLE" = "Your garden is ready!";
+"CELEBRATION_VIEW_GARDEN" = "View my garden";
+"CELEBRATION_SUMMARY_INTERIOR_SINGULAR" = "%d plant placed in your room.";
+"CELEBRATION_SUMMARY_INTERIOR_PLURAL" = "%d plants placed in your room.";
+"CELEBRATION_SUMMARY_BALCONY_SINGULAR" = "%d plant placed on your balcony.";
+"CELEBRATION_SUMMARY_BALCONY_PLURAL" = "%d plants placed on your balcony.";
+"CELEBRATION_SUMMARY_TERRACE_SINGULAR" = "%d plant placed on your terrace.";
+"CELEBRATION_SUMMARY_TERRACE_PLURAL" = "%d plants placed on your terrace.";
+"CELEBRATION_SUMMARY_GARDEN_SINGULAR" = "%d plant placed in your garden.";
+"CELEBRATION_SUMMARY_GARDEN_PLURAL" = "%d plants placed in your garden.";
+"CELEBRATION_SUMMARY_GENERIC_SINGULAR" = "%d plant placed.";
+"CELEBRATION_SUMMARY_GENERIC_PLURAL" = "%d plants placed.";
+"CELEBRATION_SUMMARY_EMPTY" = "You can add plants whenever you like.";
 
 // Localization completion - auth, garden, AR, shop, premium
 "COMMON_ADD" = "Add";
@@ -1218,7 +1226,7 @@
 "AUTH_SIGN_IN" = "Sign in";
 "AUTH_SIGN_UP" = "Sign up";
 "AUTH_CONTINUE_AS_GUEST" = "Continue without an account";
-"AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Browse the catalogue and plants. Your gardens won't be saved.";
+"AUTH_CONTINUE_AS_GUEST_SUBTITLE" = "Browse the catalogue and create your gardens. You can create an account later without losing them.";
 "GUEST_ACCOUNT_REQUIRED_TITLE" = "An account is required";
 "GUEST_ACCOUNT_REQUIRED_MESSAGE" = "This feature saves your data on our servers. Create a free account to find your gardens on all your devices.";
 "GUEST_ACCOUNT_REQUIRED_CTA" = "Create an account";
@@ -1242,18 +1250,18 @@
 "SHOP_PARTNERS_COMING_SOON_TITLE" = "Partner purchasing is coming soon";
 "SHOP_PARTNERS_COMING_SOON_MESSAGE" = "We are preparing connections with retail partners so you can find the plants and accessories in your project. Purchases are not yet available in Arbore.";
 "SHOP_PARTNERS_NO_PRICE_NOTICE" = "No partner price or stock is shown until live partner data is connected.";
-"AUTH_ERROR_EMPTY_CREDENTIALS" = "Please enter your email and password.";
+"AUTH_ERROR_EMPTY_CREDENTIALS" = "Enter your email and password.";
 "AUTH_ERROR_INVALID_CREDENTIALS" = "Incorrect email or password.";
-"AUTH_ERROR_TOO_MANY" = "Too many unsuccessful login attempts. Please try again later.";
+"AUTH_ERROR_TOO_MANY" = "Too many unsuccessful login attempts. Try again later.";
 "AUTH_ERROR_NO_ACCOUNT" = "No account found with this email.";
 "AUTH_ERROR_GENERIC_FORMAT" = "Authentication error: %@";
-"AUTH_ERROR_UNKNOWN" = "Unknown authentication error. Please try again.";
-"AUTH_VERIFY_BEFORE_LOGIN" = "Please verify your email before logging in.";
+"AUTH_ERROR_UNKNOWN" = "Unknown authentication error. Try again.";
+"AUTH_VERIFY_BEFORE_LOGIN" = "Verify your email before logging in.";
 "AUTH_UNEXPECTED_ERROR" = "Unexpected error.";
 "AUTH_EMAIL_ALREADY_ACCOUNT" = "This email already has an account. Log in or reset your password.";
 "AUTH_UNABLE_ACCESS_ACCOUNT" = "Unable to access this account. Please try logging in.";
-"AUTH_EMAIL_ALREADY_VERIFIED" = "This email is already verified. Please log in.";
-"AUTH_VERIFY_TOO_MANY" = "Too many verification requests from this device. Please wait before trying again.";
+"AUTH_EMAIL_ALREADY_VERIFIED" = "This email is already verified. Log in to continue.";
+"AUTH_VERIFY_TOO_MANY" = "Too many verification requests from this device. Wait a moment before trying again.";
 "AUTH_VERIFY_SEND_FAILED_FORMAT" = "Failed to send verification email: %@";
 "AUTH_REAUTH_LOADING" = "Reauthenticating…";
 "AUTH_REAUTH_TITLE" = "Re-authenticate";
@@ -1266,12 +1274,12 @@
 "AUTH_RESEND_IN_FORMAT" = "Resend in %ds";
 "AUTH_RESEND_EMAIL" = "Resend email";
 "AUTH_VERIFIED" = "I’ve verified";
-"AUTH_RESEND_SIGN_IN_AGAIN" = "Please sign in again to resend the verification email.";
+"AUTH_RESEND_SIGN_IN_AGAIN" = "Sign in again to resend the verification email.";
 "AUTH_RESEND_SUCCESS" = "A new link has been sent to your inbox.";
-"AUTH_SESSION_EXPIRED" = "Your session expired. Please log in again.";
+"AUTH_SESSION_EXPIRED" = "Your session expired. Log in again.";
 "AUTH_VERIFY_CHECK_FAILED" = "Unable to check verification. Try again.";
 "AUTH_EMAIL_NOT_VERIFIED_YET" = "Email not verified yet.";
-"AUTH_RESEND_TOO_MANY" = "Too many requests from this device. Please wait before trying again.";
+"AUTH_RESEND_TOO_MANY" = "Too many requests from this device. Wait a moment before trying again.";
 "AUTH_RESEND_FAILED" = "Failed to resend. Try again.";
 
 "ALL_GARDENS_TITLE" = "Your gardens";
@@ -1284,7 +1292,6 @@
 "ALL_GARDENS_DELETE_CONFIRM_MESSAGE" = "This action will delete the garden and its saved data. It can’t be undone.";
 "ALL_GARDENS_DELETE_ERROR_TITLE" = "Couldn’t delete";
 "ALL_GARDENS_DELETE_ACCESSIBILITY_FORMAT" = "Delete %@";
-"WATER_REMINDER_ROW_FORMAT" = "%@ - Water in %d day(s)";
 
 "INTERMEDIATE_GARDEN_SAVED_TITLE" = "Garden measurements saved";
 "INTERMEDIATE_GARDEN_SAVED_SUBTITLE" = "You can now create your future garden.";
@@ -1344,7 +1351,6 @@
 "CARE_CALENDAR_SECTION" = "Care calendar";
 "CARE_PREVIOUS_MONTH" = "Previous month";
 "CARE_NEXT_MONTH" = "Next month";
-"CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT" = "%d, %d action(s)";
 "CARE_DEFER" = "Defer";
 "CARE_NO_ACTIVE_ROUTINE" = "No active routine";
 "CARE_EMPTY_ROUTINE_FORMAT" = "Start with %@. You can plan watering, pruning, cleaning, fertilizer or a custom action.";
@@ -1367,6 +1373,9 @@
 "AR_GARDEN_UNAVAILABLE_MESSAGE" = "This garden was created on another device or before a reinstall. AR data (environment map and plant placement) is stored locally only and has been deleted.\n\nRecreate the garden to view it again.";
 "AR_CAPTURE_GARDEN_PHOTO_ACCESSIBILITY" = "Take a garden photo";
 "AR_SAVING_GARDEN" = "Saving garden...";
+"AR_GARDEN_AUTOSAVED" = "Garden saved automatically";
+"AR_UNDO" = "Undo the last action";
+"AR_REDO" = "Redo the undone action";
 "AR_LUX_DIRECT" = "Direct sun";
 "AR_LUX_BRIGHT" = "Bright light";
 "AR_LUX_DIFFUSE" = "Diffuse light";
@@ -1383,7 +1392,6 @@
 "AR_AUTOPLACE_STABILIZING_SUBTITLE" = "Automatic placement starts once stability is reached.";
 "AR_AUTOPLACE_PLACING" = "Placing…";
 "AR_AUTOPLACE_DOWNLOADING_MODELS" = "Downloading models…";
-"AR_AUTOPLACE_PLACED_FORMAT" = "%d of %d plants placed";
 "AR_SHARE_PREVIEW_TITLE" = "Share preview";
 "AR_SHARE_PHOTO" = "Share photo";
 "AR_RETAKE_PHOTO" = "Retake photo";
@@ -1395,7 +1403,6 @@
 "AR_SHARE_MEDIA" = "Share";
 "AR_RETAKE_CAPTURE" = "Retake";
 "AR_SHARE_GALLERY_TITLE" = "AR Gallery";
-"AR_SHARE_GALLERY_COUNT_FORMAT" = "%d capture(s)";
 "AR_SHARE_GALLERY_EMPTY" = "No captures";
 "AR_SHARE_DELETE_CONFIRM_TITLE" = "Delete this capture?";
 "AR_SHARE_OPTIONS_TITLE" = "Publication";
@@ -1412,7 +1419,7 @@
 "AR_SHARE_MESSAGE_TOGGLE" = "Arbore message";
 "AR_SHARE_PLANT_COUNT_FORMAT" = "%d plants";
 "AR_SHARE_DEFAULT_MESSAGE" = "Created with Arbore";
-"AR_PLANT_CATALOG_TITLE" = "Select a plant";
+"AR_PLANT_CATALOG_TITLE" = "Choose a plant";
 "AR_PLANT_CATALOG_SEARCH_PLACEHOLDER" = "Search for monstera, palm…";
 "AR_PLANT_CATALOG_PLACE" = "Place";
 "AR_PLANT_CATALOG_VIEW_DETAILS" = "View details";
@@ -1420,7 +1427,9 @@
 "AR_PLANT_CATALOG_MODE_BADGE_FORMAT" = "%@ mode";
 "AR_PLANT_CATALOG_NO_COMPATIBLE_PLANTS" = "No plants are compatible with this mode.";
 "AR_CATALOG_SCOPE_ACCESSIBILITY" = "Catalog selection";
-"AR_CATALOG_SCOPE_ADAPTED" = "Suited";
+"AR_CATALOG_SCOPE_ADAPTED" = "For this spot";
+"AR_CATALOG_SHEET_PULL_UP_HINT" = "Swipe up for the full catalogue and its filters";
+"AR_HINT_SURFACE_READY_TAP" = "Surface ready · tap to plant";
 "AR_CATALOG_SCOPE_ALL" = "All";
 "AR_CATALOG_FILTERS_TITLE" = "Filters";
 "AR_CATALOG_FILTER_MORE" = "More";
@@ -1565,6 +1574,49 @@
 "AR_EDIT_SELECTED_PLANT" = "Selected plant";
 "AR_EDIT_EXIT" = "Exit edit mode";
 "AR_EDIT_ROTATE" = "Rotate plant";
+"AR_RETICLE_READY" = "Tap to plant";
+"AR_RETICLE_SEARCHING_FLOOR" = "Slowly sweep the floor";
+"AR_RETICLE_SEARCHING_WALL" = "Slowly sweep the wall";
+"AR_RETICLE_SEARCHING_CEILING" = "Slowly sweep the ceiling";
+"AR_RETICLE_IMPOSSIBLE_FLOOR" = "Surface too steep";
+"AR_SELECTED_PLANT_ACCESSIBILITY_FORMAT" = "%@, selected";
+"AR_PLACEMENT_MODE_ACCESSIBILITY_FORMAT" = "Placement mode: %@";
+"AR_REPLACEMENT_DONE_TITLE" = "Your garden is back in place";
+"AR_REPLACEMENT_DONE_SUBTITLE_NONE" = "You can now add plants to it.";
+"AR_REPLACEMENT_DONE_SUBTITLE_ONE" = "Your plant is where it belongs.";
+"AR_REPLACEMENT_DONE_SUBTITLE_MANY_FORMAT" = "Your %d plants are where they belong.";
+"AR_REPLACEMENT_DONE_ADD_PLANTS" = "Add plants";
+"AR_REPLACEMENT_DONE_CLOSE" = "Close the garden";
+"AR_RETRACE_TITLE" = "Retrace your garden";
+"AR_RETRACE_SUBTITLE" = "Tap the floor at each corner. Dotted line: the previous outline.";
+"AR_RETRACE_ERASE" = "Erase";
+"AR_RETRACE_VALIDATE" = "Confirm";
+"AR_RETRACE_AREA_FORMAT" = "%@ m²";
+"AR_MORPH_CONFIRM" = "Confirm the placement";
+"AR_RETICLE_READY_TRACE" = "Tap the floor to add a corner";
+"AR_ADJUST_REVERT" = "Undo the adjustments";
+"AR_PLANT_EXPOSURE_FULL_SUN" = "full sun";
+"AR_PLANT_EXPOSURE_SHADE" = "shade";
+"AR_PLANT_EXPOSURE_SUN_OR_SHADE" = "sun or shade";
+"AR_CATALOG_SUITABILITY_MOSTLY" = "Mostly suitable";
+"AR_CATALOG_SUITABILITY_TO_CONFIRM" = "To be confirmed";
+"AR_REPLACED_STATUS_IN_PLACE" = "In place";
+"AR_REPLACED_STATUS_TO_CHECK" = "To check";
+"AR_REPLACED_STATUS_OUTSIDE" = "Outside the new outline";
+"AR_REPLACED_CHECK_EXPLANATION" = "Your outline changed shape here: check that this plant is in the right spot.";
+"AR_REPLACED_ALL_IN_PLACE" = "All your plants are in place.";
+"AR_ZONE_BACK_LEFT" = "back left";
+"AR_ZONE_BACK" = "at the back";
+"AR_ZONE_BACK_RIGHT" = "back right";
+"AR_ZONE_LEFT" = "on the left";
+"AR_ZONE_CENTER" = "in the centre";
+"AR_ZONE_RIGHT" = "on the right";
+"AR_ZONE_FRONT_LEFT" = "front left";
+"AR_ZONE_FRONT" = "at the front";
+"AR_ZONE_FRONT_RIGHT" = "front right";
+"MEASURE_TRACE_INSTRUCTION" = "Aim at a corner of the floor, then add a point. Repeat at each corner.";
+"MEASURE_PERIMETER_AROUND_FORMAT" = "%@ m around";
+"MEASURE_HINT_READY" = "Floor detected · add a corner";
 
 "SHOP_CATEGORY_PLANTS" = "Plants";
 "SHOP_CATEGORY_SOIL" = "Soil";
@@ -1572,7 +1624,6 @@
 "SHOP_CATEGORY_CARE" = "Care";
 "SHOP_CATEGORY_ACCESSORIES" = "Accessories";
 "SHOP_CHECKOUT_READY_TITLE" = "Order prepared";
-"SHOP_CHECKOUT_SUMMARY_FORMAT" = "Your list contains %d item(s) for an estimated total of %@. It remains saved in this garden.";
 "SHOP_GARDEN_PLANTS_SECTION" = "Garden plants";
 "SHOP_ADD_ALL" = "Add all";
 "SHOP_NO_GARDEN_PLANTS" = "No plants placed in this garden yet.";
@@ -1607,7 +1658,6 @@
 "SHOP_REC_FALLBACK_SOIL" = "Useful fallback if plant sheets do not specify substrate yet.";
 "SHOP_ITEM_WATERING_CAN_NAME" = "Fine-spout watering can";
 "SHOP_ITEM_WATERING_CAN_SUBTITLE" = "Water at the base without soaking the leaves.";
-"SHOP_REC_USEFUL_FOR_PLANTS_FORMAT" = "Useful for %d placed plant(s).";
 "SHOP_ITEM_MOISTURE_METER_NAME" = "Soil moisture meter";
 "SHOP_ITEM_MOISTURE_METER_SUBTITLE" = "Helps avoid overwatering between routines.";
 "SHOP_REC_MULTIPLE_NEEDS" = "Recommended when several plants have different needs.";
@@ -1736,7 +1786,7 @@
 "AR_ADJUST_PLANTS_TITLE" = "Adjust plants if needed";
 "AR_ADJUST_PLANTS_SUBTITLE" = "Aim at a plant with the reticle and tap to select it. Drag or tap a new position to move it.";
 "AR_ADJUST_CANCEL" = "Cancel adjustments";
-"AR_ADJUST_VALIDATE_SAVE" = "Validate and save";
+"AR_ADJUST_VALIDATE_SAVE" = "Validate";
 "AR_BOUNDARY_TRACE_TITLE" = "Trace your garden";
 "AR_BOUNDARY_TRACE_SUBTITLE" = "Tap the floor at your garden corners";
 "AR_BOUNDARY_POINT_COUNT_FORMAT" = "%d point(s)";
@@ -1810,7 +1860,7 @@
 "MEASURE_UNDO_POINT" = "Undo";
 "MEASURE_RESTART" = "Start over";
 "MEASURE_PLAN" = "Plan";
-"MEASURE_VALIDATE_BOUNDARY" = "Confirm boundary";
+"MEASURE_VALIDATE_BOUNDARY" = "Confirm the outline";
 "MEASURE_SAVE_ERROR" = "Unable to save the garden. Check your connection and try again.";
 
 // Contextual permissions before space analysis
@@ -1829,7 +1879,7 @@
 "GARDEN_EXPOSURE_BALCONY_TITLE" = "Aim out from the balcony";
 "GARDEN_EXPOSURE_TERRACE_TITLE" = "Aim at the most open side";
 "GARDEN_EXPOSURE_DESCRIPTION" = "Keep the phone upright and point it toward the main light source.";
-"GARDEN_EXPOSURE_CAPTURE" = "Set this exposure";
+"GARDEN_EXPOSURE_CAPTURE" = "Keep this exposure";
 "GARDEN_LOCATION_EYEBROW" = "Garden location";
 "GARDEN_LOCATION_TITLE" = "Where is this space?";
 "GARDEN_LOCATION_DESCRIPTION" = "Arbore gets a fresh location for every new garden so climate and the sun path match the correct place.";
@@ -1906,7 +1956,6 @@
 "GARDEN_PROFILE_CONFIDENCE_HIGH" = "High confidence";
 "GARDEN_PROFILE_CONFIDENCE_MEDIUM" = "Needs confirmation";
 "GARDEN_PROFILE_CONFIDENCE_LOW" = "Low confidence";
-"GARDEN_PROFILE_ZONES_FORMAT" = "%d usable zone(s)";
 "GARDEN_PROFILE_ZONES_EMPTY" = "No zone defined";
 "GARDEN_PROFILE_ZONES_EMPTY_HELP" = "Only add surfaces where you can actually plant.";
 "GARDEN_PROFILE_ZONE_EXCLUDED" = "Excluded zone";
@@ -2075,12 +2124,17 @@
 "SCAN_ERROR_AI_FORMAT" = "AI analysis error: %@";
 "SCAN_ERROR_LOW_BRIGHTNESS" = "Not enough light. Move closer to a light source.";
 "SCAN_ERROR_NO_PLANT" = "No plant detected. Frame the foliage properly.";
+"SCAN_ERROR_SERIALIZATION" = "Could not prepare the analysis data.";
 "SCAN_ERROR_TIMEOUT" = "The analysis took too long. Try again.";
 "SCAN_GUIDE_LIGHT" = "More light needed";
 "SCAN_GUIDE_TEXT" = "Frame the foliage";
+"SCAN_RELIABILITY_RELIABLE" = "Reliable";
+"SCAN_RELIABILITY_UNCERTAIN" = "Uncertain";
+"SCAN_SIMULATOR_HINT" = "Simulator\n(Tap to simulate a capture)";
 "SCAN_WARNING_AI_UNAVAILABLE" = "AI analysis unavailable, results based on colour analysis";
 "SCAN_WARNING_LOW_PLANT_CONFIDENCE_FORMAT" = "Uncertain plant detection (%d%%)";
 "SCAN_WARNING_NO_JPEG" = "Image compression failed, results based on colour analysis";
+"SCAN_WARNING_PLANT_NOT_DETECTED" = "Plant not detected on the device, AI-assisted analysis in progress.";
 "SCAN_WARNING_UNCERTAIN" = "Uncertain diagnosis, results are indicative only";
 
 /* Réseau, mesure AR et aperçu de morphing — littéraux français
@@ -2109,8 +2163,6 @@
 "AR_MORPH_WATCH_TITLE" = "%d plant to watch";
 "AR_MORPH_WATCH_TITLE_PLURAL" = "%d plants to watch";
 "AR_MORPH_WATCH_SUBTITLE" = "Slight shape differences detected";
-"AR_TOAST_PLACED_FORMAT" = "%d plants placed. Move them as you like.";
-"AR_TOAST_PLACED_WITH_SKIPPED_FORMAT" = "%d plants placed (%d without a model). Move them as you like.";
 "CALENDAR_ERROR_INVALID_DATE" = "Could not work out the event date.";
 "CALENDAR_ERROR_ACCESS_DENIED" = "Calendar access was denied.";
 "GARDEN_SAVE_FAILED" = "Could not save the garden. Check your connection and try again.";
@@ -2143,3 +2195,43 @@
 "TOXICITY_REVIEWED_ONLY" = "Reviewed %@";
 "TOXICITY_DISCLAIMER_TITLE" = "What this tells you";
 "TOXICITY_DISCLAIMER_BODY" = "Every verdict is taken from a named, dated source, never inferred. Where sources disagree we keep the more cautious one and cite the other. This replaces neither a vet nor a doctor: if any part is swallowed, call a poison control centre.";
+
+// Retours haptiques (ArboreFeedback, UI Kit v0.18)
+"ACCESSIBILITY_FEEDBACK_SECTION_TITLE" = "Feedback";
+"ACCESSIBILITY_VIBRATIONS_TITLE" = "Vibrations";
+"ACCESSIBILITY_VIBRATIONS_SUBTITLE" = "Light vibrations when you place a plant, confirm an outline or create a garden. What they signal is always shown on screen too.";
+"MEASURE_CORNER_TOO_CLOSE" = "Too close to another corner";
+"MEASURE_CORNER_NO_SURFACE" = "No floor under the circle: slowly sweep the floor";
+"AR_GARDEN_SYNC_GAVE_UP" = "No connection: your garden stays on this phone and will be sent later";
+// Jardin suggéré : chargement et sélection
+"AI_SUGGESTION_LOADING_SUBTITLE_FORMAT" = "Comparing your answers with the %d plants in the catalogue";
+"AI_SUGGESTION_LOADING_STEP_PROFILE" = "Reading your space and its exposure…";
+"AI_SUGGESTION_LOADING_STEP_CATALOG" = "Sorting the plants that thrive there…";
+"AI_SUGGESTION_LOADING_STEP_RANKING" = "Picking the best matches…";
+"AI_SUGGESTION_SELECT_ALL" = "Select all";
+"AI_SUGGESTION_DESELECT_ALL" = "Deselect all";
+"AI_SUGGESTION_CONTINUE_WITHOUT_PLANTS" = "Continue without plants";
+
+// RA : plantes à placer (UI Kit v0.19)
+"AR_HINT_TAP_TO_PLANT_NAMED" = "Tap to plant: %@";
+"AR_QUEUE_COUNTER_FORMAT" = "To place · %d/%d";
+"AR_QUEUE_ACCESSIBILITY_FORMAT" = "To place, %d of %d, %@";
+"AR_QUEUE_PROMOTE_ACCESSIBILITY_FORMAT" = "Plant %@ first";
+"AR_QUEUE_SKIP" = "Skip";
+"AR_QUEUE_SKIP_HINT" = "Moves this plant to the end of the queue";
+
+// Plan du jardin avec plusieurs plantes (UI Kit v0.20)
+"GARDEN_PLAN_PLANT_HINT" = "Shows the name and the short card";
+"GARDEN_PLAN_SCALE_ACCESSIBILITY_FORMAT" = "Scale: %@";
+"GARDEN_PLAN_RECENTER_ACCESSIBILITY" = "Recenter the plan";
+"GARDEN_PLAN_CROWDED_BODY_FORMAT" = "Once grown, %1$@ and %2$@ will touch. Move them about %3$d cm apart.";
+"GARDEN_PLAN_ADJUST_IN_AR" = "Adjust in AR";
+"GARDEN_PLAN_ADULT_FORMAT" = "Adult: %@";
+"GARDEN_PLAN_ADULT_ESTIMATED_FORMAT" = "Estimated adult size: %@";
+"GARDEN_PLAN_ADULT_HEIGHT_FORMAT" = "%@ tall";
+"GUEST_LINK_CONFLICT_TITLE" = "This account already exists";
+"GUEST_LINK_CONFLICT_MESSAGE" = "An account already exists with this sign-in. If you continue, you will sign in to that account and the gardens you created as a guest will not be transferred to it.";
+"GUEST_LINK_CONFLICT_CONTINUE" = "Sign in anyway";
+"GUEST_LINK_SIGNUP_HINT" = "Your gardens will be kept in your new account.";
+"GUEST_LINK_PROFILE_HINT" = "Create an account to keep your gardens and find them on all your devices.";
+"CHATBOT_RENAME_ACTION" = "Rename";

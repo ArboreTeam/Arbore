@@ -218,9 +218,11 @@ fastlane/builds
 fastlane/.env
 fastlane/.env.local
 # App Review demo-account credentials (#206) — never commit the demo password.
-# The marketing metadata (descriptions/keywords/…) IS tracked; only the
-# review_information/ folder (demo_user / demo_password / notes) is excluded.
-fastlane/metadata/review_information/
+# The marketing metadata (descriptions/keywords/…) IS tracked. In
+# review_information/, only notes.txt is tracked: it carries no credential
+# and no contact detail. demo_user / demo_password / contact files stay out.
+fastlane/metadata/review_information/*
+!fastlane/metadata/review_information/notes.txt
 
 # Backup files — never ship in the bundle, never commit.
 *.bak
@@ -317,3 +319,8 @@ gitleaks-report.json
 # Colab. Les maillages sont déjà hors dépôt par ailleurs — ils sont lourds,
 # et déployés hors bande.
 /data/generator/
+
+# Sélecteur d'icônes du UI Kit : la banque complète de jeux d'icônes, ~15 Mo,
+# ne sert qu'à naviguer dans `docs/design-system/index.html`. Les SVG retenus
+# pour l'app sont versionnés, eux, dans `presets/DA-icones-v2/`.
+docs/design-system/icons/sets/

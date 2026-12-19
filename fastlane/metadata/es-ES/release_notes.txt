@@ -1,5 +1,10 @@
-El escaneo de salud ya no cierra la aplicación en iPad.
+Tus jardines de invitado te acompañan cuando creas tu cuenta.
 
-• Al tomar la foto, la aplicación pedía el flash sin comprobar que existiera. Los iPad no lo tienen en la parte trasera, y la aplicación se cerraba. Ahora el flash solo se activa en los dispositivos que lo tienen.
-
-El catálogo, los filtros y la colocación en realidad aumentada no cambian.
+• ¿Empezaste sin cuenta? Al crear la tuya conservas tus jardines, sin cerrar sesión.
+• La verificación de tu correo continúa donde la dejaste, aunque cierres la app antes de pulsar el enlace.
+• Tu nombre ya aparece en tu perfil después de registrarte con correo.
+• «Reducir movimiento» ahora detiene las animaciones en bucle.
+• El cuestionario y los campos se leen mejor con VoiceOver.
+• Las medidas siguen el formato de tu idioma, y las cantidades concuerdan por fin.
+• El catálogo conserva tu posición al volver de una ficha.
+• Arranque más sólido en todos los iPhone.

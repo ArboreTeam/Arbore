@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Équerre / Périmètre — Mètre déroulé" data-icon="triangular_ruler" data-style="p2b-sticker-organic" data-idea="idea-3-unrolled-tape" data-variant="v4-expressive">
+  <g class="icon-hard-drop" transform="translate(1.8 2.6)" opacity="0.92">
+    <g transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 13 14 H 27 V 39 H 52 V 53 H 19 C 15.7 53 13 50.3 13 47 Z"/>
+    </g>
+  </g>
+  <g class="icon-sticker-outline" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)" fill="#234632" stroke="#234632" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 13 14 H 27 V 39 H 52 V 53 H 19 C 15.7 53 13 50.3 13 47 Z"/>
+  </g>
+  <g class="icon-art" transform="rotate(-4 32 32) translate(32 32) scale(0.96 0.97) translate(-32 -32)">
+    <path d="M 13 14 C 13 11.8 14.8 10 17 10 H 23 C 25.2 10 27 11.8 27 14 V 39 H 50 C 52.2 39 54 40.8 54 43 V 49 C 54 51.2 52.2 53 50 53 H 19 C 15.7 53 13 50.3 13 47 Z" fill="#F4B669" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 27 39 H 50 C 52.2 39 54 40.8 54 43 V 49 C 54 51.2 52.2 53 50 53 H 27 Z" fill="#DC8536" opacity="0.53"/>
+    <path d="M 13.5 20 H 19.5 M 13.5 29 H 18.5 M 13.5 38 H 19.5 M 31 52.5 V 46.5 M 40 52.5 V 47.5 M 48 52.5 V 46.5" stroke="#234632" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="43" cy="21" r="7" fill="#4A9158" stroke="#234632" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g class="icon-expressive-accent">
+    <path d="M 51 9.8 Q 52.05 12.95 55.2 14 Q 52.05 15.05 51 18.2 Q 49.95 15.05 46.8 14 Q 49.95 12.95 51 9.8 Z" fill="#DFA64B"/>
+  </g>
+</svg>

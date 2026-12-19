@@ -39,6 +39,15 @@ Two properties carry everything else:
   downstream work is replayable CPU. The day pot removal improves, it is
   replayed without regenerating.
 
+## Who can get in
+
+The workshop is protected by a single access key, exchanged for a signed session cookie. The session is checked in two places:
+
+- in `web/middleware.ts`, for every request on the workshop host. Its `matcher` only excludes the files compiled by Next (`_next/static`, `_next/image`). There is no exclusion by extension: an API path ends with the name of the uploaded file, hence with `.png` or `.jpg`, and a rule by extension would open it;
+- in every route that writes or deletes, and in the reads of the routes that take a file name (`sessionValide`, `web/lib/generator/http.ts`). A route that one day escaped the middleware would therefore still not be open.
+
+The files served without a session on that host are an explicit list of paths in the middleware (`FICHIERS_PUBLICS`): today, only the tab icon.
+
 ## Where things live
 
 | | path | contents |

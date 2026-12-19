@@ -100,7 +100,7 @@ flowchart TB
 | Dossier / fichier | Rôle |
 |---|---|
 | `LoginAuth/` | Signup, login, vérification email, reset mot de passe (`SignUpView`, `LoginView`, `VerifyEmailView`, `ReAuthView`). |
-| `Views/GardenSteps/` | Wizard piloté par `GardenWizardView` (dans `QuestionnaireView.swift`) : **huit à neuf étapes** selon le type d'espace — intro, style, type d'espace, exposition, entretien, sécurité, sol (jardin seulement), méthode de scan, suggestion finale. `ScanMethodStepView` ouvre directement la vue de tracé AR, qui **crée le jardin en base** avant que le wizard ne reprenne la main sur `AISuggestionStepView`. `GardenExposureCaptureOverlay` collecte la direction lumineuse sans quitter la caméra pour une pièce, un balcon ou une terrasse ; `GardenLocationCaptureView` demande une nouvelle localisation après chaque scan. `LiDARScanWizardView` gère RoomPlan. Détail : [`../screens/questionnaire-wizard.md`](../screens/questionnaire-wizard.md). |
+| `Views/GardenSteps/` | Wizard piloté par `GardenWizardView` (dans `QuestionnaireView.swift`) : **sept à huit étapes** selon le type d'espace — type d'espace, style, exposition, entretien, sécurité, sol (jardin seulement), méthode de scan, suggestion finale. `ScanMethodStepView` ouvre directement la vue de tracé AR, qui **crée le jardin en base** avant que le wizard ne reprenne la main sur `AISuggestionStepView`. `GardenExposureCaptureOverlay` collecte la direction lumineuse sans quitter la caméra pour une pièce, un balcon ou une terrasse ; `GardenLocationCaptureView` demande une nouvelle localisation après chaque scan. `LiDARScanWizardView` gère RoomPlan. Détail : [`../screens/questionnaire-wizard.md`](../screens/questionnaire-wizard.md). |
 | `ARGarden/` | Placement et visualisation des plantes en AR : `GardenARPlacementView` (god object, cf. points clés) et `PlantCatalogARView` — le sélecteur de plantes du parcours AR, ouvert en **plein écran** et non en feuille. Le fichier s'appelle `PlantCatalogView.swift`, la structure `PlantCatalogARView` : le contrôle de dérive valide les chemins, pas les symboles, et le mauvais nom a survécu dans quatre pages. |
 | `ARGarden/SceneUnderstanding/` | Compréhension de scène (profondeur, segmentation sémantique, fusion) : `SceneUnderstandingController`, grilles `VoxelGrid`/`TSDFGrid`, `MarchingCubes`, classifieur `SurfaceClassifier`. |
 | `ARGarden/ManualReplacement/` | Sous-module dédié au flow de re-placement manuel (#111). Composants : `RelocationPhase`, `MeanValueCoordinates`, `GardenMorpher`, `DistortionAnalyzer`, `DistortionWarning`, `GhostRenderer`, plus quatre overlays SwiftUI (`Scanning`, `BoundaryTracing`, `MorphingPreview`, `Adjusting`). La machine d'états sera diagrammée dans `state-machines/relocation-phase.md` (Phase 3). |
@@ -113,6 +113,7 @@ flowchart TB
 |---|---|
 | `Models/User.swift` | Struct utilisateur, miroir du document MongoDB côté serveur. |
 | `Models/Plant.swift` | Struct catalogue plante avec traductions multilingues et URL USDZ. Porte aussi **le prédicat de sûreté unique** — `safetyOutcome(for:)`, trois branches (`satisfied`, `conflict`, `undetermined`) — et les deux politiques nommées `.browsable` / `.offerable`. `WizardPlantFilter` mêlait ce prédicat à une politique d'affichage et n'était appelé que depuis les tests : il a été supprimé, un contrôle de sécurité mort se lisant comme une couverture. |
+| `Models/PlantDisplayName.swift` | Le nom d'une plante tel qu'on le montre : `PlantDisplayName.clean` retire le code de conteneur du produit (« .C 5 ») et rend une casse de nom propre à un nom en capitales, sans rien écrire en base. Seule fonction de nettoyage de l'app, exposée aussi par `Plant.displayName` ; `matches` garde la recherche valable sur le nom affiché comme sur celui du catalogue. |
 | `Models/GardenProject.swift` | Représentation locale d'un jardin (boundary, plants placées, métadonnées). |
 | `Models/WateringRoutine.swift` | Routine d'arrosage attachée à une plante. |
 | `Models/PotMeasurement.swift` | Mesure du diamètre d'un pot via ARKit (feature secondaire). |
@@ -121,7 +122,7 @@ flowchart TB
 | `Services/GardenSuggestionEngine.swift` | Scoring multi-axes pondéré (style, exposition, sol, entretien, sécurité) qui propose les plantes adaptées au profil du wizard. Applique la politique `.offerable` **avant** le classement : ce qui est proposé exclut le conflit ET la toxicité non établie, là où les catalogues laissent voir la seconde, marquée. |
 | `Services/CalendarService.swift` | Génère le calendrier d'arrosage à partir des `WateringRoutine`. |
 | `Services/PlantHealthScanner.swift` | Scan de santé : pipeline qualité d'image → détection Vision → colorimétrie → diagnostic IA (`POST /diagnose`), avec repli colorimétrie hors-ligne. Cf. [`../screens/plant-health-scan.md`](../screens/plant-health-scan.md). |
-| `Services/LLMService.swift` | Assistant conversationnel (`actor`) : relaie l'historique + le message vers `POST /chat`. **Ex-`GeminiService`** — le nom du fournisseur ne figure plus côté app, c'est le backend qui choisit (#555). Consulte `AIProcessingPreference` avant tout envoi. |
+| `Services/LLMService.swift` | Assistant conversationnel (`actor`) : relaie l'historique + le message vers `POST /chat`, avec la langue de l'app (`language` : `fr`, `en`, `es`, `de`, d'après `AppLanguage`) qui sert de langue de repli : l'assistant répond dans la langue du message, et dans celle de l'app seulement si le message est ambigu. **Ex-`GeminiService`** — le nom du fournisseur ne figure plus côté app, c'est le backend qui choisit (#555). Consulte `AIProcessingPreference` avant tout envoi. |
 | `Models/PlantCatalogContext.swift` | Dimensions de filtre du catalogue + `PlantSuitabilityEvaluator` (compatibilité plante ↔ profil de jardin, 9 critères). Cf. [`../screens/plant-catalog.md`](../screens/plant-catalog.md). |
 | `Notifications/NotificationManager.swift` + `ArboreNotificationPlanner.swift` | Notifications **locales** d'arrosage et de soin (autorisation, catégories/actions rapides, planification, ajustement météo). Cf. [`notifications.md`](notifications.md). |
 | `LoginAuth/saveAuthDB.swift` | Pont entre Firebase Auth et `POST /users` — implémente retry exponentiel et rollback Firebase (issue #137). |
@@ -166,7 +167,7 @@ flowchart TB
 - **ARKit** pour le tracking AR et la sérialisation `ARWorldMap`.
 - **SceneKit** pour le rendu 3D des plantes — migration vers RealityKit suivie par l'issue #83.
 - **RealityKit** pour la génération admin des thumbnails et la mesure de pots ; le catalogue utilisateur consomme uniquement les PNG prégénérés.
-- **RoomPlan** (LiDAR uniquement) pour le scan structuré de pièces.
+- **RoomPlan** (LiDAR uniquement) pour le scan structuré de pièces. `RoomCaptureController` ne crée sa `RoomCaptureView` (et donc la session ARKit et RoomPlan) qu'au premier usage, jamais au lancement, et ne lance la session que si `RoomCaptureSession.isSupported`.
 - **FirebaseAuth** pour l'auth utilisateur ; **GoogleSignIn** pour Google ; **AuthenticationServices** pour Sign in with Apple.
 
 ## Hors-scope de cette vue
@@ -174,3 +175,38 @@ flowchart TB
 - Le détail interne de `GardenARPlacementView` (gestures, raycasts, cycle de vie ARKit) relève d'une per-screen spec (Phase 4).
 - La machine d'états de `ManualReplacement/` (`RelocationPhase`) sera diagrammée dans `state-machines/relocation-phase.md` (Phase 3).
 - Les champs et invariants des modèles côté backend sont documentés dans [`04-data-model.md`](04-data-model.md).
+
+## Retours haptiques
+
+Tous les retours haptiques passent par `ArboreFeedback` (`ArboreUi/ArboreUi/Feedback/ArboreFeedback.swift`), d'après le barème de la section 8 du UI Kit v0.18. Un écran demande un jeton (`ArboreFeedback.shared.play(.plantePosee)`), jamais une vibration précise.
+
+| Niveau | Jetons | Retour iOS |
+|---|---|---|
+| 0 · rien | (aucun) : toast, consigne du réticule, annuler et rétablir, rotation | aucun |
+| 1 · sélection | `choix`, `suggestionCochee`, `planteSelectionnee` | sélection |
+| 1 · sélection | `planteDeplacee`, `coinAjoute` | impact léger |
+| 1 · pose | `plantePosee` | impact moyen |
+| 2 · validation | `traceValide`, `exposition`, `enregistre`, `rappelActive` | succès |
+| 3 · refus | `refus` (au plus une fois par seconde), `echec` | avertissement, erreur |
+| 4 · jalon | `jardinCree` (une fois par jardin, à la confirmation du serveur) | motif Core Haptics `jardinCree.ahap`, repli succès |
+
+- `prepare()` est appelé au début des gestes fréquents : toucher en RA, glisser, ajout de coin.
+- Le réglage « Vibrations » de Profil › Accessibilité, activé par défaut, coupe tout retour de l'app.
+- Aucune information ne passe par la seule vibration : un coin refusé affiche « Trop près d'un autre coin » sous le réticule, et les refus sont annoncés à VoiceOver.
+- La place du son est prévue (`soundName`, session audio « ambient » non activée) ; aucun son n'existe encore.
+- `scripts/check-feedback-central.py` fait échouer la CI si un écran crée un générateur lui-même. Les 5 sites du code inactif (pose automatique, `ARPage`) sont marqués et seront supprimés avec leur code.
+
+### Plan avec plusieurs plantes (UI Kit v0.20 et v0.21)
+
+`GardenPlanMap` (`Views/GardenPlanMap.swift`) dessine le plan ; sa géométrie vit dans `GardenPlanLayout`, testée hors appareil. Les données défectueuses n'y font jamais planter : un point de contour ou une position de plante sans trois coordonnées finies est écarté (`GardenPlanLayout.groundPoint`), un diamètre nul, négatif ou NaN compte comme absent, et les conversions en entier passent par `GardenPlanLayout.safeInt`.
+
+- Cadrage ajusté au contour et aux cercles adultes à l'ouverture, marge de 12 pt ; « Recentrer » (`plan.recenter`, icône de visée) y revient, et n'apparaît qu'après un pincement ou un déplacement (`GardenPlanLayout.isAdjusted`). Plus de boutons + et -.
+- Contour en vert guide avec liseré blanc (`ARGuideStyle.guide` et `halo`), comme le tracé en RA. Quadrillage de 50 cm, barre d'échelle en longueur ronde. Les zones de plantation ne sont plus tracées : elles doublaient le contour d'un trait pâle décalé.
+- Chaque plante en cercle de son diamètre adulte (`botanicalProfile.matureWidthCm`, valeur haute), sa photo au centre. Sans largeur adulte mais avec la catégorie de taille (`botanicalProfile.size`) : cercle estimé en pointillés, petite 30 cm, moyenne 60 cm, grande 120 cm (`GardenPlanLayout.estimatedDiameter`), et « Taille adulte estimée » dans la fiche courte. Sans rien : 40 cm en pointillés. Les fiches du catalogue des plantes posées sont chargées par `Garden2DViewModel.loadCatalogPlants`.
+- Étiquettes : nom commun ; une étiquette qui chevaucherait une autre étiquette ou le cercle d'une autre plante est masquée ; priorité à la plante touchée (toujours affichée), puis aux plus grandes.
+- Trop serrées : deux cercles adultes CONNUS qui se recouvrent de plus de 10 cm ; zone hachurée et carte écrite qui nomme les plantes et la distance à ajouter, avec « Ajuster en RA ». Un cercle par défaut ou estimé ne déclenche jamais d'alerte.
+- Fiche courte opaque au toucher, avec « Adulte : Ø … · … de haut » quand le catalogue le sait ; « Voir détails » (`plan.sheet.details`) pousse `PlantDetailView`, la fiche ouverte depuis le catalogue.
+- Tests d'interface : `PlanJardinUITests` (fiche complète, « Recentrer » seulement après un pincement), sur le jardin factice.
+- Un seul titre, celui du jardin. La marge de contenu (`Spacing.tabBarClearance`) laisse la dernière carte au-dessus de la barre d'onglets d'iOS 26.
+
+Au 14/12/2026, aucune fiche du catalogue ne porte `matureWidthCm` : tous les cercles sont de 40 cm en pointillés, et l'alerte ne se déclenche pas.

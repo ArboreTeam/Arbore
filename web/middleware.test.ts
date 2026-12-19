@@ -121,3 +121,62 @@ describe('middleware — le site public n a pas changé', () => {
     expect(new URL(r.headers.get('location')!).pathname).toBe('/login');
   });
 });
+
+describe('middleware — aucun chemin n échappe par son extension', () => {
+  // Next compare le chemin au motif du `matcher`. On reproduit cette
+  // comparaison : c'est le matcher, et non la fonction, qui laissait passer.
+  let voit: (chemin: string) => boolean;
+  beforeAll(async () => {
+    const { config } = await import('./middleware');
+    const motifs = config.matcher.map((m: string) => new RegExp(`^${m}$`));
+    voit = (chemin: string) => motifs.some((m: RegExp) => m.test(chemin));
+  });
+
+  const CHEMINS = [
+    '/api/generator/sources/rosier.png',
+    '/api/generator/sources/rosier.jpg',
+    '/api/generator/sources/rosier.jpeg',
+    '/api/generator/sources/rosier.webp',
+    '/api/generator/artefacts/rosier/apercu.png',
+    '/api/generator/pots/pot.svg',
+    '/generator/nimporte.ico',
+  ];
+
+  it('le matcher couvre les chemins finissant par une extension d image', () => {
+    for (const chemin of CHEMINS) expect(voit(chemin), chemin).toBe(true);
+  });
+
+  it('ne laisse hors du middleware que les fichiers compilés par Next', () => {
+    expect(voit('/_next/static/chunks/app.js')).toBe(false);
+    expect(voit('/_next/image')).toBe(false);
+    expect(voit('/icon.svg')).toBe(true);
+    expect(voit('/images/plants/rose.png')).toBe(true);
+  });
+
+  it('sans session, ces chemins reçoivent 401 pour une API et le formulaire pour une page', async () => {
+    for (const chemin of CHEMINS) {
+      const r = await middleware(requete(ATELIER, chemin));
+      if (chemin.startsWith('/api/')) expect(r.status, chemin).toBe(401);
+      else expect(r.status, chemin).toBe(307);
+    }
+  });
+
+  it('avec session, ils passent comme avant', async () => {
+    for (const chemin of CHEMINS) {
+      const r = await middleware(requete(ATELIER, chemin, jetonValide));
+      expect(r.headers.get('x-middleware-next'), chemin).toBe('1');
+    }
+  });
+
+  it('seule l icône de l onglet est servie sans session sur l atelier', async () => {
+    const icone = await middleware(requete(ATELIER, '/icon.svg'));
+    expect(icone.headers.get('x-middleware-next')).toBe('1');
+    const autre = await middleware(requete(ATELIER, '/images/plants/rose.png'));
+    expect(autre.status).toBe(307);
+  });
+
+  it('le site public sert toujours ses images sans session', async () => {
+    const r = await middleware(requete(PUBLIC, '/images/plants/rose.png'));
+    expect(r.headers.get('x-middleware-next')).toBe('1');
+  });
+});

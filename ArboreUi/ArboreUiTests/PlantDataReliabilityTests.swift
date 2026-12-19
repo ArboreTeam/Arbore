@@ -31,12 +31,24 @@ final class PlantDataReliabilityTests: XCTestCase {
     /// qui rend la migration sûre : l'ancien vocabulaire de provenance ne peut
     /// pas se faire passer pour une confiance élevée.
     func testUneValeurNonReconnueVautLePlancher() throws {
-        for ancienne in ["authoritative", "authoritative-genus", "derived", "unresolved", "medium"] {
+        for ancienne in ["authoritative", "authoritative-genus", "derived", "unresolved"] {
             XCTAssertEqual(
                 try decode("\"\(ancienne)\""), .low,
                 "« \(ancienne) » ne doit jamais surclasser le plancher"
             )
         }
+    }
+
+    /// « medium » est le synonyme de « moderate » (302 preuves en base au
+    /// 14/12) : même rang, mais valeur distincte, pour que la toxicité puisse
+    /// le refuser.
+    func testMediumALeRangDeModerate() throws {
+        let medium = try decode("\" Medium \"")
+        XCTAssertEqual(medium, .medium)
+        XCTAssertFalse(medium < .moderate)
+        XCTAssertFalse(PlantDataReliability.moderate < medium)
+        XCTAssertGreaterThan(medium, .low)
+        XCTAssertLessThan(medium, .high)
     }
 
     /// Ne rien consigner et consigner un mot qu'on ne sait pas lire sont deux
@@ -87,6 +99,39 @@ final class PlantDataReliabilityTests: XCTestCase {
         XCTAssertTrue(resultat.positiveReasonKeys.contains("AR_CATALOG_REASON_PET_SAFE"))
     }
 
+    /// Décidé le 14/12 : `medium` vaut `moderate` partout SAUF pour la
+    /// toxicité. Les 64 verdicts « sans danger » sourcés en `medium` (32 pour
+    /// les animaux, 32 pour les enfants, base au 14/12) ne deviennent PAS des
+    /// certifications : la donnée reste marquée non vérifiée, et la raison
+    /// « sans danger » n'est pas donnée.
+    func testLaToxiciteRefuseMediumPourLesAnimauxEtLesEnfants() throws {
+        for axe in ["petToxicity", "childToxicity"] {
+            let resultat = evalueAvecToxicite(fiabilite: "medium", axe: axe)
+            XCTAssertTrue(
+                resultat.missingDataKeys.contains("AR_CATALOG_MISSING_VERIFIED_SOURCE"),
+                "\(axe) : un « sans danger » sourcé en medium ne doit pas valoir certification"
+            )
+            XCTAssertNotEqual(resultat.level, .suitable, axe)
+        }
+        // Le même verdict en moderate, lui, certifie.
+        for axe in ["petToxicity", "childToxicity"] {
+            let resultat = evalueAvecToxicite(fiabilite: "moderate", axe: axe)
+            XCTAssertFalse(resultat.missingDataKeys.contains("AR_CATALOG_MISSING_VERIFIED_SOURCE"), axe)
+        }
+    }
+
+    /// Hors toxicité, `medium` passe tout seuil que `moderate` passe.
+    func testHorsToxiciteMediumVautModerate() throws {
+        let plante = try plant(profil: [
+            "schemaVersion": 1,
+            "environments": fait(["outdoor"], fiabilite: "medium"),
+            "minimumTemperatureC": fait(-12.0, fiabilite: "medium"),
+            "directSunHours": intervalle(5, 10, fiabilite: "medium"),
+        ])
+        let resultat = PlantSuitabilityEvaluator(wizard: jardinEnsoleille()).evaluate(plante)
+        XCTAssertFalse(resultat.missingDataKeys.contains("AR_CATALOG_MISSING_VERIFIED_SOURCE"))
+    }
+
     func testLaToxiciteAccepteEvidemmentLEspece() throws {
         let resultat = evalueAvecToxicite(fiabilite: "high")
         XCTAssertFalse(resultat.missingDataKeys.contains("AR_CATALOG_MISSING_VERIFIED_SOURCE"))
@@ -128,12 +173,12 @@ final class PlantDataReliabilityTests: XCTestCase {
         try JSONDecoder().decode(PlantDataReliability.self, from: Data(json.utf8))
     }
 
-    private func evalueAvecToxicite(fiabilite: String) -> PlantSuitability {
+    private func evalueAvecToxicite(fiabilite: String, axe: String = "petToxicity") -> PlantSuitability {
         var wizard = jardinEnsoleille()
-        wizard.safety = [SafetyOption.pets.rawValue]
+        wizard.safety = [axe == "childToxicity" ? SafetyOption.children.rawValue : SafetyOption.pets.rawValue]
         let plante = try! plant(profil: [
             "schemaVersion": 1,
-            "petToxicity": ["value": "safe", "evidence": provenance(fiabilite)],
+            axe: ["value": "safe", "evidence": provenance(fiabilite)],
         ])
         return PlantSuitabilityEvaluator(wizard: wizard).evaluate(plante)
     }

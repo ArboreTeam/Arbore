@@ -6,7 +6,7 @@
 // `NextRequest` : ce qui est vérifié ici, c'est le contrat HTTP que l'ouvrier
 // du notebook consomme — codes de retour, noms de champs, et surtout le trajet
 // du jeton de réservation. Le dépôt a ses propres tests ; on ne les rejoue pas.
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach, afterAll, beforeAll } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,6 +14,7 @@ import { join } from 'node:path';
 const BAC = mkdtempSync(join(tmpdir(), 'routes-atelier-'));
 process.env.GENERATOR_DATA_DIR = BAC;
 process.env.GENERATOR_HOST = 'generator.arbore.app';
+process.env.GENERATOR_SESSION_SECRET = 'secret-de-test-des-routes';
 
 // Imports statiques, et non `await import()` : la cible TypeScript du projet
 // est es5, qui n'admet pas d'`await` au niveau racine — `next build` échoue
@@ -21,6 +22,15 @@ process.env.GENERATOR_HOST = 'generator.arbore.app';
 // dépôt lit `GENERATOR_DATA_DIR` à l'appel, dans `racine()`, pas au
 // chargement du module.
 import { NextRequest } from 'next/server';
+
+import { COOKIE_SESSION, emettre } from '@/lib/generator/session';
+
+// Les routes qui écrivent ou suppriment vérifient elles-mêmes la session :
+// toutes les requêtes de ce fichier en portent une.
+let SESSION = '';
+beforeAll(async () => {
+  SESSION = `${COOKIE_SESSION}=${await emettre('secret-de-test-des-routes')}`;
+});
 
 import { reinitialiser, EXPIRATION_MS, lire, prendre } from '@/lib/generator/depot';
 
@@ -41,7 +51,7 @@ const HOTE = 'generator.arbore.app';
 function req(chemin: string, corps?: unknown, hote = HOTE) {
   return new NextRequest(`https://${hote}${chemin}`, {
     method: corps === undefined ? 'GET' : 'POST',
-    headers: { host: hote, 'content-type': 'application/json' },
+    headers: { host: hote, cookie: SESSION, 'content-type': 'application/json' },
     body: corps === undefined ? undefined : JSON.stringify(corps),
   });
 }
@@ -168,7 +178,7 @@ describe('routes de la file — cycle de l ouvrier', () => {
 
   it('ne rend pas 500 sur un corps qui n est pas du JSON', async () => {
     const brut = new NextRequest(`https://${HOTE}/api/generator/taches`, {
-      method: 'POST', headers: { host: HOTE }, body: 'ceci n est pas du json',
+      method: 'POST', headers: { host: HOTE, cookie: SESSION }, body: 'ceci n est pas du json',
     });
     expect((await taches.POST(brut)).status).toBe(400);
   });

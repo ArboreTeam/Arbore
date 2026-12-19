@@ -1,5 +1,10 @@
-Der Gesundheits-Scan beendet die App auf dem iPad nicht mehr.
+Deine Gärten als Gast kommen jetzt mit, wenn du dein Konto erstellst.
 
-• Beim Auslösen des Fotos forderte die App den Blitz an, ohne zu prüfen, ob er vorhanden ist. iPads haben auf der Rückseite keinen, und die App wurde beendet. Der Blitz wird jetzt nur auf Geräten gesetzt, die einen haben.
-
-Katalog, Filter und die Platzierung in erweiterter Realität bleiben unverändert.
+• Ohne Konto angefangen? Erstell deins und behalte deine Gärten, ohne abgemeldet zu werden.
+• Die Bestätigung deiner E-Mail geht dort weiter, wo du aufgehört hast, auch wenn du die App vor dem Tippen auf den Link schließt.
+• Dein Name erscheint nach der Registrierung per E-Mail jetzt in deinem Profil.
+• „Bewegung reduzieren“ stoppt jetzt Animationen in Endlosschleife.
+• Fragebogen und Eingabefelder werden mit VoiceOver besser vorgelesen.
+• Maße folgen dem Format deiner Sprache, und Mengenangaben stimmen jetzt grammatisch.
+• Der Katalog behält deine Position, wenn du von einem Pflanzenprofil zurückkommst.
+• Stabilerer Start auf allen iPhones.

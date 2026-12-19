@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Eau / Arrosage — Arrosoir de jardin" data-icon="droplet" data-style="p2b-sticker-organic" data-idea="idea-2-watering-can" data-variant="v4-expressive">
+  <g class="v4-art" transform="rotate(-9 32 32)">
+<g transform="translate(1.6 2.3)" fill="#234632" stroke="#234632" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M 19 27 C 18.5 15 24.5 11.5 31 12 C 37 12.5 40 16.5 39.5 26.5" stroke-width="7.8" fill="none"/>
+<path d="M 14 32.5 C 8 33 7 37.5 7.5 41.5 C 8 45.5 10.5 47.5 14.5 47.5" stroke-width="7.2" fill="none"/>
+<path d="M 15 27.5 C 23 26 35 25.5 43 27 C 45 34 45.5 46 43 53 C 36 55.5 22 55.5 14.5 53 C 12.5 45.5 13 34 15 27.5 Z"/>
+<path d="M 42 42 L 53.5 24" stroke-width="8.6" fill="none"/>
+<ellipse cx="55" cy="22" rx="4.2" ry="6.2" transform="rotate(-34 55 22)"/></g>
+  <g fill="#234632" stroke="#234632" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M 19 27 C 18.5 15 24.5 11.5 31 12 C 37 12.5 40 16.5 39.5 26.5" stroke-width="7.8" fill="none"/>
+<path d="M 14 32.5 C 8 33 7 37.5 7.5 41.5 C 8 45.5 10.5 47.5 14.5 47.5" stroke-width="7.2" fill="none"/>
+<path d="M 15 27.5 C 23 26 35 25.5 43 27 C 45 34 45.5 46 43 53 C 36 55.5 22 55.5 14.5 53 C 12.5 45.5 13 34 15 27.5 Z"/>
+<path d="M 42 42 L 53.5 24" stroke-width="8.6" fill="none"/>
+<ellipse cx="55" cy="22" rx="4.2" ry="6.2" transform="rotate(-34 55 22)"/></g>
+<defs><clipPath id="cp_droplet_p2bstickerorganic_idea2wateringcan_v4expressive_can"><path d="M 15 27.5 C 23 26 35 25.5 43 27 C 45 34 45.5 46 43 53 C 36 55.5 22 55.5 14.5 53 C 12.5 45.5 13 34 15 27.5 Z"/></clipPath></defs>
+<path d="M 19 27 C 18.5 15 24.5 11.5 31 12 C 37 12.5 40 16.5 39.5 26.5" stroke="#2F6B46" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M 14 32.5 C 8 33 7 37.5 7.5 41.5 C 8 45.5 10.5 47.5 14.5 47.5" stroke="#2F6B46" stroke-width="4" stroke-linecap="round"/>
+<path d="M 41.5 42.5 L 53.5 24" stroke="#4A9158" stroke-width="5.6" stroke-linecap="round"/>
+<ellipse cx="54.8" cy="22.2" rx="4" ry="6" fill="#F8D87C" stroke="#234632" stroke-width="1.8" transform="rotate(-34 54.8 22.2)"/>
+<path d="M 15 27.5 C 23 26 35 25.5 43 27 C 45 34 45.5 46 43 53 C 36 55.5 22 55.5 14.5 53 C 12.5 45.5 13 34 15 27.5 Z" fill="#4A9158" stroke="#234632" stroke-width="1.8"/>
+<g clip-path="url(#cp_droplet_p2bstickerorganic_idea2wateringcan_v4expressive_can)">
+  <path d="M 31 24 H 48 V 57 H 30 Z" fill="#2F6B46" opacity="0.55"/>
+  <path d="M 11 48.5 H 47 V 57 H 11 Z" fill="#234632" opacity="0.2"/>
+</g>
+<path d="M 19 32.5 C 18.5 36.5 18.5 40.5 19.5 43.5" stroke="#FFF6E0" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="57.5" cy="33" r="2.2" fill="#7EB9DF" stroke="#234632" stroke-width="1.2"/>
+<circle cx="54" cy="39" r="1.9" fill="#7EB9DF" stroke="#234632" stroke-width="1.1"/>
+  </g>
+  <g class="v4-expressive">
+<path d="M 13 9.6 Q 14.1 12.9 17.4 14 Q 14.1 15.1 13 18.4 Q 11.9 15.1 8.6 14 Q 11.9 12.9 13 9.6 Z" fill="#F8D87C" stroke="#234632" stroke-width="1.2"/>
+  </g>
+</svg>

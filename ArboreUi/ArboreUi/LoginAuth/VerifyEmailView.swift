@@ -5,6 +5,9 @@ struct VerifyEmailView: View {
     var email: String
     var onResend: () -> Void
     var onBackToLogin: () -> Void
+    /// F17 : création différée du profil backend d'un invité converti. Renvoie
+    /// vrai quand elle a abouti ; la session n'est ouverte qu'à ce moment.
+    var provisionAfterVerification: (() async -> Bool)? = nil
 
     @AppStorage("isLoggedIn") var isLoggedIn = false
     @Environment(\.dismiss) var dismiss
@@ -128,8 +131,25 @@ struct VerifyEmailView: View {
                     resendMessage = L10n.t("AUTH_VERIFY_CHECK_FAILED")
                 } else if Auth.auth().currentUser?.isEmailVerified == true {
                     print("✅ Email verified — logging in")
-                    isLoggedIn = true
-                    onBackToLogin()
+                    if let provision = provisionAfterVerification {
+                        isLoading = true
+                        Task {
+                            let ok = await provision()
+                            await MainActor.run {
+                                isLoading = false
+                                if ok {
+                                    isLoggedIn = true
+                                    onBackToLogin()
+                                } else {
+                                    isResendError = true
+                                    resendMessage = L10n.t("SIGNUP_BACKEND_UNAVAILABLE")
+                                }
+                            }
+                        }
+                    } else {
+                        isLoggedIn = true
+                        onBackToLogin()
+                    }
                 } else {
                     isResendError = false
                     resendMessage = L10n.t("AUTH_EMAIL_NOT_VERIFIED_YET")

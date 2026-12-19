@@ -202,7 +202,7 @@ struct AppearanceView: View {
                 Spacer()
                 if selected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(ArboreFont.scaled(size: 14, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 }
             }

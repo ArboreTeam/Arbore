@@ -1,5 +1,10 @@
-Le scan santé ne ferme plus l'application sur iPad.
+Nouvelle apparence et RA repensée :
+- Tracé du jardin, choix de l'exposition et indications sous le viseur redessinés ; éclairage plus naturel des plantes.
+- Les plantes cochées arrivent dans une file « à placer », posées une par une, avec une ombre douce au sol.
+- Nouveau plan du jardin : cercles à la taille adulte, alerte « plantes trop serrées », « Recentrer » après un zoom.
 
-• Au moment de déclencher la photo, l'application demandait le flash sans vérifier qu'il existe. Les iPad n'en ont pas à l'arrière, et l'application se fermait. Le flash n'est désormais réglé que sur les appareils qui en ont un.
-
-Le reste de l'application est inchangé depuis la 1.0.3.
+À tester aussi :
+- Jardin suggéré : rien n'est coché d'office, chargement animé, bouton « Retour ».
+- Rappels d'arrosage : l'intervalle proposé vient de la fiche de la plante ; réglage par défaut dans Profil > Notifications.
+- Vibrations repensées, réglage dans Profil > Accessibilité.
+- Dates dans la langue de l'app, vignettes à jour partout.

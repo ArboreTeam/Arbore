@@ -1,5 +1,10 @@
-The health scan no longer closes the app on iPad.
+Your guest gardens now come with you when you create your account.
 
-• When taking the photo, the app asked for the flash without checking that it exists. iPads have none on the back, and the app closed. The flash is now set only on devices that have one.
-
-The catalogue, the filters and augmented reality placement are unchanged.
+• Started without an account? Create yours and keep your gardens, without being signed out.
+• Email verification picks up where you left off, even if you close the app before tapping the link.
+• Your name now shows up in your profile after signing up with email.
+• "Reduce Motion" now stops looping animations.
+• The questionnaire and text fields read better with VoiceOver.
+• Measurements follow your language's format, and counts are now properly pluralized.
+• The catalog keeps your place when you come back from a plant card.
+• Sturdier launch on every iPhone.

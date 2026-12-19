@@ -1,5 +1,10 @@
-Der Gesundheits-Scan beendet die App auf dem iPad nicht mehr.
+Neues Aussehen und überarbeitete AR:
+- Gartenumriss, Wahl der Ausrichtung und Hinweise unter dem Sucher neu gestaltet; natürlichere Beleuchtung der Pflanzen.
+- Die angehakten Pflanzen landen in einer Warteschlange „Zu platzieren“ und werden einzeln gesetzt, mit einem weichen Schatten am Boden.
+- Neuer Gartenplan: Kreise in Endgröße, Warnung „Pflanzen zu eng“, „Zentrieren“ nach dem Zoomen.
 
-• Beim Auslösen des Fotos forderte die App den Blitz an, ohne zu prüfen, ob er vorhanden ist. iPads haben auf der Rückseite keinen, und die App wurde beendet. Der Blitz wird jetzt nur auf Geräten gesetzt, die einen haben.
-
-Der Rest der App bleibt seit Version 1.0.3 unverändert.
+Außerdem zu testen:
+- Vorgeschlagener Garten: nichts ist vorausgewählt, animiertes Laden, Schaltfläche „Zurück“.
+- Gießerinnerungen: Das vorgeschlagene Intervall kommt aus dem Pflanzenprofil; Standardwert unter Profil > Benachrichtigungen.
+- Überarbeitete Vibrationen, Einstellung unter Profil > Bedienungshilfen.
+- Daten in der Sprache der App, Vorschaubilder überall aktuell.

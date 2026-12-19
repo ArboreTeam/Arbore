@@ -157,6 +157,7 @@ Plant catalog document. Each plant embeds its multilingual translations so that 
 | `description` | string | Description in French (served by default). |
 | `modelURL` | string | USDZ file name served by `GET /models/:filename`. |
 | `translations` | map<lang, LanguageData> | Sub-document per language (`fr`, `en`, `es`, `de`). |
+| `display` | map<key, map<lang, string>> (optional) | Short display texts, `display.<key>.<language>`. Added in the database, never served as is (see below). |
 | `generated` | bool (optional) | `true` if the 3D model is AI-generated (BETA badge, #84). |
 | `upAxis` | string (optional) | `"Y"` or `"Z"` — rotation applied at load time (#89). |
 | `hasHeavy` | bool (optional) | `true` if a **high-definition** USDZ variant exists (served via `?lod=heavy`). Drives the LOD swap in AR — see [`../3d-lod-architecture.md`](../3d-lod-architecture.md). |
@@ -246,6 +247,22 @@ Two protections, at two levels:
 
 The model-level guard exists because the scripts' discipline protects nothing the
 moment a `$set` is typed by hand in `mongosh`.
+
+#### `display` block: short display texts
+
+The long texts in `translations` feed the assistant, the recommendations and the detail pages. The app's tiles and headers need short values: they live apart, in `display`, and the long texts stay untouched.
+
+```json
+"display": {
+  "waterFrequency": { "fr": "Presque tous les jours", "en": "Almost daily", "es": "Casi a diario", "de": "Fast täglich" }
+}
+```
+
+- Each key is a displayed field, in camelCase **with no dot and no `$`** (a dot would be read as a path separator by a `$set`). Each value is a `{fr, en, es, de}` object of non-empty strings.
+- A record may carry only a subset: a missing key, or a missing language under a key, is normal.
+- The keys, the path of the long text each one shortens, the maximum length and the number of lines live in a single file, `ArboreUi/ArboreUi/Config/display-limits.json`, bundled in the app and also read by the data generator.
+- The server reads the block (`Plant.Display`, `json:"-"`) but never serves it raw. `GET /plants` and `GET /plants/:id` accept `?lang=fr|en|es|de` and then return `display`: a `{key: text}` object for that language only. Without `lang`, no `display` key: older clients receive what they used to. A key whose short text is missing in the language is not emitted, and the short text of another language is never served. A `lang` outside the four values returns 400 (`INVALID_LANG`). The fallback path without pots goes through the same composition. These responses have no server cache; the language is in the URL, so an intermediate cache tells them apart.
+- App fallback, in order: the short text in the app language, then the long text truncated (end of the first sentence if it fits the limit, otherwise the last word boundary, with "…"), then the "not provided" string. Changing the language in settings reloads the record.
 
 #### `PlantBotanicalProfile` sub-document
 

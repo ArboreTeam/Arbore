@@ -15,6 +15,9 @@ final class GardenManager: ObservableObject {
     @Published var area: Float = 0.0
     @Published var perimeter: Float = 0.0
     @Published var canPlacePoint = false
+    /// Le dernier coin refusé, dit en mots sous le réticule le temps d'être lu.
+    /// Un refus ne passe jamais par la seule vibration.
+    @Published var refusal: String?
     @Published var currentCameraDirection: SIMD3<Float>?
     @Published var currentAmbientIntensity: Double?
 
@@ -49,7 +52,21 @@ final class GardenManager: ObservableObject {
     }
 
     func requestPointPlacement() {
+        // Début du geste : le retour du coin tombe sans latence.
+        ArboreFeedback.shared.prepare(.coinAjoute)
         placePointSignal.send()
+    }
+
+    /// Refuse un coin : le dit sous le réticule, l'annonce à VoiceOver, et
+    /// joue le retour de refus (au plus une fois par seconde).
+    func refuseCorner(_ message: String) {
+        refusal = message
+        UIAccessibility.post(notification: .announcement, argument: message)
+        ArboreFeedback.shared.play(.refus)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { [weak self] in
+            guard self?.refusal == message else { return }
+            self?.refusal = nil
+        }
     }
 
     func undoLastPoint() {
@@ -319,8 +336,9 @@ struct ARViewContainerGarden: UIViewRepresentable {
             guard let arView else { return }
             let location = CGPoint(x: arView.bounds.midX, y: arView.bounds.midY)
             guard let result = raycastResult(at: location) else {
-                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                // Pas de surface : un refus, pas une faute (barème v0.18).
                 manager.canPlacePoint = false
+                manager.refuseCorner(L10n.t("MEASURE_CORNER_NO_SURFACE"))
                 return
             }
 
@@ -331,9 +349,10 @@ struct ARViewContainerGarden: UIViewRepresentable {
             )
 
             if manager.addPoint(position) {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                ArboreFeedback.shared.play(.coinAjoute)
             } else {
-                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                // À moins de 12 cm d'un autre coin.
+                manager.refuseCorner(L10n.t("MEASURE_CORNER_TOO_CLOSE"))
             }
         }
 
@@ -361,71 +380,15 @@ struct ARViewContainerGarden: UIViewRepresentable {
             return nil
         }
 
+        /// Le contour n'est pas dessiné ici : `GardenOutlineRenderer` le fait,
+        /// le même que pour le retracé d'un jardin rouvert. Cet écran ne garde
+        /// que sa logique, le bouton « Ajouter un point ».
         private func renderBoundary(_ points: [SIMD3<Float>]) {
             guard let arView else { return }
-            arView.scene.rootNode.childNode(withName: boundaryRootName, recursively: false)?.removeFromParentNode()
-
-            let root = SCNNode()
-            root.name = boundaryRootName
-            arView.scene.rootNode.addChildNode(root)
-
-            for (index, point) in points.enumerated() {
-                let sphere = SCNSphere(radius: index == 0 ? 0.045 : 0.035)
-                sphere.firstMaterial?.diffuse.contents = index == 0 ? UIColor.white : Self.arboreGreen
-                sphere.firstMaterial?.emission.contents = index == 0
-                    ? UIColor.white.withAlphaComponent(0.5)
-                    : Self.arboreGreen.withAlphaComponent(0.45)
-
-                let node = SCNNode(geometry: sphere)
-                node.simdPosition = point + SIMD3<Float>(0, 0.035, 0)
-                root.addChildNode(node)
-
-                if index == 0 {
-                    let ring = SCNTorus(ringRadius: 0.075, pipeRadius: 0.006)
-                    ring.firstMaterial?.diffuse.contents = Self.arboreGreen
-                    ring.firstMaterial?.emission.contents = Self.arboreGreen.withAlphaComponent(0.5)
-                    let ringNode = SCNNode(geometry: ring)
-                    ringNode.simdPosition = point + SIMD3<Float>(0, 0.012, 0)
-                    root.addChildNode(ringNode)
-                }
-            }
-
-            guard points.count >= 2 else { return }
-            for index in 0..<(points.count - 1) {
-                root.addChildNode(makeSegment(from: points[index], to: points[index + 1]))
-            }
-            if points.count >= 3 {
-                root.addChildNode(makeSegment(from: points[points.count - 1], to: points[0]))
-            }
+            GardenOutlineRenderer.render(
+                points: points, kind: .current, named: boundaryRootName, in: arView.scene
+            )
         }
-
-        private func makeSegment(from start: SIMD3<Float>, to end: SIMD3<Float>) -> SCNNode {
-            let raisedStart = start + SIMD3<Float>(0, 0.018, 0)
-            let raisedEnd = end + SIMD3<Float>(0, 0.018, 0)
-            let vector = raisedEnd - raisedStart
-            let length = simd_length(vector)
-
-            let cylinder = SCNCylinder(radius: 0.009, height: CGFloat(max(length, 0.001)))
-            cylinder.firstMaterial?.diffuse.contents = Self.arboreGreen
-            cylinder.firstMaterial?.emission.contents = Self.arboreGreen.withAlphaComponent(0.6)
-
-            let node = SCNNode(geometry: cylinder)
-            node.simdPosition = (raisedStart + raisedEnd) / 2
-            if length > 0.0001 {
-                node.simdOrientation = simd_quatf(
-                    from: SIMD3<Float>(0, 1, 0),
-                    to: simd_normalize(vector)
-                )
-            }
-            return node
-        }
-
-        private static let arboreGreen = UIColor(
-            red: 46 / 255,
-            green: 125 / 255,
-            blue: 80 / 255,
-            alpha: 1
-        )
 
         func renderer(_ renderer: SCNSceneRenderer, updateAtTime time: TimeInterval) {
             guard time - lastTargetingUpdate >= 0.12, let arView else { return }
@@ -503,7 +466,7 @@ struct ExportableView: View {
             VStack(spacing: 20) {
                 Text(L10n.t("MEASURE_GARDEN_PLAN_TITLE")).font(.headline).tracking(4).foregroundColor(.black).padding(.top, 40)
                 VStack {
-                    Text("\(String(format: "%.2f", manager.area)) m²").font(.system(size: 60, weight: .bold)).foregroundColor(.black)
+                    Text(MeasureFormat.squareMeters(Double(manager.area))).font(.system(size: 60, weight: .bold)).foregroundColor(.black)
                     Text(L10n.f("MEASURE_PERIMETER_FORMAT", Double(manager.perimeter))).font(.subheadline).foregroundColor(.gray)
                 }
                 Divider().padding(.horizontal)
@@ -778,26 +741,6 @@ struct ARViewContainerMesure: View {
             ARViewContainerGarden(manager: gardenManager)
                 .ignoresSafeArea()
 
-            LinearGradient(
-                colors: [.black.opacity(0.62), .clear],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 180)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-
-            LinearGradient(
-                colors: [.clear, .black.opacity(0.48)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 370)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-
             if !showExposureStep {
                 targetReticle
             }
@@ -905,140 +848,131 @@ struct ARViewContainerMesure: View {
         gardenManager.points.count >= 3
     }
 
+    /// Une seule action principale à la fois : « Ajouter un point » tant que
+    /// le tracé n'a pas trois points, puis « Valider le tracé ».
+    private var addPointIsPrimary: Bool { !canContinue }
+
     private var measurementHeader: some View {
-        VStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Button(action: cancelMeasurement) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(.white)
-                        .frame(width: 46, height: 46)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .overlay(Circle().stroke(.white.opacity(0.2), lineWidth: 1))
+                    Image(systemName: "arrow.left").modifier(GlassButtonStyle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.t("COMMON_BACK"))
 
                 Spacer()
 
-                HStack(spacing: 7) {
-                    Circle()
-                        .fill(gardenManager.canPlacePoint ? Color.green : Color.orange)
-                        .frame(width: 8, height: 8)
-                    Text(
-                        L10n.f(
-                            gardenManager.points.count == 1
-                                ? "MEASURE_POINT_FORMAT"
-                                : "MEASURE_POINTS_FORMAT",
-                            gardenManager.points.count
-                        )
-                    )
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.white)
+                if let onChangeMethod {
+                    Button(action: onChangeMethod) {
+                        Label(L10n.t("WIZARD_SCAN_CHANGE_METHOD"), systemImage: "arrow.triangle.2.circlepath")
+                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                            .padding(.horizontal, 13)
+                            .frame(height: 36)
+                            .arLightGlass(Capsule())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 14)
-                .frame(height: 40)
-                .background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().stroke(.white.opacity(0.16), lineWidth: 1))
             }
 
-            if let onChangeMethod {
-                Button(action: onChangeMethod) {
-                    Label(L10n.t("WIZARD_SCAN_CHANGE_METHOD"), systemImage: "arrow.triangle.2.circlepath")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 13)
-                        .frame(height: 34)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().stroke(.white.opacity(0.16), lineWidth: 1))
+            // Consigne et compteurs : texte foncé sur verre clair.
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L10n.t("AR_BOUNDARY_TRACE_TITLE"))
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                Text(L10n.t("MEASURE_TRACE_INSTRUCTION"))
+                    .font(.system(size: 13, design: .rounded))
+                    .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 14) {
+                    Text(L10n.plural("AR_RETRACE_POINT_COUNT", gardenManager.points.count))
+                    Text(L10n.f("AR_RETRACE_AREA_FORMAT", measure(gardenManager.area)))
+                    Text(L10n.f("MEASURE_PERIMETER_AROUND_FORMAT", measure(gardenManager.perimeter)))
                 }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundStyle(ArboreDesign.Colors.primaryGreen)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.top, 4)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
+            .accessibilityElement(children: .combine)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 16)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
     }
 
+    /// Une mesure affichée : deux décimales au plus, dans le format de la
+    /// langue (« 0,33 »), et « 0 » plutôt que « 0,00 ».
+    private func measure(_ value: Float) -> String {
+        Double(value).formatted(.number.precision(.fractionLength(0...2)).locale(AppLocale.current))
+    }
+
+    /// Le réticule du kit : pointillés blancs en recherche, couleur guide et
+    /// liseré blanc quand le sol est détecté. La consigne le dit en mots.
     private var targetReticle: some View {
-        ZStack {
+        let ready = gardenManager.canPlacePoint
+        let guide = Color(ArboreDesign.ARGuideStyle.guide)
+        let halo = Color(ArboreDesign.ARGuideStyle.halo)
+        return ZStack {
             ZStack {
-                Circle()
-                    .fill(.black.opacity(0.25))
-                    .frame(width: 76, height: 76)
-
-                Circle()
-                    .stroke(
-                        gardenManager.canPlacePoint ? Color.green : Color.white,
-                        style: StrokeStyle(
-                            lineWidth: 2.5,
-                            lineCap: .round,
-                            dash: gardenManager.canPlacePoint ? [] : [7, 6]
-                        )
-                    )
-                    .frame(width: 62, height: 62)
-
-                Circle()
-                    .fill(gardenManager.canPlacePoint ? Color.green : Color.white)
-                    .frame(width: 10, height: 10)
-                    .shadow(color: .black.opacity(0.35), radius: 3)
+                if ready {
+                    Circle().stroke(halo, lineWidth: 7).frame(width: 62, height: 62)
+                    Circle().stroke(guide, lineWidth: 3).frame(width: 62, height: 62)
+                    Circle().fill(halo).frame(width: 14, height: 14)
+                    Circle().fill(guide).frame(width: 9, height: 9)
+                } else {
+                    Circle()
+                        .stroke(halo, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [7, 6]))
+                        .frame(width: 62, height: 62)
+                }
             }
-            .scaleEffect(gardenManager.canPlacePoint ? 1 : 0.92)
+            .shadow(color: .black.opacity(0.25), radius: 3)
 
-            Text(
-                L10n.t(
-                    gardenManager.canPlacePoint
-                        ? "MEASURE_TARGET_READY"
-                        : "MEASURE_TARGET_SEARCHING"
-                )
-            )
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundColor(.white)
+            HStack(spacing: 7) {
+                if ready {
+                    Circle().fill(guide).frame(width: 8, height: 8).accessibilityHidden(true)
+                }
+                Text(gardenManager.refusal ?? L10n.t(ready ? "MEASURE_HINT_READY" : "AR_RETICLE_SEARCHING_FLOOR"))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(ArboreDesign.Colors.textPrimary)
+            }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(.ultraThinMaterial, in: Capsule())
-            .offset(y: 58)
+            .arLightGlass(Capsule())
+            .offset(y: 62)
+            .accessibilityElement(children: .combine)
         }
         .allowsHitTesting(false)
     }
 
     private var measurementPanel: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 0) {
-                measurementStat(
-                    icon: "point.3.connected.trianglepath.dotted",
-                    value: "\(gardenManager.points.count)",
-                    label: L10n.t("MEASURE_POINTS_LABEL")
-                )
-                measurementStat(
-                    icon: "square.dashed",
-                    value: String(format: "%.2f m²", gardenManager.area),
-                    label: L10n.t("MEASURE_AREA_LABEL")
-                )
-                measurementStat(
-                    icon: "ruler",
-                    value: String(format: "%.2f m", gardenManager.perimeter),
-                    label: L10n.t("MEASURE_PERIMETER_LABEL")
-                )
-            }
-
-            Button {
-                gardenManager.requestPointPlacement()
-            } label: {
-                Label(L10n.t("MEASURE_ADD_POINT"), systemImage: "plus.circle.fill")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundColor(.white)
+        VStack(spacing: 8) {
+            if let createGardenError {
+                Text(createGardenError)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(ArboreDesign.Colors.dangerText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 54)
-                    .background(
-                        gardenManager.canPlacePoint
-                            ? ArboreDesign.Colors.primaryGreen
-                            : Color.gray.opacity(0.55),
-                        in: RoundedRectangle(cornerRadius: 17, style: .continuous)
-                    )
+                    .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
             }
-            .buttonStyle(.plain)
-            .disabled(!gardenManager.canPlacePoint)
 
-            HStack(spacing: 10) {
+            measurementAction(
+                title: L10n.t("MEASURE_ADD_POINT"),
+                icon: "plus",
+                isPrimary: addPointIsPrimary,
+                isEnabled: gardenManager.canPlacePoint,
+                action: gardenManager.requestPointPlacement
+            )
+
+            HStack(spacing: 8) {
                 measurementAction(
                     title: L10n.t("MEASURE_UNDO_POINT"),
                     icon: "arrow.uturn.backward",
@@ -1047,91 +981,73 @@ struct ARViewContainerMesure: View {
                 )
                 measurementAction(
                     title: L10n.t("MEASURE_RESTART"),
-                    icon: "arrow.counterclockwise",
+                    icon: nil,
                     isEnabled: !gardenManager.points.isEmpty,
                     action: gardenManager.reset
                 )
                 measurementAction(
                     title: L10n.t("MEASURE_PLAN"),
-                    icon: "map",
+                    icon: nil,
                     isEnabled: canContinue,
                     action: { showFullScreenPlan = true }
                 )
             }
 
-            if let createGardenError {
-                Text(createGardenError)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(.red)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Button(action: validateBoundary) {
-                HStack(spacing: 9) {
-                    if isCreatingGarden {
-                        ProgressView().tint(.white)
-                    } else {
-                        Image(systemName: "checkmark")
-                    }
-                    Text(L10n.t("MEASURE_VALIDATE_BOUNDARY"))
-                }
-                .font(.system(size: 16, weight: .bold))
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
-                .background(
-                    Color.black.opacity(canContinue && !isCreatingGarden ? 0.82 : 0.28),
-                    in: RoundedRectangle(cornerRadius: 17, style: .continuous)
-                )
-            }
-            .buttonStyle(.plain)
-            .disabled(!canContinue || isCreatingGarden)
+            measurementAction(
+                title: L10n.t("MEASURE_VALIDATE_BOUNDARY"),
+                icon: "checkmark",
+                isPrimary: !addPointIsPrimary,
+                isEnabled: canContinue && !isCreatingGarden,
+                isLoading: isCreatingGarden,
+                action: validateBoundary
+            )
         }
-        .padding(16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .stroke(.white.opacity(0.2), lineWidth: 1)
-        )
-        .shadow(color: .black.opacity(0.26), radius: 20, y: 10)
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 12)
         .padding(.bottom, 14)
     }
 
-    private func measurementStat(icon: String, value: String, label: String) -> some View {
-        VStack(spacing: 4) {
-            Label(value, systemImage: icon)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-            Text(label)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundColor(.white.opacity(0.68))
-        }
-        .frame(maxWidth: .infinity)
-    }
-
+    /// Un bouton de l'écran de tracé : vert de marque pour l'action
+    /// principale, verre clair pour les autres, verre estompé quand il est
+    /// inactif. Jamais de noir, jamais de texte blanc sur gris.
     private func measurementAction(
         title: String,
-        icon: String,
+        icon: String?,
+        isPrimary: Bool = false,
         isEnabled: Bool,
+        isLoading: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
-            VStack(spacing: 5) {
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
+        let shape = RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous)
+        let filled = isPrimary && isEnabled
+        return Button(action: action) {
+            HStack(spacing: 6) {
+                if isLoading {
+                    ProgressView().tint(filled ? ArboreDesign.Colors.cardLight : ArboreDesign.Colors.textPrimary)
+                } else if let icon {
+                    Image(systemName: icon)
+                        .font(.system(size: 13, weight: .bold))
+                        .accessibilityHidden(true)
+                }
                 Text(title)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.7)
             }
-            .foregroundColor(.white.opacity(isEnabled ? 0.95 : 0.38))
-            .frame(maxWidth: .infinity)
-            .frame(height: 48)
-            .background(.white.opacity(isEnabled ? 0.12 : 0.05), in: RoundedRectangle(cornerRadius: 14))
+            .foregroundStyle(
+                filled ? ArboreDesign.Colors.cardLight
+                    : (isEnabled ? ArboreDesign.Colors.textPrimary : ArboreDesign.Colors.textMuted)
+            )
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background {
+                if filled {
+                    shape.fill(ArboreDesign.Colors.primaryButton)
+                } else {
+                    shape.fill(ArboreDesign.Colors.card.opacity(isEnabled ? 0.82 : 0.55))
+                        .background(shape.fill(.ultraThinMaterial))
+                        .overlay(shape.strokeBorder(ArboreDesign.Colors.border.opacity(isEnabled ? 0.82 : 0.4), lineWidth: 1))
+                }
+            }
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
@@ -1147,6 +1063,7 @@ struct ARViewContainerMesure: View {
 
     private func validateBoundary() {
         guard canContinue, !isCreatingGarden else { return }
+        ArboreFeedback.shared.play(.traceValide)
 
         if measurementOnly {
             Task { await saveMeasurementsOnly() }

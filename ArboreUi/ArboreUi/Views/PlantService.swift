@@ -7,7 +7,7 @@ class PlantService: ObservableObject {
         Task {
             do {
                 let plants: [Plant] = try await NetworkManager.shared.request(
-                    endpoint: "/plants",
+                    endpoint: AppLanguage.plantsEndpoint("/plants"),
                     method: .GET
                 )
 

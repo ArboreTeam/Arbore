@@ -222,7 +222,8 @@ final class AppleAuthService: NSObject, ObservableObject {
                 try await linkAppleAccountWithBackend(authorizationCode: authorizationCode)
 
                 #if DEBUG
-                print("✅ Apple user signed in:", email.isEmpty ? "unknown" : email)
+                // Jamais l'e-mail dans la console, même en Debug (CodeQL swift/cleartext-logging).
+                print("✅ Apple user signed in")
                 #endif
 
                 await self?.setLoginState(success: true)

@@ -277,6 +277,11 @@ var (
 		"GET /models/:filename",
 		"GET /models/thumbnails/:filename",
 		"GET /photos/:filename",
+		// Inscriptions du site vitrine (inscriptions_site.go) : sans clé ni
+		// session, puisque le site est une page statique. Limitées à dix par
+		// heure et par IP, et ouvertes en CORS au seul site.
+		"OPTIONS /public/inscriptions",
+		"POST /public/inscriptions",
 		"GET /plants",
 		"GET /plants/:id",
 		// La bibliothèque de pots suit le catalogue : un invité qui peut voir

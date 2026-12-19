@@ -129,6 +129,21 @@ Lancer `upload_screenshots` n'apporte alors rien, et expose au piège ci-dessus
 sans raison. **Recompter d'abord**, et ne pousser que si une capture a
 réellement changé.
 
+### `upload_metadata` décochait « Sign-in required »
+
+`deliver` ne coche la case « compte de démo requis » que s'il reçoit lui-même
+l'identifiant **et** le mot de passe du compte. Sinon, il la **décoche**, à
+chaque envoi des textes. Notre `metadata/review_information/` ne contient que
+`notes.txt` : le compte vit dans ASC, jamais dans git.
+
+Mesuré le 2026-12-19 sur la 1.1.1 : la case était cochée sur la 1.0.4 et la
+1.1.0, décochée après `upload_metadata`, alors que les notes pour l'examinateur
+renvoient à ce compte.
+
+Les deux lanes s'en gardent désormais. `upload_metadata` recoche la case si le
+compte est rempli dans ASC, puis relit. `soumettre` refuse de soumettre si elle
+est décochée. Les deux s'arrêtent si le compte manque, sans afficher de valeur.
+
 ### `copyright.txt` est global, et son absence bloque tout
 
 `fastlane/metadata/copyright.txt`, à la racine de `metadata/` — pas un fichier

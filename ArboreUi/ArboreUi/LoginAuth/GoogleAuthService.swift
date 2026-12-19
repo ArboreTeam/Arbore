@@ -118,7 +118,8 @@ class AuthenticationView: ObservableObject {
         }
 
         #if DEBUG
-        print("✅ Google user signed in:", user.email ?? "unknown")
+        // Jamais l'e-mail dans la console, même en Debug (CodeQL swift/cleartext-logging).
+        print("✅ Google user signed in")
         #endif
 
         isLoginSuccessed = true

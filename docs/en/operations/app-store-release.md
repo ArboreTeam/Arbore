@@ -126,6 +126,22 @@ Running `upload_screenshots` then gains nothing, and exposes you to the trap
 above for no reason. **Recount first**, and push only if a screenshot actually
 changed.
 
+### `upload_metadata` unchecked "Sign-in required"
+
+`deliver` only checks the "demo account required" box if it receives the
+account's username **and** password itself. Otherwise it **unchecks** it, on
+every text upload. Our `metadata/review_information/` only holds `notes.txt`:
+the account lives in ASC, never in git.
+
+Measured on 2026-12-19 on 1.1.1: the box was checked on 1.0.4 and 1.1.0, and
+unchecked after `upload_metadata`, while the reviewer notes point to that
+account.
+
+Both lanes now guard against it. `upload_metadata` re-checks the box if the
+account is filled in ASC, then reads it back. `soumettre` refuses to submit if
+it is unchecked. Both stop if the account is missing, without printing any
+value.
+
 ### `copyright.txt` is global, and its absence blocks everything
 
 `fastlane/metadata/copyright.txt`, at the root of `metadata/` — not a per-language

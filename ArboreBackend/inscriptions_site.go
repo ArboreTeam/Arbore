@@ -28,7 +28,6 @@ import (
 	"net/http"
 	"net/mail"
 	"os"
-	"regexp"
 	"strings"
 	"time"
 
@@ -46,7 +45,7 @@ const (
 
 	// dureeConservationInscription est le délai, en secondes, au bout duquel
 	// l'index TTL supprime une inscription : 3 ans, comme l'annonce la
-	// politique de confidentialité du site (recommandation CNIL).
+	// politique de confidentialité du site, comme le préconise la CNIL.
 	dureeConservationInscription int32 = 3 * 365 * 24 * 60 * 60
 
 	// versionConsentementInscription identifie le texte affiché à côté de la
@@ -67,7 +66,16 @@ const (
 // des virgules), par exemple pour essayer le formulaire en local.
 var originesInscriptionParDefaut = []string{"https://www.arbore.app", "https://arbore.app"}
 
-var sourceInscriptionValide = regexp.MustCompile(`^[a-z0-9-]{1,32}$`)
+// sourcesInscription liste les sections du site qui envoient le formulaire.
+// Liste fermée, et non un motif : la source sert de clé au compteur
+// journalier, et un robot qui inventerait des sources créerait autant de
+// documents. La valeur rendue est la constante de la table, jamais la chaîne
+// reçue. Ajouter ici toute nouvelle section du site avant de la publier.
+var sourcesInscription = map[string]string{
+	"landing-inscription": "landing-inscription",
+	"landing-hero":        "landing-hero",
+	"landing-fin":         "landing-fin",
+}
 
 type demandeInscriptionSite struct {
 	Email        string `json:"email"`
@@ -152,14 +160,14 @@ func normaliserEmailInscription(brut string) string {
 	return email
 }
 
-// normaliserSourceInscription garde un identifiant court de section du site
-// (`landing-hero`, `landing-fin`…), et remplace tout le reste par `inconnue`.
+// normaliserSourceInscription rend la section connue du site d'où vient
+// l'inscription (`landing-inscription`, `landing-hero`…), et `inconnue` pour
+// toute autre valeur.
 func normaliserSourceInscription(brut string) string {
-	source := strings.ToLower(strings.TrimSpace(brut))
-	if !sourceInscriptionValide.MatchString(source) {
-		return "inconnue"
+	if source, connue := sourcesInscription[strings.ToLower(strings.TrimSpace(brut))]; connue {
+		return source
 	}
-	return source
+	return "inconnue"
 }
 
 // monterRouteInscriptions branche POST et OPTIONS /public/inscriptions avec

@@ -12,6 +12,11 @@ writes to the `arbore` database, never to `arbore_dev`.
 | `inscriptions_site` | `email` (lowercase), `source` (site section), `versionConsentement`, `creeLe` | 3 years after sign-up (TTL index) |
 | `inscriptions_stats` | `jour` (YYYY-MM-DD, UTC), `source`, `n` | no limit: no personal data |
 
+`source` comes from a **closed list** (`sourcesInscription` in
+`inscriptions_site.go`): any other value becomes `inconnue`. A new site section
+that sends the form must be added there before it is published, or its
+sign-ups are counted under `inconnue`.
+
 No IP, no browser, no name. The rate limit (10 requests per hour per IP) keeps
 the IP **in memory** for the length of the window, and never writes it.
 

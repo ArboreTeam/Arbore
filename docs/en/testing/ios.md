@@ -90,6 +90,7 @@ plant disappear.
 | `ArboreUi/ArboreUiUITests/PlanJardinUITests.swift` | Garden plan on the mock garden: the short card's "See details" opens the full plant card, and "Recenter" only appears after a pinch, stays inside the plan, then disappears. No environment variable needed. |
 | `ArboreUi/ArboreUiUITests/ZonesDeToucherUITests.swift` | Touch areas on the mock garden: the edge of a style card selects that card and not its neighbour, the Plan and Care tabs and the calendar days react outside their text and announce which one is selected. No environment variable needed. |
 | `ArboreUi/ArboreUiUITests/QuestionnaireEtapesUITests.swift` | Repeated taps in the creation questionnaire, on the mock garden: "Continue" and "Back" change one step only, and the scan cannot be skipped. No environment variable needed. |
+| `ArboreUi/ArboreUiUITests/AuditAccessibiliteUITests.swift` | Xcode's automatic accessibility audit (`performAccessibilityAudit(for: .all)`) on the mock garden screens: records each alert with its element, a screenshot and the accessibility tree, page by page. It records, it does not judge: never fails because of an alert. **Skipped** without `ARBORE_AUDIT_A11Y=1`, so never run by the `ios_ui` job; run by hand (see [Automatic accessibility audit](#automatic-accessibility-audit)). |
 | `ArboreUi/ArboreUiUITests/RappelArrosageUITests.swift` | Watering reminders on the mock garden: interval taken from `wateringIntervalDays` (2 to 4 days gives 2, 7 to 14 gives weekly), in Spanish and German, 7 days without data, user setting reused, user's choice kept when the plant card arrives later (`-mockDelaiFiche`). One screenshot per step. No environment variable needed. |
 | `ArboreUi/ArboreUiUITests/DatesRappelUITests.swift` | Reminder form dates in the 4 languages: "Start on" ("14 déc. 2026", "14 dic 2026", "14.12.2026", "14 Dec 2026"), open calendar, language chosen in the app taking precedence, 24-hour wheel outside English. One screenshot per language. With `AppLocaleTests` (the "system" setting gives the device locale). |
 
@@ -130,7 +131,11 @@ The mock garden removes that risk:
 - `-mockScreen <name>` opens a screen at its real place in the app (`accueil`,
   `catalogue`, `fiche`, `sante`, `guide-lumiere`, `guide-eau`, `guide-sol`,
   `guide-securite`, `guide-cycle`, `guide-entretien`, `profil`, `jardin-plan`,
-  `jardin-soins`, `questionnaire-<step>`, `celebration`).
+  `jardin-soins`, `questionnaire-<step>`, `questionnaire-lieu`, `celebration`);
+- three options serve the accessibility audit: `-mockSansReperage` keeps the
+  design icons hidden from accessibility, as in the real app (without it, they
+  carry `arbore-icon:<name>` for this script); `-mockDeconnecte` opens the
+  sign-in screen; `-mockSansJardin` gives an account with no garden.
 
 The code lives in `ArboreUi/ArboreUi/MockGarden/`, entirely under `#if DEBUG`,
 as is each of its hooks. The script checks this before building
@@ -175,6 +180,35 @@ cache when present, otherwise installed in `~/Library/Caches/arbore-verify-displ
 The image measurement tool is a Swift file compiled on the fly. The kit archive is
 passed with `--kit-zip` or `ARBORE_KIT_ZIP` and unpacked into
 `/tmp/arbore-kit/<version>`.
+
+## Automatic accessibility audit
+
+`AuditAccessibiliteUITests` runs Xcode's audit, all types, on the mock garden
+screens, and writes for each page a JSON file (alerts, target element,
+accessibility tree) and a screenshot. Sorting real defects from false positives
+is done afterwards, by hand. It does not run in CI: without
+`ARBORE_AUDIT_A11Y=1`, it throws `XCTSkip`.
+
+Screen names are the `-mockScreen` ones, plus `connexion`, `inscription`,
+`acceptation-invite`, `accueil-sans-jardin` and `mesure-ra` (the AR tracing
+view, in simulated mode). Set the text size on the simulator before launching.
+
+```sh
+cd ArboreUi
+xcrun simctl ui <UDID> content_size large      # or accessibility-extra-extra-extra-large
+TEST_RUNNER_ARBORE_AUDIT_A11Y=1 \
+TEST_RUNNER_ARBORE_AUDIT_OUT="$PWD/build/audit" \
+TEST_RUNNER_ARBORE_AUDIT_VARIANTE=defaut \
+TEST_RUNNER_ARBORE_AUDIT_ECRANS=connexion,accueil,fiche \
+xcodebuild test -workspace ArboreUi.xcworkspace -scheme ArboreUi \
+  -destination "platform=iOS Simulator,id=<UDID>" -parallel-testing-enabled NO \
+  -only-testing:ArboreUiUITests/AuditAccessibiliteUITests
+```
+
+Records go to `<ARBORE_AUDIT_OUT>/<variant>/<screen>__pNN.json|png`.
+Limits: Apple's audit gives no severity, does not replace listening with
+VoiceOver on an iPhone, and the Care screen audit at Accessibility 5 never ends
+(a loop inside Apple's check).
 
 ## Running
 

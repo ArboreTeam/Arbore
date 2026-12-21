@@ -187,7 +187,7 @@ struct MockGardenReperageIcone: ViewModifier {
     let nom: String
 
     func body(content: Content) -> some View {
-        if MockGarden.estActif {
+        if MockGarden.estActif && !MockGarden.sansReperage {
             content
                 .accessibilityHidden(false)
                 .accessibilityIdentifier("arbore-icon:\(nom)")

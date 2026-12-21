@@ -1038,6 +1038,8 @@ struct GardenWizardView: View {
             }
             #if DEBUG
             if let etape = MockGarden.etapeDuQuestionnaire(state) { currentStep = etape }
+            // Le lieu se demande après la mesure en RA, impossible au simulateur.
+            if MockGarden.ecranDemande == "questionnaire-lieu" { showLocationFlow = true }
             #endif
         }
         .onChange(of: state.spaceType) { _, newValue in

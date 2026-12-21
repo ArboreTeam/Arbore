@@ -77,7 +77,12 @@ struct AppConfig {
     ///
     /// https://arbore.app/privacy et https://arbore.app/terms. Les nouveaux
     /// consentements sont horodatés avec cette version.
-    static let privacyPolicyVersion = "2.5"
+    ///
+    /// 2.7 (21 décembre 2026) nomme tous les prestataires (OVHcloud, connexion
+    /// Google et Apple, geo.api.gouv.fr, Météo-France, géocodage et iCloud Mail
+    /// d'Apple), précise le transit par Cloudflare et fixe les journaux du
+    /// serveur à 30 jours. La 2.6 ne concernait que le site.
+    static let privacyPolicyVersion = "2.7"
 
     /// URL publique de la politique de confidentialité (FR/EN).
     /// Champ obligatoire App Store Connect + liens in-app.

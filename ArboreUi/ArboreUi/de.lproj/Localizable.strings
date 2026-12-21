@@ -242,17 +242,17 @@
 "PRIVACY_HEADER_TITLE" = "%@ respektiert deine Privatsphäre.";
 "PRIVACY_HEADER_SUBTITLE" = "Diese Richtlinie erklärt, welche personenbezogenen Daten wir verarbeiten, warum, mit wem, wie lange und welche Rechte du nach der DSGVO hast.";
 "PRIVACY_LAST_UPDATED" = "Zuletzt aktualisiert: %@ — Version %@";
-"PRIVACY_LAST_UPDATED_DATE" = "20. September 2026";
+"PRIVACY_LAST_UPDATED_DATE" = "21. Dezember 2026";
 
 // Daten, die wir sammeln
 "PRIVACY_SECTION_DATA_TITLE" = "Daten, die wir verarbeiten";
 "PRIVACY_SECTION_DATA_ITEM1" = "Identität: E-Mail, Name, Firebase-ID und der genutzte Anmeldedienst (E-Mail, Google oder Apple).";
 "PRIVACY_SECTION_DATA_ITEM2" = "Profilbild: nur, wenn du eines hinzufügst.";
 "PRIVACY_SECTION_DATA_ITEM3" = "Gärten & AR: ausgewählte Pflanzen, 3D-Positionen, Antworten, Stadt und ungefährer Standort, wenn du ihn erlaubst.";
-"PRIVACY_SECTION_DATA_ITEM4" = "Einwilligungen: Typ, Version, Serverdatum und begrenzte technische App-Informationen.";
+"PRIVACY_SECTION_DATA_ITEM4" = "Einwilligungen: Typ, Version, Serverdatum und User-Agent der App. Deine IP-Adresse wird nie mit einer Einwilligung gespeichert.";
 "PRIVACY_SECTION_DATA_ITEM5" = "Bleiben auf deinem Gerät: rohe Kamera- und LiDAR-Bilder, Bewegung und ARKit-Weltkarten. Ein Foto wird nur für Chat oder Diagnose hochgeladen.";
-"PRIVACY_SECTION_DATA_ITEM6" = "Gesundheitsdiagnose & Assistent: Fotos, die du für eine Diagnose sendest, sowie deine Nachrichten werden an unsere Server und anschließend an Mistral AI mit Sitz in der Europäischen Union zur Analyse übermittelt. Sie werden nicht zum Training von Modellen verwendet.";
-"PRIVACY_SECTION_DATA_ITEM7" = "Technische Protokolle: Deine IP-Adresse wird verarbeitet, um Missbrauch zu begrenzen und den Dienst abzusichern. Sie wird nie in der Datenbank gespeichert und erscheint in den Server-Protokollen nur gekürzt (zum Beispiel 92.184.105.x).";
+"PRIVACY_SECTION_DATA_ITEM6" = "Gesundheitsdiagnose & Assistent: Fotos, die du für eine Diagnose sendest, sowie deine Nachrichten werden an unsere Server und anschließend an Mistral AI mit Sitz in der Europäischen Union zur Analyse übermittelt. Training von Modellen: [À COMPLÉTER: Mistral-Einstellung]. Speicherdauer bei Mistral: [À COMPLÉTER].";
+"PRIVACY_SECTION_DATA_ITEM7" = "Technische Protokolle: Deine IP-Adresse wird verarbeitet, um Missbrauch zu begrenzen und den Dienst abzusichern. Sie wird nie in der Datenbank gespeichert und erscheint in den Server-Protokollen nur gekürzt (zum Beispiel 92.184.105.x), 30 Tage lang.";
 "PRIVACY_SECTION_DATA_ITEM8" = "Absturzberichte: standardmäßig anonym — Aufrufliste, App-Version und Gerätemodell, ohne jede Kennung. Wenn du „Diagnosedaten mit meinem Konto verknüpfen“ aktivierst, wird deine Firebase-Kennung ergänzt, um mehrere Vorfälle zu verknüpfen.";
 
 // Warum wir sie nutzen
@@ -275,11 +275,11 @@
 "PRIVACY_SECTION_RETENTION_TITLE" = "Aufbewahrung";
 "PRIVACY_SECTION_RETENTION_ITEM1" = "Dein Konto, dein Profil und deine Gärten werden aufbewahrt, solange dein Konto besteht.";
 "PRIVACY_SECTION_RETENTION_ITEM2" = "Das Löschen in der App entfernt Firebase-Konto, Profil, Gärten, Einwilligungen, lokalen Chatverlauf und zugehörige frühere geteilte Inhalte.";
-"PRIVACY_SECTION_RETENTION_ITEM3" = "Die technischen Server-Protokolle, die nur gekürzte IP-Adressen enthalten, werden automatisch rotiert: die ältesten werden überschrieben, nichts wird archiviert.";
+"PRIVACY_SECTION_RETENTION_ITEM3" = "Die technischen Server-Protokolle, die nur gekürzte IP-Adressen enthalten, werden nach 30 Tagen automatisch gelöscht. Nichts wird archiviert.";
 
 // Weitergabe
 "PRIVACY_SECTION_SHARING_TITLE" = "Weitergabe & Empfänger";
-"PRIVACY_SECTION_SHARING_ITEM1" = "Auftragsverarbeiter: Firebase (Google), Apple, MongoDB Atlas, Cloudflare, Mistral AI für Gesundheitsdiagnose und Assistent sowie Sentry für Absturzberichte.";
+"PRIVACY_SECTION_SHARING_ITEM1" = "Auftragsverarbeiter: Firebase (Google) und die Anmeldung mit Google oder Apple; MongoDB Atlas (Region: [À COMPLÉTER]); OVHcloud (Gravelines, Frankreich), das unseren Server hostet; Cloudflare; Mistral AI für Gesundheitsdiagnose und Assistent; Sentry für Absturzberichte; geo.api.gouv.fr und Météo-France für das Klima deines Gartens (Stadt oder auf etwa 1 km gerundete Position, dann Departementnummer); Apple für die Adresssuche und iCloud Mail für support@arbore.app.";
 "PRIVACY_SECTION_SHARING_ITEM2" = "Keine Werbung und kein app-übergreifendes Tracking.";
 "PRIVACY_SECTION_SHARING_ITEM3" = "Wir verkaufen deine Daten niemals. Übermittlungen beschränken sich auf das Notwendige und sind vertraglich geregelt.";
 
@@ -303,7 +303,7 @@
 
 // Internationale Übermittlungen
 "PRIVACY_SECTION_TRANSFERS_TITLE" = "Internationale Datenübermittlungen";
-"PRIVACY_SECTION_TRANSFERS_ITEM1" = "Wenn Daten außerhalb der EU/des EWR verarbeitet werden (z. B. durch Firebase, Apple, MongoDB, Cloudflare), stützen wir uns auf geeignete Garantien: Standardvertragsklauseln und ggf. das EU–US Data Privacy Framework. Gesundheitsdiagnose und Assistent werden hingegen innerhalb der Europäischen Union verarbeitet.";
+"PRIVACY_SECTION_TRANSFERS_ITEM1" = "Wenn Daten außerhalb der EU/des EWR verarbeitet werden (z. B. durch Google, Apple, MongoDB, Cloudflare), stützen wir uns auf geeignete Garantien: Standardvertragsklauseln und ggf. das EU–US Data Privacy Framework. Gesundheitsdiagnose und Assistent werden innerhalb der Europäischen Union verarbeitet, und Absturzberichte werden dort gespeichert. Alle Verbindungen zu unserem Server, Fotos und Nachrichten eingeschlossen, laufen jedoch verschlüsselt über Cloudflare, ein US-Unternehmen, und auch Sentry ist ein US-Unternehmen.";
 
 // Kontakt
 "PRIVACY_CONTACT_TITLE" = "Kontaktiere uns";

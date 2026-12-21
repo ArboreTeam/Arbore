@@ -42,6 +42,7 @@ struct ProfileView: View {
     @State private var selectedDestination: DestinationItem? = nil
     /// F17 : un invité peut convertir sa session en compte sans perdre ses jardins.
     @State private var showGuestSignUp = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ObservedObject private var guestState = GuestSessionState.shared
     /// Nom et initiales suivent le compte sans attendre un nouveau `onAppear`
     /// (F17 : après une liaison, l'uid ne change pas).
@@ -304,7 +305,12 @@ struct ProfileView: View {
 
             Button(action: logout) {
                 HStack(spacing: ArboreDesign.Spacing.xs) {
-                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                    // Aux tailles Accessibilité, l'icône prenait la largeur du
+                    // mot, coupé en « déconnecte / r ». Le texte suffit.
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                            .accessibilityHidden(true)
+                    }
                     Text(NSLocalizedString("PROFILE_LOGOUT", comment: ""))
                 }
             }

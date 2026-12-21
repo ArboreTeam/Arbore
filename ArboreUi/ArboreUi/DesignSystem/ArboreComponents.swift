@@ -76,8 +76,15 @@ struct AppButtonStyle: ButtonStyle {
         configuration.label
             .font(ArboreDesign.Typography.button)
             .foregroundColor(foregroundColor)
+            // Hauteur minimale et non fixe : aux tailles Accessibilité, le
+            // libellé passe à la ligne au lieu de finir en « Se déconne… »
+            // (vérification d'affichage du 21/12). Au réglage habituel, il
+            // tient sur une ligne et le bouton garde sa hauteur.
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, ArboreDesign.Spacing.md)
+            .padding(.vertical, ArboreDesign.Spacing.sm)
             .frame(maxWidth: .infinity)
-            .frame(height: height)
+            .frame(minHeight: height)
             .background(backgroundColor)
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
             .overlay(

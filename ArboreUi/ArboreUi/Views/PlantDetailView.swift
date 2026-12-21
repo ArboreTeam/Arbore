@@ -107,7 +107,10 @@ struct PlantDetailView: View {
                 Image(systemName: "chevron.left")
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     .font(.headline)
-                    .frame(width: 28, height: 28)
+                    // Cible de 44 × 44 pt (UI Kit §9) ; le chevron reste à la
+                    // même place, la marge de la barre passe de 18 à 10 pt.
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L10n.t("COMMON_BACK"))
@@ -142,10 +145,12 @@ struct PlantDetailView: View {
 
             Spacer()
 
+            // Même largeur que le bouton retour : le titre reste centré.
             Color.clear
-                .frame(width: 28, height: 28)
+                .frame(width: 44, height: 44)
+                .accessibilityHidden(true)
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 10)
         .padding(.bottom, 10)
         // La barre suit la hauteur du titre au lieu de 64 pt fixes : aux
         // tailles Accessibilité, le nom passe à la ligne au lieu d'être

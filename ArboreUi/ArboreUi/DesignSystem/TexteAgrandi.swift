@@ -7,21 +7,28 @@ import SwiftUI
 // les mots se coupaient au milieu (« Entretie/n ») et les textes limités à une
 // ou deux lignes perdaient leur fin (« Lava… »). Audit du 17/12, A14 et A15.
 
-/// Côte à côte au réglage habituel, l'un sous l'autre aux tailles
-/// Accessibilité.
+/// Côte à côte au réglage habituel, l'un sous l'autre (alignés à gauche) aux
+/// tailles Accessibilité. Le seul utilitaire de ce genre dans l'app : ne pas
+/// réécrire la bascule `AnyLayout(VStackLayout…)`/`HStackLayout` à la main.
+///
+/// Passe par `AnyLayout` et non par un `if` : les vues gardent leur identité,
+/// donc leur état (saisie, défilement, animations), quand la taille du texte
+/// change en cours d'usage.
 struct AccessibleHStack<Content: View>: View {
     var alignment: VerticalAlignment = .center
+    /// Espacement côte à côte ; `nil` = celui du système.
     var spacing: CGFloat?
+    /// Espacement une fois empilé ; `nil` = le même que `spacing`.
+    var stackedSpacing: CGFloat?
     @ViewBuilder let content: () -> Content
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: spacing) { content() }
-        } else {
-            HStack(alignment: alignment, spacing: spacing) { content() }
-        }
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: stackedSpacing ?? spacing))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout { content() }
     }
 }
 

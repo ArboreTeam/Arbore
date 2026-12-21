@@ -224,9 +224,7 @@ struct AISuggestionStepView: View {
 
                 // « Tout sélectionner » sous le texte, avant les plantes (UI Kit
                 // v0.19, « Jardin suggéré »).
-                (dynamicTypeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                    : AnyLayout(HStackLayout(spacing: 12))) {
+                AccessibleHStack(spacing: 12, stackedSpacing: 8) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
                             if acceptedPlantIds.count == suggestion.plants.count {
@@ -300,9 +298,13 @@ struct AISuggestionStepView: View {
                     }
                 }
 
+                // Aux tailles Accessibilité, les boutons défilent à la suite
+                // des plantes, sans fond ni fondu : la liste est déjà dans la
+                // marge de 24 pt, rien à compenser.
                 if dynamicTypeSize.isAccessibilitySize {
-                    bottomBar
-                        .padding(.horizontal, -24)
+                    bottomBarButtons
+                        .padding(.top, 12)
+                        .padding(.bottom, 32)
                 } else {
                     Spacer(minLength: 120)
                 }
@@ -361,7 +363,9 @@ struct AISuggestionStepView: View {
 
     // MARK: - Bottom Bar
 
-    private var bottomBar: some View {
+    /// Les boutons seuls : posés en barre fixe (`bottomBar`) au réglage
+    /// habituel, à la fin du défilement aux tailles Accessibilité.
+    private var bottomBarButtons: some View {
         VStack(spacing: 12) {
             // Le bouton principal compte les plantes cochées. Sans plante
             // cochée, il disparaît : « Continuer sans plantes » reste seul
@@ -384,6 +388,10 @@ struct AISuggestionStepView: View {
                 .buttonStyle(SecondaryWizardButtonStyle())
         }
         .animation(.easeInOut(duration: 0.2), value: acceptedPlantIds.isEmpty)
+    }
+
+    private var bottomBar: some View {
+        bottomBarButtons
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 32)

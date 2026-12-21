@@ -281,7 +281,7 @@ func serveStorageObject(c *gin.Context, obj StorageObject, contentType string, n
 			})
 			return
 		}
-		log.Printf("❌ stockage (%s) indisponible pour %s/%s : %v", storage.Name(), obj.Bucket, obj.Name, err)
+		log.Printf("❌ stockage (%s) indisponible pour %q/%q : %q", storage.Name(), obj.Bucket, obj.Name, err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Storage unavailable"})
 		return
 	}

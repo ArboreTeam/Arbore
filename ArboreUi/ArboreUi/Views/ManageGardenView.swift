@@ -3133,6 +3133,7 @@ private struct CareCalendarAgendaRow: View {
                     .font(ArboreDesign.Typography.caption)
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .lineLimitHorsAccessibilite(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 AccessibleHStack(spacing: ArboreDesign.Spacing.sm) {
                     Button(action: onComplete) {

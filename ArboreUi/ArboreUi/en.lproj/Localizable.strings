@@ -261,17 +261,17 @@
 "PRIVACY_HEADER_TITLE" = "%@ respects your privacy.";
 "PRIVACY_HEADER_SUBTITLE" = "This policy explains what personal data we process, why, with whom, how long we keep it, and the rights you have under the GDPR.";
 "PRIVACY_LAST_UPDATED" = "Last updated: %@ — version %@";
-"PRIVACY_LAST_UPDATED_DATE" = "September 20, 2026";
+"PRIVACY_LAST_UPDATED_DATE" = "December 21, 2026";
 
 // Data we collect
 "PRIVACY_SECTION_DATA_TITLE" = "Data we process";
 "PRIVACY_SECTION_DATA_ITEM1" = "Identity: email, name, Firebase ID, and the sign-in provider you use (email, Google or Apple).";
 "PRIVACY_SECTION_DATA_ITEM2" = "Profile photo: only if you choose to add one.";
 "PRIVACY_SECTION_DATA_ITEM3" = "Gardens & AR: selected plants, 3D positions, questionnaire answers, city and approximate location if you allow it.";
-"PRIVACY_SECTION_DATA_ITEM4" = "Consent records: type, version, server date and limited technical app information.";
+"PRIVACY_SECTION_DATA_ITEM4" = "Consent records: type, version, server date and the app's user agent. Your IP address is never kept with a consent.";
 "PRIVACY_SECTION_DATA_ITEM5" = "Kept on your device: raw camera and LiDAR images, motion data and ARKit world maps. A photo is uploaded only when you add it to chat or plant diagnosis.";
-"PRIVACY_SECTION_DATA_ITEM6" = "Health diagnosis & assistant: photos you submit for a diagnosis, and your messages, are sent to our servers and then to Mistral AI, hosted in the European Union, for analysis. They are not used to train any model.";
-"PRIVACY_SECTION_DATA_ITEM7" = "Technical logs: your IP address is processed to limit abuse and keep the service secure. It is never stored in the database, and only appears in server logs in truncated form (for example 92.184.105.x).";
+"PRIVACY_SECTION_DATA_ITEM6" = "Health diagnosis & assistant: photos you submit for a diagnosis, and your messages, are sent to our servers and then to Mistral AI, hosted in the European Union, for analysis. Model training: [À COMPLÉTER: Mistral setting]. Retention at Mistral: [À COMPLÉTER].";
+"PRIVACY_SECTION_DATA_ITEM7" = "Technical logs: your IP address is processed to limit abuse and keep the service secure. It is never stored in the database, and only appears in server logs in truncated form (for example 92.184.105.x), for 30 days.";
 "PRIVACY_SECTION_DATA_ITEM8" = "Crash reports: anonymous by default — call stack, app version and device model, with no identifier at all. If you turn on “Link diagnostics to my account”, your Firebase identifier is added so several incidents can be linked.";
 
 // Why we use it
@@ -294,11 +294,11 @@
 "PRIVACY_SECTION_RETENTION_TITLE" = "Retention";
 "PRIVACY_SECTION_RETENTION_ITEM1" = "Your account, profile and gardens are kept while your account exists.";
 "PRIVACY_SECTION_RETENTION_ITEM2" = "Deleting from the app erases the Firebase account, profile, gardens, consents, local chat history and any associated legacy shared content.";
-"PRIVACY_SECTION_RETENTION_ITEM3" = "Server technical logs, which contain only truncated IP addresses, are rotated automatically: the oldest are overwritten and nothing is archived.";
+"PRIVACY_SECTION_RETENTION_ITEM3" = "Server technical logs, which contain only truncated IP addresses, are deleted automatically after 30 days. Nothing is archived.";
 
 // Sharing
 "PRIVACY_SECTION_SHARING_TITLE" = "Sharing & recipients";
-"PRIVACY_SECTION_SHARING_ITEM1" = "Processors: Firebase (Google), Apple, MongoDB Atlas, Cloudflare, Mistral AI for health diagnosis and the assistant, and Sentry for crash reports.";
+"PRIVACY_SECTION_SHARING_ITEM1" = "Processors: Firebase (Google) and Google or Apple sign-in; MongoDB Atlas (region: [À COMPLÉTER]); OVHcloud (Gravelines, France), which hosts our server; Cloudflare; Mistral AI for health diagnosis and the assistant; Sentry for crash reports; geo.api.gouv.fr and Météo-France for your garden's climate (city or position rounded to about 1 km, then the département number); Apple for address search, and iCloud Mail for support@arbore.app.";
 "PRIVACY_SECTION_SHARING_ITEM2" = "No advertising and no cross-app tracking.";
 "PRIVACY_SECTION_SHARING_ITEM3" = "We never sell your data. Transfers are limited to what is necessary and governed by contract.";
 
@@ -322,7 +322,7 @@
 
 // International transfers
 "PRIVACY_SECTION_TRANSFERS_TITLE" = "International transfers";
-"PRIVACY_SECTION_TRANSFERS_ITEM1" = "When data is processed outside the EU/EEA (e.g. by Firebase, Apple, MongoDB, Cloudflare), we rely on appropriate safeguards: Standard Contractual Clauses and, where applicable, the EU–US Data Privacy Framework. Health diagnosis and the assistant, however, are processed within the European Union.";
+"PRIVACY_SECTION_TRANSFERS_ITEM1" = "When data is processed outside the EU/EEA (e.g. by Google, Apple, MongoDB, Cloudflare), we rely on appropriate safeguards: Standard Contractual Clauses and, where applicable, the EU–US Data Privacy Framework. Health diagnosis and the assistant are processed within the European Union, and crash reports are stored there. However, all exchanges with our server, photos and messages included, pass encrypted through Cloudflare, a US company, and Sentry is also a US company.";
 
 // Contact
 "PRIVACY_CONTACT_TITLE" = "Contact us";

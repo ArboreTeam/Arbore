@@ -166,15 +166,8 @@ struct SignUpView: View {
                                     .stroke(focusedField == .password ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                             )
 
-                            Button(action: {
-                                isPasswordVisible.toggle()
-                            }) {
-                                Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
-                                    .resizable()
-                                    .frame(width: 18, height: 18)
-                                    .foregroundColor(ArboreDesign.Colors.textSecondary)
-                                    .padding(.trailing, 12)
-                            }
+                            PasswordVisibilityButton(isVisible: $isPasswordVisible)
+                                .padding(.trailing, 2)
                         }
                     }
                     .padding(.horizontal, 30)
@@ -191,6 +184,9 @@ struct SignUpView: View {
                                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                                     .multilineTextAlignment(.leading)
                             }
+                            // Toute la ligne réagit, sur 44 pt de haut au moins (A32).
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                         // La case dit ce qu'elle fait accepter : « J'ai lu et j'accepte
                         // les » seul laissait la phrase en suspens (A27).
@@ -202,6 +198,7 @@ struct SignUpView: View {
                                 Text(NSLocalizedString("AUTH_AGREE_TERMS", comment: ""))
                                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                     .underline()
+                                    .zoneDeToucherMinimale()
                             }
 
                             HStack(spacing: 4) {
@@ -212,6 +209,7 @@ struct SignUpView: View {
                                     Text(NSLocalizedString("AUTH_AGREE_PRIVACY", comment: ""))
                                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                         .underline()
+                                        .zoneDeToucherMinimale()
                                 }
                             }
                         }
@@ -304,6 +302,7 @@ struct SignUpView: View {
                                 Text(L10n.t("AUTH_LOGIN"))
                                     .fontWeight(.semibold)
                                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                                    .zoneDeToucherMinimale()
                             }
                         }
                         .font(.footnote)

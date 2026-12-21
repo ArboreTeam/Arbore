@@ -109,9 +109,14 @@ struct CatalogueView: View {
                                 .offset(x: 10, y: -10)
                         }
                     }
+                    // 44 × 44 pt qui réagissent (A32). La barre perd ses
+                    // marges verticales en échange : sa hauteur ne bouge pas.
+                    .zoneDeToucherMinimale()
                 }
+                // VoiceOver lisait « Modifier », le nom du symbole.
+                .accessibilityLabel(L10n.t("AR_CATALOG_FILTERS_TITLE"))
             }
-            .padding(.vertical, 12)
+            .padding(.vertical, 1)
             .padding(.horizontal, 16)
             .background(
                 RoundedRectangle(cornerRadius: 20)

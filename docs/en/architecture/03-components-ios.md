@@ -210,3 +210,22 @@ All haptic feedback goes through `ArboreFeedback` (`ArboreUi/ArboreUi/Feedback/A
 - A single title, the garden's. The content margin (`Spacing.tabBarClearance`) keeps the last card above the iOS 26 tab bar.
 
 As of 14/12/2026, no catalogue record has `matureWidthCm`: every circle is 40 cm and dashed, and the alert does not trigger.
+
+## Enlarged text (Accessibility sizes)
+
+Text follows the iOS text-size setting (`ArboreFont.scaled`,
+`ArboreDesign.Typography`). At Accessibility sizes (AX1 to AX5), two helpers in
+`ArboreUi/ArboreUi/DesignSystem/TexteAgrandi.swift` keep screens readable, and
+are the only ones to use:
+
+- `AccessibleHStack`: side by side at the usual setting, stacked and
+  leading-aligned at Accessibility sizes. Built on `AnyLayout`, so views keep
+  their state when the size changes. Do not rewrite the
+  `VStackLayout`/`HStackLayout` switch by hand.
+- `lineLimitHorsAccessibilite(n)`: `lineLimit(n)` at the usual setting, no
+  limit at Accessibility sizes.
+
+Four navigation elements cap their text size; the list and the reason for each
+are in section 9 of the UI Kit (`docs/design-system/index.html`). Accessibility 3
+captures are checked with `scripts/verify-display.sh` (see
+[`../testing/ios.md`](../testing/ios.md)).

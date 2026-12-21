@@ -210,3 +210,22 @@ Tous les retours haptiques passent par `ArboreFeedback` (`ArboreUi/ArboreUi/Feed
 - Un seul titre, celui du jardin. La marge de contenu (`Spacing.tabBarClearance`) laisse la dernière carte au-dessus de la barre d'onglets d'iOS 26.
 
 Au 14/12/2026, aucune fiche du catalogue ne porte `matureWidthCm` : tous les cercles sont de 40 cm en pointillés, et l'alerte ne se déclenche pas.
+
+## Texte agrandi (tailles Accessibilité)
+
+Le texte suit le réglage de taille d'iOS (`ArboreFont.scaled`,
+`ArboreDesign.Typography`). Aux tailles Accessibilité (AX1 à AX5), deux
+utilitaires de `ArboreUi/ArboreUi/DesignSystem/TexteAgrandi.swift` gardent les
+écrans lisibles, et sont les seuls à employer :
+
+- `AccessibleHStack` : côte à côte au réglage habituel, empilé et aligné à
+  gauche aux tailles Accessibilité. Passe par `AnyLayout`, donc les vues gardent
+  leur état quand la taille change. Ne pas réécrire la bascule
+  `VStackLayout`/`HStackLayout` à la main.
+- `lineLimitHorsAccessibilite(n)` : `lineLimit(n)` au réglage habituel, sans
+  limite aux tailles Accessibilité.
+
+Quatre éléments de navigation plafonnent leur taille de texte ; la liste et
+leur raison sont dans la section 9 du UI Kit (`docs/design-system/index.html`).
+Les captures en Accessibilité 3 se vérifient avec `scripts/verify-display.sh`
+(voir [`../testing/ios.md`](../testing/ios.md)).

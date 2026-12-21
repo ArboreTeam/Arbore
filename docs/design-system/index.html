@@ -725,7 +725,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
 <div class="wrap">
 <nav class="toc" aria-label="Sommaire">
   <h1>Arbore UI Kit</h1>
-  <div class="ver">v0.21 · 14 décembre 2026</div>
+  <div class="ver">v0.22 · 21 décembre 2026</div>
   <div class="toc-kit">
   <a href="#principes">1. Principes</a>
   <a href="#couleurs">2. Couleurs</a>
@@ -1309,11 +1309,21 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
     <tr><th>Règle</th><th>État au 7/12</th></tr>
     <tr><td>Texte courant à 4,5 de contraste minimum, grands textes à 3</td><td>textSecondary et textMuted non conformes en clair (section 2)</td></tr>
     <tr><td>Le texte suit le réglage de taille d'iOS</td><td>Non : forcé à une taille plus petite. Correction après le 16/12 (lot F)</td></tr>
-    <tr><td>Les mises en page tiennent aux grandes tailles</td><td>Fiche plante et page santé réparées (PR #884) ; le reste après le lot F</td></tr>
+    <tr><td>Les mises en page tiennent aux grandes tailles</td><td>Au 21/12 : fiche plante et page santé (PR #884), puis jardin suggéré, questionnaire, catalogue, plan, guide, santé, soins et profil (PR #939, audit A12 à A15). Aux tailles Accessibilité (AX1 à AX5), ce qui est côte à côte s'empile avec <code>AccessibleHStack</code>, et les textes limités en lignes ne le sont plus (<code>lineLimitHorsAccessibilite</code>). Aucune hauteur fixe ne coupe un texte. Reste : libellés de la barre d'onglets (A16, comportement d'iOS)</td></tr>
     <tr><td>Une information n'est jamais portée par la couleur seule</td><td>Cercle de visée en RA : à corriger après la mesure (A1)</td></tr>
     <tr><td>Le vert de marque reste lisible en texte dans les deux thèmes</td><td>En sombre, <code>primaryGreen</code> (#2F6B46) en texte tombe à 2,3 sur softSurface et 3,0 sur le fond : boutons secondaires et ghost à vérifier dans l'app (voir section 6 en thème sombre)</td></tr>
-    <tr><td>Cibles tactiles de 44 × 44 pt minimum</td><td>À vérifier composant par composant</td></tr>
+    <tr><td>Cibles tactiles de 44 × 44 pt minimum</td><td>Au 21/12 : retour de la fiche plante (28 pt) et croix du questionnaire (36 pt) passés à 44 pt sans changer leur dessin. Le reste à vérifier composant par composant</td></tr>
     <tr><td>Chaque contrôle a un libellé VoiceOver ; les emojis décoratifs sont masqués</td><td>Boutons de la vue RA sans libellé (A4) ; état sélectionné non annoncé sur 2 cartes sur 3 (A5)</td></tr>
+  </table></div>
+
+  <h3>Plafonds de taille de texte</h3>
+  <p>Le texte suit le réglage d'iOS sans limite, sauf à quatre endroits. Ce sont des commandes et des repères de navigation, pas du contenu : comme les barres de navigation et d'onglets d'iOS, ils plafonnent pour ne pas recouvrir l'écran qu'ils servent. Le contenu (titres, textes, valeurs) ne plafonne jamais. Tout nouveau plafond s'ajoute à ce tableau avec sa raison.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Élément</th><th>Plafond</th><th>Pourquoi</th></tr>
+    <tr><td>Croix de fermeture du questionnaire</td><td><code>xxxLarge</code></td><td>Une commande, comme le bouton fermer d'une feuille iOS. Au texte le plus grand, elle recouvrait « ÉTAPE 1 SUR 7 » (A13). Sa cible reste de 44 pt.</td></tr>
+    <tr><td>Repère « ÉTAPE X SUR 7 » du questionnaire</td><td><code>accessibility1</code></td><td>Un repère de navigation, comme le titre d'une barre iOS. Au-delà, il passait sous la barre d'état et repoussait la question hors de l'écran (A13).</td></tr>
+    <tr><td>Barre de titre de la fiche plante (nom et type)</td><td><code>accessibility1</code></td><td>Une barre de navigation : iOS plafonne la sienne de la même façon. Le nom passe à la ligne au lieu d'être coupé ; le nom complet est repris en grand dans la fiche.</td></tr>
+    <tr><td>Initiales de l'avatar du profil</td><td><code>xxxLarge</code>, réduction jusqu'à 60 %</td><td>Un dessin dans un rond de taille fixe, pas un texte à lire : le nom complet est écrit à côté, sans plafond, et VoiceOver le lit.</td></tr>
   </table></div>
 </section>
 
@@ -1383,6 +1393,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
   <h2>13. Journal</h2>
   <div class="tablewrap"><table>
     <tr><th>Version</th><th>Date</th><th>Changements</th></tr>
+    <tr><td>v0.22</td><td>21 décembre 2026</td><td>Section 9 : état des mises en page aux grandes tailles et des cibles tactiles après la PR #939, et tableau des quatre plafonds de taille de texte, avec leur raison.</td></tr>
     <tr><td>v0.21</td><td>14 décembre 2026</td><td>Plan 2D, retours du premier essai sur iPhone : « Recentrer » (icône de visée) remplace « ⤢ » et n'apparaît qu'après un pincement ou un déplacement ; cercle estimé d'après la catégorie de taille quand la largeur adulte manque ; étiquettes masquées aussi sur le cercle d'une autre plante ; fiche courte opaque, « Voir la fiche » ouvre la fiche complète ; plus de tracé des zones de plantation.</td></tr>
     <tr><td>v0.20</td><td>14 décembre 2026</td><td>Plan 2D avec plusieurs plantes : cadrage ajusté au jardin, contour vert guide, cercles à la taille adulte des plantes, étiquettes qui s'effacent quand elles se gênent, échelle, alerte « plantes trop serrées » avec la distance à ajouter, fiche courte au toucher.</td></tr>
     <tr><td>v0.19</td><td>14 décembre 2026</td><td>Parcours après le questionnaire : écran « recherche des plantes » animé avec texte d'étape (#915) ; suggestions décochées au départ avec « Tout sélectionner » ; nouvel écran « RA · plantes à placer » : file des plantes cochées au-dessus du dock, pose une à une, entrée en RA dès le premier modèle prêt.</td></tr>

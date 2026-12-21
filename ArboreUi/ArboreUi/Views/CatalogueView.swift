@@ -178,8 +178,11 @@ struct CatalogueView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 10)
-                    .padding(.bottom, 40) // Marge pour le bas de l'écran
                 }
+                // Même marge que le jardin : la dernière carte remonte au-dessus
+                // de la barre d'onglets d'iOS 26. Les 40 pt d'avant la laissaient
+                // dessous, surtout sur une colonne aux tailles Accessibilité.
+                .contentMargins(.bottom, ArboreDesign.Spacing.tabBarClearance, for: .scrollContent)
                 .scrollIndicators(.hidden) // Cache la barre de défilement pour un look plus propre
             }
         }

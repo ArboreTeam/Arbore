@@ -3065,11 +3065,13 @@ private struct CareCalendarAgendaRow: View {
                 .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: ArboreDesign.Spacing.xs) {
+                // Titre et échéance l'un sous l'autre aux tailles
+                // Accessibilité (« Couper… », « Dema… » sinon).
+                AccessibleHStack(spacing: ArboreDesign.Spacing.xs) {
                     Text(item.title)
                         .font(ArboreFont.scaled(size: 14, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
-                        .lineLimit(1)
+                        .lineLimitHorsAccessibilite(1)
 
                     Spacer(minLength: 0)
 
@@ -3077,16 +3079,17 @@ private struct CareCalendarAgendaRow: View {
                         .font(ArboreFont.scaled(size: 11, weight: .bold))
                         .foregroundColor(status.color)
                         .padding(.horizontal, 7)
-                        .frame(height: 24)
+                        .padding(.vertical, 3)
+                        .frame(minHeight: 24)
                         .background(status.color.opacity(0.12))
                         .clipShape(Capsule())
-                        .lineLimit(1)
+                        .lineLimitHorsAccessibilite(1)
                 }
 
                 Text("\(PlantDisplayName.clean(item.plantName)) • \(item.subtitle)")
                     .font(ArboreDesign.Typography.caption)
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .lineLimit(2)
+                    .lineLimitHorsAccessibilite(2)
 
                 HStack(spacing: ArboreDesign.Spacing.sm) {
                     Button(action: onComplete) {
@@ -3322,7 +3325,10 @@ private struct CareUpcomingRow: View {
     let tint: Color
 
     var body: some View {
-        HStack(spacing: ArboreDesign.Spacing.sm) {
+        // Empilé aux tailles Accessibilité : à côté de l'icône et de
+        // l'échéance, le titre finissait en « Mettre… » et l'échéance en
+        // « Dans… » (vérification d'affichage du 21/12).
+        AccessibleHStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: systemImage)
                 .font(ArboreFont.scaled(size: 14, weight: .semibold))
                 .foregroundColor(tint)
@@ -3334,7 +3340,7 @@ private struct CareUpcomingRow: View {
                 Text(title)
                     .font(ArboreDesign.Typography.body)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .lineLimit(1)
+                    .lineLimitHorsAccessibilite(1)
 
                 // La ligne porte la consigne entière (plante, quantité,
                 // fréquence, heure) : elle passe à la ligne plutôt que de
@@ -3346,16 +3352,17 @@ private struct CareUpcomingRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Spacer(minLength: ArboreDesign.Spacing.sm)
+            Spacer(minLength: 0)
 
             Text(status)
                 .font(ArboreFont.scaled(size: 12, weight: .semibold))
                 .foregroundColor(tint)
                 .padding(.horizontal, ArboreDesign.Spacing.sm)
-                .frame(height: 28)
+                .padding(.vertical, 4)
+                .frame(minHeight: 28)
                 .background(tint.opacity(0.12))
                 .clipShape(Capsule())
-                .lineLimit(1)
+                .lineLimitHorsAccessibilite(1)
         }
         .padding(ArboreDesign.Spacing.md)
         .background(ArboreDesign.Colors.card)
@@ -3411,26 +3418,33 @@ private struct CarePlantStatusRow: View {
     let tint: Color
 
     var body: some View {
-        HStack(spacing: ArboreDesign.Spacing.sm) {
-            Circle()
-                .fill(tint)
-                .frame(width: 10, height: 10)
+        // Aux tailles Accessibilité, l'échéance passe sous le nom : à côté,
+        // « Lavande vraie » devenait « Lavand… » et « Aujourd'hui »
+        // « Aujour… » (vérification d'affichage du 21/12).
+        AccessibleHStack(spacing: ArboreDesign.Spacing.sm) {
+            HStack(spacing: ArboreDesign.Spacing.sm) {
+                Circle()
+                    .fill(tint)
+                    .frame(width: 10, height: 10)
+                    .accessibilityHidden(true)
 
-            Text(name)
-                .font(ArboreDesign.Typography.body)
-                .foregroundColor(ArboreDesign.Colors.textPrimary)
-                .lineLimit(1)
+                Text(name)
+                    .font(ArboreDesign.Typography.body)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
+                    .lineLimitHorsAccessibilite(1)
+            }
 
-            Spacer(minLength: ArboreDesign.Spacing.sm)
+            Spacer(minLength: 0)
 
             Text(status)
                 .font(ArboreFont.scaled(size: 12, weight: .semibold))
                 .foregroundColor(tint)
                 .padding(.horizontal, ArboreDesign.Spacing.sm)
-                .frame(height: 28)
+                .padding(.vertical, 4)
+                .frame(minHeight: 28)
                 .background(tint.opacity(0.12))
                 .clipShape(Capsule())
-                .lineLimit(1)
+                .lineLimitHorsAccessibilite(1)
         }
         .padding(ArboreDesign.Spacing.md)
         .background(ArboreDesign.Colors.card)

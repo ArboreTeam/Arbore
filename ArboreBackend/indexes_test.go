@@ -80,7 +80,7 @@ func TestUsersUIDIndexIsUnique(t *testing.T) {
 // l'écriture.
 func TestOnlyUsersIndexIsUnique(t *testing.T) {
 	for _, spec := range requiredIndexes {
-		if spec.collection == "users" || spec.collection == collectionInscriptionsSite {
+		if spec.collection == "users" || spec.collection == collectionInscriptionsSite || spec.collection == collectionInscriptionsStats {
 			continue
 		}
 		if spec.unique {
@@ -103,6 +103,31 @@ func TestInscriptionsSiteEmailIndexIsUnique(t *testing.T) {
 		}
 	}
 	t.Fatal("index inscriptions_site.email_1 introuvable dans requiredIndexes")
+}
+
+// La politique de confidentialité du site annonce une conservation de 3 ans
+// au plus : l'index TTL est ce qui la tient. Le perdre, c'est garder les
+// adresses sans limite sans que rien ne le signale.
+func TestInscriptionsSitePurgeesAuBoutDeTroisAns(t *testing.T) {
+	for _, spec := range requiredIndexes {
+		if spec.collection == collectionInscriptionsSite && spec.name == "creeLe_1_ttl" {
+			if spec.keys[0].Key != "creeLe" {
+				t.Fatalf("l'index TTL doit porter sur creeLe, pas %q", spec.keys[0].Key)
+			}
+			if spec.expireAfter != 3*365*24*60*60 {
+				t.Fatalf("expireAfter = %d s, attendu 3 ans", spec.expireAfter)
+			}
+			return
+		}
+	}
+	t.Fatal("index TTL inscriptions_site.creeLe_1_ttl introuvable dans requiredIndexes")
+}
+
+func TestFormatIndexOptionsAvecTTL(t *testing.T) {
+	got := formatIndexOptions(indexSpec{name: "creeLe_1_ttl", expireAfter: 60})
+	if got != `{name:"creeLe_1_ttl", unique:false, expireAfterSeconds:60}` {
+		t.Fatalf("options mongosh inattendues : %s", got)
+	}
 }
 
 // Le message d'erreur d'un conflit d'options doit contenir une commande

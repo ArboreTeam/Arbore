@@ -12,6 +12,14 @@
 // ni navigateur. Une adresse déjà inscrite n'est pas dupliquée, et la réponse
 // est la même dans les deux cas : la route ne doit pas permettre de savoir si
 // une adresse est déjà connue.
+//
+// Conservation : un index TTL sur `creeLe` (indexes.go) supprime l'inscription
+// au bout de 3 ans, durée annoncée par la politique de confidentialité. Une
+// demande de suppression se traite à la main (docs/fr/operations/inscriptions-site.md).
+//
+// Mesure : chaque inscription acceptée incrémente `inscriptions_stats`, un
+// document par jour et par source qui ne porte qu'un nombre. Le pot de miel
+// n'y compte pas.
 package main
 
 import (
@@ -24,13 +32,22 @@ import (
 	"strings"
 	"time"
 
+	"ArboreBackend/middleware"
+
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 const (
-	collectionInscriptionsSite = "inscriptions_site"
+	collectionInscriptionsSite  = "inscriptions_site"
+	collectionInscriptionsStats = "inscriptions_stats"
+
+	// dureeConservationInscription est le délai, en secondes, au bout duquel
+	// l'index TTL supprime une inscription : 3 ans, comme l'annonce la
+	// politique de confidentialité du site (recommandation CNIL).
+	dureeConservationInscription int32 = 3 * 365 * 24 * 60 * 60
 
 	// versionConsentementInscription identifie le texte affiché à côté de la
 	// case à cocher sur le site. À changer en même temps que ce texte : c'est
@@ -145,6 +162,35 @@ func normaliserSourceInscription(brut string) string {
 	return source
 }
 
+// monterRouteInscriptions branche POST et OPTIONS /public/inscriptions avec
+// toute leur chaîne : CORS du site, limite de débit, taille de corps. Les tests
+// passent par ici pour vérifier la chaîne réelle, pas une copie.
+func monterRouteInscriptions(routeur gin.IRoutes, limiteur gin.HandlerFunc, origines []string) {
+	corsDuSite := corsInscriptions(origines)
+	routeur.OPTIONS("/public/inscriptions", corsDuSite)
+	routeur.POST("/public/inscriptions",
+		corsDuSite,
+		limiteur,
+		middleware.MaxBodyBytes(tailleMaxCorpsInscription),
+		creerInscriptionSite)
+}
+
+// compterInscription ajoute 1 au compteur du jour (UTC) pour cette source.
+// Le document ne porte que `jour`, `source` et `n` : aucune adresse, IP ni
+// navigateur. Un échec est journalisé sans faire échouer l'inscription, qui
+// est déjà enregistrée.
+func compterInscription(ctx context.Context, db *mongo.Database, source string, maintenant time.Time) {
+	_, err := db.Collection(collectionInscriptionsStats).UpdateOne(
+		ctx,
+		bson.M{"jour": maintenant.UTC().Format("2006-01-02"), "source": source},
+		bson.M{"$inc": bson.M{"n": 1}},
+		options.Update().SetUpsert(true),
+	)
+	if err != nil {
+		log.Printf("⚠️  inscription site : compteur non incrémenté : %v", err)
+	}
+}
+
 // creerInscriptionSite répond à POST /public/inscriptions.
 func creerInscriptionSite(c *gin.Context) {
 	var demande demandeInscriptionSite
@@ -154,6 +200,7 @@ func creerInscriptionSite(c *gin.Context) {
 	}
 
 	// Un robot reçoit la même réponse qu'un humain, pour ne rien lui apprendre.
+	// Il n'est pas compté non plus.
 	if strings.TrimSpace(demande.SiteWeb) != "" {
 		c.JSON(http.StatusCreated, gin.H{"ok": true})
 		return
@@ -181,11 +228,12 @@ func creerInscriptionSite(c *gin.Context) {
 	ctx, annuler := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer annuler()
 
+	maintenant := time.Now().UTC()
 	inscription := inscriptionSite{
 		Email:               email,
 		Source:              normaliserSourceInscription(demande.Source),
 		VersionConsentement: versionConsentementInscription,
-		CreeLe:              time.Now().UTC(),
+		CreeLe:              maintenant,
 	}
 	// $setOnInsert : une seconde inscription de la même adresse ne change rien,
 	// pas même la date de la première.
@@ -200,6 +248,10 @@ func creerInscriptionSite(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not save", "code": "SAVE_FAILED"})
 		return
 	}
+
+	// Compte toute inscription acceptée, adresse nouvelle ou déjà connue : le
+	// numérateur du taux de conversion est le nombre d'envois réussis.
+	compterInscription(ctx, db, inscription.Source, maintenant)
 
 	c.JSON(http.StatusCreated, gin.H{"ok": true})
 }

@@ -11,6 +11,9 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
+
+	"ArboreBackend/middleware"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
@@ -18,14 +21,13 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/integration/mtest"
 )
 
-// routeurInscriptions monte la route comme buildRouter, avec la limite de
-// débit en moins (elle a ses propres tests dans middleware).
+// routeurInscriptions monte la route comme buildRouter, par la même fonction,
+// avec une limite de débit qui laisse tout passer : les tests de la limite
+// montent la leur (TestInscriptionLimiteDeDebit).
 func routeurInscriptions() *gin.Engine {
 	gin.SetMode(gin.TestMode)
 	routeur := gin.New()
-	cors := corsInscriptions(originesInscriptionParDefaut)
-	routeur.OPTIONS("/public/inscriptions", cors)
-	routeur.POST("/public/inscriptions", cors, creerInscriptionSite)
+	monterRouteInscriptions(routeur, func(c *gin.Context) { c.Next() }, originesInscriptionParDefaut)
 	return routeur
 }
 
@@ -103,7 +105,10 @@ func TestInscriptionEnregistreUneSeuleFoisLAdresseNormalisee(t *testing.T) {
 	mt := mtest.New(t, mtest.NewOptions().ClientType(mtest.Mock))
 	mt.Run("upsert sur l'adresse normalisée", func(mt *mtest.T) {
 		brancherClientSimule(t, mt.Client)
-		mt.AddMockResponses(mtest.CreateSuccessResponse(bson.E{Key: "n", Value: 1}, bson.E{Key: "nModified", Value: 0}))
+		mt.AddMockResponses(
+			mtest.CreateSuccessResponse(bson.E{Key: "n", Value: 1}, bson.E{Key: "nModified", Value: 0}),
+			mtest.CreateSuccessResponse(bson.E{Key: "n", Value: 1}, bson.E{Key: "nModified", Value: 1}),
+		)
 
 		reponse := posterInscription(t, routeurInscriptions(),
 			`{"email":"  Marie@Exemple.FR","consentement":true,"source":"landing-fin"}`,
@@ -126,7 +131,103 @@ func TestInscriptionEnregistreUneSeuleFoisLAdresseNormalisee(t *testing.T) {
 		elements, err := inseree.Elements()
 		require.NoError(t, err)
 		require.Len(t, elements, 4)
+
+		// Puis le compteur du jour : jour et source, un $inc, rien d'autre.
+		compteur := mt.GetStartedEvent()
+		require.NotNil(t, compteur)
+		require.Equal(t, collectionInscriptionsStats, compteur.Command.Lookup("update").StringValue())
+		majCompteur := compteur.Command.Lookup("updates").Array().Index(0).Value().Document()
+		filtre, err := majCompteur.Lookup("q").Document().Elements()
+		require.NoError(t, err)
+		require.Len(t, filtre, 2)
+		require.Equal(t, time.Now().UTC().Format("2006-01-02"), majCompteur.Lookup("q", "jour").StringValue())
+		require.Equal(t, "landing-fin", majCompteur.Lookup("q", "source").StringValue())
+		require.Equal(t, int32(1), majCompteur.Lookup("u", "$inc", "n").Int32())
+		require.True(t, majCompteur.Lookup("upsert").Boolean())
+		require.NotContains(t, compteur.Command.String(), "marie@exemple.fr")
 	})
+
+	mt.Run("le pot de miel n'écrit ni n'est compté", func(mt *mtest.T) {
+		brancherClientSimule(t, mt.Client)
+
+		reponse := posterInscription(t, routeurInscriptions(),
+			`{"email":"a@b.fr","consentement":true,"siteWeb":"http://spam"}`,
+			"https://www.arbore.app")
+		require.Equal(t, http.StatusCreated, reponse.Code)
+		require.Nil(t, mt.GetStartedEvent(), "aucune commande Mongo pour un robot")
+	})
+
+	mt.Run("un compteur en panne ne fait pas échouer l'inscription", func(mt *mtest.T) {
+		brancherClientSimule(t, mt.Client)
+		mt.AddMockResponses(
+			mtest.CreateSuccessResponse(bson.E{Key: "n", Value: 1}),
+			mtest.CreateCommandErrorResponse(mtest.CommandError{Code: 1, Message: "panne"}),
+		)
+
+		reponse := posterInscription(t, routeurInscriptions(),
+			`{"email":"a@b.fr","consentement":true}`, "https://www.arbore.app")
+		require.Equal(t, http.StatusCreated, reponse.Code)
+	})
+}
+
+// Un corps plus gros que 2 Kio est refusé en 413 avant toute lecture, et sans
+// toucher à la base.
+func TestInscriptionCorpsTropGros(t *testing.T) {
+	precedent := client
+	client = nil
+	t.Cleanup(func() { client = precedent })
+
+	corps := `{"email":"a@b.fr","consentement":true,"source":"` + strings.Repeat("x", tailleMaxCorpsInscription) + `"}`
+	reponse := posterInscription(t, routeurInscriptions(), corps, "https://www.arbore.app")
+	require.Equal(t, http.StatusRequestEntityTooLarge, reponse.Code)
+	require.Contains(t, reponse.Body.String(), "REQUEST_TOO_LARGE")
+
+	// Juste sous la limite, la requête est lue (et refusée ici pour une autre
+	// raison : pas de consentement).
+	juste := `{"email":"a@b.fr","consentement":false,"source":"` + strings.Repeat("x", tailleMaxCorpsInscription-80) + `"}`
+	require.Less(t, len(juste), tailleMaxCorpsInscription)
+	require.Equal(t, http.StatusBadRequest, posterInscription(t, routeurInscriptions(), juste, "https://www.arbore.app").Code)
+}
+
+// La limite réelle de buildRouter : 10 requêtes par heure et par IP, la
+// onzième en 429 avec Retry-After. Une autre IP garde son propre budget.
+func TestInscriptionLimiteDeDebit(t *testing.T) {
+	precedent := client
+	client = nil
+	t.Cleanup(func() { client = precedent })
+
+	gin.SetMode(gin.TestMode)
+	routeur := gin.New()
+	monterRouteInscriptions(routeur, middleware.NewWindowLimiter(10, time.Hour).Middleware(), originesInscriptionParDefaut)
+
+	poster := func(ip string) *httptest.ResponseRecorder {
+		requete := httptest.NewRequest(http.MethodPost, "/public/inscriptions",
+			strings.NewReader(`{"email":"a@b.fr","consentement":false}`))
+		requete.Header.Set("Content-Type", "application/json")
+		requete.Header.Set("Origin", "https://www.arbore.app")
+		requete.RemoteAddr = ip + ":40000"
+		reponse := httptest.NewRecorder()
+		routeur.ServeHTTP(reponse, requete)
+		return reponse
+	}
+
+	for i := 1; i <= 10; i++ {
+		require.Equal(t, http.StatusBadRequest, poster("203.0.113.7").Code, "requête %d", i)
+	}
+	onzieme := poster("203.0.113.7")
+	require.Equal(t, http.StatusTooManyRequests, onzieme.Code)
+	require.Contains(t, onzieme.Body.String(), "RATE_LIMITED")
+	require.NotEmpty(t, onzieme.Header().Get("Retry-After"))
+
+	require.Equal(t, http.StatusBadRequest, poster("203.0.113.8").Code, "une autre IP n'est pas bloquée")
+
+	// Le préflight n'entame pas le budget : il n'a pas de limite.
+	preflight := httptest.NewRecorder()
+	requete := httptest.NewRequest(http.MethodOptions, "/public/inscriptions", nil)
+	requete.Header.Set("Origin", "https://www.arbore.app")
+	requete.RemoteAddr = "203.0.113.7:40000"
+	routeur.ServeHTTP(preflight, requete)
+	require.Equal(t, http.StatusNoContent, preflight.Code)
 }
 
 func TestCorsInscriptions(t *testing.T) {

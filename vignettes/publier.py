@@ -190,7 +190,8 @@ def coins_marques(chemin):
     sur quatre manquaient — et c'est l'app qui aurait tranché, en silence.
     """
     import zlib
-    d = open(chemin, "rb").read()
+    with open(chemin, "rb") as f:
+        d = f.read()
     pos, largeur, hauteur, canaux, idat = 8, None, None, None, b""
     while pos < len(d):
         lg = struct.unpack(">I", d[pos:pos + 4])[0]
@@ -231,7 +232,8 @@ def telecharger_modele(base, entetes, fichier, version, dest):
     statut, corps = http(url, entetes)
     if statut != 200:
         raise RuntimeError(f"GET /internal/models/{fichier} a rendu {statut}")
-    open(dest, "wb").write(corps)
+    with open(dest, "wb") as f:
+        f.write(corps)
     return len(corps)
 
 
@@ -274,7 +276,8 @@ def rendre(modele, sortie, pot=None, pose=None, reglages=None):
 
 def controler(chemin):
     """Les quatre garanties, avant tout envoi. Un lot n'est pas publié à moitié."""
-    d = open(chemin, "rb").read()
+    with open(chemin, "rb") as f:
+        d = f.read()
     dims = dimensions_png(d)
     if dims is None:
         return "pas un PNG"
@@ -301,6 +304,8 @@ def publier(base, entetes, plant_id, chemin, version_modele=None):
     indéfiniment parce qu'on a cru savoir d'où elle venait.
     """
     limite = "----arbore-vignettes"
+    with open(chemin, "rb") as f:
+        image = f.read()
     corps = b""
     if version_modele:
         corps += (
@@ -310,7 +315,7 @@ def publier(base, entetes, plant_id, chemin, version_modele=None):
     corps += (
         f"--{limite}\r\n"
         f'Content-Disposition: form-data; name="thumbnail"; filename="{plant_id}.png"\r\n'
-        "Content-Type: image/png\r\n\r\n").encode() + open(chemin, "rb").read() + \
+        "Content-Type: image/png\r\n\r\n").encode() + image + \
         f"\r\n--{limite}--\r\n".encode()
     e = dict(entetes)
     e["Content-Type"] = f"multipart/form-data; boundary={limite}"

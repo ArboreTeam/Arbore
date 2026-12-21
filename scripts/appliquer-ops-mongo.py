@@ -275,7 +275,8 @@ def main() -> int:
     from pymongo import MongoClient  # importé tard : absent des machines sans ce besoin
     from bson import ObjectId
 
-    ops = json.load(open(args.ops, encoding="utf-8"))
+    with open(args.ops, encoding="utf-8") as f:
+        ops = json.load(f)
     db = MongoClient(uri)[args.base]
     plants, pots = db["plants"], db["pots"]
 

@@ -86,8 +86,10 @@ def main() -> int:
     ap.add_argument("--out", help="fichier d'opérations ; sans lui, simulation seule")
     a = ap.parse_args()
 
-    plants = json.load(open(a.plants, encoding="utf-8"))
-    memoire = json.load(open(a.memoire, encoding="utf-8"))
+    with open(a.plants, encoding="utf-8") as f:
+        plants = json.load(f)
+    with open(a.memoire, encoding="utf-8") as f:
+        memoire = json.load(f)
     a_faire = [p for p in plants if a.lang not in p["langues"] and p.get("en")]
 
     attendues = {s for p in a_faire for s in collecter(p["en"]) if s.strip()}
@@ -130,8 +132,8 @@ def main() -> int:
         print("  (simulation — aucun fichier produit)", file=sys.stderr)
         return 0
 
-    json.dump({"lang": a.lang, "ops": ops}, open(a.out, "w", encoding="utf-8"),
-              ensure_ascii=False, indent=1)
+    with open(a.out, "w", encoding="utf-8") as f:
+        json.dump({"lang": a.lang, "ops": ops}, f, ensure_ascii=False, indent=1)
     print(f"  → {a.out}", file=sys.stderr)
     return 0
 

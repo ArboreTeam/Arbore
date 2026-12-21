@@ -124,7 +124,8 @@ def main() -> int:
     ap.add_argument("--out", help="fichier de sortie ; sans lui, simulation seule")
     a = ap.parse_args()
 
-    plants = json.load(open(a.plants, encoding="utf-8"))
+    with open(a.plants, encoding="utf-8") as f:
+        plants = json.load(f)
     a_faire = [p for p in plants if a.lang not in p["langues"] and p.get("en")]
     if a.limite:
         a_faire = a_faire[:a.limite]
@@ -197,8 +198,8 @@ def main() -> int:
         for n in refusees[:10]:
             print(f"    · {n}", file=sys.stderr)
 
-    json.dump({"lang": a.lang, "ops": ops}, open(a.out, "w", encoding="utf-8"),
-              ensure_ascii=False, indent=1)
+    with open(a.out, "w", encoding="utf-8") as f:
+        json.dump({"lang": a.lang, "ops": ops}, f, ensure_ascii=False, indent=1)
     print(f"  → {a.out}", file=sys.stderr)
     return 0
 

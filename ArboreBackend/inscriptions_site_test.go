@@ -66,6 +66,9 @@ func TestNormaliserSourceInscription(t *testing.T) {
 	require.Equal(t, "inconnue", normaliserSourceInscription(""))
 	require.Equal(t, "inconnue", normaliserSourceInscription("<script>"))
 	require.Equal(t, "inconnue", normaliserSourceInscription(strings.Repeat("a", 33)))
+	require.Equal(t, "landing-inscription", normaliserSourceInscription("landing-inscription"))
+	// Une forme valide mais inconnue ne crée pas de nouvelle clé de compteur.
+	require.Equal(t, "inconnue", normaliserSourceInscription("landing-autre"))
 }
 
 // Les refus ne touchent pas à la base : le client du paquet est mis à nil,

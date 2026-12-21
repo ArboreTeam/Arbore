@@ -12,6 +12,11 @@ elle écrit toujours dans la base `arbore`, jamais dans `arbore_dev`.
 | `inscriptions_site` | `email` (minuscules), `source` (section du site), `versionConsentement`, `creeLe` | 3 ans après l'inscription (index TTL) |
 | `inscriptions_stats` | `jour` (AAAA-MM-JJ, UTC), `source`, `n` | sans limite : aucune donnée personnelle |
 
+`source` vient d'une **liste fermée** (`sourcesInscription` dans
+`inscriptions_site.go`) : toute autre valeur devient `inconnue`. Une nouvelle
+section du site qui envoie le formulaire doit y être ajoutée avant d'être
+publiée, sinon ses inscriptions sont comptées sous `inconnue`.
+
 Ni IP, ni navigateur, ni nom. La limite de débit (10 requêtes par heure et par
 IP) garde l'IP **en mémoire** le temps de la fenêtre, sans l'écrire nulle part.
 

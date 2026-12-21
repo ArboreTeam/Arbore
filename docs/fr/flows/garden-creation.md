@@ -87,6 +87,12 @@ Conséquence :
 
 L'étape `soil` n'a de sens qu'en pleine terre — c'est la seule règle de skip à ce jour.
 
+### Un appui, une étape
+
+« Continuer » et « Retour » disent de quelle étape ils viennent. L'appui ne compte que si cette étape est encore l'étape courante, et si la précédente navigation date d'au moins 0,6 s (`GardenWizardTapGuard`). Pendant le glissement, l'étape qui part garde en effet ses boutons actifs : des appuis répétés sautaient des étapes, scan compris (accessibilité A34, constaté sur iPhone avec VoiceOver).
+
+Le scan est obligatoire : `GardenWizardStep.next(after:in:gardenCreated:)` ne rend jamais `aiSuggestion` tant que `state.createdGardenId` est vide.
+
 ## Détails par étape
 
 ### Étape 1 — Type d'espace

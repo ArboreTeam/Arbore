@@ -89,6 +89,7 @@ After the scan, the wizard can add an approximate location and call `POST /clima
 | Situation | Behavior |
 |---|---|
 | "Back" on the first step (`spaceType`) | `GardenWizardStep.previous(of:in:)` returns `nil`: the wizard closes, as with the X. The button is never inert. |
+| Repeated taps on "Continue" or "Back" | Only one counts per step change (`GardenWizardTapGuard`). Without a created garden, nothing leads past `scanMethod`. |
 | `spaceType` changed backward | `visibleSteps` recomputed: going from `garden` to `indoor` removes `soil`. An `onChange(of: visibleSteps)` repositions the current step if it disappears. |
 | Backend down during tracing (`scanMethod`) | `POST /gardens` throws a `NetworkError`; inline message "Unable to create the garden. Try again." and a retry is possible. |
 | LiDAR selected but not supported | Should not happen (card grayed out). Otherwise `LiDARScanWizardView` displays "3D scan unavailable" and offers to return to the choice. |

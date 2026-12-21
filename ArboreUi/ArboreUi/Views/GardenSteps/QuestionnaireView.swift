@@ -337,6 +337,42 @@ enum GardenWizardStep: Int, CaseIterable, Identifiable {
         guard let index = steps.firstIndex(of: step), index > 0 else { return nil }
         return steps[index - 1]
     }
+
+    /// Étape qui suit `step` dans `steps`, ou `nil` s'il n'y en a pas.
+    ///
+    /// Le scan est obligatoire : la suggestion se fonde sur les mesures du
+    /// jardin et le placement sur son identifiant. Tant que le jardin n'est pas
+    /// créé, rien ne mène au-delà du scan (accessibilité A34).
+    static func next(after step: GardenWizardStep, in steps: [GardenWizardStep], gardenCreated: Bool) -> GardenWizardStep? {
+        guard let index = steps.firstIndex(of: step), index + 1 < steps.count else { return nil }
+        let next = steps[index + 1]
+        if next == .aiSuggestion && !gardenCreated { return nil }
+        return next
+    }
+}
+
+/// Décide si un appui sur « Continuer » ou « Retour » compte.
+///
+/// Pendant le glissement, l'étape qui part reste à l'écran avec ses boutons
+/// actifs, et celle qui arrive place les siens au même endroit. Des appuis
+/// répétés faisaient donc avancer de plusieurs étapes (accessibilité A34).
+struct GardenWizardTapGuard {
+    /// Un peu plus long que le glissement (0,35 s) : couvre l'écart entre deux
+    /// appuis répétés, sans gêner deux appuis voulus.
+    static let delay: TimeInterval = 0.6
+
+    private var lastChange: TimeInterval?
+
+    /// `origin` est l'étape dont le bouton a été touché.
+    func accepts(from origin: GardenWizardStep, current: GardenWizardStep, now: TimeInterval) -> Bool {
+        guard origin == current else { return false }
+        guard let lastChange else { return true }
+        return now - lastChange >= Self.delay
+    }
+
+    mutating func stepChanged(at now: TimeInterval) {
+        lastChange = now
+    }
 }
 
 struct GardenWizardView: View {
@@ -388,6 +424,7 @@ struct GardenWizardView: View {
     /// Avance automatique de l'étape en cours (friction F1), gardée pour être
     /// annulable : elle attend 350 ms, et l'écran peut disparaître avant.
     @State private var pendingAutoAdvance: Task<Void, Never>?
+    @State private var tapGuard = GardenWizardTapGuard()
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
@@ -417,52 +454,56 @@ struct GardenWizardView: View {
         case .style:
             StyleStepView(
                 state: state,
-                onNext: goToNext,
+                onNext: { continueTapped(on: .style) },
                 onChoose: { goToNextAfterChoice(from: .style) },
-                onBack: goToPrevious
+                onBack: { backTapped(on: .style) }
             )
         case .spaceType:
             SpaceTypeStepView(
                 state: state,
-                onNext: goToNext,
+                onNext: { continueTapped(on: .spaceType) },
                 onChoose: { goToNextAfterChoice(from: .spaceType) },
-                onBack: goToPrevious
+                onBack: { backTapped(on: .spaceType) }
             )
         case .exposure:
             ExposureStepView(
                 state: state,
-                onNext: goToNext,
+                onNext: { continueTapped(on: .exposure) },
                 onChoose: { goToNextAfterChoice(from: .exposure) },
-                onBack: goToPrevious
+                onBack: { backTapped(on: .exposure) }
             )
         case .maintenance:
             MaintenanceStepView(
                 state: state,
-                onNext: goToNext,
+                onNext: { continueTapped(on: .maintenance) },
                 onChoose: { goToNextAfterChoice(from: .maintenance) },
-                onBack: goToPrevious
+                onBack: { backTapped(on: .maintenance) }
             )
         case .safety:
-            SafetyStepView(state: state, onNext: goToNext, onBack: goToPrevious)
+            SafetyStepView(
+                state: state,
+                onNext: { continueTapped(on: .safety) },
+                onBack: { backTapped(on: .safety) }
+            )
         case .soil:
             SoilStepView(
                 state: state,
-                onNext: goToNext,
+                onNext: { continueTapped(on: .soil) },
                 onChoose: { goToNextAfterChoice(from: .soil) },
-                onBack: goToPrevious
+                onBack: { backTapped(on: .soil) }
             )
         case .scanMethod:
             ScanMethodStepView(
                 state: state,
                 onStartScan: startScanFlow,
-                onBack: goToPrevious
+                onBack: { backTapped(on: .scanMethod) }
             )
         case .aiSuggestion:
             AISuggestionStepView(
                 state: state,
                 allPlants: allCataloguePlants,
                 onPlaceInAR: startFinalPlacement(with:),
-                onBack: goToPrevious,
+                onBack: { backTapped(on: .aiSuggestion) },
                 selectedPlants: $aiSelectedPlants
             )
         }
@@ -476,12 +517,34 @@ struct GardenWizardView: View {
             : .asymmetric(insertion: .move(edge: .leading), removal: .move(edge: .trailing))
     }
 
-    private func goToNext() {
-        let nextIndex = currentIndex + 1
-        if nextIndex < visibleSteps.count {
-            isMovingForward = true
-            withAnimation(.easeInOut) { currentStep = visibleSteps[nextIndex] }
-        }
+    private func continueTapped(on step: GardenWizardStep) {
+        guard tapGuard.accepts(from: step, current: currentStep, now: ProcessInfo.processInfo.systemUptime) else { return }
+        goToNext(from: step)
+    }
+
+    private func backTapped(on step: GardenWizardStep) {
+        guard tapGuard.accepts(from: step, current: currentStep, now: ProcessInfo.processInfo.systemUptime) else { return }
+        goToPrevious()
+    }
+
+    /// Avance d'une étape depuis `step`. L'étape de départ est donnée par
+    /// l'appelant : lue au moment d'agir, elle aurait déjà changé si un autre
+    /// appel est passé avant, et l'on en sauterait une.
+    private func goToNext(from step: GardenWizardStep) {
+        guard step == currentStep,
+              let next = GardenWizardStep.next(
+                after: step,
+                in: visibleSteps,
+                gardenCreated: state.createdGardenId != nil
+              )
+        else { return }
+        show(next, forward: true)
+    }
+
+    private func show(_ step: GardenWizardStep, forward: Bool) {
+        tapGuard.stepChanged(at: ProcessInfo.processInfo.systemUptime)
+        isMovingForward = forward
+        withAnimation(.easeInOut) { currentStep = step }
     }
 
     /// Friction F1 : sur une étape à choix unique, choisir suffit pour avancer.
@@ -506,7 +569,7 @@ struct GardenWizardView: View {
             }
             guard !Task.isCancelled, currentStep == step else { return }
             pendingAutoAdvance = nil
-            goToNext()
+            goToNext(from: step)
         }
     }
 
@@ -517,16 +580,16 @@ struct GardenWizardView: View {
             dismiss()
             return
         }
-        isMovingForward = false
-        withAnimation(.easeInOut) { currentStep = previous }
+        show(previous, forward: false)
     }
 
     /// Déclenché par le CTA primaire du step `scanMethod`. Ouvre la
     /// fullScreenCover AR correspondant à la méthode choisie. À la fin de
     /// l'AR, le callback `onTraceValidated` (cf. plus bas dans la view)
-    /// pose `state.createdGardenId` puis appelle `goToNext()` pour avancer
+    /// pose `state.createdGardenId` puis appelle `goToNext(from:)` pour avancer
     /// vers `aiSuggestion`.
     private func startScanFlow() {
+        guard currentStep == .scanMethod else { return }
         switch state.scanMethod {
         case .roomScan:
             showLiDARFlow = true
@@ -582,7 +645,7 @@ struct GardenWizardView: View {
                     try? await Task.sleep(nanoseconds: 800_000_000)
                 }
                 await MainActor.run {
-                    goToNext()
+                    goToNext(from: .scanMethod)
                 }
             }
         }
@@ -991,7 +1054,7 @@ struct GardenWizardView: View {
             pendingClimateEnrichment = nil
 
             if !visibleSteps.contains(currentStep) {
-                currentStep = visibleSteps.last ?? .aiSuggestion
+                currentStep = .scanMethod
             }
         }
         // Quitter le questionnaire pendant les 350 ms de l'avance automatique

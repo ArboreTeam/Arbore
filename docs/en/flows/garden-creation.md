@@ -87,6 +87,12 @@ Consequence:
 
 The `soil` step only makes sense in open ground — it is the only skip rule to date.
 
+### One tap, one step
+
+"Continue" and "Back" say which step they come from. The tap only counts if that step is still the current one, and if the previous navigation is at least 0.6 s old (`GardenWizardTapGuard`). During the slide, the outgoing step keeps its buttons active: repeated taps skipped steps, scan included (accessibility A34, observed on iPhone with VoiceOver).
+
+The scan is mandatory: `GardenWizardStep.next(after:in:gardenCreated:)` never returns `aiSuggestion` while `state.createdGardenId` is empty.
+
 ## Step-by-step details
 
 ### Step 1 — Space type

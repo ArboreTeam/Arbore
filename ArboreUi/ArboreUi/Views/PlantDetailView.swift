@@ -299,6 +299,8 @@ struct PlantDetailView: View {
                         )
                         .font(ArboreDesign.Typography.bodySmall.weight(.semibold))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                        // 44 pt de haut au moins (A32).
+                        .zoneDeToucherMinimale()
                     }
                     .buttonStyle(.plain)
                 }
@@ -509,6 +511,7 @@ struct PlantDetailView: View {
                             Text(L10n.t("PLANTDETAIL_GALLERY_SEE_ALL"))
                                 .font(ArboreDesign.Typography.bodySmall.weight(.semibold))
                                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                                .zoneDeToucherMinimale()
                         }
                         .buttonStyle(.plain)
                     }

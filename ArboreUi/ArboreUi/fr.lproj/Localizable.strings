@@ -1248,6 +1248,8 @@
 "AUTH_TAGLINE" = "Cultive en harmonie";
 "AUTH_EMAIL" = "Email";
 "AUTH_PASSWORD" = "Mot de passe";
+"AUTH_SHOW_PASSWORD" = "Afficher le mot de passe";
+"AUTH_HIDE_PASSWORD" = "Masquer le mot de passe";
 "AUTH_FIRST_NAME" = "Prénom";
 "AUTH_LAST_NAME" = "Nom";
 "AUTH_FORGOT_PASSWORD" = "Mot de passe oublié ?";

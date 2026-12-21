@@ -1221,6 +1221,8 @@
 "AUTH_TAGLINE" = "Grow with harmony";
 "AUTH_EMAIL" = "Email";
 "AUTH_PASSWORD" = "Password";
+"AUTH_SHOW_PASSWORD" = "Show password";
+"AUTH_HIDE_PASSWORD" = "Hide password";
 "AUTH_FIRST_NAME" = "First name";
 "AUTH_LAST_NAME" = "Last name";
 "AUTH_FORGOT_PASSWORD" = "Forgot password?";

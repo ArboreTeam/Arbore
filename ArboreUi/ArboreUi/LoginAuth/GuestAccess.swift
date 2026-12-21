@@ -364,6 +364,13 @@ enum BackendErrorMessage {
 /// dirait pas de QUOI il s'agit ne serait qu'une formalité de plus à balayer,
 /// et c'est précisément ce que l'acceptation par l'usage avait de faible.
 private struct GuestAcceptanceSheet: View {
+    /// En hauteur moyenne, iOS 26 affiche la feuille réduite (386/402) :
+    /// 46 pt ici donnent 44 pt à l'écran, mesurés au simulateur (A32).
+    static let coteDansLaFeuille: CGFloat = 46
+    /// Hauteur à l'ouverture : tout le contenu, « Retour » compris, sur un
+    /// iPhone 17 Pro au texte par défaut (vérifié en capture).
+    static let hauteurOuverte = PresentationDetent.fraction(0.62)
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var hasAccepted = false
@@ -392,6 +399,9 @@ private struct GuestAcceptanceSheet: View {
                                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                                     .multilineTextAlignment(.leading)
                             }
+                            // Toute la ligne réagit, sur 44 pt de haut au moins (A32).
+                            .frame(minHeight: Self.coteDansLaFeuille)
+                            .contentShape(Rectangle())
                         }
                         // La case dit ce qu'elle fait accepter : « J'ai lu et j'accepte
                         // les » seul laissait la phrase en suspens (A27).
@@ -403,6 +413,7 @@ private struct GuestAcceptanceSheet: View {
                                 Text(NSLocalizedString("AUTH_AGREE_TERMS", comment: ""))
                                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                     .underline()
+                                    .zoneDeToucherMinimale(Self.coteDansLaFeuille)
                             }
 
                             AccessibleHStack(spacing: 4) {
@@ -413,6 +424,7 @@ private struct GuestAcceptanceSheet: View {
                                     Text(NSLocalizedString("AUTH_AGREE_PRIVACY", comment: ""))
                                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                         .underline()
+                                        .zoneDeToucherMinimale(Self.coteDansLaFeuille)
                                 }
                             }
                         }
@@ -439,7 +451,8 @@ private struct GuestAcceptanceSheet: View {
                         Text(L10n.t("COMMON_BACK"))
                             .font(ArboreFont.scaled(size: 15, weight: .medium, design: .rounded))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, minHeight: Self.coteDansLaFeuille)
+                            .contentShape(Rectangle())
                     }
                 }
                 .padding(24)
@@ -447,6 +460,8 @@ private struct GuestAcceptanceSheet: View {
             .background(ArboreDesign.Colors.background)
         }
         // Le texte agrandi remplit déjà la demi-feuille : elle s'ouvre en grand.
-        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        // Sinon, un peu plus que la moitié : les zones de toucher de 44 pt
+        // (A32) allongent le contenu, et « Retour » passait sous le bord.
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [Self.hauteurOuverte, .large])
     }
 }

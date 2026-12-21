@@ -172,14 +172,7 @@ struct AppTextField: View {
             }
 
             if isSecure {
-                Button {
-                    isPasswordVisible.toggle()
-                } label: {
-                    Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
-                        .font(ArboreFont.scaled(size: 17, weight: .semibold))
-                        .foregroundColor(ArboreDesign.Colors.textSecondary)
-                }
-                .buttonStyle(.plain)
+                PasswordVisibilityButton(isVisible: $isPasswordVisible)
             }
         }
         .frame(height: 50)
@@ -655,5 +648,42 @@ struct SettingsDivider: View {
     var body: some View {
         Divider()
             .background(ArboreDesign.Colors.border)
+    }
+}
+
+
+// MARK: - Zones de toucher (UI Kit §9, accessibilité A28 et A32)
+
+extension View {
+    /// Zone de toucher d'au moins 44 × 44 pt, le repère d'Apple et du UI Kit
+    /// (§9), sans changer le dessin : le cadre s'agrandit autour du contenu,
+    /// et toute sa surface réagit. À poser dans le `label` d'un bouton, pas
+    /// autour : c'est le label qui fixe la zone qui réagit.
+    ///
+    /// `cote` sert aux feuilles qu'iOS affiche réduites (hauteur moyenne :
+    /// 386/402 de la largeur), où 46 pt donnent 44 à l'écran.
+    func zoneDeToucherMinimale(_ cote: CGFloat = 44) -> some View {
+        frame(minWidth: cote, minHeight: cote)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Œil d'un champ de mot de passe. Il grandit avec le texte (A28 : il restait
+/// à 18 pt aux tailles Accessibilité), réagit sur 44 × 44 pt (A32) et dit ce
+/// qu'il fait : VoiceOver lisait « Afficher », le nom du symbole.
+struct PasswordVisibilityButton: View {
+    @Binding var isVisible: Bool
+
+    var body: some View {
+        Button {
+            withAnimation { isVisible.toggle() }
+        } label: {
+            Image(systemName: isVisible ? "eye.slash" : "eye")
+                .font(ArboreFont.scaled(size: 17, weight: .semibold))
+                .foregroundColor(ArboreDesign.Colors.textSecondary)
+                .zoneDeToucherMinimale()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.t(isVisible ? "AUTH_HIDE_PASSWORD" : "AUTH_SHOW_PASSWORD"))
     }
 }

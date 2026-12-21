@@ -244,6 +244,8 @@ struct AISuggestionStepView: View {
                                 .font(ArboreFont.scaled(size: 14, weight: .medium))
                         }
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                        // 44 pt de haut au moins (A32).
+                        .zoneDeToucherMinimale()
                     }
 
                     if !dynamicTypeSize.isAccessibilitySize {

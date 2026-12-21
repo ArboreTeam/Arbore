@@ -40,6 +40,20 @@ enum MockGarden {
     /// pour tester l'intervalle proposé par défaut.
     static let sansIntervalle = ProcessInfo.processInfo.arguments.contains("-mockSansIntervalle")
 
+    /// `-mockSansReperage` : les icônes de la DA restent masquées de
+    /// l'accessibilité, comme dans l'app réelle. Sans cet argument, le jardin
+    /// factice les expose pour `verify-display.sh` ; un audit d'accessibilité
+    /// ou un relevé de l'ordre de lecture y verrait de faux éléments.
+    static let sansReperage = ProcessInfo.processInfo.arguments.contains("-mockSansReperage")
+
+    /// `-mockDeconnecte` : l'app s'ouvre sur l'écran de connexion, toujours
+    /// sans réseau.
+    static let estDeconnecte = ProcessInfo.processInfo.arguments.contains("-mockDeconnecte")
+
+    /// `-mockSansJardin` : le compte n'a aucun jardin, comme après une
+    /// première installation.
+    static let sansJardin = ProcessInfo.processInfo.arguments.contains("-mockSansJardin")
+
     /// `-mockFicheRang N` : la fiche ouverte par les écrans du catalogue
     /// (`fiche`, `guide-eau`…), 0 par défaut.
     static var ficheRang: Int { entier(apres: "-mockFicheRang") ?? 0 }
@@ -92,7 +106,7 @@ enum MockGarden {
         var domaine = reglages.volatileDomain(forName: UserDefaults.argumentDomain)
         let encodeur = JSONEncoder()
 
-        domaine["isLoggedIn"] = true
+        domaine["isLoggedIn"] = !estDeconnecte
         domaine["wateringRoutines"] = try? encodeur.encode(arrosages)
         domaine["plantCareRoutines"] = try? encodeur.encode(entretiens)
         domaine["gardenCareActions"] = try? encodeur.encode(historique)

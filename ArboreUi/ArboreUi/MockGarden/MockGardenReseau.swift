@@ -147,6 +147,7 @@ enum MockGardenReseau {
             }
             return json(404, Data(#"{"error":"modèle absent du jardin factice"}"#.utf8))
         case ("gardens", "GET"):
+            if MockGarden.sansJardin, ressource.count == 1 { return json(200, Data("[]".utf8)) }
             return json(200, MockGarden.donneesJardin(enListe: ressource.count == 1))
         case ("gardens", "POST"):
             return json(201, MockGarden.donneesJardin(enListe: false))

@@ -19,10 +19,7 @@ struct SubscriptionPlanCard: View {
                     .fill(ArboreDesign.Colors.primaryGreen)
                     .frame(width: 52, height: 4)
 
-                let enColonne = tailleTexte.isAccessibilitySize
-                AnyLayout(enColonne
-                          ? AnyLayout(VStackLayout(alignment: .leading, spacing: ArboreDesign.Spacing.md))
-                          : AnyLayout(HStackLayout(alignment: .top, spacing: ArboreDesign.Spacing.md))) {
+                AccessibleHStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
                     // Slot `profil.arbore-gratuit` du CSV : godet de semis.
                     // L'icône porte ses couleurs, donc plus de pastille teintée.
                     ArboreIcon(ArboreIcons.semisGodetOrganique, size: 46)
@@ -38,9 +35,9 @@ struct SubscriptionPlanCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    if !enColonne { Spacer(minLength: ArboreDesign.Spacing.sm) }
+                    if !tailleTexte.isAccessibilitySize { Spacer(minLength: ArboreDesign.Spacing.sm) }
 
-                    VStack(alignment: enColonne ? .leading : .trailing,
+                    VStack(alignment: tailleTexte.isAccessibilitySize ? .leading : .trailing,
                            spacing: ArboreDesign.Spacing.xs) {
                         Text(L10n.t("PLAN_FREE"))
                             .font(ArboreFont.scaled(size: 14, weight: .semibold))

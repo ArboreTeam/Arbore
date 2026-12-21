@@ -806,9 +806,7 @@ struct GardenDetailsPage: View {
                 // « + Planifier » passe sous le titre aux tailles Accessibilité :
                 // à côté, il devenait « + Pla… » et coupait « Aujourd'hui »
                 // (accessibilité A14 et A15).
-                (dynamicTypeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: ArboreDesign.Spacing.sm))
-                    : AnyLayout(HStackLayout())) {
+                AccessibleHStack(stackedSpacing: ArboreDesign.Spacing.sm) {
                     SectionTitle(title: L10n.t("CARE_TODAY_SECTION"))
 
                     if !dynamicTypeSize.isAccessibilitySize {
@@ -2764,12 +2762,12 @@ private struct GardenStatBadge: View {
                 Text(title)
                     .font(ArboreDesign.Typography.caption)
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .lineLimitHorsAccessibilite(1)
 
                 Text(value)
                     .font(ArboreFont.scaled(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .lineLimitHorsAccessibilite(1)
                     .minimumScaleFactor(0.8)
             }
 
@@ -3136,21 +3134,15 @@ private struct CareTaskCard: View {
     /// Aux tailles de texte Accessibilité, les éléments côte à côte passent
     /// les uns sous les autres : à côté de l'icône et de la pastille, le titre
     /// n'avait plus que quelques lettres de large (« Arro/ser », « Auj… »,
-    /// accessibilité A14 et A15).
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    private var empile: Bool { dynamicTypeSize.isAccessibilitySize }
+    /// accessibilité A14 et A15). La bascule est faite par `AccessibleHStack`.
 
     var body: some View {
         AppCard {
-            (empile
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: ArboreDesign.Spacing.md))
-                : AnyLayout(HStackLayout(alignment: .top, spacing: ArboreDesign.Spacing.md))) {
+            AccessibleHStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
                 SettingsIconBadge(systemImage: systemImage, tint: tint, size: 44)
 
                 VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
-                    (empile
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: ArboreDesign.Spacing.xs))
-                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: ArboreDesign.Spacing.sm))) {
+                    AccessibleHStack(alignment: .firstTextBaseline, spacing: ArboreDesign.Spacing.sm, stackedSpacing: ArboreDesign.Spacing.xs) {
                         Text(title)
                             .font(ArboreDesign.Typography.cardTitle)
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
@@ -3166,7 +3158,7 @@ private struct CareTaskCard: View {
                             .frame(minHeight: 26)
                             .background(tint.opacity(0.12))
                             .clipShape(Capsule())
-                            .lineLimit(empile ? nil : 1)
+                            .lineLimitHorsAccessibilite(1)
                     }
 
                     Text("\(PlantDisplayName.clean(plantName)) • \(subtitle)")
@@ -3174,9 +3166,7 @@ private struct CareTaskCard: View {
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    (empile
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: ArboreDesign.Spacing.sm))
-                        : AnyLayout(HStackLayout(spacing: ArboreDesign.Spacing.sm))) {
+                    AccessibleHStack(spacing: ArboreDesign.Spacing.sm) {
                         Button(action: onComplete) {
                             HStack(spacing: 6) {
                                 Image(systemName: "checkmark")

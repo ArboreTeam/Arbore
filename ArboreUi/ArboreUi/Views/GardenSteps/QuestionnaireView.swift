@@ -792,10 +792,14 @@ struct GardenWizardView: View {
                     // texte le plus grand, elle recouvrait « ÉTAPE 1 SUR 7 »
                     // (accessibilité A13).
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    // Le rond fait 36 pt ; la cible en fait 44 (UI Kit §9).
+                    // Les marges perdent 4 pt pour que le rond ne bouge pas.
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel(L10n.t("COMMON_CLOSE"))
-            .padding(.top, 16)
-            .padding(.leading, 20)
+            .padding(.top, 12)
+            .padding(.leading, 16)
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
@@ -1303,6 +1307,10 @@ struct ImprovedSelectableCard: View {
                     .foregroundColor(gradient == nil ? ArboreDesign.Colors.primaryGreen : .white)
             }
         }
+        // Décorative : le titre de la carte porte le sens. Sans ça, VoiceOver
+        // lisait le nom du symbole SF (« soleil max », « feuille ») avant le
+        // titre (UI Kit §9).
+        .accessibilityHidden(true)
     }
 
     private var texts: some View {
@@ -1342,6 +1350,8 @@ struct ImprovedSelectableCard: View {
                     .foregroundColor(.white)
             }
         }
+        // L'état choisi est annoncé par le trait `.isSelected` de la carte.
+        .accessibilityHidden(true)
     }
 }
 
@@ -1402,36 +1412,11 @@ struct StyleCard: View {
     var body: some View {
         Button(action: { ArboreFeedback.shared.play(.choix); action() }) {
             ZStack(alignment: .bottomLeading) {
-
-                // --- BACKGROUND ---
-                Group {
-                    if isNoPreference {
-                        noPrefBackground
-                    } else {
-                        Image(style.imageName)
-                            .resizable()
-                            .scaledToFill()
-                            .overlay(
-                                // Le titre blanc occupe le bas de la carte (au-dessus
-                                // de 65 % de la hauteur). Là, le voile atteint au
-                                // moins 55 % de noir : 4,7:1 même sur une photo
-                                // blanche, contre ~3,4:1 avant (accessibilité A10).
-                                LinearGradient(
-                                    stops: [
-                                        .init(color: Color.black.opacity(0.0), location: 0.0),
-                                        .init(color: Color.black.opacity(0.15), location: 0.45),
-                                        .init(color: Color.black.opacity(0.55), location: 0.65),
-                                        .init(color: Color.black.opacity(0.75), location: 1.0)
-                                    ],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            )
-                    }
-                }
-                .frame(width: cardWidth, height: 200)
-                .frame(maxWidth: cardWidth == nil ? .infinity : nil)
-                .clipped()
+                // 200 pt au réglage habituel. Aux tailles Accessibilité, la
+                // carte grandit avec son titre, qui n'est plus limité en lignes :
+                // l'image passe en fond et suit la taille de la carte.
+                Color.clear
+                    .frame(width: cardWidth, height: dynamicTypeSize.isAccessibilitySize ? nil : 200)
 
                 // --- TEXT AREA ---
                 VStack(alignment: .leading, spacing: isNoPreference ? 6 : 2) {
@@ -1454,13 +1439,45 @@ struct StyleCard: View {
                         .font(ArboreFont.scaled(size: 18, weight: .bold))
                         .foregroundColor(isNoPreference ? (colorScheme == .dark ? ArboreDesign.Colors.textPrimaryDark : ArboreDesign.Colors.textPrimaryLight) : .white)
                         .multilineTextAlignment(.leading)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2)
+                        .lineLimitHorsAccessibilite(2)
                 }
                 .padding(14)
-
             }
-            .frame(width: cardWidth, height: 200)
-            .frame(maxWidth: cardWidth == nil ? .infinity : nil)
+            .frame(maxWidth: cardWidth == nil ? .infinity : nil, minHeight: 200, alignment: .bottomLeading)
+            .background {
+                // --- BACKGROUND ---
+                Group {
+                    if isNoPreference {
+                        noPrefBackground
+                    } else {
+                        Image(style.imageName)
+                            .resizable()
+                            .scaledToFill()
+                            .overlay(
+                                // Le titre blanc occupe le bas de la carte (au-dessus
+                                // de 65 % de la hauteur). Là, le voile atteint au
+                                // moins 55 % de noir : 4,7:1 même sur une photo
+                                // blanche, contre ~3,4:1 avant (accessibilité A10).
+                                // Aux tailles Accessibilité, le titre peut monter jusqu'en
+                                // haut de la carte : voile uniforme de 60 %, soit 5,7:1 au
+                                // pire, sur une photo blanche.
+                                LinearGradient(
+                                    stops: dynamicTypeSize.isAccessibilitySize ? [
+                                        .init(color: Color.black.opacity(0.6), location: 0.0),
+                                        .init(color: Color.black.opacity(0.6), location: 1.0)
+                                    ] : [
+                                        .init(color: Color.black.opacity(0.0), location: 0.0),
+                                        .init(color: Color.black.opacity(0.15), location: 0.45),
+                                        .init(color: Color.black.opacity(0.55), location: 0.65),
+                                        .init(color: Color.black.opacity(0.75), location: 1.0)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                    }
+                }
+            }
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)

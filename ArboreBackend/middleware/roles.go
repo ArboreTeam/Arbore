@@ -167,7 +167,7 @@ func TierFromContext(c *gin.Context) string {
 // passait par `RoleFromContext`, dont le repli `member` faisait silencieusement
 // AUTORISER la requête dans ce cas.
 func denyMissingProfile(c *gin.Context) {
-	log.Printf("❌ Garde d'autorisation monté sans FirebaseAuthMiddleware sur %s %s",
+	log.Printf("❌ Garde d'autorisation monté sans FirebaseAuthMiddleware sur %q %q",
 		c.Request.Method, c.FullPath())
 	c.JSON(http.StatusInternalServerError, gin.H{
 		"error": "Authorization context unavailable",

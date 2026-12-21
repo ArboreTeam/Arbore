@@ -5,7 +5,6 @@
 Traduit automatiquement les clés manquantes dans Localizable.strings
 """
 
-import os
 import re
 import sys
 import deepl

@@ -193,7 +193,8 @@ def main() -> int:
     ap.add_argument("--out", help="fichier d'opérations ; défaut : résumé seul")
     a = ap.parse_args()
 
-    plants = json.load(open(a.plants, encoding="utf-8"))
+    with open(a.plants, encoding="utf-8") as f:
+        plants = json.load(f)
     ops, ignorees, inconnues = [], [], []
 
     for p in plants:

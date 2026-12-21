@@ -45,6 +45,7 @@ La documentation est découpée en vues complémentaires. Selon l'information re
 | **L'atelier 3D** (file, revue humaine, ouvriers de vignettes) | [`operations/atelier-3d.md`](operations/atelier-3d.md) |
 | Validation sur appareils physiques (recette P1) | [`testing/p1-appareils-physiques.md`](testing/p1-appareils-physiques.md) |
 | Environnements prod/dev (viser le dev depuis Xcode) | [`operations/environnements.md`](operations/environnements.md) |
+| Inscriptions du site vitrine (purge à 3 ans, suppression sur demande, taux de conversion) | [`operations/inscriptions-site.md`](operations/inscriptions-site.md) |
 | Provisionnement VPS (Docker · nginx · Mongo) | [`operations/vps-bootstrap.md`](operations/vps-bootstrap.md) |
 | Stockage des assets 3D (R2 · S3 · MinIO) | [`operations/stockage-assets.md`](operations/stockage-assets.md) |
 | Fournisseurs LLM (quotas gratuits, bascule, RAG) | [`operations/fournisseurs-llm.md`](operations/fournisseurs-llm.md) |

@@ -33,9 +33,15 @@ func TestRequiredIndexesCoverUIDLookups(t *testing.T) {
 			t.Fatalf("index %s.%s doit documenter sa raison d'être", spec.collection, spec.name)
 		}
 		// Le premier champ détermine si l'index est utilisable pour un filtre `uid`.
-		if got := spec.keys[0].Key; got != wantFirstKey[spec.collection] {
+		// Les collections qui ne se lisent pas par uid (inscriptions du site)
+		// sont hors de ce test.
+		want, parUID := wantFirstKey[spec.collection]
+		if !parUID {
+			continue
+		}
+		if got := spec.keys[0].Key; got != want {
 			t.Errorf("index %s.%s: première clé %q, attendu %q",
-				spec.collection, spec.name, got, wantFirstKey[spec.collection])
+				spec.collection, spec.name, got, want)
 		}
 		seen[spec.collection] = true
 	}
@@ -69,17 +75,58 @@ func TestUsersUIDIndexIsUnique(t *testing.T) {
 	t.Fatal("index users.uid_1 introuvable dans requiredIndexes")
 }
 
-// Les autres index ne doivent PAS être uniques : un utilisateur a plusieurs
-// jardins et plusieurs consentements. Une unicité posée là casserait l'écriture.
+// Les autres index sur uid ne doivent PAS être uniques : un utilisateur a
+// plusieurs jardins et plusieurs consentements. Une unicité posée là casserait
+// l'écriture.
 func TestOnlyUsersIndexIsUnique(t *testing.T) {
 	for _, spec := range requiredIndexes {
-		if spec.collection == "users" {
+		if spec.collection == "users" || spec.collection == collectionInscriptionsSite || spec.collection == collectionInscriptionsStats {
 			continue
 		}
 		if spec.unique {
 			t.Errorf("%s.%s ne doit pas être unique : un uid a légitimement plusieurs documents",
 				spec.collection, spec.name)
 		}
+	}
+}
+
+// Une adresse ne s'inscrit qu'une fois depuis le site : l'upsert de
+// creerInscriptionSite l'évite, l'index le garantit même pour deux requêtes
+// simultanées.
+func TestInscriptionsSiteEmailIndexIsUnique(t *testing.T) {
+	for _, spec := range requiredIndexes {
+		if spec.collection == collectionInscriptionsSite && spec.name == "email_1" {
+			if !spec.unique {
+				t.Fatal("inscriptions_site.email_1 doit être unique")
+			}
+			return
+		}
+	}
+	t.Fatal("index inscriptions_site.email_1 introuvable dans requiredIndexes")
+}
+
+// La politique de confidentialité du site annonce une conservation de 3 ans
+// au plus : l'index TTL est ce qui la tient. Le perdre, c'est garder les
+// adresses sans limite sans que rien ne le signale.
+func TestInscriptionsSitePurgeesAuBoutDeTroisAns(t *testing.T) {
+	for _, spec := range requiredIndexes {
+		if spec.collection == collectionInscriptionsSite && spec.name == "creeLe_1_ttl" {
+			if spec.keys[0].Key != "creeLe" {
+				t.Fatalf("l'index TTL doit porter sur creeLe, pas %q", spec.keys[0].Key)
+			}
+			if spec.expireAfter != 3*365*24*60*60 {
+				t.Fatalf("expireAfter = %d s, attendu 3 ans", spec.expireAfter)
+			}
+			return
+		}
+	}
+	t.Fatal("index TTL inscriptions_site.creeLe_1_ttl introuvable dans requiredIndexes")
+}
+
+func TestFormatIndexOptionsAvecTTL(t *testing.T) {
+	got := formatIndexOptions(indexSpec{name: "creeLe_1_ttl", expireAfter: 60})
+	if got != `{name:"creeLe_1_ttl", unique:false, expireAfterSeconds:60}` {
+		t.Fatalf("options mongosh inattendues : %s", got)
 	}
 }
 

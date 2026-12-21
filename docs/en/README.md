@@ -45,6 +45,7 @@ The documentation is split into complementary views. Depending on what you are l
 | **The 3D workshop** (queue, human review, thumbnail workers) | [`operations/3d-workshop.md`](operations/3d-workshop.md) |
 | Physical-device validation (P1 test plan) | [`testing/p1-physical-devices.md`](testing/p1-physical-devices.md) |
 | Prod/dev environments (targeting dev from Xcode) | [`operations/environments.md`](operations/environments.md) |
+| Marketing-site sign-ups (3-year purge, deletion on request, conversion rate) | [`operations/site-sign-ups.md`](operations/site-sign-ups.md) |
 | VPS provisioning (Docker · nginx · Mongo) | [`operations/vps-bootstrap.md`](operations/vps-bootstrap.md) |
 | 3D asset storage (R2 · S3 · MinIO) | [`operations/asset-storage.md`](operations/asset-storage.md) |
 | LLM providers (free quotas, failover, RAG) | [`operations/llm-providers.md`](operations/llm-providers.md) |

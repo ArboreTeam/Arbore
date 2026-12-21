@@ -29,7 +29,11 @@ type indexSpec struct {
 	keys       bson.D
 	name       string
 	unique     bool
-	reason     string
+	// expireAfter, en secondes, fait de l'index un index TTL : MongoDB supprime
+	// le document quand la date du champ indexé a dépassé ce délai. 0 = pas de
+	// TTL.
+	expireAfter int32
+	reason      string
 }
 
 // requiredIndexes liste les index attendus sur une base Arbore.
@@ -53,6 +57,27 @@ var requiredIndexes = []indexSpec{
 		name:       "uid_1_timestamp_-1",
 		reason:     "getUserConsents / getLatestUserConsents (filtre uid + tri timestamp)",
 	},
+	{
+		collection: "inscriptions_site",
+		keys:       bson.D{{Key: "email", Value: 1}},
+		name:       "email_1",
+		unique:     true,
+		reason:     "creerInscriptionSite cherche par email à chaque inscription ; l'unicité empêche deux inscriptions simultanées de la même adresse de créer un doublon",
+	},
+	{
+		collection:  "inscriptions_site",
+		keys:        bson.D{{Key: "creeLe", Value: 1}},
+		name:        "creeLe_1_ttl",
+		expireAfter: dureeConservationInscription,
+		reason:      "purge des inscriptions du site au bout de 3 ans, durée annoncée par la politique de confidentialité (privacy.html, §6)",
+	},
+	{
+		collection: "inscriptions_stats",
+		keys:       bson.D{{Key: "jour", Value: 1}, {Key: "source", Value: 1}},
+		name:       "jour_1_source_1",
+		unique:     true,
+		reason:     "compteur journalier des inscriptions : un seul document par jour et par source, même pour deux incréments simultanés",
+	},
 }
 
 // La collection `plants` n'apparaît pas ci-dessus : plus aucun chemin ne la
@@ -73,10 +98,11 @@ func ensureIndexes(ctx context.Context, databases map[string]*mongo.Database) {
 			continue
 		}
 		for _, spec := range requiredIndexes {
-			model := mongo.IndexModel{
-				Keys:    spec.keys,
-				Options: options.Index().SetName(spec.name).SetUnique(spec.unique),
+			opts := options.Index().SetName(spec.name).SetUnique(spec.unique)
+			if spec.expireAfter > 0 {
+				opts.SetExpireAfterSeconds(spec.expireAfter)
 			}
+			model := mongo.IndexModel{Keys: spec.keys, Options: opts}
 			if _, err := db.Collection(spec.collection).Indexes().CreateOne(ctx, model); err != nil {
 				logIndexFailure(label, spec, err)
 				continue
@@ -115,6 +141,15 @@ func formatIndexKeys(keys bson.D) string {
 	return "{" + strings.Join(parts, ", ") + "}"
 }
 
+// formatIndexOptions rend les options de createIndex en syntaxe mongosh.
+func formatIndexOptions(spec indexSpec) string {
+	options := fmt.Sprintf(`{name:"%s", unique:%t`, spec.name, spec.unique)
+	if spec.expireAfter > 0 {
+		options += fmt.Sprintf(", expireAfterSeconds:%d", spec.expireAfter)
+	}
+	return options + "}"
+}
+
 // logIndexFailure explique quoi faire, plutôt que de recracher l'erreur brute.
 //
 // Le cas important est le passage de `users.uid` en unique : l'index non unique
@@ -133,8 +168,8 @@ func logIndexFailure(label string, spec indexSpec, err error) {
 		log.Printf("⚠️  Index %s.%s sur la base %s : un index de même nom existe avec d'autres caractéristiques (unique attendu = %t).",
 			spec.collection, spec.name, label, spec.unique)
 		log.Printf("    Remplacement manuel requis, collection vide de doublons au préalable :")
-		log.Printf(`    db.%s.dropIndex("%s"); db.%s.createIndex(%s, {name:"%s", unique:%t})`,
-			spec.collection, spec.name, spec.collection, formatIndexKeys(spec.keys), spec.name, spec.unique)
+		log.Printf(`    db.%s.dropIndex("%s"); db.%s.createIndex(%s, %s)`,
+			spec.collection, spec.name, spec.collection, formatIndexKeys(spec.keys), formatIndexOptions(spec))
 	case errors.As(err, &cmdErr) && cmdErr.Code == mongoErrDuplicateKey:
 		log.Printf("❌ Index %s.%s sur la base %s : des doublons violent l'unicité.",
 			spec.collection, spec.name, label)

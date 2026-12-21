@@ -328,6 +328,8 @@ struct PlantDetailView: View {
             HStack(spacing: 8) {
                 Image(systemName: "sparkle.magnifyingglass")
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                    // Décorative : le texte voisin porte le sens. Sans ça, VoiceOver lit le nom du symbole (A25).
+                    .accessibilityHidden(true)
                 Text(L10n.t("PLANTDETAIL_ESSENTIALS_TITLE"))
                     .font(ArboreDesign.Typography.sectionTitle)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
@@ -698,6 +700,7 @@ struct GeneralInfoGridView: View {
             HStack(spacing: 8) {
                 Image(systemName: "doc.text.below.ecg.fill")
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                    .accessibilityHidden(true)
                     Text(L10n.t("PLANTDETAIL_CARE_GUIDE_TITLE"))
                     .font(ArboreDesign.Typography.sectionTitle)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)

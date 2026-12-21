@@ -173,6 +173,7 @@ struct ReticleHint: View {
             .padding(.horizontal, 24)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(text)
+            .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier(Self.accessibilityIdentifier)
             .allowsHitTesting(false)
             // Quand la consigne change, tout le contenu de la capsule (signe,

@@ -38,6 +38,9 @@ struct PlantPlacementQueueBar: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(L10n.f("AR_QUEUE_ACCESSIBILITY_FORMAT",
                                            queue.headPosition, queue.total, tete.plant.displayName))
+                // Un rôle : sans trait, VoiceOver lisait « À placer… » sans
+                // dire ce que c'était (A30). Texte qui change à chaque pose.
+                .accessibilityAddTraits([.isStaticText, .updatesFrequently])
                 .accessibilityIdentifier(Self.accessibilityIdentifier)
 
                 Spacer(minLength: 4)

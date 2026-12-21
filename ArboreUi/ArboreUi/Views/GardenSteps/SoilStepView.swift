@@ -17,6 +17,7 @@ struct SoilStepView: View {
             WizardStepScaffold {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_SOIL_TITLE"))
+                        .accessibilityAddTraits(.isHeader)
                         .font(ArboreFont.scaled(size: 26, weight: .bold))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

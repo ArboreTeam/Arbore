@@ -27,6 +27,7 @@ struct AppHeader: View {
             VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                 Text(title)
                     .font(ArboreDesign.Typography.pageTitle)
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 if let subtitle {
@@ -312,6 +313,7 @@ struct SectionTitle: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(ArboreDesign.Typography.sectionTitle)
+                .accessibilityAddTraits(.isHeader)
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
 
             Spacer()
@@ -563,6 +565,7 @@ struct SettingsIconBadge: View {
 
     var body: some View {
         if let icon {
+            // Déjà masquée de l'accessibilité par `ArboreIcon`.
             ArboreIcon(icon, size: size)
         } else {
             Image(systemName: systemImage)
@@ -571,6 +574,10 @@ struct SettingsIconBadge: View {
                 .frame(width: size, height: size)
                 .background(tint.opacity(0.14))
                 .clipShape(RoundedRectangle(cornerRadius: min(ArboreDesign.Radius.medium, size / 3), style: .continuous))
+                // Pastille décorative : elle accompagne toujours un titre,
+                // qui porte le sens. Sans ça, VoiceOver lisait le nom du
+                // symbole, « leaf » par exemple (A25).
+                .accessibilityHidden(true)
         }
     }
 }

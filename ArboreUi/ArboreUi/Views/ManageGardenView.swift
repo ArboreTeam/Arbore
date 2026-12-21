@@ -669,6 +669,7 @@ struct GardenDetailsPage: View {
             }
 
             Text(L10n.displayGardenName(currentGardenName))
+                .accessibilityAddTraits(.isHeader)
                 .font(ArboreFont.scaled(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                 .lineLimit(1)
@@ -3024,7 +3025,8 @@ private struct CareMonthCalendar: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityLabel(L10n.f("CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT", calendar.component(.day, from: date), dayItems.count))
+        // Le jour avec son mois : « 21, 1 action » ne disait pas lequel (A27).
+        .accessibilityLabel(L10n.f("CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT", L10n.jourEtMois(date), dayItems.count))
     }
 
     private var monthTitle: String {
@@ -3106,6 +3108,8 @@ private struct CareCalendarAgendaRow: View {
                 .frame(width: 32, height: 32)
                 .background(item.tint.opacity(0.12))
                 .clipShape(Circle())
+                // Décorative : le texte voisin porte le sens. Sans ça, VoiceOver lit le nom du symbole (A25).
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
                 // Titre et échéance l'un sous l'autre aux tailles
@@ -3381,6 +3385,7 @@ private struct CareUpcomingRow: View {
                 .frame(width: 34, height: 34)
                 .background(tint.opacity(0.12))
                 .clipShape(Circle())
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -3430,6 +3435,7 @@ private struct CareRoutineSetupRow: View {
                 .font(ArboreFont.scaled(size: 13, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 30, height: 30)
+                .accessibilityHidden(true)
                 .background(ArboreDesign.Colors.softSurface)
                 .clipShape(Circle())
 

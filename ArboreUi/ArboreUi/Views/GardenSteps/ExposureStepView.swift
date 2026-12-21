@@ -17,6 +17,7 @@ struct ExposureStepView: View {
             WizardStepScaffold {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_EXPOSURE_TITLE"))
+                        .accessibilityAddTraits(.isHeader)
                         .font(ArboreFont.scaled(size: 26, weight: .bold))
                         .fixedSize(horizontal: false, vertical: true)
                     

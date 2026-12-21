@@ -113,7 +113,8 @@ final class ZonesDeToucherUITests: XCTestCase {
         // voisins affichés dans la grille ne répètent jamais.
         let aujourdHui = Calendar.current.component(.day, from: Date())
         let numero = aujourdHui == 15 ? 16 : 15
-        let jour = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(numero), ")).firstMatch
+        // Annoncé avec son mois depuis A27 : « 15 décembre, 1 action ».
+        let jour = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(numero) ")).firstMatch
         XCTAssertTrue(jour.waitForExistence(timeout: 30), "le calendrier ne s'affiche pas")
 
         // Sous le sélecteur d'onglets et au-dessus de la barre du bas.

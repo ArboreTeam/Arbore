@@ -78,6 +78,7 @@ plant disappear.
 | `scripts/check-feedback-central.py` | CI check (`ios_ui` job): no haptic generator, `.sensoryFeedback`, Core Haptics engine or system sound outside `ArboreFeedback`, except the 5 lines of inactive code, marked and capped. |
 | `ArboreUi/ArboreUiTests/AISuggestionLoadingTests.swift` | Suggested garden loading: the displayed step moves forward with time, stays on the last one if the computation lasts, never leaves the list; every step is translated. With `GardenSuggestionCategoryTests`, no suggested plant is checked by default. |
 | `ArboreUi/ArboreUiTests/PlantPlacementQueueTests.swift` | "To place" queue: head = first ready plant, a downloading plant never at the head, placement moving the counter, "Skip", thumbnail to the head, suspension without emptying, end of queue, queue saved with the garden and read back, older garden without a queue; hint naming the head plant. |
+| `ArboreUi/ArboreUiTests/LibellesAccessibiliteTests.swift` | Composed VoiceOver labels: day and month in the 4 languages ("21 décembre", "December 21", "21. Dezember", "21 de diciembre"), consent checkbox naming both documents, compatibility value ("72 %, Bonne compatibilité"). |
 
 ## UI tests (XCUITest)
 
@@ -93,6 +94,7 @@ plant disappear.
 | `ArboreUi/ArboreUiUITests/AuditAccessibiliteUITests.swift` | Xcode's automatic accessibility audit (`performAccessibilityAudit(for: .all)`) on the mock garden screens: records each alert with its element, a screenshot and the accessibility tree, page by page. It records, it does not judge: never fails because of an alert. **Skipped** without `ARBORE_AUDIT_A11Y=1`, so never run by the `ios_ui` job; run by hand (see [Automatic accessibility audit](#automatic-accessibility-audit)). |
 | `ArboreUi/ArboreUiUITests/RappelArrosageUITests.swift` | Watering reminders on the mock garden: interval taken from `wateringIntervalDays` (2 to 4 days gives 2, 7 to 14 gives weekly), in Spanish and German, 7 days without data, user setting reused, user's choice kept when the plant card arrives later (`-mockDelaiFiche`). One screenshot per step. No environment variable needed. |
 | `ArboreUi/ArboreUiUITests/DatesRappelUITests.swift` | Reminder form dates in the 4 languages: "Start on" ("14 déc. 2026", "14 dic 2026", "14.12.2026", "14 Dec 2026"), open calendar, language chosen in the app taking precedence, 24-hour wheel outside English. One screenshot per language. With `AppLocaleTests` (the "system" setting gives the device locale). |
+| `ArboreUi/ArboreUiUITests/LibellesAccessibiliteUITests.swift` | What VoiceOver reads, on the mock garden: no icon read by its symbol name (A25), "Scanner la pièce en 3D" disabled without LiDAR (A26), consent checkbox naming both documents and calendar day announced with its month (A27), suggested garden compatibility read in one go (A30). Headings (A23) are checked with idb: XCUITest does not expose that trait. No environment variable needed. |
 
 > `ArboreUi/ArboreUiTests/ArboreUiTests.swift` is a placeholder using the new `Testing` framework; the substantive tests use XCTest. The `ArboreARkit` project also has test targets (placeholders) built in CI with `continue-on-error`.
 

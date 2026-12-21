@@ -94,6 +94,7 @@ struct StyleStepView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.t("WIZARD_STYLE_TITLE"))
+                .accessibilityAddTraits(.isHeader)
                 .font(ArboreFont.scaled(size: 28, weight: .bold))
                 .fixedSize(horizontal: false, vertical: true)
             

@@ -20,6 +20,7 @@ struct ScanMethodStepView: View {
                 // Titre
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_SCAN_TITLE"))
+                        .accessibilityAddTraits(.isHeader)
                         .font(ArboreFont.scaled(size: 26, weight: .bold))
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -97,5 +98,8 @@ struct ScanMethodStepView: View {
             }
         }
         .opacity(isSupported ? 1.0 : 0.4)
+        // Grisée ne suffit pas : VoiceOver doit l'annoncer « estompé ». Sans
+        // LiDAR, la carte est désactivée, pas seulement pâlie (A26).
+        .disabled(!isSupported)
     }
 }

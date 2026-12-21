@@ -132,6 +132,7 @@ private extension HomeView {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
             HStack(alignment: .center, spacing: ArboreDesign.Spacing.md) {
                 Text("Arbore")
+                    .accessibilityAddTraits(.isHeader)
                     .font(ArboreFont.scaled(size: 34, weight: .bold, design: .rounded))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
 
@@ -191,6 +192,7 @@ private extension HomeView {
 
                 VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                     Text(L10n.t("HOME_CREATE_GARDEN_TITLE"))
+                        .accessibilityAddTraits(.isHeader)
                         .font(ArboreDesign.Typography.sectionTitle)
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -262,6 +264,7 @@ private extension HomeView {
     var gardensHeader: some View {
         HStack(alignment: .lastTextBaseline) {
             Text(L10n.t("HOME_YOUR_GARDENS"))
+                .accessibilityAddTraits(.isHeader)
                 .font(ArboreDesign.Typography.sectionTitle)
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
 

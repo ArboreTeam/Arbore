@@ -62,6 +62,7 @@ struct SignUpView: View {
                 VStack(spacing: 25) {
                     VStack(spacing: 8) {
                         Text("Arbore")
+                            .accessibilityAddTraits(.isHeader)
                             .font(ArboreFont.scaled(size: 42, weight: .bold, design: .rounded))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
@@ -191,7 +192,9 @@ struct SignUpView: View {
                                     .multilineTextAlignment(.leading)
                             }
                         }
-                        .accessibilityLabel(L10n.t("AUTH_AGREE_CHECKBOX"))
+                        // La case dit ce qu'elle fait accepter : « J'ai lu et j'accepte
+                        // les » seul laissait la phrase en suspens (A27).
+                        .accessibilityLabel(L10n.libelleAcceptationDocuments)
                         .accessibilityAddTraits(hasAcceptedDocuments ? [.isButton, .isSelected] : .isButton)
 
                         VStack(spacing: 2) {

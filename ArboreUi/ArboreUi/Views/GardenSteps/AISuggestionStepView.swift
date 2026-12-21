@@ -209,8 +209,10 @@ struct AISuggestionStepView: View {
                         Image(systemName: "sparkles")
                             .font(ArboreFont.scaled(size: 22, weight: .semibold))
                             .foregroundColor(ArboreDesign.Colors.secondaryGreen)
+                            .accessibilityHidden(true)
 
                         Text(L10n.t("AI_SUGGESTION_RESULT_TITLE"))
+                            .accessibilityAddTraits(.isHeader)
                             .font(ArboreFont.scaled(size: 28, weight: .bold))
                             .foregroundColor(colorScheme == .dark ? .white : .primary)
                     }
@@ -317,6 +319,9 @@ struct AISuggestionStepView: View {
 
     private func confidenceBadge(score: Double) -> some View {
         let percentage = Int(score * 100)
+        let niveau = score > 0.75 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_EXCELLENT")
+            : score > 0.5 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_GOOD")
+            : L10n.t("AI_SUGGESTION_COMPATIBILITY_MODERATE")
         let color: Color = score > 0.75
             ? ArboreDesign.Colors.secondaryGreen
             : score > 0.5 ? .orange : .red
@@ -343,9 +348,7 @@ struct AISuggestionStepView: View {
                     .font(ArboreFont.scaled(size: 13, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .primary)
 
-                Text(score > 0.75 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_EXCELLENT")
-                     : score > 0.5 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_GOOD")
-                     : L10n.t("AI_SUGGESTION_COMPATIBILITY_MODERATE"))
+                Text(niveau)
                     .font(ArboreFont.scaled(size: 12))
                     .foregroundColor(subtitleColor)
             }
@@ -359,6 +362,18 @@ struct AISuggestionStepView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(color.opacity(0.2), lineWidth: 1)
         )
+        // Une seule lecture : « Compatibilité globale, 0 %, Compatibilité
+        // modérée ». VoiceOver lisait le titre, le chiffre seul, puis le
+        // niveau, en trois arrêts (A30).
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("AI_SUGGESTION_COMPATIBILITY_TITLE"))
+        .accessibilityValue(Self.valeurDeCompatibilite(pourcentage: percentage, niveau: niveau))
+    }
+
+    /// « 72 %, Bonne compatibilité », dans la langue de l'app.
+    static func valeurDeCompatibilite(pourcentage: Int, niveau: String, locale: Locale = AppLocale.current) -> String {
+        let taux = (Double(pourcentage) / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+        return "\(taux), \(niveau)"
     }
 
     // MARK: - Bottom Bar

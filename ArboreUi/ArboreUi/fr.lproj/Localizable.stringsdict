@@ -149,7 +149,7 @@
 	<key>CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>%1$d, %2$#@n@</string>
+		<string>%1$@, %2$#@n@</string>
 		<key>n</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>

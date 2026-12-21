@@ -42,6 +42,8 @@ struct GardenLocationCaptureView: View {
                         Image(systemName: "location.fill")
                             .font(ArboreFont.scaled(size: 43, weight: .semibold))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                            // Décorative : le texte voisin porte le sens. Sans ça, VoiceOver lit le nom du symbole (A25).
+                            .accessibilityHidden(true)
                     }
 
                     Text(L10n.t("GARDEN_LOCATION_EYEBROW").uppercased())
@@ -53,6 +55,7 @@ struct GardenLocationCaptureView: View {
                         .padding(.top, 26)
 
                     Text(title)
+                        .accessibilityAddTraits(.isHeader)
                         .font(ArboreFont.scaled(size: 29, weight: .bold))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -272,7 +275,10 @@ struct GardenLocationCaptureView: View {
                     Text(L10n.t("GARDEN_LOCATION_PROGRESS"))
                 } else {
                     Text(primaryTitle)
+                    // Le titre suffit : sans ça, le bouton se lisait
+                    // « Service De Localisation, … » (A25).
                     Image(systemName: primaryIcon)
+                        .accessibilityHidden(true)
                 }
             }
             .font(ArboreFont.scaled(size: 16, weight: .bold))

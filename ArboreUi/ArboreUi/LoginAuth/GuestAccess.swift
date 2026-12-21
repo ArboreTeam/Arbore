@@ -374,6 +374,7 @@ private struct GuestAcceptanceSheet: View {
             ColonneDefilante {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(L10n.t("GUEST_ACCEPT_TITLE"))
+                        .accessibilityAddTraits(.isHeader)
                         .font(ArboreFont.scaled(size: 22, weight: .bold, design: .rounded))
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
 
@@ -392,7 +393,9 @@ private struct GuestAcceptanceSheet: View {
                                     .multilineTextAlignment(.leading)
                             }
                         }
-                        .accessibilityLabel(L10n.t("AUTH_AGREE_CHECKBOX"))
+                        // La case dit ce qu'elle fait accepter : « J'ai lu et j'accepte
+                        // les » seul laissait la phrase en suspens (A27).
+                        .accessibilityLabel(L10n.libelleAcceptationDocuments)
                         .accessibilityAddTraits(hasAccepted ? [.isButton, .isSelected] : .isButton)
 
                         VStack(spacing: 2) {

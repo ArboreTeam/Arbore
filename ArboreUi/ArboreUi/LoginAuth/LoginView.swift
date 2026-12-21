@@ -50,6 +50,7 @@ struct LoginView: View {
                         VStack(spacing: 25) {
                             VStack(spacing: 8) {
                                 Text("Arbore")
+                                    .accessibilityAddTraits(.isHeader)
                                     .font(ArboreFont.scaled(size: 42, weight: .bold, design: .rounded))
                                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                                     .transition(.opacity.combined(with: .move(edge: .top)))

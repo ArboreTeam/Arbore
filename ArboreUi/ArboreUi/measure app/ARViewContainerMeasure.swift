@@ -901,6 +901,7 @@ struct ARViewContainerMesure: View {
             .padding(.vertical, 11)
             .arLightGlass(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
             .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)

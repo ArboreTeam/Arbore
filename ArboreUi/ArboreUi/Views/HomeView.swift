@@ -138,6 +138,7 @@ private extension HomeView {
                 Spacer(minLength: ArboreDesign.Spacing.sm)
 
                 chatButton
+                    .accessibilityLabel(L10n.t("HOME_CHAT_ACCESSIBILITY"))
             }
 
             Text(L10n.t("HOME_SUBTITLE"))

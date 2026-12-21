@@ -63,6 +63,7 @@ struct LoginView: View {
 
                             VStack(spacing: 14) {
                                 TextField("", text: $email)
+                                    .accessibilityLabel(L10n.t("AUTH_EMAIL"))
                                     .placeholder(when: email.isEmpty) {
                                         Text(L10n.t("AUTH_EMAIL")).foregroundColor(ArboreDesign.Colors.placeholder)
                                     }
@@ -86,6 +87,7 @@ struct LoginView: View {
                                     Group {
                                         if isPasswordVisible {
                                             TextField("", text: $password)
+                                                .accessibilityLabel(L10n.t("AUTH_PASSWORD"))
                                                 .focused($focusedField, equals: .password)
                                                 .placeholder(when: password.isEmpty) {
                                                     Text(L10n.t("AUTH_PASSWORD")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -94,6 +96,7 @@ struct LoginView: View {
                                                 .onSubmit { loginUser() }
                                         } else {
                                             SecureField("", text: $password)
+                                                .accessibilityLabel(L10n.t("AUTH_PASSWORD"))
                                                 .focused($focusedField, equals: .password)
                                                 .placeholder(when: password.isEmpty) {
                                                     Text(L10n.t("AUTH_PASSWORD")).foregroundColor(ArboreDesign.Colors.placeholder)

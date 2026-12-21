@@ -971,6 +971,7 @@
 "TAB_PROFILE" = "Profile";
 
 // Home
+"HOME_CHAT_ACCESSIBILITY" = "Chat with the gardening assistant";
 "HOME_SUBTITLE" = "Create, preview and care for your gardens in a simple, natural space.";
 "HOME_CREATE_GARDEN_TITLE" = "Create a future garden";
 "HOME_CREATE_GARDEN_SUBTITLE" = "Answer a few questions, choose your plants, then place them in AR.";

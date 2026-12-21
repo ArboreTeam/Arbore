@@ -955,6 +955,7 @@
 "TAB_PROFILE" = "Profil";
 
 // Home
+"HOME_CHAT_ACCESSIBILITY" = "Mit dem Gartenassistenten chatten";
 "HOME_SUBTITLE" = "Erstelle, visualisiere und pflege deine Gärten in einem einfachen, natürlichen Bereich.";
 "HOME_CREATE_GARDEN_TITLE" = "Zukünftigen Garten erstellen";
 "HOME_CREATE_GARDEN_SUBTITLE" = "Beantworte ein paar Fragen, wähle deine Pflanzen und platziere sie in AR.";

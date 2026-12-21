@@ -1479,6 +1479,10 @@ struct StyleCard: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            // `clipShape` coupe le dessin, pas le toucher : la photo en
+            // `scaledToFill`, plus large que la carte, captait les appuis de
+            // sa voisine (accessibilité A22).
+            .contentShape([.interaction, .accessibility], RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .stroke(borderColor, lineWidth: borderWidth)

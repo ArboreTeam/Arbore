@@ -2097,11 +2097,19 @@ struct GardenDetailsPage: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.82)
                 .frame(maxWidth: .infinity)
-                .frame(height: 40)
+                .frame(minHeight: 40)
                 .background(tab == selectedTab ? primary : Color.clear)
                 .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+                // Un fond transparent ne capte pas le toucher : sans forme
+                // déclarée, l'onglet non choisi ne réagissait que sur son
+                // texte. 2 pt de plus en haut et en bas, pris sur la marge du
+                // sélecteur, donnent 44 pt sans changer le dessin (A20).
+                .padding(.vertical, 2)
+                .contentShape(Rectangle())
+                .padding(.vertical, -2)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(tab == selectedTab ? .isSelected : [])
     }
 
     private func placeholder(title: String, subtitle: String) -> some View {
@@ -2891,7 +2899,16 @@ private struct CareMonthCalendar: View {
     @Binding var visibleMonth: Date
 
     private let calendar = Calendar.current
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Sept colonnes au réglage habituel. Aux tailles Accessibilité, un nombre
+    /// à deux chiffres ne tient plus dans un septième de l'écran (« … »,
+    /// accessibilité A19) : quatre colonnes, et chaque case porte son jour de
+    /// la semaine, puisque les colonnes ne le disent plus.
+    private var grandTexte: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 0), count: grandTexte ? 4 : 7)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.md) {
@@ -2937,21 +2954,23 @@ private struct CareMonthCalendar: View {
                         }
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                         .padding(.horizontal, ArboreDesign.Spacing.sm)
-                        .frame(height: 30)
+                        .frame(minHeight: 30)
                         .background(ArboreDesign.Colors.softSurface)
                         .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
 
                     LazyVGrid(columns: columns, spacing: 8) {
-                        ForEach(weekdaySymbols, id: \.self) { day in
-                            Text(day)
-                                .font(ArboreFont.scaled(size: 11, weight: .bold))
-                                .foregroundColor(ArboreDesign.Colors.textSecondary)
-                                .frame(maxWidth: .infinity)
+                        if !grandTexte {
+                            ForEach(weekdaySymbols, id: \.self) { day in
+                                Text(day)
+                                    .font(ArboreFont.scaled(size: 11, weight: .bold))
+                                    .foregroundColor(ArboreDesign.Colors.textSecondary)
+                                    .frame(maxWidth: .infinity)
+                            }
                         }
 
-                        ForEach(monthDates, id: \.self) { date in
+                        ForEach(grandTexte ? datesDuMois : monthDates, id: \.self) { date in
                             calendarDay(date)
                         }
                     }
@@ -2972,12 +2991,21 @@ private struct CareMonthCalendar: View {
             }
         } label: {
             VStack(spacing: 4) {
+                if grandTexte {
+                    Text(weekdaySymbol(for: date))
+                        .font(ArboreFont.scaled(size: 11, weight: .bold))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .fixedSize()
+                }
+
                 Text("\(calendar.component(.day, from: date))")
                     .font(ArboreFont.scaled(size: 13, weight: isSelected || isToday ? .bold : .semibold))
                     .foregroundColor(isSelected ? .white : (isCurrentMonth ? ArboreDesign.Colors.textPrimary : ArboreDesign.Colors.textSecondary.opacity(0.55)))
-                    .frame(width: 30, height: 30)
+                    .fixedSize()
+                    .padding(grandTexte ? 6 : 0)
+                    .frame(minWidth: 30, minHeight: 30)
                     .background(isSelected ? ArboreDesign.Colors.primaryGreen : (isToday ? ArboreDesign.Colors.softSurface : Color.clear))
-                    .clipShape(Circle())
+                    .clipShape(Capsule())
 
                 HStack(spacing: 2) {
                     ForEach(Array(dayItems.prefix(3))) { item in
@@ -2989,10 +3017,13 @@ private struct CareMonthCalendar: View {
                 .frame(height: 5)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 48)
+            .frame(minHeight: 48)
             .opacity(isCurrentMonth ? 1 : 0.55)
+            // Toute la case réagit, pas seulement le chiffre (A20).
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityLabel(L10n.f("CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT", calendar.component(.day, from: date), dayItems.count))
     }
 
@@ -3007,6 +3038,18 @@ private struct CareMonthCalendar: View {
         let symbols = calendar.shortStandaloneWeekdaySymbols
         let first = calendar.firstWeekday - 1
         return (Array(symbols[first...]) + Array(symbols[..<first])).map { $0.replacingOccurrences(of: ".", with: "").capitalized }
+    }
+
+    private func weekdaySymbol(for date: Date) -> String {
+        calendar.shortStandaloneWeekdaySymbols[calendar.component(.weekday, from: date) - 1]
+            .replacingOccurrences(of: ".", with: "")
+            .capitalized
+    }
+
+    /// Les seuls jours du mois affiché : sans colonnes par jour de la semaine,
+    /// les jours des mois voisins n'alignent plus rien.
+    private var datesDuMois: [Date] {
+        monthDates.filter { calendar.isDate($0, equalTo: visibleMonth, toGranularity: .month) }
     }
 
     private var monthDates: [Date] {
@@ -3091,13 +3134,14 @@ private struct CareCalendarAgendaRow: View {
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .lineLimitHorsAccessibilite(2)
 
-                HStack(spacing: ArboreDesign.Spacing.sm) {
+                AccessibleHStack(spacing: ArboreDesign.Spacing.sm) {
                     Button(action: onComplete) {
                         Label(item.completionTitle, systemImage: "checkmark")
                             .font(ArboreFont.scaled(size: 12, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
-                            .frame(height: 30)
+                            .padding(.vertical, 4)
+                            .frame(minHeight: 30)
                             .background(ArboreDesign.Colors.softSurface)
                             .clipShape(Capsule())
                     }
@@ -3108,7 +3152,8 @@ private struct CareCalendarAgendaRow: View {
                             .font(ArboreFont.scaled(size: 12, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
-                            .frame(height: 30)
+                            .padding(.vertical, 4)
+                            .frame(minHeight: 30)
                             .background(ArboreDesign.Colors.softSurface.opacity(0.7))
                             .clipShape(Capsule())
                     }

@@ -55,6 +55,7 @@ struct ResetPasswordView: View {
 
                 // Email field
                 TextField("", text: $email)
+                    .accessibilityLabel(L10n.t("AUTH_EMAIL"))
                     .focused($focusedField)
                     .placeholder(when: email.isEmpty) {
                         Text(L10n.t("AUTH_EMAIL")).foregroundColor(ArboreDesign.Colors.placeholder)

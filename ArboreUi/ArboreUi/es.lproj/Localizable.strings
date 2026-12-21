@@ -951,6 +951,7 @@
 "TAB_PROFILE" = "Perfil";
 
 // Home
+"HOME_CHAT_ACCESSIBILITY" = "Hablar con el asistente de jardinería";
 "HOME_SUBTITLE" = "Crea, visualiza y cuida tus jardines en un espacio simple y natural.";
 "HOME_CREATE_GARDEN_TITLE" = "Crear un futuro jardín";
 "HOME_CREATE_GARDEN_SUBTITLE" = "Responde algunas preguntas, elige tus plantas y colócalas en AR.";

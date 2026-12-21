@@ -47,7 +47,8 @@ final class PluralStringsTests: XCTestCase {
         XCTAssertEqual(try texte("AI_SUGGESTION_SELECTED_COUNT_FORMAT", "fr", 1), "1 plante sélectionnée")
         XCTAssertEqual(try texte("WATER_REMINDER_ROW_FORMAT", "fr", "Romarin", 1), "Romarin - Arroser dans 1 jour")
         XCTAssertEqual(try texte("WATER_REMINDER_ROW_FORMAT", "fr", "Romarin", 3), "Romarin - Arroser dans 3 jours")
-        XCTAssertEqual(try texte("CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT", "fr", 14, 2), "14, 2 actions")
+        // Le jour arrive avec son mois depuis A27 (L10n.jourEtMois).
+        XCTAssertEqual(try texte("CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT", "fr", "14 décembre", 2), "14 décembre, 2 actions")
         XCTAssertEqual(try texte("AR_AUTOPLACE_PLACED_FORMAT", "fr", 1, 1), "1 sur 1 plante placée")
         XCTAssertEqual(try texte("AR_AUTOPLACE_PLACED_FORMAT", "fr", 2, 5), "2 sur 5 plantes placées")
         XCTAssertEqual(try texte("AR_TOAST_PLACED_WITH_SKIPPED_FORMAT", "fr", 4, 1),

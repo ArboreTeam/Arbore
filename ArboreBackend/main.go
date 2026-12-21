@@ -2626,14 +2626,9 @@ func buildRouter() *gin.Engine {
 	// le site est une page statique qui ne peut garder aucune clé. Dix par
 	// heure et par IP suffisent à un foyer qui se trompe d'adresse, pas à un
 	// robot qui remplirait la base.
-	inscriptionLimiter := middleware.NewWindowLimiter(10, time.Hour)
-	corsDuSite := corsInscriptions(originesInscription())
-	router.OPTIONS("/public/inscriptions", corsDuSite)
-	router.POST("/public/inscriptions",
-		corsDuSite,
-		inscriptionLimiter.Middleware(),
-		middleware.MaxBodyBytes(tailleMaxCorpsInscription),
-		creerInscriptionSite)
+	monterRouteInscriptions(router,
+		middleware.NewWindowLimiter(10, time.Hour).Middleware(),
+		originesInscription())
 
 	// Clés d'API résolues une fois, en préférant un fichier monté à une variable
 	// d'environnement (audit #338 constat 4). Le paquet `middleware` reçoit des

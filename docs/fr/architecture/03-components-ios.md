@@ -214,7 +214,7 @@ Au 14/12/2026, aucune fiche du catalogue ne porte `matureWidthCm` : tous les cer
 ## Texte agrandi (tailles Accessibilité)
 
 Le texte suit le réglage de taille d'iOS (`ArboreFont.scaled`,
-`ArboreDesign.Typography`). Aux tailles Accessibilité (AX1 à AX5), deux
+`ArboreDesign.Typography`). Aux tailles Accessibilité (AX1 à AX5), trois
 utilitaires de `ArboreUi/ArboreUi/DesignSystem/TexteAgrandi.swift` gardent les
 écrans lisibles, et sont les seuls à employer :
 
@@ -224,6 +224,17 @@ utilitaires de `ArboreUi/ArboreUi/DesignSystem/TexteAgrandi.swift` gardent les
   `VStackLayout`/`HStackLayout` à la main.
 - `lineLimitHorsAccessibilite(n)` : `lineLimit(n)` au réglage habituel, sans
   limite aux tailles Accessibilité.
+- `ColonneDefilante` : un écran sans défilement au réglage habituel, qui défile
+  dès que le texte agrandi ne tient plus (localisation du jardin, acceptation
+  en invité). Sans elle, iOS coupe les textes pour les faire tenir.
+
+Le calendrier de l'onglet Soins passe de sept à quatre colonnes aux tailles
+Accessibilité, et chaque case porte alors son jour de la semaine.
+
+Zones de toucher : `clipShape` coupe le dessin, pas le toucher, et un fond
+transparent ne capte rien. Un bouton à photo débordante ou sans fond déclare
+donc sa zone avec `contentShape` ; l'onglet, le jour ou la carte choisis portent
+`.isSelected`. `ZonesDeToucherUITests` le vérifie.
 
 Quatre éléments de navigation plafonnent leur taille de texte ; la liste et
 leur raison sont dans la section 9 du UI Kit (`docs/design-system/index.html`).

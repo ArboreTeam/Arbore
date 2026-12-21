@@ -32,6 +32,26 @@ struct AccessibleHStack<Content: View>: View {
     }
 }
 
+/// Un écran qui tient sans défiler au réglage habituel, et qui défile dès que
+/// le texte agrandi ne tient plus.
+///
+/// Le contenu reçoit au moins la hauteur visible : ses `Spacer` gardent leur
+/// effet. Sans défilement, iOS coupe les textes pour les faire tenir
+/// (« Où se trouv… », accessibilité A21).
+struct ColonneDefilante<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        GeometryReader { ecran in
+            ScrollView {
+                content()
+                    .frame(maxWidth: .infinity, minHeight: ecran.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
 private struct LignesMaxHorsAccessibilite: ViewModifier {
     let lignes: Int
 

@@ -30,173 +30,187 @@ struct GardenLocationCaptureView: View {
         ZStack {
             ArboreDesign.Colors.background.ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                Spacer()
+            ColonneDefilante {
+                VStack(spacing: 0) {
+                    Spacer()
 
-                ZStack {
-                    Circle()
-                        .fill(ArboreDesign.Colors.softGreenBackground)
-                        .frame(width: 112, height: 112)
+                    ZStack {
+                        Circle()
+                            .fill(ArboreDesign.Colors.softGreenBackground)
+                            .frame(width: 112, height: 112)
 
-                    Image(systemName: "location.fill")
-                        .font(ArboreFont.scaled(size: 43, weight: .semibold))
+                        Image(systemName: "location.fill")
+                            .font(ArboreFont.scaled(size: 43, weight: .semibold))
+                            .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                    }
+
+                    Text(L10n.t("GARDEN_LOCATION_EYEBROW").uppercased())
+                        .font(ArboreFont.scaled(size: 12, weight: .bold))
+                        .tracking(1.1)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                }
+                        .padding(.top, 26)
 
-                Text(L10n.t("GARDEN_LOCATION_EYEBROW").uppercased())
-                    .font(ArboreFont.scaled(size: 12, weight: .bold))
-                    .tracking(1.1)
-                    .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                    .padding(.top, 26)
+                    Text(title)
+                        .font(ArboreFont.scaled(size: 29, weight: .bold))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
 
-                Text(title)
-                    .font(ArboreFont.scaled(size: 29, weight: .bold))
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 8)
+                    Text(description)
+                        .font(ArboreFont.scaled(size: 16))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
 
-                Text(description)
-                    .font(ArboreFont.scaled(size: 16))
-                    .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 12)
+                    if mode == .manualCity {
+                        TextField(L10n.t("GARDEN_LOCATION_CITY_PLACEHOLDER"), text: $manualCity)
+                            .textInputAutocapitalization(.words)
+                            .autocorrectionDisabled()
+                            .submitLabel(.continue)
+                            .focused($cityFieldFocused)
+                            .onSubmit(saveManualCity)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .frame(minHeight: 52)
+                            .background(
+                                ArboreDesign.Colors.softSurface,
+                                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .stroke(ArboreDesign.Colors.fieldBorder, lineWidth: 1)
+                            )
+                            .padding(.top, 22)
+                            .onChange(of: manualCity) { _, nouveau in
+                                completer.update(query: nouveau)
+                            }
 
-                if mode == .manualCity {
-                    TextField(L10n.t("GARDEN_LOCATION_CITY_PLACEHOLDER"), text: $manualCity)
-                        .textInputAutocapitalization(.words)
-                        .autocorrectionDisabled()
-                        .submitLabel(.continue)
-                        .focused($cityFieldFocused)
-                        .onSubmit(saveManualCity)
-                        .padding(.horizontal, 16)
-                        .frame(height: 52)
+                        // Friction n°21 : les participants tapaient leur rue
+                        // lettre par lettre en attendant une liste qui ne venait
+                        // pas. `MKLocalSearchCompleter` ne demande aucune
+                        // autorisation de localisation, et rend ses libellés dans
+                        // la langue de l'appareil : rien à traduire ici.
+                        if !completer.suggestions.isEmpty {
+                            VStack(spacing: 0) {
+                                ForEach(completer.suggestions, id: \.self) { proposition in
+                                    Button {
+                                        choisir(proposition)
+                                    } label: {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(proposition.title)
+                                                .font(ArboreFont.scaled(size: 15, weight: .medium))
+                                                .foregroundColor(ArboreDesign.Colors.textPrimary)
+                                            if !proposition.subtitle.isEmpty {
+                                                Text(proposition.subtitle)
+                                                    .font(ArboreFont.scaled(size: 13))
+                                                    .foregroundColor(ArboreDesign.Colors.textSecondary)
+                                            }
+                                        }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .multilineTextAlignment(.leading)
+                                        .padding(.horizontal, 16)
+                                        .padding(.vertical, 11)
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+
+                                    if proposition != completer.suggestions.last {
+                                        Divider().padding(.leading, 16)
+                                    }
+                                }
+                            }
+                            .background(
+                                ArboreDesign.Colors.card,
+                                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .stroke(ArboreDesign.Colors.border, lineWidth: 1)
+                            )
+                            .padding(.top, 8)
+                        }
+                    } else {
+                        Label(
+                            L10n.t("GARDEN_LOCATION_PRIVACY"),
+                            systemImage: "circle.dashed"
+                        )
+                        .font(ArboreFont.scaled(size: 13, weight: .medium))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .background(
                             ArboreDesign.Colors.softSurface,
                             in: RoundedRectangle(cornerRadius: 16, style: .continuous)
                         )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(ArboreDesign.Colors.fieldBorder, lineWidth: 1)
-                        )
-                        .padding(.top, 22)
-                        .onChange(of: manualCity) { _, nouveau in
-                            completer.update(query: nouveau)
-                        }
+                        .padding(.top, 24)
+                    }
 
-                    // Friction n°21 : les participants tapaient leur rue
-                    // lettre par lettre en attendant une liste qui ne venait
-                    // pas. `MKLocalSearchCompleter` ne demande aucune
-                    // autorisation de localisation, et rend ses libellés dans
-                    // la langue de l'appareil : rien à traduire ici.
-                    if !completer.suggestions.isEmpty {
-                        VStack(spacing: 0) {
-                            ForEach(completer.suggestions, id: \.self) { proposition in
-                                Button {
-                                    choisir(proposition)
-                                } label: {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(proposition.title)
-                                            .font(ArboreFont.scaled(size: 15, weight: .medium))
-                                            .foregroundColor(ArboreDesign.Colors.textPrimary)
-                                        if !proposition.subtitle.isEmpty {
-                                            Text(proposition.subtitle)
-                                                .font(ArboreFont.scaled(size: 13))
-                                                .foregroundColor(ArboreDesign.Colors.textSecondary)
-                                        }
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .multilineTextAlignment(.leading)
-                                    .padding(.horizontal, 16)
-                                    .padding(.vertical, 11)
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
+                    if let error = controller.errorMessage, mode == .choice {
+                        Text(error)
+                            .font(ArboreFont.scaled(size: 13, weight: .medium))
+                            .foregroundColor(ArboreDesign.Colors.danger)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 14)
+                    }
 
-                                if proposition != completer.suggestions.last {
-                                    Divider().padding(.leading, 16)
-                                }
+                    Spacer()
+
+                    primaryButton
+
+                    if mode == .choice {
+                        Button {
+                            controller.cancel()
+                            mode = .manualCity
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                                cityFieldFocused = true
                             }
+                        } label: {
+                            Label(
+                                L10n.t("GARDEN_LOCATION_MANUAL_CITY"),
+                                systemImage: "keyboard"
+                            )
+                            .font(ArboreFont.scaled(size: 15, weight: .semibold))
+                            .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
                         }
-                        .background(
-                            ArboreDesign.Colors.card,
-                            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(ArboreDesign.Colors.border, lineWidth: 1)
-                        )
-                        .padding(.top, 8)
-                    }
-                } else {
-                    Label(
-                        L10n.t("GARDEN_LOCATION_PRIVACY"),
-                        systemImage: "circle.dashed"
-                    )
-                    .font(ArboreFont.scaled(size: 13, weight: .medium))
-                    .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        ArboreDesign.Colors.softSurface,
-                        in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    )
-                    .padding(.top, 24)
-                }
-
-                if let error = controller.errorMessage, mode == .choice {
-                    Text(error)
-                        .font(ArboreFont.scaled(size: 13, weight: .medium))
-                        .foregroundColor(ArboreDesign.Colors.danger)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 14)
-                }
-
-                Spacer()
-
-                primaryButton
-
-                if mode == .choice {
-                    Button {
-                        controller.cancel()
-                        mode = .manualCity
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                            cityFieldFocused = true
-                        }
-                    } label: {
-                        Label(
-                            L10n.t("GARDEN_LOCATION_MANUAL_CITY"),
-                            systemImage: "keyboard"
-                        )
-                        .font(ArboreFont.scaled(size: 15, weight: .semibold))
-                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 44)
-                    }
-                    .buttonStyle(.plain)
-
-                    Button(L10n.t("GARDEN_LOCATION_SKIP"), action: skip)
-                        .font(ArboreFont.scaled(size: 13, weight: .medium))
-                        .foregroundColor(ArboreDesign.Colors.textSecondary)
-                        .frame(height: 34)
                         .buttonStyle(.plain)
-                } else if mode == .manualCity {
-                    Button {
-                        cityFieldFocused = false
-                        mode = .choice
-                    } label: {
-                        Text(L10n.t("COMMON_BACK"))
-                            .font(ArboreFont.scaled(size: 14, weight: .semibold))
-                            .foregroundColor(ArboreDesign.Colors.textSecondary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 42)
+
+                        Button(action: skip) {
+                            Text(L10n.t("GARDEN_LOCATION_SKIP"))
+                                .font(ArboreFont.scaled(size: 13, weight: .medium))
+                                .foregroundColor(ArboreDesign.Colors.textSecondary)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    } else if mode == .manualCity {
+                        Button {
+                            cityFieldFocused = false
+                            mode = .choice
+                        } label: {
+                            Text(L10n.t("COMMON_BACK"))
+                                .font(ArboreFont.scaled(size: 14, weight: .semibold))
+                                .foregroundColor(ArboreDesign.Colors.textSecondary)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
+                .padding(.horizontal, 24)
+                .padding(.top, 16)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 16)
-            .padding(.bottom, 24)
         }
         .onAppear { controller.refreshAuthorizationStatus() }
         .onDisappear { controller.cancel() }
@@ -263,8 +277,11 @@ struct GardenLocationCaptureView: View {
             }
             .font(ArboreFont.scaled(size: 16, weight: .bold))
             .foregroundColor(.white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 54)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 54)
             .background(
                 ArboreDesign.Colors.primaryGreen.opacity(primaryIsEnabled ? 1 : 0.35),
                 in: RoundedRectangle(cornerRadius: 17, style: .continuous)

@@ -82,6 +82,7 @@ struct SignUpView: View {
 
                     VStack(spacing: 14) {
                         TextField("", text: $firstName)
+                            .accessibilityLabel(L10n.t("AUTH_FIRST_NAME"))
                             .focused($focusedField, equals: .name)
                             .placeholder(when: firstName.isEmpty) {
                                 Text(L10n.t("AUTH_FIRST_NAME")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -99,6 +100,7 @@ struct SignUpView: View {
                             .onSubmit { focusedField = .email }
 
                         TextField("", text: $lastName)
+                            .accessibilityLabel(L10n.t("AUTH_LAST_NAME"))
                             .focused($focusedField, equals: .name)
                             .placeholder(when: lastName.isEmpty) {
                                 Text(L10n.t("AUTH_LAST_NAME")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -116,6 +118,7 @@ struct SignUpView: View {
                             .onSubmit { focusedField = .email }
 
                         TextField("", text: $email)
+                            .accessibilityLabel(L10n.t("AUTH_EMAIL"))
                             .focused($focusedField, equals: .email)
                             .placeholder(when: email.isEmpty) {
                                 Text(L10n.t("AUTH_EMAIL")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -136,6 +139,7 @@ struct SignUpView: View {
                             Group {
                                 if isPasswordVisible {
                                     TextField("", text: $password)
+                                        .accessibilityLabel(L10n.t("AUTH_PASSWORD"))
                                         .focused($focusedField, equals: .password)
                                         .placeholder(when: password.isEmpty) {
                                             Text(L10n.t("AUTH_PASSWORD")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -143,6 +147,7 @@ struct SignUpView: View {
                                         .submitLabel(.go)
                                 } else {
                                     SecureField("", text: $password)
+                                        .accessibilityLabel(L10n.t("AUTH_PASSWORD"))
                                         .focused($focusedField, equals: .password)
                                         .placeholder(when: password.isEmpty) {
                                             Text(L10n.t("AUTH_PASSWORD")).foregroundColor(ArboreDesign.Colors.placeholder)

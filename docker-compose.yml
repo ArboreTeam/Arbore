@@ -344,6 +344,11 @@ services:
       dockerfile: Dockerfile
     image: ghcr.io/arboreteam/arbore-vignettes:${ARBORE_IMAGE_TAG:-latest}
     container_name: arbore-${ARBORE_ENV:-prod}-vignettes
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     profiles: ["outils"]
     restart: "no"
     networks:
@@ -378,6 +383,11 @@ services:
       dockerfile: Dockerfile
     image: ghcr.io/arboreteam/arbore-vignettes:${ARBORE_IMAGE_TAG:-latest}
     container_name: arbore-${ARBORE_ENV:-prod}-vignettes-ouvrier
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     profiles: ["vignettes"]
     restart: unless-stopped
     command: ["--surveiller"]
@@ -449,6 +459,11 @@ services:
       dockerfile: Dockerfile
     image: ghcr.io/arboreteam/arbore-vignettes:${ARBORE_IMAGE_TAG:-latest}
     container_name: arbore-${ARBORE_ENV:-prod}-vignettes-ouvrier-prod
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     profiles: ["vignettes-prod"]
     restart: unless-stopped
     command: ["--surveiller"]

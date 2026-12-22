@@ -303,15 +303,15 @@ Pour une enquête nécessitant l'IP complète, la source est **Cloudflare**, qui
 
 ### Rotation
 
-`docker-compose.yml` fixe `max-size: 10m` / `max-file: 3` sur les trois services. Sans cette configuration, le driver `json-file` croît sans limite : les journaux ne disparaissaient qu'à la recréation d'un conteneur, ce qui n'est pas une politique de conservation (RGPD art. 5(1)(e)).
+Le backend et les trois services de vignettes écrivent dans **journald** (`driver: journald`, étiquette = nom du conteneur), qui efface tout au bout de **30 jours** (`/etc/systemd/journald.conf.d/arbore-conservation.conf` : `MaxRetentionSec=30day`, `MaxFileSec=1day`). C'est la durée promise par la politique de confidentialité 2.7. Le service `web` garde `json-file` avec `max-size: 10m` / `max-file: 3`.
 
-Au débit observé (~500 Ko/jour côté backend), 30 Mo représentent environ **deux mois** — et depuis l'exclusion de `/health`, ces 30 Mo ne contiennent plus que du trafic ayant une valeur d'analyse.
+Pourquoi pas une rotation par taille : au débit observé (~500 Ko/jour côté backend), les 30 Mo de `json-file` gardaient environ **deux mois**, au-delà des 30 jours promis. Une taille ne borne pas une durée.
 
 ### Où chercher quoi
 
 | Besoin | Aujourd'hui |
 |---|---|
-| Crash / panic | `sudo docker logs arbore-prod-backend` (ou `arbore-dev-backend`) — **fenêtre de rotation uniquement** |
+| Crash / panic | `sudo docker logs arbore-prod-backend` (ou `arbore-dev-backend`) — **30 derniers jours** ; ou `sudo journalctl CONTAINER_NAME=arbore-prod-backend --since "2 days ago"` |
 | Erreur 5xx | idem |
 | Trafic, 429 du rate limiter | journal d'accès, IP tronquée |
 | Commit déployé | `curl localhost:8080/health` → champ `commit` ([#341](https://github.com/ArboreTeam/Arbore/issues/341)) |

@@ -22,7 +22,9 @@ jobs:
     if: github.event_name != 'pull_request' || github.head_ref == 'dev'
     # macos-14 est retirée depuis le 2 novembre 2026.
     runs-on: macos-15
-    timeout-minutes: 90
+    # 150 min : la compilation d'ArboreUi sous CodeQL a pris de 38 à 53 min
+    # (job de 49 à 67 min) ; 90 min ne laissait pas de marge à un runner lent.
+    timeout-minutes: 150
     permissions:
       actions: read
       contents: read
@@ -84,3 +86,38 @@ jobs:
       uses: github/codeql-action/analyze@v4
       with:
         category: "/language:swift"
+
+    # Mesure : combien de fichiers Swift CodeQL a extraits, et d'où ils viennent
+    # (code de l'app, Pods, autre). La liste complète part en artefact, pour
+    # comparer deux analyses fichier par fichier.
+    - name: Count extracted Swift files
+      if: always()
+      env:
+        DB: ${{ runner.temp }}/codeql_databases/swift
+      run: |
+        racine="${GITHUB_WORKSPACE#/}/"
+        if [ -f "$DB/src.zip" ]; then unzip -Z1 "$DB/src.zip"; elif [ -d "$DB/src" ]; then (cd "$DB/src" && find . -type f | sed 's#^\./##'); fi \
+          | grep '\.swift$' | sed "s#^${racine}##" | sort > fichiers-swift-extraits.txt || true
+        total=$(wc -l < fichiers-swift-extraits.txt | tr -d ' ')
+        pods=$(grep -c '^ArboreUi/Pods/' fichiers-swift-extraits.txt || true)
+        app=$(grep -c -E '^(ArboreUi/ArboreUi|ArboreARkit/ArboreARkit)/' fichiers-swift-extraits.txt || true)
+        autre=$((total - pods - app))
+        {
+          echo "### Fichiers Swift extraits par CodeQL"
+          echo "| Origine | Fichiers |"
+          echo "|---|---|"
+          echo "| App (ArboreUi/ArboreUi, ArboreARkit/ArboreARkit) | $app |"
+          echo "| Pods | $pods |"
+          echo "| Autre | $autre |"
+          echo "| Total | $total |"
+        } >> "$GITHUB_STEP_SUMMARY"
+        echo "app=$app pods=$pods autre=$autre total=$total"
+        grep -v -E '^(ArboreUi/ArboreUi|ArboreARkit/ArboreARkit|ArboreUi/Pods)/' fichiers-swift-extraits.txt | cut -d/ -f1-3 | sort | uniq -c | head -20
+
+    - name: Upload extracted file list
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: fichiers-swift-extraits
+        path: fichiers-swift-extraits.txt
+        retention-days: 30

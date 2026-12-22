@@ -104,7 +104,7 @@ func privacyPreservingRecovery() gin.HandlerFunc {
 			brokenPipe := err != nil && (errors.Is(err, syscall.EPIPE) ||
 				errors.Is(err, syscall.ECONNRESET) ||
 				errors.Is(err, http.ErrAbortHandler))
-			fmt.Fprintf(gin.DefaultErrorWriter, "[Recovery] %s panic recovered: %s %q from %s\n%v\n",
+			_, _ = fmt.Fprintf(gin.DefaultErrorWriter, "[Recovery] %s panic recovered: %s %q from %s\n%v\n",
 				time.Now().Format(time.RFC3339), c.Request.Method, c.Request.URL.Path,
 				maskIP(c.ClientIP()), rec)
 			if brokenPipe {
@@ -112,7 +112,7 @@ func privacyPreservingRecovery() gin.HandlerFunc {
 				c.Abort()
 				return
 			}
-			fmt.Fprintf(gin.DefaultErrorWriter, "%s\n", debug.Stack())
+			_, _ = fmt.Fprintf(gin.DefaultErrorWriter, "%s\n", debug.Stack())
 			c.AbortWithStatus(http.StatusInternalServerError)
 		}()
 		c.Next()

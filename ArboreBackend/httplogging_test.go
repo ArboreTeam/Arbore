@@ -2,8 +2,10 @@ package main
 
 import (
 	"bytes"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"syscall"
 	"testing"
 	"time"
 
@@ -105,4 +107,46 @@ func TestRouterEngineOmitsHealthFromAccessLog(t *testing.T) {
 	engine.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/plants", nil))
 	assert.Contains(t, logged.String(), "/plants",
 		"le trafic ordinaire doit rester journalisé")
+}
+
+// Une connexion coupée faisait écrire à gin.Recovery() tous les en-têtes de la
+// requête, IP réelle et clé d'API comprises.
+func TestRecoveryNeverEmitsHeadersOrAFullIP(t *testing.T) {
+	gin.SetMode(gin.ReleaseMode)
+	defer gin.SetMode(gin.TestMode)
+
+	var logged bytes.Buffer
+	previous := gin.DefaultErrorWriter
+	gin.DefaultErrorWriter = &logged
+	defer func() { gin.DefaultErrorWriter = previous }()
+
+	engine := gin.New()
+	engine.TrustedPlatform = "X-Real-IP"
+	engine.Use(privacyPreservingRecovery())
+	engine.GET("/coupe", func(c *gin.Context) { panic(&net.OpError{Op: "write", Err: syscall.EPIPE}) })
+	engine.GET("/panne", func(c *gin.Context) { panic("panne de test") })
+
+	for _, chemin := range []string{"/coupe", "/panne"} {
+		logged.Reset()
+		req := httptest.NewRequest(http.MethodGet, chemin, nil)
+		req.Header.Set("CF-Connecting-IP", "203.0.113.42")
+		req.Header.Set("X-Real-IP", "203.0.113.42")
+		req.Header.Set("X-Forwarded-For", "203.0.113.42, 198.51.100.7")
+		req.Header.Set("X-API-Key", "cle-secrete-de-test")
+		rec := httptest.NewRecorder()
+		engine.ServeHTTP(rec, req)
+
+		out := logged.String()
+		assert.Contains(t, out, "panic recovered", chemin)
+		assert.Contains(t, out, "203.0.113.x", chemin)
+		assert.NotContains(t, out, "203.0.113.42", chemin)
+		assert.NotContains(t, out, "198.51.100.7", chemin)
+		assert.NotContains(t, out, "cle-secrete-de-test", chemin)
+		assert.NotContains(t, out, "X-Forwarded-For", chemin)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/panne", nil)
+	rec := httptest.NewRecorder()
+	engine.ServeHTTP(rec, req)
+	assert.Equal(t, http.StatusInternalServerError, rec.Code)
 }

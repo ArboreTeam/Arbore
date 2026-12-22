@@ -125,7 +125,8 @@ func TestInscriptionEnregistreUneSeuleFoisLAdresseNormalisee(t *testing.T) {
 		require.Equal(t, collectionInscriptionsSite, commande.Command.Lookup("update").StringValue())
 
 		maj := commande.Command.Lookup("updates").Array().Index(0).Value().Document()
-		require.Equal(t, "marie@exemple.fr", maj.Lookup("q", "email").StringValue())
+		require.Equal(t, "marie@exemple.fr", maj.Lookup("q", "email", "$eq").StringValue(),
+			"le filtre compare l'adresse par $eq : une valeur ne peut pas devenir un opérateur (CodeQL)")
 		require.True(t, maj.Lookup("upsert").Boolean())
 		inseree := maj.Lookup("u", "$setOnInsert").Document()
 		require.Equal(t, "landing-fin", inseree.Lookup("source").StringValue())

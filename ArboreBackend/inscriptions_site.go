@@ -247,7 +247,7 @@ func creerInscriptionSite(c *gin.Context) {
 	// pas même la date de la première.
 	_, err := db.Collection(collectionInscriptionsSite).UpdateOne(
 		ctx,
-		bson.M{"email": email},
+		bson.M{"email": bson.M{"$eq": email}},
 		bson.M{"$setOnInsert": inscription},
 		options.Update().SetUpsert(true),
 	)

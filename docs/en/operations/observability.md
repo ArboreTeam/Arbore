@@ -299,15 +299,15 @@ For an investigation requiring the full IP, the source is **Cloudflare**, which 
 
 ### Rotation
 
-`docker-compose.yml` sets `max-size: 10m` / `max-file: 3` on all three services. Without it, the `json-file` driver grows unbounded: logs only disappeared when a container was recreated, which is not a retention policy (GDPR art. 5(1)(e)).
+The backend and the three thumbnail services write to **journald** (`driver: journald`, tag = container name), which deletes everything after **30 days** (`/etc/systemd/journald.conf.d/arbore-conservation.conf`: `MaxRetentionSec=30day`, `MaxFileSec=1day`). That is the period promised by privacy policy 2.7. The `web` service keeps `json-file` with `max-size: 10m` / `max-file: 3`.
 
-At the observed rate (~500 KB/day for the backend), 30 MB is roughly **two months** — and since `/health` was excluded, those 30 MB hold only traffic with analytical value.
+Why not size-based rotation: at the observed rate (~500 KB/day for the backend), the 30 MB of `json-file` kept roughly **two months**, beyond the 30 days promised. A size does not bound a duration.
 
 ### Where to look for what
 
 | Need | Today |
 |---|---|
-| Crash / panic | `sudo docker logs arbore-prod-backend` (or `arbore-dev-backend`) — **rotation window only** |
+| Crash / panic | `sudo docker logs arbore-prod-backend` (or `arbore-dev-backend`) — **last 30 days**; or `sudo journalctl CONTAINER_NAME=arbore-prod-backend --since "2 days ago"` |
 | 5xx error | same |
 | Traffic, rate-limiter 429s | access log, truncated IP |
 | Deployed commit | `curl localhost:8080/health` → `commit` field ([#341](https://github.com/ArboreTeam/Arbore/issues/341)) |

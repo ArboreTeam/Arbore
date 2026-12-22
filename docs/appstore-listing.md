@@ -41,7 +41,7 @@ Les déclarer *liées à l'identité* reste la bonne réponse : c'est vrai pour 
 
 Répondre **« non » au tracking** : `IS_ANALYTICS_ENABLED` est à `false`, FirebaseAnalytics et Crashlytics ne sont pas liés, et le projet n'importe ni AppTrackingTransparency ni `ASIdentifierManager`.
 
-Cette section, `PrivacyInfo.xcprivacy`, la politique publique (**version 2.5**, 20 septembre 2026, cf. `AppConfig.privacyPolicyVersion`) et le texte in-app doivent évoluer ensemble.
+Cette section, `PrivacyInfo.xcprivacy`, la politique publique (**version 2.7**, 21 décembre 2026, cf. `AppConfig.privacyPolicyVersion`) et le texte in-app doivent évoluer ensemble.
 
 ## Compte démo Apple Reviewer (App Review Information → Sign-In required)
 Compte créé en prod (Firebase Auth `emailVerified=true` + record Mongo), login vérifié de bout en bout.

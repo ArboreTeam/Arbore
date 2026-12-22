@@ -1,8 +1,8 @@
 Use the demo account above to sign in (email/password). Then design a future garden: complete the questionnaire, accept the suggested plants, and place them in AR. Camera + LiDAR are used for AR plant placement during garden creation. Arbore is a free, non-commercial app: no in-app purchases, no ads, no cross-app tracking.
 
-What changed in version 1.1.1:
+What changed in version 1.1.2:
 
-A user who started as a guest now keeps their gardens and stays signed in when they create an account: the guest session is linked to the new account instead of being replaced. Email verification resumes after the app is closed and reopened, and the name entered at sign-up is shown in the profile. The launch is more defensive: RoomPlan and AR sessions are only created on first use and only when the device supports them, which addresses the guideline 2.1 issue raised on version 1.1.0. Reduce Motion now stops looping animations, and the questionnaire and text fields have better VoiceOver labels. No new permission, SDK, or data collection was added in this version: the usage descriptions, the privacy manifest and the third-party SDKs are the same as in version 1.1.0.
+This is an accessibility and reliability update. VoiceOver now announces screen titles as headings, text fields carry their names, decorative icons are hidden, and disabled options are announced as disabled. Most screens adapt better to the largest accessibility text sizes (the garden plan does not yet), the text colours flagged by our accessibility audit now meet a 4.5:1 contrast ratio, and buttons and links have touch targets of at least 44 x 44 points. In the garden questionnaire, tapping "Continue" repeatedly no longer skips steps. The in-app privacy policy (version 2.7) now states where data is hosted and how long it is kept. No new permission, SDK, or data collection was added in this version: the usage descriptions, the privacy manifest and the third-party SDKs are the same as in version 1.1.1.
 
 Third-party AI service (guidelines 5.1.1(i) and 5.1.2(i)):
 

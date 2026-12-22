@@ -1,10 +1,8 @@
-Your guest gardens now come with you when you create your account.
+Arbore fits better with the way you use your iPhone.
 
-• Started without an account? Create yours and keep your gardens, without being signed out.
-• Email verification picks up where you left off, even if you close the app before tapping the link.
-• Your name now shows up in your profile after signing up with email.
-• "Reduce Motion" now stops looping animations.
-• The questionnaire and text fields read better with VoiceOver.
-• Measurements follow your language's format, and counts are now properly pluralized.
-• The catalog keeps your place when you come back from a plant card.
-• Sturdier launch on every iPhone.
+• VoiceOver: screens announce their title, fields say their name, and decorative icons are no longer read out.
+• Very large text sizes: most screens make room for larger text, without cutting words off or hiding them under a button.
+• Better contrast: field hints, Care due dates and suggested garden scores are easier to read.
+• Buttons and links are easier to tap, and the whole calendar day responds.
+• A more reliable questionnaire: tapping "Continue" several times no longer skips a step.
+• Updated privacy policy: it says where your data is hosted and how long we keep it.

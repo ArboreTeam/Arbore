@@ -483,6 +483,11 @@ jobs:
           # « invité » écriraient dans le cluster de prod. (#725)
           TEST_RUNNER_ARBORE_RUN_LIVE_INTEGRATION_TESTS: ${{ secrets.ARBORE_DEV_BACKEND_HOST != '' && '1' || '' }}
           TEST_RUNNER_ARBORE_INTERNAL_KEY: ${{ secrets.ARBORE_DEV_INTERNAL_KEY }}
+          # Tests UI en parallèle sur le même runner : le schéma ne parallélise
+          # que les tests unitaires, les 48 tests UI passaient un par un
+          # (947 s le 22/12). Mesure en cours : 2 clones, puis 3 si la
+          # mémoire du runner tient.
+          IOS_TEST_WORKERS: '2'
         run: |
           set -o pipefail
 
@@ -543,6 +548,8 @@ jobs:
             -resultBundlePath build/TestResults.xcresult \
             -enableCodeCoverage YES \
             -maximum-concurrent-test-simulator-destinations 4 \
+            -parallel-testing-enabled YES \
+            -parallel-testing-worker-count "$IOS_TEST_WORKERS" \
             2>&1 | tee build/test-output.log
           
           # Show diagnostic logs

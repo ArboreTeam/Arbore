@@ -289,11 +289,12 @@ indistinguables.
 
 ### Journal d'accès
 
-Le routeur est construit par `newRouterEngine()` (`ArboreBackend/httplogging.go`) et **non** par `gin.Default()`. Même composition — `Logger` + `Recovery` — avec deux différences :
+Le routeur est construit par `newRouterEngine()` (`ArboreBackend/httplogging.go`) et **non** par `gin.Default()`. Même composition — `Logger` + `Recovery` — avec trois différences :
 
 | | Comportement | Raison |
 |---|---|---|
 | **IP tronquée** | `/24` en IPv4 (`92.184.105.x`), `/48` en IPv6 (`2a01:e0a:1b2:x`), `-` si non parsable | `TrustedPlatform = "X-Real-IP"` fait résoudre l'IP réelle de l'utilisateur final : c'est une donnée personnelle (CJUE *Breyer*, C-582/14). Cf. [#385](https://github.com/ArboreTeam/Arbore/issues/385) |
+| **`Recovery` sans en-têtes** | `privacyPreservingRecovery()` journalise la méthode, le chemin, l'IP tronquée et la valeur du panic ; la pile hors connexion coupée | Sur une connexion coupée par le client (EPIPE, ECONNRESET), `gin.Recovery()` écrivait la requête entière, même en release : `CF-Connecting-IP`, `X-Real-IP`, `X-Forwarded-For` en clair et `X-API-Key` (seul `Authorization` était masqué) |
 | **`/health` exclu** | aucune ligne produite | Le healthcheck Docker représentait **95 %** du journal (233 lignes sur 244, mesuré le 2026-09-02) et noyait le trafic exploitable. Cf. [#388](https://github.com/ArboreTeam/Arbore/issues/388) |
 
 L'IP **complète** reste utilisée par le rate limiter, mais uniquement **en mémoire**, dans un compteur purgé à l'expiration de la fenêtre (`WindowLimiter.purgeExpired`) : rien n'en est persisté. C'est le rate limiter qui constitue la défense active, pas le journal.

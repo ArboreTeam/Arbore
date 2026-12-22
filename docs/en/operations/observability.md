@@ -285,11 +285,12 @@ indistinguishable.
 
 ### Access log
 
-The router is built by `newRouterEngine()` (`ArboreBackend/httplogging.go`), **not** by `gin.Default()`. Same composition — `Logger` + `Recovery` — with two differences:
+The router is built by `newRouterEngine()` (`ArboreBackend/httplogging.go`), **not** by `gin.Default()`. Same composition — `Logger` + `Recovery` — with three differences:
 
 | | Behaviour | Rationale |
 |---|---|---|
 | **Truncated IP** | `/24` for IPv4 (`92.184.105.x`), `/48` for IPv6 (`2a01:e0a:1b2:x`), `-` when unparsable | `TrustedPlatform = "X-Real-IP"` resolves the real end-user IP: that is personal data (CJEU *Breyer*, C-582/14). See [#385](https://github.com/ArboreTeam/Arbore/issues/385) |
+| **`Recovery` without headers** | `privacyPreservingRecovery()` logs the method, path, truncated IP and panic value; the stack unless the client hung up | On a connection closed by the client (EPIPE, ECONNRESET), `gin.Recovery()` wrote the whole request, even in release mode: `CF-Connecting-IP`, `X-Real-IP`, `X-Forwarded-For` in clear and `X-API-Key` (only `Authorization` was masked) |
 | **`/health` skipped** | no line emitted | The Docker healthcheck accounted for **95%** of the log (233 lines out of 244, measured 2026-09-02) and drowned out usable traffic. See [#388](https://github.com/ArboreTeam/Arbore/issues/388) |
 
 The **full** IP is still used by the rate limiter, but only **in memory**, in a counter purged when its window expires (`WindowLimiter.purgeExpired`): none of it is persisted. The rate limiter is the active defence, not the log.

@@ -1,8 +1,12 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"net"
+	"net/http"
+	"runtime/debug"
+	"syscall"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -80,6 +84,41 @@ func privacyPreservingLogFormatter(p gin.LogFormatterParams) string {
 // applicatives continuent d'écrire sur stdout quelle que soit la route.
 var accessLogSkippedPaths = []string{"/health"}
 
+// privacyPreservingRecovery remplace `gin.Recovery()`.
+//
+// Sur une connexion coupée par le client (EPIPE, ECONNRESET, ErrAbortHandler,
+// courant sur mobile), `gin.Recovery()` écrit la requête entière, EN-TÊTES
+// COMPRIS, même en mode release : CF-Connecting-IP, X-Real-IP et
+// X-Forwarded-For en clair, et X-API-Key, seul Authorization étant masqué. Ce
+// remplaçant ne journalise que la méthode, le chemin et l'IP tronquée, puis la
+// valeur du panic ; la pile d'appels seulement hors connexion coupée, comme
+// l'original. La réponse ne change pas : 500, ou rien si le client est parti.
+func privacyPreservingRecovery() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		defer func() {
+			rec := recover()
+			if rec == nil {
+				return
+			}
+			err, _ := rec.(error)
+			brokenPipe := err != nil && (errors.Is(err, syscall.EPIPE) ||
+				errors.Is(err, syscall.ECONNRESET) ||
+				errors.Is(err, http.ErrAbortHandler))
+			fmt.Fprintf(gin.DefaultErrorWriter, "[Recovery] %s panic recovered: %s %q from %s\n%v\n",
+				time.Now().Format(time.RFC3339), c.Request.Method, c.Request.URL.Path,
+				maskIP(c.ClientIP()), rec)
+			if brokenPipe {
+				_ = c.Error(err)
+				c.Abort()
+				return
+			}
+			fmt.Fprintf(gin.DefaultErrorWriter, "%s\n", debug.Stack())
+			c.AbortWithStatus(http.StatusInternalServerError)
+		}()
+		c.Next()
+	}
+}
+
 // newRouterEngine remplace `gin.Default()`.
 //
 // `gin.Default()` = `gin.New()` + `Logger()` + `Recovery()`. On reconstruit la
@@ -92,7 +131,7 @@ func newRouterEngine() *gin.Engine {
 		Formatter: privacyPreservingLogFormatter,
 		SkipPaths: accessLogSkippedPaths,
 	}))
-	engine.Use(gin.Recovery())
+	engine.Use(privacyPreservingRecovery())
 
 	// APRÈS Recovery, délibérément. sentrygin capture puis relance le panic
 	// (`Repanic: true`) ; il faut donc que Recovery, enregistré avant, soit le

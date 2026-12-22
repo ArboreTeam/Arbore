@@ -101,6 +101,17 @@ final class LibellesAccessibiliteUITests: XCTestCase {
         XCTAssertTrue(mois.contains(nomDuMois), jour.label)
     }
 
+    // MARK: - Bouton flottant de Soins
+
+    @MainActor
+    func test_boutonFlottantDeSoinsPorteSonNom() throws {
+        ouvrir("jardin-soins")
+        let bouton = app.buttons["Créer une routine"]
+        XCTAssertTrue(bouton.waitForExistence(timeout: 10), "le bouton flottant n'a pas de nom")
+        XCTAssertGreaterThanOrEqual(bouton.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(bouton.frame.height, 44)
+    }
+
     // MARK: - A30
 
     @MainActor

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Le plan du jardin avec ses plantes (UI Kit v0.20, « Mon jardin · Plan,
 /// avec plusieurs plantes »).
@@ -30,6 +31,22 @@ struct GardenPlanMap: View {
     @State private var pan: CGSize = .zero
     @State private var lastPan: CGSize = .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Les noms des plantes et l'échelle sont dessinés sur un plan de taille
+    /// fixe : ils suivent la taille du texte jusqu'à `xxxLarge`, puis
+    /// s'arrêtent, comme les autres repères du tableau des plafonds (UI Kit,
+    /// section 9). VoiceOver lit le nom de chaque plante sur sa photo, sans
+    /// plafond (accessibilité A29).
+    static let plafondEtiquettes: DynamicTypeSize = .xxxLarge
+
+    /// Taille de police d'une étiquette du plan dessinée à `base` points au
+    /// réglage par défaut, pour la taille de texte `taille`.
+    static func tailleEtiquette(_ base: CGFloat, pour taille: DynamicTypeSize) -> CGFloat {
+        let plafonnee = min(taille, plafondEtiquettes)
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(plafonnee))
+        return UIFontMetrics(forTextStyle: .caption2).scaledValue(for: base, compatibleWith: traits)
+    }
 
     private var guide: Color { Color(ArboreDesign.ARGuideStyle.guide) }
     private var halo: Color { Color(ArboreDesign.ARGuideStyle.halo) }
@@ -240,12 +257,16 @@ struct GardenPlanMap: View {
         }
         // Chaque étiquette essaie dessous, dessus, à droite, à gauche de son
         // cercle avant d'être masquée.
+        // Mesures prévues pour 10 pt, agrandies avec le texte (A29).
+        let police = Self.tailleEtiquette(10, pour: dynamicTypeSize)
+        let agrandissement = police / 10
+        let hauteur = (18 * agrandissement).rounded(.up)
         let candidates = ordre.map { p -> (id: String, candidates: [CGRect]) in
-            let largeur = CGFloat(min(p.name.count, 18)) * 6.4 + 14
+            let largeur = CGFloat(min(p.name.count, 18)) * 6.4 * agrandissement + 14
             return (p.id, GardenPlanLayout.labelCandidates(
                 center: c.project(x: p.x, z: p.z, in: taille),
                 radius: CGFloat(p.drawnDiameter / 2) * c.scale,
-                size: CGSize(width: largeur, height: 18)))
+                size: CGSize(width: largeur, height: hauteur)))
         }
         let places = GardenPlanLayout.placeLabels(candidates, circles: cercles,
                                                   bounds: CGRect(origin: .zero, size: taille).insetBy(dx: 4, dy: 4),
@@ -254,11 +275,11 @@ struct GardenPlanMap: View {
         return ForEach(ordre, id: \.id) { p in
             if let cadre = places[p.id] {
                 Text(p.name)
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .font(.system(size: police, weight: .bold, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textPrimary)
                     .lineLimit(1)
                     .padding(.horizontal, 6)
-                    .frame(height: 18)
+                    .frame(height: hauteur)
                     .background(Capsule().fill(ArboreDesign.Colors.card.opacity(0.9)))
                     .position(x: cadre.midX, y: cadre.midY)
                     .accessibilityHidden(true)
@@ -276,7 +297,7 @@ struct GardenPlanMap: View {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(Self.meters(barre.meters))
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .font(.system(size: Self.tailleEtiquette(10, pour: dynamicTypeSize), weight: .bold, design: .rounded))
                         .foregroundStyle(ArboreDesign.Colors.textPrimary)
                     Rectangle()
                         .fill(ArboreDesign.Colors.textPrimary)
@@ -354,7 +375,8 @@ private struct PlanPlantPhoto: View {
 /// Elle vit sous le plan, entre lui et les tuiles de mesures : posée dans le
 /// plan, en haut, elle recouvrait les plantes, puisque le cadrage utilise
 /// toute la hauteur du plan (#999). Même condition qu'avant : aucune plante
-/// sélectionnée.
+/// sélectionnée. Elle suit la taille du texte sans plafond : c'est du
+/// contenu, pas un repère (A29).
 struct GardenPlanCrowdingCard: View {
     @ObservedObject var viewModel: Garden2DViewModel
     let onAdjustInAR: () -> Void
@@ -375,19 +397,20 @@ struct GardenPlanCrowdingCard: View {
                     .foregroundStyle(ArboreDesign.Colors.dangerText)
                     .accessibilityHidden(true)
                 Text(L10n.plural("GARDEN_PLAN_CROWDED_TITLE", count))
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(ArboreFont.scaled(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(ArboreDesign.Colors.textPrimary)
             }
             Text(L10n.f("GARDEN_PLAN_CROWDED_BODY_FORMAT", paire.first.name, paire.second.name, paire.suggestedSpacingCm))
-                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .font(ArboreFont.scaled(size: 12, weight: .medium, design: .rounded))
                 .foregroundStyle(ArboreDesign.Colors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: onAdjustInAR) {
                 HStack(spacing: 4) {
                     Text(L10n.t("GARDEN_PLAN_ADJUST_IN_AR"))
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold))
+                    Image(systemName: "chevron.right").font(ArboreFont.scaled(size: 11, weight: .bold))
+                        .accessibilityHidden(true)
                 }
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(ArboreFont.scaled(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(ArboreDesign.Colors.primaryGreen)
                 // 44 pt de haut au moins (A32).
                 .zoneDeToucherMinimale()

@@ -80,6 +80,8 @@ plant disappear.
 | `ArboreUi/ArboreUiTests/PlantPlacementQueueTests.swift` | "To place" queue: head = first ready plant, a downloading plant never at the head, placement moving the counter, "Skip", thumbnail to the head, suspension without emptying, end of queue, queue saved with the garden and read back, older garden without a queue; hint naming the head plant. |
 | `ArboreUi/ArboreUiTests/ContrastesCouleursTests.swift` | WCAG contrast of the colour tokens, computed in both themes (UI Kit §9 v0.23, A24 and A31): field placeholder text on a card and on the background, Care chips on their 12 % tint, compatibility scores, out-of-month days, white on the destructive button (at least 4.5); outline of the unchecked choice circle (at least 3). |
 | `ArboreUi/ArboreUiTests/MargeBoutonFlottantTests.swift` | On the Care tab, the list's bottom margin leaves room for the floating button (its margin, its 56 pt, a spacing), never less than the tab bar's. |
+| `ArboreUi/ArboreUiTests/PlanTailleDuTexteTests.swift` | Garden plan (A29): plant names and the scale bar keep 10 pt by default, grow with the text and stop at `xxxLarge`. |
+| `ArboreUi/ArboreUiUITests/PlanTailleDuTexteUITests.swift` | On the mock garden's plan, at AX5, the "plants too close" alert stays below the plan, enlarged, with "Adjust in AR". |
 | `ArboreUi/ArboreUiTests/LibellesAccessibiliteTests.swift` | Composed VoiceOver labels: day and month in the 4 languages ("21 décembre", "December 21", "21. Dezember", "21 de diciembre"), consent checkbox naming both documents, compatibility value ("72 %, Bonne compatibilité"). |
 
 ## UI tests (XCUITest)

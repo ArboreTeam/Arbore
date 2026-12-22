@@ -955,6 +955,7 @@
 "TAB_PROFILE" = "Profil";
 
 // Home
+"HOME_CHAT_ACCESSIBILITY" = "Mit dem Gartenassistenten chatten";
 "HOME_SUBTITLE" = "Erstelle, visualisiere und pflege deine Gärten in einem einfachen, natürlichen Bereich.";
 "HOME_CREATE_GARDEN_TITLE" = "Zukünftigen Garten erstellen";
 "HOME_CREATE_GARDEN_SUBTITLE" = "Beantworte ein paar Fragen, wähle deine Pflanzen und platziere sie in AR.";
@@ -1204,6 +1205,8 @@
 "AUTH_TAGLINE" = "Wachse in Harmonie";
 "AUTH_EMAIL" = "E-Mail";
 "AUTH_PASSWORD" = "Passwort";
+"AUTH_SHOW_PASSWORD" = "Passwort anzeigen";
+"AUTH_HIDE_PASSWORD" = "Passwort verbergen";
 "AUTH_FIRST_NAME" = "Vorname";
 "AUTH_LAST_NAME" = "Nachname";
 "AUTH_FORGOT_PASSWORD" = "Passwort vergessen?";

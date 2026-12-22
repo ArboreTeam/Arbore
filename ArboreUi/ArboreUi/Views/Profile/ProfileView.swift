@@ -28,6 +28,11 @@ struct ProfileView: View {
     @State private var isUploading = false
     @State private var uploadError: String? = nil
 
+    private var fullName: String {
+        let prenom = firstName.isEmpty ? NSLocalizedString("PROFILE_USER_DEFAULT", comment: "") : firstName
+        return lastName.isEmpty ? prenom : "\(prenom) \(lastName)"
+    }
+
     private var initials: String {
         let f = firstName.first.map(String.init) ?? ""
         let l = lastName.first.map(String.init) ?? ""
@@ -37,6 +42,7 @@ struct ProfileView: View {
     @State private var selectedDestination: DestinationItem? = nil
     /// F17 : un invité peut convertir sa session en compte sans perdre ses jardins.
     @State private var showGuestSignUp = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ObservedObject private var guestState = GuestSessionState.shared
     /// Nom et initiales suivent le compte sans attendre un nouveau `onAppear`
     /// (F17 : après une liaison, l'uid ne change pas).
@@ -118,6 +124,14 @@ struct ProfileView: View {
                                     Text(initials.isEmpty ? NSLocalizedString("PROFILE_USER_DEFAULT", comment: "Default user display name") : initials)
                                         .font(ArboreFont.scaled(size: 32, weight: .bold))
                                         .foregroundColor(.white)
+                                        // Les initiales vivent dans un cercle de
+                                        // 90 pt : plafonnées, elles y tiennent
+                                        // entières (« C. » au texte le plus grand,
+                                        // accessibilité A15). Le nom complet est
+                                        // juste dessous, et lui grandit.
+                                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                                        .minimumScaleFactor(0.6)
+                                        .lineLimit(1)
                                 )
                         }
                     }
@@ -146,18 +160,15 @@ struct ProfileView: View {
                 }
 
                 VStack(alignment: .center, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Spacer()
-                        Text(firstName.isEmpty ? NSLocalizedString("PROFILE_USER_DEFAULT", comment: "") : firstName)
-                            .font(ArboreDesign.Typography.pageTitle)
-                            .foregroundColor(ArboreDesign.Colors.textPrimary)
-                        if !lastName.isEmpty {
-                            Text(lastName)
-                                .font(ArboreDesign.Typography.pageTitle)
-                                .foregroundColor(ArboreDesign.Colors.textPrimary)
-                        }
-                        Spacer()
-                    }
+                    // Un seul texte : prénom et nom passent à la ligne ensemble.
+                    // En deux textes côte à côte, au texte le plus grand, chacun
+                    // se coupait dans sa colonne et les deux s'entremêlaient
+                    // (« Cami Marti / lle n », accessibilité A15).
+                    Text(fullName)
+                        .font(ArboreDesign.Typography.pageTitle)
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
 
                     if isUploading {
                         Text(L10n.t("PROFILE_UPLOADING"))
@@ -294,7 +305,12 @@ struct ProfileView: View {
 
             Button(action: logout) {
                 HStack(spacing: ArboreDesign.Spacing.xs) {
-                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                    // Aux tailles Accessibilité, l'icône prenait la largeur du
+                    // mot, coupé en « déconnecte / r ». Le texte suffit.
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                            .accessibilityHidden(true)
+                    }
                     Text(NSLocalizedString("PROFILE_LOGOUT", comment: ""))
                 }
             }

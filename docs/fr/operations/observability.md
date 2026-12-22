@@ -289,11 +289,12 @@ indistinguables.
 
 ### Journal d'accès
 
-Le routeur est construit par `newRouterEngine()` (`ArboreBackend/httplogging.go`) et **non** par `gin.Default()`. Même composition — `Logger` + `Recovery` — avec deux différences :
+Le routeur est construit par `newRouterEngine()` (`ArboreBackend/httplogging.go`) et **non** par `gin.Default()`. Même composition — `Logger` + `Recovery` — avec trois différences :
 
 | | Comportement | Raison |
 |---|---|---|
 | **IP tronquée** | `/24` en IPv4 (`92.184.105.x`), `/48` en IPv6 (`2a01:e0a:1b2:x`), `-` si non parsable | `TrustedPlatform = "X-Real-IP"` fait résoudre l'IP réelle de l'utilisateur final : c'est une donnée personnelle (CJUE *Breyer*, C-582/14). Cf. [#385](https://github.com/ArboreTeam/Arbore/issues/385) |
+| **`Recovery` sans en-têtes** | `privacyPreservingRecovery()` journalise la méthode, le chemin, l'IP tronquée et la valeur du panic ; la pile hors connexion coupée | Sur une connexion coupée par le client (EPIPE, ECONNRESET), `gin.Recovery()` écrivait la requête entière, même en release : `CF-Connecting-IP`, `X-Real-IP`, `X-Forwarded-For` en clair et `X-API-Key` (seul `Authorization` était masqué) |
 | **`/health` exclu** | aucune ligne produite | Le healthcheck Docker représentait **95 %** du journal (233 lignes sur 244, mesuré le 2026-09-02) et noyait le trafic exploitable. Cf. [#388](https://github.com/ArboreTeam/Arbore/issues/388) |
 
 L'IP **complète** reste utilisée par le rate limiter, mais uniquement **en mémoire**, dans un compteur purgé à l'expiration de la fenêtre (`WindowLimiter.purgeExpired`) : rien n'en est persisté. C'est le rate limiter qui constitue la défense active, pas le journal.
@@ -302,15 +303,15 @@ Pour une enquête nécessitant l'IP complète, la source est **Cloudflare**, qui
 
 ### Rotation
 
-`docker-compose.yml` fixe `max-size: 10m` / `max-file: 3` sur les trois services. Sans cette configuration, le driver `json-file` croît sans limite : les journaux ne disparaissaient qu'à la recréation d'un conteneur, ce qui n'est pas une politique de conservation (RGPD art. 5(1)(e)).
+Le backend et les trois services de vignettes écrivent dans **journald** (`driver: journald`, étiquette = nom du conteneur), qui efface tout au bout de **30 jours** (`/etc/systemd/journald.conf.d/arbore-conservation.conf` : `MaxRetentionSec=30day`, `MaxFileSec=1day`). C'est la durée promise par la politique de confidentialité 2.7. Le service `web` garde `json-file` avec `max-size: 10m` / `max-file: 3`.
 
-Au débit observé (~500 Ko/jour côté backend), 30 Mo représentent environ **deux mois** — et depuis l'exclusion de `/health`, ces 30 Mo ne contiennent plus que du trafic ayant une valeur d'analyse.
+Pourquoi pas une rotation par taille : au débit observé (~500 Ko/jour côté backend), les 30 Mo de `json-file` gardaient environ **deux mois**, au-delà des 30 jours promis. Une taille ne borne pas une durée.
 
 ### Où chercher quoi
 
 | Besoin | Aujourd'hui |
 |---|---|
-| Crash / panic | `sudo docker logs arbore-prod-backend` (ou `arbore-dev-backend`) — **fenêtre de rotation uniquement** |
+| Crash / panic | `sudo docker logs arbore-prod-backend` (ou `arbore-dev-backend`) — **30 derniers jours** ; ou `sudo journalctl CONTAINER_NAME=arbore-prod-backend --since "2 days ago"` |
 | Erreur 5xx | idem |
 | Trafic, 429 du rate limiter | journal d'accès, IP tronquée |
 | Commit déployé | `curl localhost:8080/health` → champ `commit` ([#341](https://github.com/ArboreTeam/Arbore/issues/341)) |

@@ -23,6 +23,11 @@ struct AISuggestionStepView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Aux tailles de texte Accessibilité, les trois boutons du bas prennent
+    /// plus de la moitié de l'écran : posés par-dessus la liste, ils couvraient
+    /// « Tout désélectionner » et le compteur (accessibilité A12). Ils
+    /// défilent alors avec la liste, à sa suite.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Lance l'animation du chargement. Elle doit CHANGER après l'affichage :
     /// liée à `isGenerating`, déjà vrai au premier rendu, elle ne démarrait
@@ -91,7 +96,7 @@ struct AISuggestionStepView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if !isGenerating {
+            if !isGenerating && !dynamicTypeSize.isAccessibilitySize {
                 bottomBar
             }
         }
@@ -204,8 +209,10 @@ struct AISuggestionStepView: View {
                         Image(systemName: "sparkles")
                             .font(ArboreFont.scaled(size: 22, weight: .semibold))
                             .foregroundColor(ArboreDesign.Colors.secondaryGreen)
+                            .accessibilityHidden(true)
 
                         Text(L10n.t("AI_SUGGESTION_RESULT_TITLE"))
+                            .accessibilityAddTraits(.isHeader)
                             .font(ArboreFont.scaled(size: 28, weight: .bold))
                             .foregroundColor(colorScheme == .dark ? .white : .primary)
                     }
@@ -219,7 +226,7 @@ struct AISuggestionStepView: View {
 
                 // « Tout sélectionner » sous le texte, avant les plantes (UI Kit
                 // v0.19, « Jardin suggéré »).
-                HStack(spacing: 12) {
+                AccessibleHStack(spacing: 12, stackedSpacing: 8) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
                             if acceptedPlantIds.count == suggestion.plants.count {
@@ -237,9 +244,13 @@ struct AISuggestionStepView: View {
                                 .font(ArboreFont.scaled(size: 14, weight: .medium))
                         }
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                        // 44 pt de haut au moins (A32).
+                        .zoneDeToucherMinimale()
                     }
 
-                    Spacer()
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer()
+                    }
 
                     Text(L10n.f("AI_SUGGESTION_SELECTED_COUNT_FORMAT", acceptedPlantIds.count))
                         .font(ArboreFont.scaled(size: 13, weight: .medium))
@@ -291,8 +302,16 @@ struct AISuggestionStepView: View {
                     }
                 }
 
-
-                Spacer(minLength: 120)
+                // Aux tailles Accessibilité, les boutons défilent à la suite
+                // des plantes, sans fond ni fondu : la liste est déjà dans la
+                // marge de 24 pt, rien à compenser.
+                if dynamicTypeSize.isAccessibilitySize {
+                    bottomBarButtons
+                        .padding(.top, 12)
+                        .padding(.bottom, 32)
+                } else {
+                    Spacer(minLength: 120)
+                }
             }
             .padding(.horizontal, 24)
         }
@@ -302,6 +321,9 @@ struct AISuggestionStepView: View {
 
     private func confidenceBadge(score: Double) -> some View {
         let percentage = Int(score * 100)
+        let niveau = score > 0.75 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_EXCELLENT")
+            : score > 0.5 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_GOOD")
+            : L10n.t("AI_SUGGESTION_COMPATIBILITY_MODERATE")
         let color: Color = score > 0.75
             ? ArboreDesign.Colors.secondaryGreen
             : score > 0.5 ? .orange : .red
@@ -328,9 +350,7 @@ struct AISuggestionStepView: View {
                     .font(ArboreFont.scaled(size: 13, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? .white : .primary)
 
-                Text(score > 0.75 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_EXCELLENT")
-                     : score > 0.5 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_GOOD")
-                     : L10n.t("AI_SUGGESTION_COMPATIBILITY_MODERATE"))
+                Text(niveau)
                     .font(ArboreFont.scaled(size: 12))
                     .foregroundColor(subtitleColor)
             }
@@ -344,11 +364,25 @@ struct AISuggestionStepView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(color.opacity(0.2), lineWidth: 1)
         )
+        // Une seule lecture : « Compatibilité globale, 0 %, Compatibilité
+        // modérée ». VoiceOver lisait le titre, le chiffre seul, puis le
+        // niveau, en trois arrêts (A30).
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("AI_SUGGESTION_COMPATIBILITY_TITLE"))
+        .accessibilityValue(Self.valeurDeCompatibilite(pourcentage: percentage, niveau: niveau))
+    }
+
+    /// « 72 %, Bonne compatibilité », dans la langue de l'app.
+    static func valeurDeCompatibilite(pourcentage: Int, niveau: String, locale: Locale = AppLocale.current) -> String {
+        let taux = (Double(pourcentage) / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+        return "\(taux), \(niveau)"
     }
 
     // MARK: - Bottom Bar
 
-    private var bottomBar: some View {
+    /// Les boutons seuls : posés en barre fixe (`bottomBar`) au réglage
+    /// habituel, à la fin du défilement aux tailles Accessibilité.
+    private var bottomBarButtons: some View {
         VStack(spacing: 12) {
             // Le bouton principal compte les plantes cochées. Sans plante
             // cochée, il disparaît : « Continuer sans plantes » reste seul
@@ -371,6 +405,10 @@ struct AISuggestionStepView: View {
                 .buttonStyle(SecondaryWizardButtonStyle())
         }
         .animation(.easeInOut(duration: 0.2), value: acceptedPlantIds.isEmpty)
+    }
+
+    private var bottomBar: some View {
+        bottomBarButtons
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 32)

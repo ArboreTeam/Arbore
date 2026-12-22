@@ -69,15 +69,11 @@ class EntetesInternes(unittest.TestCase):
         y passerait au travers et tuerait l'ouvrier ; le `else` ci-dessous est
         donc le constat d'échec, pas une branche morte.
         """
-        try:
+        # `assertRaises(Exception)` ne rattrape pas un `SystemExit` : il
+        # traverserait, et le test tomberait en erreur, comme l'ouvrier.
+        with self.assertRaises(Exception) as constat:
             publier.entetes_internes("api", None)
-        except Exception as exc:                          # noqa: BLE001
-            self.assertIn("clé interne absente", str(exc))
-        except BaseException:                             # pragma: no cover
-            self.fail("le refus traverse `except Exception` : l'ouvrier mourrait "
-                      "au lieu de déclarer la tâche en échec")
-        else:                                             # pragma: no cover
-            self.fail("aucune exception levée pour une clé interne absente")
+        self.assertIn("clé interne absente", str(constat.exception))
 
     def test_un_agent_est_annonce(self):
         """`urllib` envoie sinon « Python-urllib/3.x », que Cloudflare refuse

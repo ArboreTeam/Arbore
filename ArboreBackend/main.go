@@ -1499,7 +1499,10 @@ func uploadUserPhoto(c *gin.Context) {
 	encoded := base64.StdEncoding.EncodeToString(imageBytes)
 
 	collection := getDatabaseForRequest(c).Collection("users")
-	filter := bson.M{"uid": uidParam}
+	// L'uid vient du jeton vérifié, pas de l'URL (égaux, vu la garde
+	// ci-dessus). `$eq` explicite : la valeur reste une égalité.
+	ownerUID, _ := tokenUID.(string)
+	filter := bson.M{"uid": bson.M{"$eq": ownerUID}}
 	update := bson.M{"$set": bson.M{
 		"photoData":        encoded,
 		"photoContentType": contentType,
@@ -1522,11 +1525,12 @@ func getUserPhoto(c *gin.Context) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
 		return
 	}
-	uid := uidParam
+	// L'uid du jeton vérifié, égal à celui de l'URL vu la garde ci-dessus.
+	uid := tokenUID.(string)
 	collection := getDatabaseForRequest(c).Collection("users")
 
 	var user User
-	err := collection.FindOne(context.Background(), bson.M{"uid": uid}).Decode(&user)
+	err := collection.FindOne(context.Background(), bson.M{"uid": bson.M{"$eq": uid}}).Decode(&user)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			c.Status(http.StatusNotFound)
@@ -2569,7 +2573,7 @@ func buildRouter() *gin.Engine {
 	router.GET("/models/thumbnails/:filename", publicLimiter.Middleware(), func(c *gin.Context) {
 		filename := c.Param("filename")
 
-		if strings.Contains(filename, "..") || strings.Contains(filename, "/") {
+		if !nomDeFichierPublicValide(filename) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid filename"})
 			return
 		}
@@ -2598,7 +2602,7 @@ func buildRouter() *gin.Engine {
 	router.GET("/photos/:filename", publicLimiter.Middleware(), func(c *gin.Context) {
 		filename := c.Param("filename")
 
-		if strings.Contains(filename, "..") || strings.Contains(filename, "/") {
+		if !nomDeFichierPublicValide(filename) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid filename"})
 			return
 		}
@@ -2680,9 +2684,11 @@ func buildRouter() *gin.Engine {
 				return
 			}
 
+			// L'uid du jeton vérifié, égal à celui de l'URL vu la garde.
+			uid := tokenUID.(string)
 			var user User
 			collection := getDatabaseForRequest(c).Collection("users")
-			err := collection.FindOne(context.Background(), bson.M{"uid": uidParam}).Decode(&user)
+			err := collection.FindOne(context.Background(), bson.M{"uid": bson.M{"$eq": uid}}).Decode(&user)
 			if err != nil {
 				if err == mongo.ErrNoDocuments {
 					c.JSON(http.StatusNotFound, gin.H{"message": "Utilisateur non trouvé"})
@@ -2690,7 +2696,7 @@ func buildRouter() *gin.Engine {
 				}
 				// Jamais l'erreur Mongo brute : elle peut contenir le nom de la
 				// base, de la collection, l'hôte du cluster (audit #338 constat 8).
-				log.Printf("❌ lecture utilisateur %s échouée: %v", uidParam, err)
+				log.Printf("❌ lecture utilisateur %q échouée: %q", uid, err.Error())
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "Erreur lors de la lecture de l'utilisateur"})
 				return
 			}
@@ -2924,7 +2930,7 @@ func buildCreateUserUpdate(email, name string, isTestDB bool, now time.Time) bso
 // propres messages, sûrs et utiles (« image is too large (max 6 MB) »…), et l'app
 // iOS les affiche telles quelles à l'utilisateur.
 func respondInvalidBody(c *gin.Context, err error) {
-	log.Printf("⚠️  corps de requête invalide sur %s %s: %v", c.Request.Method, c.FullPath(), err)
+	log.Printf("⚠️  corps de requête invalide sur %q %q: %q", c.Request.Method, c.FullPath(), err.Error())
 	c.JSON(http.StatusBadRequest, gin.H{
 		"error": "Requête invalide.",
 		"code":  "INVALID_REQUEST_BODY",

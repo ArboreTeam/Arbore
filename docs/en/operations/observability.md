@@ -285,11 +285,12 @@ indistinguishable.
 
 ### Access log
 
-The router is built by `newRouterEngine()` (`ArboreBackend/httplogging.go`), **not** by `gin.Default()`. Same composition — `Logger` + `Recovery` — with two differences:
+The router is built by `newRouterEngine()` (`ArboreBackend/httplogging.go`), **not** by `gin.Default()`. Same composition — `Logger` + `Recovery` — with three differences:
 
 | | Behaviour | Rationale |
 |---|---|---|
 | **Truncated IP** | `/24` for IPv4 (`92.184.105.x`), `/48` for IPv6 (`2a01:e0a:1b2:x`), `-` when unparsable | `TrustedPlatform = "X-Real-IP"` resolves the real end-user IP: that is personal data (CJEU *Breyer*, C-582/14). See [#385](https://github.com/ArboreTeam/Arbore/issues/385) |
+| **`Recovery` without headers** | `privacyPreservingRecovery()` logs the method, path, truncated IP and panic value; the stack unless the client hung up | On a connection closed by the client (EPIPE, ECONNRESET), `gin.Recovery()` wrote the whole request, even in release mode: `CF-Connecting-IP`, `X-Real-IP`, `X-Forwarded-For` in clear and `X-API-Key` (only `Authorization` was masked) |
 | **`/health` skipped** | no line emitted | The Docker healthcheck accounted for **95%** of the log (233 lines out of 244, measured 2026-09-02) and drowned out usable traffic. See [#388](https://github.com/ArboreTeam/Arbore/issues/388) |
 
 The **full** IP is still used by the rate limiter, but only **in memory**, in a counter purged when its window expires (`WindowLimiter.purgeExpired`): none of it is persisted. The rate limiter is the active defence, not the log.
@@ -298,15 +299,15 @@ For an investigation requiring the full IP, the source is **Cloudflare**, which 
 
 ### Rotation
 
-`docker-compose.yml` sets `max-size: 10m` / `max-file: 3` on all three services. Without it, the `json-file` driver grows unbounded: logs only disappeared when a container was recreated, which is not a retention policy (GDPR art. 5(1)(e)).
+The backend and the three thumbnail services write to **journald** (`driver: journald`, tag = container name), which deletes everything after **30 days** (`/etc/systemd/journald.conf.d/arbore-conservation.conf`: `MaxRetentionSec=30day`, `MaxFileSec=1day`). That is the period promised by privacy policy 2.7. The `web` service keeps `json-file` with `max-size: 10m` / `max-file: 3`.
 
-At the observed rate (~500 KB/day for the backend), 30 MB is roughly **two months** — and since `/health` was excluded, those 30 MB hold only traffic with analytical value.
+Why not size-based rotation: at the observed rate (~500 KB/day for the backend), the 30 MB of `json-file` kept roughly **two months**, beyond the 30 days promised. A size does not bound a duration.
 
 ### Where to look for what
 
 | Need | Today |
 |---|---|
-| Crash / panic | `sudo docker logs arbore-prod-backend` (or `arbore-dev-backend`) — **rotation window only** |
+| Crash / panic | `sudo docker logs arbore-prod-backend` (or `arbore-dev-backend`) — **last 30 days**; or `sudo journalctl CONTAINER_NAME=arbore-prod-backend --since "2 days ago"` |
 | 5xx error | same |
 | Traffic, rate-limiter 429s | access log, truncated IP |
 | Deployed commit | `curl localhost:8080/health` → `commit` field ([#341](https://github.com/ArboreTeam/Arbore/issues/341)) |

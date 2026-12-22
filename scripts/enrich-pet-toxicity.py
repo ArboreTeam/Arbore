@@ -100,8 +100,10 @@ def main() -> int:
     ap.add_argument("--out", help="fichier d'opérations ; défaut : affichage seul")
     args = ap.parse_args()
 
-    aspca = json.load(open(args.aspca))
-    brut = json.load(open(args.plants))
+    with open(args.aspca) as f:
+        aspca = json.load(f)
+    with open(args.plants) as f:
+        brut = json.load(f)
     plants = brut if isinstance(brut, list) else brut.get("plants", [])
     genres = index_genre(aspca)
 

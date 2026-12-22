@@ -74,4 +74,40 @@ final class GardenWizardFlowTests: XCTestCase {
     func testUneEtapeHorsParcoursNAPasDePrecedente() {
         XCTAssertNil(GardenWizardStep.previous(of: .soil, in: GardenWizardStep.flow(for: .interior)))
     }
+
+    // MARK: - Une étape à la fois (accessibilité A34)
+
+    func testContinuerMeneALEtapeSuivante() {
+        for spaceType in GardenSpaceType.allCases {
+            let etapes = GardenWizardStep.flow(for: spaceType)
+            for (etape, suivante) in zip(etapes, etapes.dropFirst()) {
+                XCTAssertEqual(GardenWizardStep.next(after: etape, in: etapes, gardenCreated: true), suivante)
+            }
+            XCTAssertNil(GardenWizardStep.next(after: .aiSuggestion, in: etapes, gardenCreated: true))
+        }
+    }
+
+    /// Sans jardin créé, le scan est un mur : la suggestion n'a ni mesures ni
+    /// identifiant sur lesquels s'appuyer.
+    func testLeScanNeSePassePasSansJardin() {
+        for spaceType in GardenSpaceType.allCases {
+            let etapes = GardenWizardStep.flow(for: spaceType)
+            XCTAssertNil(GardenWizardStep.next(after: .scanMethod, in: etapes, gardenCreated: false))
+            XCTAssertEqual(GardenWizardStep.next(after: .safety, in: etapes, gardenCreated: false),
+                           spaceType == .garden ? .soil : .scanMethod)
+        }
+    }
+
+    func testUnAppuiSurLEtapeQuiPartNeComptePas() {
+        let garde = GardenWizardTapGuard()
+        XCTAssertTrue(garde.accepts(from: .style, current: .style, now: 10))
+        XCTAssertFalse(garde.accepts(from: .style, current: .exposure, now: 10))
+    }
+
+    func testUnAppuiPendantLeGlissementNeComptePas() {
+        var garde = GardenWizardTapGuard()
+        garde.stepChanged(at: 10)
+        XCTAssertFalse(garde.accepts(from: .style, current: .style, now: 10.3))
+        XCTAssertTrue(garde.accepts(from: .style, current: .style, now: 10.1 + GardenWizardTapGuard.delay))
+    }
 }

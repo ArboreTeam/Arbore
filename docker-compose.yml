@@ -17,17 +17,15 @@ services:
     image: ${ARBORE_IMAGE_PREFIX:-ghcr.io/arboreteam/arbore}-backend:${ARBORE_IMAGE_TAG:-latest}
     container_name: arbore-${ARBORE_ENV:-prod}-backend
     restart: unless-stopped
-    # Rotation des journaux (#385). Sans elle, le driver json-file croît sans
-    # limite : les journaux d'accès contiennent des adresses IP (tronquées
-    # depuis #385, mais des données personnelles tout de même) et seraient
-    # conservés indéfiniment, faute de politique de conservation — contraire au
-    # principe de limitation de la conservation (RGPD art. 5(1)(e)).
-    # 3 fichiers de 10 Mo = fenêtre glissante bornée, les plus anciens écrasés.
+    # Journaux dans journald (politique de confidentialité 2.7) : ils
+    # contiennent des adresses IP tronquées (#385), et journald les efface au
+    # bout de 30 jours (MaxRetentionSec=30day sur l'hôte). Une rotation par
+    # taille (json-file, 3 × 10 Mo) gardait environ deux mois au débit du
+    # backend. `sudo docker logs` continue de fonctionner.
     logging:
-      driver: json-file
+      driver: journald
       options:
-        max-size: "10m"
-        max-file: "3"
+        tag: "{{.Name}}"
     init: true
     read_only: true
     mem_limit: 1g
@@ -344,6 +342,10 @@ services:
       dockerfile: Dockerfile
     image: ghcr.io/arboreteam/arbore-vignettes:${ARBORE_IMAGE_TAG:-latest}
     container_name: arbore-${ARBORE_ENV:-prod}-vignettes
+    logging:
+      driver: journald
+      options:
+        tag: "{{.Name}}"
     profiles: ["outils"]
     restart: "no"
     networks:
@@ -378,6 +380,10 @@ services:
       dockerfile: Dockerfile
     image: ghcr.io/arboreteam/arbore-vignettes:${ARBORE_IMAGE_TAG:-latest}
     container_name: arbore-${ARBORE_ENV:-prod}-vignettes-ouvrier
+    logging:
+      driver: journald
+      options:
+        tag: "{{.Name}}"
     profiles: ["vignettes"]
     restart: unless-stopped
     command: ["--surveiller"]
@@ -449,6 +455,10 @@ services:
       dockerfile: Dockerfile
     image: ghcr.io/arboreteam/arbore-vignettes:${ARBORE_IMAGE_TAG:-latest}
     container_name: arbore-${ARBORE_ENV:-prod}-vignettes-ouvrier-prod
+    logging:
+      driver: journald
+      options:
+        tag: "{{.Name}}"
     profiles: ["vignettes-prod"]
     restart: unless-stopped
     command: ["--surveiller"]

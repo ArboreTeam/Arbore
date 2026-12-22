@@ -210,3 +210,33 @@ Tous les retours haptiques passent par `ArboreFeedback` (`ArboreUi/ArboreUi/Feed
 - Un seul titre, celui du jardin. La marge de contenu (`Spacing.tabBarClearance`) laisse la dernière carte au-dessus de la barre d'onglets d'iOS 26.
 
 Au 14/12/2026, aucune fiche du catalogue ne porte `matureWidthCm` : tous les cercles sont de 40 cm en pointillés, et l'alerte ne se déclenche pas.
+
+## Texte agrandi (tailles Accessibilité)
+
+Le texte suit le réglage de taille d'iOS (`ArboreFont.scaled`,
+`ArboreDesign.Typography`). Aux tailles Accessibilité (AX1 à AX5), trois
+utilitaires de `ArboreUi/ArboreUi/DesignSystem/TexteAgrandi.swift` gardent les
+écrans lisibles, et sont les seuls à employer :
+
+- `AccessibleHStack` : côte à côte au réglage habituel, empilé et aligné à
+  gauche aux tailles Accessibilité. Passe par `AnyLayout`, donc les vues gardent
+  leur état quand la taille change. Ne pas réécrire la bascule
+  `VStackLayout`/`HStackLayout` à la main.
+- `lineLimitHorsAccessibilite(n)` : `lineLimit(n)` au réglage habituel, sans
+  limite aux tailles Accessibilité.
+- `ColonneDefilante` : un écran sans défilement au réglage habituel, qui défile
+  dès que le texte agrandi ne tient plus (localisation du jardin, acceptation
+  en invité). Sans elle, iOS coupe les textes pour les faire tenir.
+
+Le calendrier de l'onglet Soins passe de sept à quatre colonnes aux tailles
+Accessibilité, et chaque case porte alors son jour de la semaine.
+
+Zones de toucher : `clipShape` coupe le dessin, pas le toucher, et un fond
+transparent ne capte rien. Un bouton à photo débordante ou sans fond déclare
+donc sa zone avec `contentShape` ; l'onglet, le jour ou la carte choisis portent
+`.isSelected`. `ZonesDeToucherUITests` le vérifie.
+
+Quatre éléments de navigation plafonnent leur taille de texte ; la liste et
+leur raison sont dans la section 9 du UI Kit (`docs/design-system/index.html`).
+Les captures en Accessibilité 3 se vérifient avec `scripts/verify-display.sh`
+(voir [`../testing/ios.md`](../testing/ios.md)).

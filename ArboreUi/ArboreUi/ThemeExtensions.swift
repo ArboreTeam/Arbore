@@ -11,6 +11,25 @@ enum L10n {
         String(format: t(key, comment: comment), locale: AppLocale.current, arguments: arguments)
     }
 
+    /// Libellé VoiceOver de la case d'acceptation des documents : la phrase
+    /// entière, avec les deux documents qu'elle fait accepter (A27).
+    static var libelleAcceptationDocuments: String {
+        [t("AUTH_AGREE_CHECKBOX"), t("AUTH_AGREE_TERMS"), t("AUTH_AGREE_AND"), t("AUTH_AGREE_PRIVACY")]
+            .joined(separator: " ")
+    }
+
+    /// Jour et mois dans la langue de l'app (« 21 décembre », « December 21 »),
+    /// pour qu'un jour du calendrier ne soit pas annoncé par son seul chiffre
+    /// (A27).
+    static func jourEtMois(_ date: Date, locale: Locale = AppLocale.current, calendar: Calendar = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.setLocalizedDateFormatFromTemplate("dMMMM")
+        return formatter.string(from: date)
+    }
+
     static func displayGardenName(_ name: String) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalized = trimmed

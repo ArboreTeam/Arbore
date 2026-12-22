@@ -38,6 +38,9 @@ struct PlantPlacementQueueBar: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(L10n.f("AR_QUEUE_ACCESSIBILITY_FORMAT",
                                            queue.headPosition, queue.total, tete.plant.displayName))
+                // Un rôle : sans trait, VoiceOver lisait « À placer… » sans
+                // dire ce que c'était (A30). Texte qui change à chaque pose.
+                .accessibilityAddTraits([.isStaticText, .updatesFrequently])
                 .accessibilityIdentifier(Self.accessibilityIdentifier)
 
                 Spacer(minLength: 4)
@@ -63,12 +66,16 @@ struct PlantPlacementQueueBar: View {
                 }
 
                 if !suivantes.isEmpty {
-                    Button(L10n.t("AR_QUEUE_SKIP"), action: onSkip)
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundStyle(ArboreDesign.Colors.primaryGreen)
-                        .padding(.horizontal, 10)
-                        .frame(height: 32)
-                        .accessibilityHint(L10n.t("AR_QUEUE_SKIP_HINT"))
+                    Button(action: onSkip) {
+                        Text(L10n.t("AR_QUEUE_SKIP"))
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(ArboreDesign.Colors.primaryGreen)
+                            .padding(.horizontal, 10)
+                            .frame(height: 32)
+                            // Même dessin, mais 44 pt qui réagissent (A32).
+                            .zoneDeToucherMinimale()
+                    }
+                    .accessibilityHint(L10n.t("AR_QUEUE_SKIP_HINT"))
                 }
             }
             .padding(.horizontal, 12)

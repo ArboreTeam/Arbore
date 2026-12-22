@@ -396,6 +396,7 @@ struct GardenDetailsPage: View {
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject private var notificationRouter: NotificationRouter
     @Environment(\.dismiss) var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     // ViewModel pour la Map
     @StateObject private var mapViewModel = Garden2DViewModel()
@@ -668,6 +669,7 @@ struct GardenDetailsPage: View {
             }
 
             Text(L10n.displayGardenName(currentGardenName))
+                .accessibilityAddTraits(.isHeader)
                 .font(ArboreFont.scaled(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                 .lineLimit(1)
@@ -802,10 +804,15 @@ struct GardenDetailsPage: View {
     private var careContent: some View {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xl) {
             VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
-                HStack {
+                // « + Planifier » passe sous le titre aux tailles Accessibilité :
+                // à côté, il devenait « + Pla… » et coupait « Aujourd'hui »
+                // (accessibilité A14 et A15).
+                AccessibleHStack(stackedSpacing: ArboreDesign.Spacing.sm) {
                     SectionTitle(title: L10n.t("CARE_TODAY_SECTION"))
 
-                    Spacer()
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer()
+                    }
 
                     if !placedPlants.isEmpty {
                         Button(action: { openRoutineCreation() }) {
@@ -817,7 +824,8 @@ struct GardenDetailsPage: View {
                             }
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
-                            .frame(height: 30)
+                            .padding(.vertical, 4)
+                            .frame(minHeight: 30)
                             .background(ArboreDesign.Colors.softSurface)
                             .clipShape(Capsule())
                         }
@@ -2090,11 +2098,19 @@ struct GardenDetailsPage: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.82)
                 .frame(maxWidth: .infinity)
-                .frame(height: 40)
+                .frame(minHeight: 40)
                 .background(tab == selectedTab ? primary : Color.clear)
                 .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.medium, style: .continuous))
+                // Un fond transparent ne capte pas le toucher : sans forme
+                // déclarée, l'onglet non choisi ne réagissait que sur son
+                // texte. 2 pt de plus en haut et en bas, pris sur la marge du
+                // sélecteur, donnent 44 pt sans changer le dessin (A20).
+                .padding(.vertical, 2)
+                .contentShape(Rectangle())
+                .padding(.vertical, -2)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(tab == selectedTab ? .isSelected : [])
     }
 
     private func placeholder(title: String, subtitle: String) -> some View {
@@ -2741,21 +2757,26 @@ private struct GardenStatBadge: View {
     let title: String
     let value: String
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             // Une icône par carte, sans pastille : elle porte déjà ses couleurs.
             SettingsIconBadge(icon: icon, size: 38)
 
+            // Une ligne au réglage habituel ; autant qu'il faut aux tailles
+            // Accessibilité, où « Surface » devenait « Sur… » et la valeur
+            // disparaissait (accessibilité A14).
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(ArboreDesign.Typography.caption)
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .lineLimit(1)
+                    .lineLimitHorsAccessibilite(1)
 
                 Text(value)
                     .font(ArboreFont.scaled(size: 16, weight: .bold))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .lineLimit(1)
+                    .lineLimitHorsAccessibilite(1)
                     .minimumScaleFactor(0.8)
             }
 
@@ -2778,10 +2799,15 @@ private struct GardenStatsGrid: View {
     let plantCount: Int
     let taskCount: Int
 
-    private let columns = [
-        GridItem(.flexible(), spacing: ArboreDesign.Spacing.sm),
-        GridItem(.flexible(), spacing: ArboreDesign.Spacing.sm)
-    ]
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Deux colonnes, une seule aux tailles Accessibilité (accessibilité A14).
+    private var columns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: ArboreDesign.Spacing.sm),
+            count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        )
+    }
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: ArboreDesign.Spacing.sm) {
@@ -2874,7 +2900,16 @@ private struct CareMonthCalendar: View {
     @Binding var visibleMonth: Date
 
     private let calendar = Calendar.current
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Sept colonnes au réglage habituel. Aux tailles Accessibilité, un nombre
+    /// à deux chiffres ne tient plus dans un septième de l'écran (« … »,
+    /// accessibilité A19) : quatre colonnes, et chaque case porte son jour de
+    /// la semaine, puisque les colonnes ne le disent plus.
+    private var grandTexte: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 0), count: grandTexte ? 4 : 7)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: ArboreDesign.Spacing.md) {
@@ -2920,21 +2955,23 @@ private struct CareMonthCalendar: View {
                         }
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                         .padding(.horizontal, ArboreDesign.Spacing.sm)
-                        .frame(height: 30)
+                        .frame(minHeight: 30)
                         .background(ArboreDesign.Colors.softSurface)
                         .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
 
                     LazyVGrid(columns: columns, spacing: 8) {
-                        ForEach(weekdaySymbols, id: \.self) { day in
-                            Text(day)
-                                .font(ArboreFont.scaled(size: 11, weight: .bold))
-                                .foregroundColor(ArboreDesign.Colors.textSecondary)
-                                .frame(maxWidth: .infinity)
+                        if !grandTexte {
+                            ForEach(weekdaySymbols, id: \.self) { day in
+                                Text(day)
+                                    .font(ArboreFont.scaled(size: 11, weight: .bold))
+                                    .foregroundColor(ArboreDesign.Colors.textSecondary)
+                                    .frame(maxWidth: .infinity)
+                            }
                         }
 
-                        ForEach(monthDates, id: \.self) { date in
+                        ForEach(grandTexte ? datesDuMois : monthDates, id: \.self) { date in
                             calendarDay(date)
                         }
                     }
@@ -2955,12 +2992,21 @@ private struct CareMonthCalendar: View {
             }
         } label: {
             VStack(spacing: 4) {
+                if grandTexte {
+                    Text(weekdaySymbol(for: date))
+                        .font(ArboreFont.scaled(size: 11, weight: .bold))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .fixedSize()
+                }
+
                 Text("\(calendar.component(.day, from: date))")
                     .font(ArboreFont.scaled(size: 13, weight: isSelected || isToday ? .bold : .semibold))
                     .foregroundColor(isSelected ? .white : (isCurrentMonth ? ArboreDesign.Colors.textPrimary : ArboreDesign.Colors.textSecondary.opacity(0.55)))
-                    .frame(width: 30, height: 30)
+                    .fixedSize()
+                    .padding(grandTexte ? 6 : 0)
+                    .frame(minWidth: 30, minHeight: 30)
                     .background(isSelected ? ArboreDesign.Colors.primaryGreen : (isToday ? ArboreDesign.Colors.softSurface : Color.clear))
-                    .clipShape(Circle())
+                    .clipShape(Capsule())
 
                 HStack(spacing: 2) {
                     ForEach(Array(dayItems.prefix(3))) { item in
@@ -2972,11 +3018,15 @@ private struct CareMonthCalendar: View {
                 .frame(height: 5)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 48)
+            .frame(minHeight: 48)
             .opacity(isCurrentMonth ? 1 : 0.55)
+            // Toute la case réagit, pas seulement le chiffre (A20).
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(L10n.f("CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT", calendar.component(.day, from: date), dayItems.count))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        // Le jour avec son mois : « 21, 1 action » ne disait pas lequel (A27).
+        .accessibilityLabel(L10n.f("CARE_DAY_ACTIONS_ACCESSIBILITY_FORMAT", L10n.jourEtMois(date), dayItems.count))
     }
 
     private var monthTitle: String {
@@ -2990,6 +3040,18 @@ private struct CareMonthCalendar: View {
         let symbols = calendar.shortStandaloneWeekdaySymbols
         let first = calendar.firstWeekday - 1
         return (Array(symbols[first...]) + Array(symbols[..<first])).map { $0.replacingOccurrences(of: ".", with: "").capitalized }
+    }
+
+    private func weekdaySymbol(for date: Date) -> String {
+        calendar.shortStandaloneWeekdaySymbols[calendar.component(.weekday, from: date) - 1]
+            .replacingOccurrences(of: ".", with: "")
+            .capitalized
+    }
+
+    /// Les seuls jours du mois affiché : sans colonnes par jour de la semaine,
+    /// les jours des mois voisins n'alignent plus rien.
+    private var datesDuMois: [Date] {
+        monthDates.filter { calendar.isDate($0, equalTo: visibleMonth, toGranularity: .month) }
     }
 
     private var monthDates: [Date] {
@@ -3046,13 +3108,17 @@ private struct CareCalendarAgendaRow: View {
                 .frame(width: 32, height: 32)
                 .background(item.tint.opacity(0.12))
                 .clipShape(Circle())
+                // Décorative : le texte voisin porte le sens. Sans ça, VoiceOver lit le nom du symbole (A25).
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: ArboreDesign.Spacing.xs) {
+                // Titre et échéance l'un sous l'autre aux tailles
+                // Accessibilité (« Couper… », « Dema… » sinon).
+                AccessibleHStack(spacing: ArboreDesign.Spacing.xs) {
                     Text(item.title)
                         .font(ArboreFont.scaled(size: 14, weight: .bold))
                         .foregroundColor(ArboreDesign.Colors.textPrimary)
-                        .lineLimit(1)
+                        .lineLimitHorsAccessibilite(1)
 
                     Spacer(minLength: 0)
 
@@ -3060,24 +3126,27 @@ private struct CareCalendarAgendaRow: View {
                         .font(ArboreFont.scaled(size: 11, weight: .bold))
                         .foregroundColor(status.color)
                         .padding(.horizontal, 7)
-                        .frame(height: 24)
+                        .padding(.vertical, 3)
+                        .frame(minHeight: 24)
                         .background(status.color.opacity(0.12))
                         .clipShape(Capsule())
-                        .lineLimit(1)
+                        .lineLimitHorsAccessibilite(1)
                 }
 
                 Text("\(PlantDisplayName.clean(item.plantName)) • \(item.subtitle)")
                     .font(ArboreDesign.Typography.caption)
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .lineLimit(2)
+                    .lineLimitHorsAccessibilite(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: ArboreDesign.Spacing.sm) {
+                AccessibleHStack(spacing: ArboreDesign.Spacing.sm) {
                     Button(action: onComplete) {
                         Label(item.completionTitle, systemImage: "checkmark")
                             .font(ArboreFont.scaled(size: 12, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
-                            .frame(height: 30)
+                            .padding(.vertical, 4)
+                            .frame(minHeight: 30)
                             .background(ArboreDesign.Colors.softSurface)
                             .clipShape(Capsule())
                     }
@@ -3088,7 +3157,8 @@ private struct CareCalendarAgendaRow: View {
                             .font(ArboreFont.scaled(size: 12, weight: .bold))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
-                            .frame(height: 30)
+                            .padding(.vertical, 4)
+                            .frame(minHeight: 30)
                             .background(ArboreDesign.Colors.softSurface.opacity(0.7))
                             .clipShape(Capsule())
                     }
@@ -3114,13 +3184,18 @@ private struct CareTaskCard: View {
     let onComplete: () -> Void
     let onSkip: () -> Void
 
+    /// Aux tailles de texte Accessibilité, les éléments côte à côte passent
+    /// les uns sous les autres : à côté de l'icône et de la pastille, le titre
+    /// n'avait plus que quelques lettres de large (« Arro/ser », « Auj… »,
+    /// accessibilité A14 et A15). La bascule est faite par `AccessibleHStack`.
+
     var body: some View {
         AppCard {
-            HStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
+            AccessibleHStack(alignment: .top, spacing: ArboreDesign.Spacing.md) {
                 SettingsIconBadge(systemImage: systemImage, tint: tint, size: 44)
 
                 VStack(alignment: .leading, spacing: ArboreDesign.Spacing.sm) {
-                    HStack(alignment: .firstTextBaseline, spacing: ArboreDesign.Spacing.sm) {
+                    AccessibleHStack(alignment: .firstTextBaseline, spacing: ArboreDesign.Spacing.sm, stackedSpacing: ArboreDesign.Spacing.xs) {
                         Text(title)
                             .font(ArboreDesign.Typography.cardTitle)
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
@@ -3132,10 +3207,11 @@ private struct CareTaskCard: View {
                             .font(ArboreFont.scaled(size: 12, weight: .bold))
                             .foregroundColor(tint)
                             .padding(.horizontal, ArboreDesign.Spacing.sm)
-                            .frame(height: 26)
+                            .padding(.vertical, 4)
+                            .frame(minHeight: 26)
                             .background(tint.opacity(0.12))
                             .clipShape(Capsule())
-                            .lineLimit(1)
+                            .lineLimitHorsAccessibilite(1)
                     }
 
                     Text("\(PlantDisplayName.clean(plantName)) • \(subtitle)")
@@ -3143,7 +3219,7 @@ private struct CareTaskCard: View {
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    HStack(spacing: ArboreDesign.Spacing.sm) {
+                    AccessibleHStack(spacing: ArboreDesign.Spacing.sm) {
                         Button(action: onComplete) {
                             HStack(spacing: 6) {
                                 Image(systemName: "checkmark")
@@ -3153,7 +3229,8 @@ private struct CareTaskCard: View {
                             }
                             .foregroundColor(Color.white)
                             .padding(.horizontal, ArboreDesign.Spacing.md)
-                            .frame(height: 34)
+                            .padding(.vertical, 6)
+                            .frame(minHeight: 34)
                             .background(ArboreDesign.Colors.primaryButton)
                             .clipShape(Capsule())
                         }
@@ -3164,7 +3241,8 @@ private struct CareTaskCard: View {
                                 .font(ArboreFont.scaled(size: 13, weight: .bold))
                                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                                 .padding(.horizontal, ArboreDesign.Spacing.md)
-                                .frame(height: 34)
+                                .padding(.vertical, 6)
+                                .frame(minHeight: 34)
                                 .background(ArboreDesign.Colors.softSurface)
                                 .clipShape(Capsule())
                         }
@@ -3297,19 +3375,23 @@ private struct CareUpcomingRow: View {
     let tint: Color
 
     var body: some View {
-        HStack(spacing: ArboreDesign.Spacing.sm) {
+        // Empilé aux tailles Accessibilité : à côté de l'icône et de
+        // l'échéance, le titre finissait en « Mettre… » et l'échéance en
+        // « Dans… » (vérification d'affichage du 21/12).
+        AccessibleHStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: systemImage)
                 .font(ArboreFont.scaled(size: 14, weight: .semibold))
                 .foregroundColor(tint)
                 .frame(width: 34, height: 34)
                 .background(tint.opacity(0.12))
                 .clipShape(Circle())
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(ArboreDesign.Typography.body)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
-                    .lineLimit(1)
+                    .lineLimitHorsAccessibilite(1)
 
                 // La ligne porte la consigne entière (plante, quantité,
                 // fréquence, heure) : elle passe à la ligne plutôt que de
@@ -3321,16 +3403,17 @@ private struct CareUpcomingRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Spacer(minLength: ArboreDesign.Spacing.sm)
+            Spacer(minLength: 0)
 
             Text(status)
                 .font(ArboreFont.scaled(size: 12, weight: .semibold))
                 .foregroundColor(tint)
                 .padding(.horizontal, ArboreDesign.Spacing.sm)
-                .frame(height: 28)
+                .padding(.vertical, 4)
+                .frame(minHeight: 28)
                 .background(tint.opacity(0.12))
                 .clipShape(Capsule())
-                .lineLimit(1)
+                .lineLimitHorsAccessibilite(1)
         }
         .padding(ArboreDesign.Spacing.md)
         .background(ArboreDesign.Colors.card)
@@ -3352,6 +3435,7 @@ private struct CareRoutineSetupRow: View {
                 .font(ArboreFont.scaled(size: 13, weight: .semibold))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 30, height: 30)
+                .accessibilityHidden(true)
                 .background(ArboreDesign.Colors.softSurface)
                 .clipShape(Circle())
 
@@ -3386,26 +3470,33 @@ private struct CarePlantStatusRow: View {
     let tint: Color
 
     var body: some View {
-        HStack(spacing: ArboreDesign.Spacing.sm) {
-            Circle()
-                .fill(tint)
-                .frame(width: 10, height: 10)
+        // Aux tailles Accessibilité, l'échéance passe sous le nom : à côté,
+        // « Lavande vraie » devenait « Lavand… » et « Aujourd'hui »
+        // « Aujour… » (vérification d'affichage du 21/12).
+        AccessibleHStack(spacing: ArboreDesign.Spacing.sm) {
+            HStack(spacing: ArboreDesign.Spacing.sm) {
+                Circle()
+                    .fill(tint)
+                    .frame(width: 10, height: 10)
+                    .accessibilityHidden(true)
 
-            Text(name)
-                .font(ArboreDesign.Typography.body)
-                .foregroundColor(ArboreDesign.Colors.textPrimary)
-                .lineLimit(1)
+                Text(name)
+                    .font(ArboreDesign.Typography.body)
+                    .foregroundColor(ArboreDesign.Colors.textPrimary)
+                    .lineLimitHorsAccessibilite(1)
+            }
 
-            Spacer(minLength: ArboreDesign.Spacing.sm)
+            Spacer(minLength: 0)
 
             Text(status)
                 .font(ArboreFont.scaled(size: 12, weight: .semibold))
                 .foregroundColor(tint)
                 .padding(.horizontal, ArboreDesign.Spacing.sm)
-                .frame(height: 28)
+                .padding(.vertical, 4)
+                .frame(minHeight: 28)
                 .background(tint.opacity(0.12))
                 .clipShape(Capsule())
-                .lineLimit(1)
+                .lineLimitHorsAccessibilite(1)
         }
         .padding(ArboreDesign.Spacing.md)
         .background(ArboreDesign.Colors.card)

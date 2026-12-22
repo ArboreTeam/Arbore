@@ -69,6 +69,8 @@ def _emit(job: Job) -> None:
             try:
                 queue.put_nowait(msg)
             except asyncio.QueueFull:
+                # Abonné trop lent : il perd ce message, le suivant porte
+                # l'état complet de la tâche.
                 pass
         _loop.call_soon_threadsafe(_push)
 

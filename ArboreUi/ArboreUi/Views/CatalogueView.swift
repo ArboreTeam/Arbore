@@ -6,6 +6,7 @@ struct CatalogueView: View {
     @State private var showArticleDetail = false
     @State private var selectedPlant: Plant?
     @EnvironmentObject var themeManager: ThemeManager
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     // Données et état
     @State private var searchText = ""
@@ -108,9 +109,14 @@ struct CatalogueView: View {
                                 .offset(x: 10, y: -10)
                         }
                     }
+                    // 44 × 44 pt qui réagissent (A32). La barre perd ses
+                    // marges verticales en échange : sa hauteur ne bouge pas.
+                    .zoneDeToucherMinimale()
                 }
+                // VoiceOver lisait « Modifier », le nom du symbole.
+                .accessibilityLabel(L10n.t("AR_CATALOG_FILTERS_TITLE"))
             }
-            .padding(.vertical, 12)
+            .padding(.vertical, 1)
             .padding(.horizontal, 16)
             .background(
                 RoundedRectangle(cornerRadius: 20)
@@ -158,10 +164,13 @@ struct CatalogueView: View {
                 }
             } else {
                 ScrollView {
-                    LazyVGrid(columns: [
-                        GridItem(.flexible(), spacing: 16),
-                        GridItem(.flexible(), spacing: 16)
-                    ], spacing: 20) { // Espace vertical augmenté
+                    // Une seule colonne aux tailles Accessibilité : sur deux, le
+                    // nom des plantes n'avait que quelques lettres de large
+                    // (accessibilité A14).
+                    LazyVGrid(columns: Array(
+                        repeating: GridItem(.flexible(), spacing: 16),
+                        count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+                    ), spacing: 20) { // Espace vertical augmenté
                         
                         ForEach(filteredPlants) { plant in
                             NavigationLink(destination: PlantDetailView(plantID: plant.id, previewPlant: plant)) {
@@ -174,8 +183,11 @@ struct CatalogueView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 10)
-                    .padding(.bottom, 40) // Marge pour le bas de l'écran
                 }
+                // Même marge que le jardin : la dernière carte remonte au-dessus
+                // de la barre d'onglets d'iOS 26. Les 40 pt d'avant la laissaient
+                // dessous, surtout sur une colonne aux tailles Accessibilité.
+                .contentMargins(.bottom, ArboreDesign.Spacing.tabBarClearance, for: .scrollContent)
                 .scrollIndicators(.hidden) // Cache la barre de défilement pour un look plus propre
             }
         }

@@ -102,60 +102,72 @@ struct PlantDetailView: View {
     // MARK: - TOP BAR
 
     private var topBar: some View {
-        ZStack(alignment: .bottom) {
-            ArboreDesign.Colors.background
-                .ignoresSafeArea(edges: .top)
-                .frame(height: 64)
-
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .ignoresSafeArea(edges: .top)
-                .frame(height: 64)
-                .opacity(scrollOffset < 58 ? 1 : 0)
-                .animation(.easeInOut(duration: 0.2), value: scrollOffset)
-
-            HStack {
-                Button(action: { dismiss() }) {
-                    Image(systemName: "chevron.left")
-                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                        .font(.headline)
-                        .frame(width: 28, height: 28)
-                }
-                .buttonStyle(.plain)
-
-                Spacer()
-
-                VStack(spacing: 2) {
-                    if let name = displayPlant?.displayName, !name.isEmpty {
-                        Text(name)
-                            .font(ArboreFont.scaled(size: 19, weight: .bold))
-                            .foregroundColor(ArboreDesign.Colors.textPrimary)
-                            .lineLimit(1)
-                    } else {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(ArboreDesign.Colors.textMuted.opacity(0.28))
-                            .frame(width: 118, height: 17)
-                    }
-
-                    if let displayedPlantType {
-                        Text(displayedPlantType)
-                            .font(ArboreDesign.Typography.caption)
-                            .foregroundColor(ArboreDesign.Colors.textSecondary)
-                            .lineLimit(1)
-                    } else {
-                        RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(ArboreDesign.Colors.textMuted.opacity(0.18))
-                            .frame(width: 82, height: 10)
-                    }
-                }
-
-                Spacer()
-
-                Color.clear
-                    .frame(width: 28, height: 28)
+        HStack {
+            Button(action: { dismiss() }) {
+                Image(systemName: "chevron.left")
+                    .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                    .font(.headline)
+                    // Cible de 44 × 44 pt (UI Kit §9) ; le chevron reste à la
+                    // même place, la marge de la barre passe de 18 à 10 pt.
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 10)
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t("COMMON_BACK"))
+
+            Spacer()
+
+            VStack(spacing: 2) {
+                if let name = displayPlant?.displayName, !name.isEmpty {
+                    Text(name)
+                        .font(ArboreFont.scaled(size: 19, weight: .bold))
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
+                        .multilineTextAlignment(.center)
+                        .lineLimitHorsAccessibilite(1)
+                } else {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(ArboreDesign.Colors.textMuted.opacity(0.28))
+                        .frame(width: 118, height: 17)
+                }
+
+                if let displayedPlantType {
+                    Text(displayedPlantType)
+                        .font(ArboreDesign.Typography.caption)
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .lineLimitHorsAccessibilite(1)
+                } else {
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(ArboreDesign.Colors.textMuted.opacity(0.18))
+                        .frame(width: 82, height: 10)
+                }
+            }
+
+            Spacer()
+
+            // Même largeur que le bouton retour : le titre reste centré.
+            Color.clear
+                .frame(width: 44, height: 44)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 10)
+        .padding(.bottom, 10)
+        // La barre suit la hauteur du titre au lieu de 64 pt fixes : aux
+        // tailles Accessibilité, le nom passe à la ligne au lieu d'être
+        // coupé (« Lavande v… », accessibilité A14). Elle plafonne à la
+        // première de ces tailles, comme une barre de navigation d'iOS.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(minHeight: 64, alignment: .bottom)
+        .background(alignment: .bottom) {
+            ZStack {
+                ArboreDesign.Colors.background
+
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .opacity(scrollOffset < 58 ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.2), value: scrollOffset)
+            }
+            .ignoresSafeArea(edges: .top)
         }
     }
 
@@ -287,6 +299,8 @@ struct PlantDetailView: View {
                         )
                         .font(ArboreDesign.Typography.bodySmall.weight(.semibold))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                        // 44 pt de haut au moins (A32).
+                        .zoneDeToucherMinimale()
                     }
                     .buttonStyle(.plain)
                 }
@@ -316,6 +330,8 @@ struct PlantDetailView: View {
             HStack(spacing: 8) {
                 Image(systemName: "sparkle.magnifyingglass")
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                    // Décorative : le texte voisin porte le sens. Sans ça, VoiceOver lit le nom du symbole (A25).
+                    .accessibilityHidden(true)
                 Text(L10n.t("PLANTDETAIL_ESSENTIALS_TITLE"))
                     .font(ArboreDesign.Typography.sectionTitle)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
@@ -495,6 +511,7 @@ struct PlantDetailView: View {
                             Text(L10n.t("PLANTDETAIL_GALLERY_SEE_ALL"))
                                 .font(ArboreDesign.Typography.bodySmall.weight(.semibold))
                                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                                .zoneDeToucherMinimale()
                         }
                         .buttonStyle(.plain)
                     }
@@ -686,6 +703,7 @@ struct GeneralInfoGridView: View {
             HStack(spacing: 8) {
                 Image(systemName: "doc.text.below.ecg.fill")
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                    .accessibilityHidden(true)
                     Text(L10n.t("PLANTDETAIL_CARE_GUIDE_TITLE"))
                     .font(ArboreDesign.Typography.sectionTitle)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)

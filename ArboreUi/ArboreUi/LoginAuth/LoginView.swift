@@ -50,6 +50,7 @@ struct LoginView: View {
                         VStack(spacing: 25) {
                             VStack(spacing: 8) {
                                 Text("Arbore")
+                                    .accessibilityAddTraits(.isHeader)
                                     .font(ArboreFont.scaled(size: 42, weight: .bold, design: .rounded))
                                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -63,6 +64,7 @@ struct LoginView: View {
 
                             VStack(spacing: 14) {
                                 TextField("", text: $email)
+                                    .accessibilityLabel(L10n.t("AUTH_EMAIL"))
                                     .placeholder(when: email.isEmpty) {
                                         Text(L10n.t("AUTH_EMAIL")).foregroundColor(ArboreDesign.Colors.placeholder)
                                     }
@@ -86,6 +88,7 @@ struct LoginView: View {
                                     Group {
                                         if isPasswordVisible {
                                             TextField("", text: $password)
+                                                .accessibilityLabel(L10n.t("AUTH_PASSWORD"))
                                                 .focused($focusedField, equals: .password)
                                                 .placeholder(when: password.isEmpty) {
                                                     Text(L10n.t("AUTH_PASSWORD")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -94,6 +97,7 @@ struct LoginView: View {
                                                 .onSubmit { loginUser() }
                                         } else {
                                             SecureField("", text: $password)
+                                                .accessibilityLabel(L10n.t("AUTH_PASSWORD"))
                                                 .focused($focusedField, equals: .password)
                                                 .placeholder(when: password.isEmpty) {
                                                     Text(L10n.t("AUTH_PASSWORD")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -113,21 +117,17 @@ struct LoginView: View {
                                             .animation(.easeInOut(duration: 0.2), value: focusedField == .password)
                                     )
 
-                                    Button(action: {
-                                        withAnimation { isPasswordVisible.toggle() }
-                                    }) {
-                                        Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
-                                            .resizable()
-                                            .frame(width: 18, height: 18)
-                                            .foregroundColor(ArboreDesign.Colors.textSecondary)
-                                            .padding(.trailing, 12)
-                                    }
+                                    PasswordVisibilityButton(isVisible: $isPasswordVisible)
+                                        .padding(.trailing, 2)
                                 }
 
                                 HStack {
                                     Spacer()
-                                    Button(L10n.t("AUTH_FORGOT_PASSWORD")) {
+                                    Button {
                                         showReset = true
+                                    } label: {
+                                        Text(L10n.t("AUTH_FORGOT_PASSWORD"))
+                                            .zoneDeToucherMinimale()
                                     }
                                     .padding(.trailing, 4)
                                     .font(.footnote)
@@ -209,6 +209,7 @@ struct LoginView: View {
                                         Text(NSLocalizedString("AUTH_AGREE_TERMS", comment: ""))
                                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                             .underline()
+                                            .zoneDeToucherMinimale()
                                     }
 
                                     HStack(spacing: 4) {
@@ -219,6 +220,7 @@ struct LoginView: View {
                                             Text(NSLocalizedString("AUTH_AGREE_PRIVACY", comment: ""))
                                                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                                 .underline()
+                                                .zoneDeToucherMinimale()
                                         }
                                     }
                                 }
@@ -238,6 +240,7 @@ struct LoginView: View {
                                     Text(L10n.t("AUTH_SIGN_UP"))
                                         .fontWeight(.semibold)
                                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                                        .zoneDeToucherMinimale()
                                 }
                             }
                             .font(.footnote)

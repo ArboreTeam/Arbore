@@ -23,24 +23,22 @@ struct SafetyStepView: View {
             ArboreDesign.Colors.background
                 .ignoresSafeArea()
             
-            VStack(spacing: 24) {
-                // Header
+            WizardStepScaffold {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.t("WIZARD_SAFETY_TITLE"))
+                        .accessibilityAddTraits(.isHeader)
                         .font(ArboreFont.scaled(size: 26, weight: .bold))
                         .fixedSize(horizontal: false, vertical: true)
                     
                     Text(L10n.t("WIZARD_SAFETY_SUBTITLE"))
                         .font(ArboreFont.scaled(size: 15))
                         .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
-                
-                // 🔽 plus de Spacer ici
-                
-                // Liste des options
+            } choices: {
                 VStack(spacing: 16) {
                     ForEach(SafetyOption.allCases) { option in
                         ImprovedSelectableCard(
@@ -53,10 +51,10 @@ struct SafetyStepView: View {
                     }
                 }
                 .padding(.horizontal, 24)
-                
-                Spacer()    // on garde celui-ci pour pousser les boutons en bas
-                
-                // Boutons
+                // L'ombre de la dernière carte ne se fait pas rogner par le
+                // bord de la zone de défilement.
+                .padding(.vertical, 12)
+            } buttons: {
                 VStack(spacing: 12) {
                     Button(action: onNext) {
                         HStack {

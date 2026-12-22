@@ -78,6 +78,7 @@ faire disparaître une plante.
 | `scripts/check-feedback-central.py` | Contrôle de la CI (job `ios_ui`) : aucun générateur haptique, `.sensoryFeedback`, moteur Core Haptics ni son système hors d'`ArboreFeedback`, sauf les 5 lignes du code inactif, marquées et plafonnées. |
 | `ArboreUi/ArboreUiTests/AISuggestionLoadingTests.swift` | Chargement du jardin suggéré : l'étape affichée avance avec le temps, reste sur la dernière si le calcul dure, ne sort jamais de la liste ; chaque étape est traduite. Avec `GardenSuggestionCategoryTests`, aucune plante suggérée n'est cochée d'office. |
 | `ArboreUi/ArboreUiTests/PlantPlacementQueueTests.swift` | File « à placer » : tête = première plante prête, téléchargement en cours jamais en tête, pose qui fait avancer le compteur, « Passer », vignette en tête, suspension sans vidage, fin de file, file enregistrée avec le jardin et relue, ancien jardin sans file ; consigne qui nomme la plante en tête. |
+| `ArboreUi/ArboreUiTests/LibellesAccessibiliteTests.swift` | Libellés VoiceOver composés : jour et mois dans les 4 langues (« 21 décembre », « December 21 », « 21. Dezember », « 21 de diciembre »), case d'acceptation qui nomme les deux documents, valeur de compatibilité (« 72 %, Bonne compatibilité »). |
 
 ## Tests UI (XCUITest)
 
@@ -88,8 +89,13 @@ faire disparaître une plante.
 | `ArboreUi/ArboreUiUITests/VerificationAffichageUITests.swift` | Capture des écrans pour `scripts/verify-display.sh` : photographie chaque écran du jardin factice et consigne son arbre d'accessibilité. **Sauté** sans `ARBORE_VERIFY_DISPLAY=1`, donc jamais exécuté par le job `ios_ui`. |
 | `ArboreUi/ArboreUiUITests/PanneauPlanteUITests.swift` | Vérification rapide du panneau de plante du plan : touche une plante du jardin factice, photographie le panneau, contrôle qu'il n'affiche pas d'état de santé inconnu et que les boutons de zoom restent atteignables. **Sauté** sans `ARBORE_VERIFY_DISPLAY=1`, donc jamais exécuté par le job `ios_ui`. |
 | `ArboreUi/ArboreUiUITests/PlanJardinUITests.swift` | Plan du jardin sur le jardin factice : « Voir détails » de la fiche courte ouvre la fiche complète, et « Recentrer » n'apparaît qu'après un pincement, reste dans le cadre du plan, puis disparaît. Sans variable d'environnement. |
+| `ArboreUi/ArboreUiUITests/ZonesDeToucherUITests.swift` | Zones de toucher sur le jardin factice : le bord d'une carte de style choisit cette carte et non sa voisine, les onglets Plan et Soins et les jours du calendrier réagissent hors de leur texte et annoncent lequel est choisi. Sans variable d'environnement. |
+| `ArboreUi/ArboreUiUITests/QuestionnaireEtapesUITests.swift` | Appuis répétés dans le questionnaire de création, sur le jardin factice : « Continuer » et « Retour » ne changent que d'une étape, et le scan ne se saute pas. Sans variable d'environnement. |
+| `ArboreUi/ArboreUiUITests/AuditAccessibiliteUITests.swift` | Audit d'accessibilité automatique d'Xcode (`performAccessibilityAudit(for: .all)`) sur les écrans du jardin factice : relève chaque alerte avec son élément, une capture et l'arbre d'accessibilité, page par page. Il relève, il ne juge pas : jamais en échec à cause d'une alerte. **Sauté** sans `ARBORE_AUDIT_A11Y=1`, donc jamais exécuté par le job `ios_ui` ; lancé à la main (voir [Audit d'accessibilité automatique](#audit-daccessibilité-automatique)). |
 | `ArboreUi/ArboreUiUITests/RappelArrosageUITests.swift` | Rappels d'arrosage sur le jardin factice : intervalle tiré de `wateringIntervalDays` (2 à 4 jours donne 2, 7 à 14 donne hebdomadaire), en espagnol et en allemand, 7 jours sans donnée, réglage de l'utilisateur repris, choix de l'utilisateur gardé quand la fiche arrive après (`-mockDelaiFiche`). Une capture par étape. Sans variable d'environnement. |
 | `ArboreUi/ArboreUiUITests/DatesRappelUITests.swift` | Dates du formulaire de rappel dans les 4 langues : « Commencer le » (« 14 déc. 2026 », « 14 dic 2026 », « 14.12.2026 », « 14 Dec 2026 »), calendrier ouvert, langue choisie dans l'app qui l'emporte, heure en 24 h hors anglais. Une capture par langue. Avec `AppLocaleTests` (le réglage « système » donne la locale de l'appareil). |
+| `ArboreUi/ArboreUiUITests/LibellesAccessibiliteUITests.swift` | Ce que VoiceOver lit, sur le jardin factice : aucune icône lue par son nom de symbole (A25), « Scanner la pièce en 3D » désactivée sans LiDAR (A26), case d'acceptation qui nomme les deux documents et jour du calendrier annoncé avec son mois (A27), compatibilité du jardin suggéré lue en une fois (A30). Les titres (A23) se relèvent avec idb : XCUITest n'expose pas ce trait. Sans variable d'environnement. |
+| `ArboreUi/ArboreUiUITests/ZonesDeToucher44UITests.swift` | Zones de toucher d'au moins 44 × 44 pt (UI Kit §9, A32) sur la connexion, l'inscription, l'acceptation en invité, la fiche, le catalogue, le jardin suggéré et la file « à placer » ; un appui sous le texte de « Mot de passe oublié ? » ouvre la réinitialisation ; l'œil du mot de passe grandit en AX5 et se nomme « Afficher le mot de passe » puis « Masquer le mot de passe » (A28). |
 
 > `ArboreUi/ArboreUiTests/ArboreUiTests.swift` est un placeholder utilisant le nouveau framework `Testing` ; les tests substantiels utilisent XCTest. Le projet `ArboreARkit` dispose aussi de cibles de tests (placeholders) buildées en CI avec `continue-on-error`.
 
@@ -128,7 +134,12 @@ jardin factice supprime ce risque :
 - `-mockScreen <nom>` ouvre un écran à sa vraie place dans l'app (`accueil`,
   `catalogue`, `fiche`, `sante`, `guide-lumiere`, `guide-eau`, `guide-sol`,
   `guide-securite`, `guide-cycle`, `guide-entretien`, `profil`, `jardin-plan`,
-  `jardin-soins`, `questionnaire-<étape>`, `celebration`).
+  `jardin-soins`, `questionnaire-<étape>`, `questionnaire-lieu`, `celebration`) ;
+- trois options servent l'audit d'accessibilité : `-mockSansReperage` laisse
+  les icônes de la DA masquées de l'accessibilité, comme dans l'app réelle
+  (sans lui, elles portent `arbore-icon:<nom>` pour ce script) ;
+  `-mockDeconnecte` ouvre l'écran de connexion ; `-mockSansJardin` donne un
+  compte sans jardin.
 
 Le code vit dans `ArboreUi/ArboreUi/MockGarden/`, entièrement sous `#if DEBUG`,
 comme chacune de ses accroches. Le script le vérifie avant de compiler
@@ -174,6 +185,35 @@ de `npx` s'il y est, sinon installé dans `~/Library/Caches/arbore-verify-displa
 L'outil de mesure d'image est un fichier Swift compilé à la volée. L'archive du
 kit se passe par `--kit-zip` ou `ARBORE_KIT_ZIP` et se décompresse dans
 `/tmp/arbore-kit/<version>`.
+
+## Audit d'accessibilité automatique
+
+`AuditAccessibiliteUITests` passe l'audit d'Xcode, tous types confondus, sur
+les écrans du jardin factice, et écrit pour chaque page un JSON (alertes,
+élément visé, arbre d'accessibilité) et une capture. Le tri entre vrais défauts
+et faux positifs se fait ensuite, à la main. Il ne tourne pas en CI : sans
+`ARBORE_AUDIT_A11Y=1`, il rend un `XCTSkip`.
+
+Les noms d'écran sont ceux de `-mockScreen`, plus `connexion`, `inscription`,
+`acceptation-invite`, `accueil-sans-jardin` et `mesure-ra` (vue RA du tracé, en
+mode simulé). La taille du texte se règle sur le simulateur avant le lancement.
+
+```sh
+cd ArboreUi
+xcrun simctl ui <UDID> content_size large      # ou accessibility-extra-extra-extra-large
+TEST_RUNNER_ARBORE_AUDIT_A11Y=1 \
+TEST_RUNNER_ARBORE_AUDIT_OUT="$PWD/build/audit" \
+TEST_RUNNER_ARBORE_AUDIT_VARIANTE=defaut \
+TEST_RUNNER_ARBORE_AUDIT_ECRANS=connexion,accueil,fiche \
+xcodebuild test -workspace ArboreUi.xcworkspace -scheme ArboreUi \
+  -destination "platform=iOS Simulator,id=<UDID>" -parallel-testing-enabled NO \
+  -only-testing:ArboreUiUITests/AuditAccessibiliteUITests
+```
+
+Les relevés vont dans `<ARBORE_AUDIT_OUT>/<variante>/<écran>__pNN.json|png`.
+Limites : l'audit d'Apple ne donne pas de gravité, ne remplace pas une écoute
+avec VoiceOver sur un iPhone, et celui de Soins en Accessibilité 5 ne se termine
+pas (boucle dans le contrôle d'Apple).
 
 ## Exécution
 

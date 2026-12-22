@@ -10,6 +10,10 @@ extension View {
             if shouldShow {
                 placeholder()
                     .padding(.horizontal, 10)
+                    // Le champ porte déjà ce nom : lu à part, il venait après
+                    // un « champ de texte » anonyme (accessibilité A17).
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
             }
             self
         }

@@ -364,83 +364,104 @@ enum BackendErrorMessage {
 /// dirait pas de QUOI il s'agit ne serait qu'une formalité de plus à balayer,
 /// et c'est précisément ce que l'acceptation par l'usage avait de faible.
 private struct GuestAcceptanceSheet: View {
+    /// En hauteur moyenne, iOS 26 affiche la feuille réduite (386/402) :
+    /// 46 pt ici donnent 44 pt à l'écran, mesurés au simulateur (A32).
+    static let coteDansLaFeuille: CGFloat = 46
+    /// Hauteur à l'ouverture : tout le contenu, « Retour » compris, sur un
+    /// iPhone 17 Pro au texte par défaut (vérifié en capture).
+    static let hauteurOuverte = PresentationDetent.fraction(0.62)
+
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var hasAccepted = false
     var onAccepted: () -> Void
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 18) {
-                Text(L10n.t("GUEST_ACCEPT_TITLE"))
-                    .font(ArboreFont.scaled(size: 22, weight: .bold, design: .rounded))
-                    .foregroundColor(ArboreDesign.Colors.textPrimary)
+            ColonneDefilante {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(L10n.t("GUEST_ACCEPT_TITLE"))
+                        .accessibilityAddTraits(.isHeader)
+                        .font(ArboreFont.scaled(size: 22, weight: .bold, design: .rounded))
+                        .foregroundColor(ArboreDesign.Colors.textPrimary)
 
-                Text(L10n.t("GUEST_ACCEPT_BODY"))
-                    .font(ArboreFont.scaled(size: 15))
-                    .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    Text(L10n.t("GUEST_ACCEPT_BODY"))
+                        .font(ArboreFont.scaled(size: 15))
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Button(action: { hasAccepted.toggle() }) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Image(systemName: hasAccepted ? "checkmark.square.fill" : "square")
-                                .foregroundColor(hasAccepted ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary)
-                            Text(L10n.t("AUTH_AGREE_CHECKBOX"))
-                                .foregroundColor(ArboreDesign.Colors.textSecondary)
-                                .multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Button(action: { hasAccepted.toggle() }) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Image(systemName: hasAccepted ? "checkmark.square.fill" : "square")
+                                    .foregroundColor(hasAccepted ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.textSecondary)
+                                Text(L10n.t("AUTH_AGREE_CHECKBOX"))
+                                    .foregroundColor(ArboreDesign.Colors.textSecondary)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            // Toute la ligne réagit, sur 44 pt de haut au moins (A32).
+                            .frame(minHeight: Self.coteDansLaFeuille)
+                            .contentShape(Rectangle())
                         }
-                    }
-                    .accessibilityLabel(L10n.t("AUTH_AGREE_CHECKBOX"))
-                    .accessibilityAddTraits(hasAccepted ? [.isButton, .isSelected] : .isButton)
+                        // La case dit ce qu'elle fait accepter : « J'ai lu et j'accepte
+                        // les » seul laissait la phrase en suspens (A27).
+                        .accessibilityLabel(L10n.libelleAcceptationDocuments)
+                        .accessibilityAddTraits(hasAccepted ? [.isButton, .isSelected] : .isButton)
 
-                    VStack(spacing: 2) {
-                        NavigationLink(destination: TermsConditionsView()) {
-                            Text(NSLocalizedString("AUTH_AGREE_TERMS", comment: ""))
-                                .foregroundColor(ArboreDesign.Colors.primaryGreen)
-                                .underline()
-                        }
-
-                        HStack(spacing: 4) {
-                            Text(NSLocalizedString("AUTH_AGREE_AND", comment: ""))
-                                .foregroundColor(ArboreDesign.Colors.textSecondary)
-
-                            NavigationLink(destination: PrivacyPolicyView()) {
-                                Text(NSLocalizedString("AUTH_AGREE_PRIVACY", comment: ""))
+                        VStack(spacing: 2) {
+                            NavigationLink(destination: TermsConditionsView()) {
+                                Text(NSLocalizedString("AUTH_AGREE_TERMS", comment: ""))
                                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                     .underline()
+                                    .zoneDeToucherMinimale(Self.coteDansLaFeuille)
+                            }
+
+                            AccessibleHStack(spacing: 4) {
+                                Text(NSLocalizedString("AUTH_AGREE_AND", comment: ""))
+                                    .foregroundColor(ArboreDesign.Colors.textSecondary)
+
+                                NavigationLink(destination: PrivacyPolicyView()) {
+                                    Text(NSLocalizedString("AUTH_AGREE_PRIVACY", comment: ""))
+                                        .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                                        .underline()
+                                        .zoneDeToucherMinimale(Self.coteDansLaFeuille)
+                                }
                             }
                         }
+                        .font(.footnote)
                     }
-                    .font(.footnote)
-                }
 
-                Spacer(minLength: 0)
+                    Spacer(minLength: 0)
 
-                Button(action: {
-                    dismiss()
-                    onAccepted()
-                }) {
-                    Text(L10n.t("COMMON_CONTINUE"))
-                        .fontWeight(.semibold)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(hasAccepted ? ArboreDesign.Colors.primaryButton : ArboreDesign.Colors.primaryButton.opacity(0.4))
-                        .cornerRadius(ArboreDesign.Radius.button)
-                }
-                .disabled(!hasAccepted)
+                    Button(action: {
+                        dismiss()
+                        onAccepted()
+                    }) {
+                        Text(L10n.t("COMMON_CONTINUE"))
+                            .fontWeight(.semibold)
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(hasAccepted ? ArboreDesign.Colors.primaryButton : ArboreDesign.Colors.primaryButton.opacity(0.4))
+                            .cornerRadius(ArboreDesign.Radius.button)
+                    }
+                    .disabled(!hasAccepted)
 
-                Button(action: { dismiss() }) {
-                    Text(L10n.t("COMMON_BACK"))
-                        .font(ArboreFont.scaled(size: 15, weight: .medium, design: .rounded))
-                        .foregroundColor(ArboreDesign.Colors.textSecondary)
-                        .frame(maxWidth: .infinity)
+                    Button(action: { dismiss() }) {
+                        Text(L10n.t("COMMON_BACK"))
+                            .font(ArboreFont.scaled(size: 15, weight: .medium, design: .rounded))
+                            .foregroundColor(ArboreDesign.Colors.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: Self.coteDansLaFeuille)
+                            .contentShape(Rectangle())
+                    }
                 }
+                .padding(24)
             }
-            .padding(24)
-            .frame(maxHeight: .infinity, alignment: .top)
             .background(ArboreDesign.Colors.background)
         }
-        .presentationDetents([.medium, .large])
+        // Le texte agrandi remplit déjà la demi-feuille : elle s'ouvre en grand.
+        // Sinon, un peu plus que la moitié : les zones de toucher de 44 pt
+        // (A32) allongent le contenu, et « Retour » passait sous le bord.
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [Self.hauteurOuverte, .large])
     }
 }

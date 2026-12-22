@@ -132,6 +132,7 @@ struct ReAuthView: View {
 
     var emailField: some View {
         TextField("", text: $email)
+            .accessibilityLabel(L10n.t("AUTH_EMAIL"))
             .placeholder(when: email.isEmpty) {
                 Text(L10n.t("AUTH_EMAIL")).foregroundColor(.gray)
             }
@@ -151,12 +152,14 @@ struct ReAuthView: View {
             Group {
                 if isPasswordVisible {
                     TextField("", text: $password)
+                        .accessibilityLabel(L10n.t("AUTH_PASSWORD"))
                         .placeholder(when: password.isEmpty) {
                             Text(L10n.t("AUTH_PASSWORD")).foregroundColor(.gray)
                         }
                         .focused($focusedField, equals: .password)
                 } else {
                     SecureField("", text: $password)
+                        .accessibilityLabel(L10n.t("AUTH_PASSWORD"))
                         .placeholder(when: password.isEmpty) {
                             Text(L10n.t("AUTH_PASSWORD")).foregroundColor(.gray)
                         }

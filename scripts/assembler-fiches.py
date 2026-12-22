@@ -141,6 +141,7 @@ def _decoder(valeur: str) -> str:
     try:
         valeur = json.loads(f'"{valeur}"')
     except ValueError:
+        # Pas une chaîne JSON : la valeur est gardée telle quelle (voir plus haut).
         pass
     valeur = html.unescape(valeur)
     valeur = re.sub(r"<[^>]+>", " ", valeur)

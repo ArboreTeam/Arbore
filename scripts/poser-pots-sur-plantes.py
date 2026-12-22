@@ -209,7 +209,8 @@ def main() -> int:
     ap.add_argument("--out", help="fichier d'opérations à écrire")
     args = ap.parse_args()
 
-    etat = json.load(open(args.etat, encoding="utf-8"))
+    with open(args.etat, encoding="utf-8") as f:
+        etat = json.load(f)
     ops = operations(etat)
 
     validees = sum(1 for p in (etat.get("plantes") or {}).values()

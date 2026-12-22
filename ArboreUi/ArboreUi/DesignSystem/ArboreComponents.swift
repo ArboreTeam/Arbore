@@ -27,6 +27,7 @@ struct AppHeader: View {
             VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
                 Text(title)
                     .font(ArboreDesign.Typography.pageTitle)
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
 
                 if let subtitle {
@@ -76,8 +77,15 @@ struct AppButtonStyle: ButtonStyle {
         configuration.label
             .font(ArboreDesign.Typography.button)
             .foregroundColor(foregroundColor)
+            // Hauteur minimale et non fixe : aux tailles Accessibilité, le
+            // libellé passe à la ligne au lieu de finir en « Se déconne… »
+            // (vérification d'affichage du 21/12). Au réglage habituel, il
+            // tient sur une ligne et le bouton garde sa hauteur.
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, ArboreDesign.Spacing.md)
+            .padding(.vertical, ArboreDesign.Spacing.sm)
             .frame(maxWidth: .infinity)
-            .frame(height: height)
+            .frame(minHeight: height)
             .background(backgroundColor)
             .clipShape(RoundedRectangle(cornerRadius: ArboreDesign.Radius.button, style: .continuous))
             .overlay(
@@ -164,14 +172,7 @@ struct AppTextField: View {
             }
 
             if isSecure {
-                Button {
-                    isPasswordVisible.toggle()
-                } label: {
-                    Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
-                        .font(ArboreFont.scaled(size: 17, weight: .semibold))
-                        .foregroundColor(ArboreDesign.Colors.textSecondary)
-                }
-                .buttonStyle(.plain)
+                PasswordVisibilityButton(isVisible: $isPasswordVisible)
             }
         }
         .frame(height: 50)
@@ -305,6 +306,7 @@ struct SectionTitle: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(ArboreDesign.Typography.sectionTitle)
+                .accessibilityAddTraits(.isHeader)
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
 
             Spacer()
@@ -556,6 +558,7 @@ struct SettingsIconBadge: View {
 
     var body: some View {
         if let icon {
+            // Déjà masquée de l'accessibilité par `ArboreIcon`.
             ArboreIcon(icon, size: size)
         } else {
             Image(systemName: systemImage)
@@ -564,6 +567,10 @@ struct SettingsIconBadge: View {
                 .frame(width: size, height: size)
                 .background(tint.opacity(0.14))
                 .clipShape(RoundedRectangle(cornerRadius: min(ArboreDesign.Radius.medium, size / 3), style: .continuous))
+                // Pastille décorative : elle accompagne toujours un titre,
+                // qui porte le sens. Sans ça, VoiceOver lisait le nom du
+                // symbole, « leaf » par exemple (A25).
+                .accessibilityHidden(true)
         }
     }
 }
@@ -641,5 +648,42 @@ struct SettingsDivider: View {
     var body: some View {
         Divider()
             .background(ArboreDesign.Colors.border)
+    }
+}
+
+
+// MARK: - Zones de toucher (UI Kit §9, accessibilité A28 et A32)
+
+extension View {
+    /// Zone de toucher d'au moins 44 × 44 pt, le repère d'Apple et du UI Kit
+    /// (§9), sans changer le dessin : le cadre s'agrandit autour du contenu,
+    /// et toute sa surface réagit. À poser dans le `label` d'un bouton, pas
+    /// autour : c'est le label qui fixe la zone qui réagit.
+    ///
+    /// `cote` sert aux feuilles qu'iOS affiche réduites (hauteur moyenne :
+    /// 386/402 de la largeur), où 46 pt donnent 44 à l'écran.
+    func zoneDeToucherMinimale(_ cote: CGFloat = 44) -> some View {
+        frame(minWidth: cote, minHeight: cote)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Œil d'un champ de mot de passe. Il grandit avec le texte (A28 : il restait
+/// à 18 pt aux tailles Accessibilité), réagit sur 44 × 44 pt (A32) et dit ce
+/// qu'il fait : VoiceOver lisait « Afficher », le nom du symbole.
+struct PasswordVisibilityButton: View {
+    @Binding var isVisible: Bool
+
+    var body: some View {
+        Button {
+            withAnimation { isVisible.toggle() }
+        } label: {
+            Image(systemName: isVisible ? "eye.slash" : "eye")
+                .font(ArboreFont.scaled(size: 17, weight: .semibold))
+                .foregroundColor(ArboreDesign.Colors.textSecondary)
+                .zoneDeToucherMinimale()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.t(isVisible ? "AUTH_HIDE_PASSWORD" : "AUTH_SHOW_PASSWORD"))
     }
 }

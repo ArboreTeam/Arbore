@@ -89,6 +89,7 @@ Après le scan, le wizard peut ajouter la localisation approximative et appeler 
 | Situation | Comportement |
 |---|---|
 | « Retour » sur la première étape (`spaceType`) | `GardenWizardStep.previous(of:in:)` rend `nil` : le wizard se ferme, comme avec le X. Le bouton n'est jamais inerte. |
+| Appuis répétés sur « Continuer » ou « Retour » | Un seul compte par changement d'étape (`GardenWizardTapGuard`). Sans jardin créé, rien ne mène au-delà de `scanMethod`. |
 | `spaceType` modifié en arrière | `visibleSteps` recalculé : passer de `garden` à `indoor` retire `soil`. Un `onChange(of: visibleSteps)` repositionne l'étape courante si elle disparaît. |
 | Backend down au tracé (`scanMethod`) | `POST /gardens` lève une `NetworkError` ; message inline « Impossible de créer le jardin. Réessayez. » et nouvelle tentative possible. |
 | LiDAR sélectionné mais non supporté | Ne devrait pas arriver (carte grisée). Sinon `LiDARScanWizardView` affiche « Scan 3D indisponible » et propose de revenir au choix. |

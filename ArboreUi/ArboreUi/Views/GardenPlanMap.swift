@@ -329,6 +329,8 @@ struct GardenPlanMap: View {
                 }
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(ArboreDesign.Colors.primaryGreen)
+                // 44 pt de haut au moins (A32).
+                .zoneDeToucherMinimale()
             }
             .accessibilityIdentifier("plan.crowded.adjust")
         }

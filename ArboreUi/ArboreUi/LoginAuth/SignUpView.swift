@@ -62,6 +62,7 @@ struct SignUpView: View {
                 VStack(spacing: 25) {
                     VStack(spacing: 8) {
                         Text("Arbore")
+                            .accessibilityAddTraits(.isHeader)
                             .font(ArboreFont.scaled(size: 42, weight: .bold, design: .rounded))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
 
@@ -82,6 +83,7 @@ struct SignUpView: View {
 
                     VStack(spacing: 14) {
                         TextField("", text: $firstName)
+                            .accessibilityLabel(L10n.t("AUTH_FIRST_NAME"))
                             .focused($focusedField, equals: .name)
                             .placeholder(when: firstName.isEmpty) {
                                 Text(L10n.t("AUTH_FIRST_NAME")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -99,6 +101,7 @@ struct SignUpView: View {
                             .onSubmit { focusedField = .email }
 
                         TextField("", text: $lastName)
+                            .accessibilityLabel(L10n.t("AUTH_LAST_NAME"))
                             .focused($focusedField, equals: .name)
                             .placeholder(when: lastName.isEmpty) {
                                 Text(L10n.t("AUTH_LAST_NAME")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -116,6 +119,7 @@ struct SignUpView: View {
                             .onSubmit { focusedField = .email }
 
                         TextField("", text: $email)
+                            .accessibilityLabel(L10n.t("AUTH_EMAIL"))
                             .focused($focusedField, equals: .email)
                             .placeholder(when: email.isEmpty) {
                                 Text(L10n.t("AUTH_EMAIL")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -136,6 +140,7 @@ struct SignUpView: View {
                             Group {
                                 if isPasswordVisible {
                                     TextField("", text: $password)
+                                        .accessibilityLabel(L10n.t("AUTH_PASSWORD"))
                                         .focused($focusedField, equals: .password)
                                         .placeholder(when: password.isEmpty) {
                                             Text(L10n.t("AUTH_PASSWORD")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -143,6 +148,7 @@ struct SignUpView: View {
                                         .submitLabel(.go)
                                 } else {
                                     SecureField("", text: $password)
+                                        .accessibilityLabel(L10n.t("AUTH_PASSWORD"))
                                         .focused($focusedField, equals: .password)
                                         .placeholder(when: password.isEmpty) {
                                             Text(L10n.t("AUTH_PASSWORD")).foregroundColor(ArboreDesign.Colors.placeholder)
@@ -160,15 +166,8 @@ struct SignUpView: View {
                                     .stroke(focusedField == .password ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 1)
                             )
 
-                            Button(action: {
-                                isPasswordVisible.toggle()
-                            }) {
-                                Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
-                                    .resizable()
-                                    .frame(width: 18, height: 18)
-                                    .foregroundColor(ArboreDesign.Colors.textSecondary)
-                                    .padding(.trailing, 12)
-                            }
+                            PasswordVisibilityButton(isVisible: $isPasswordVisible)
+                                .padding(.trailing, 2)
                         }
                     }
                     .padding(.horizontal, 30)
@@ -185,8 +184,13 @@ struct SignUpView: View {
                                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                                     .multilineTextAlignment(.leading)
                             }
+                            // Toute la ligne réagit, sur 44 pt de haut au moins (A32).
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
-                        .accessibilityLabel(L10n.t("AUTH_AGREE_CHECKBOX"))
+                        // La case dit ce qu'elle fait accepter : « J'ai lu et j'accepte
+                        // les » seul laissait la phrase en suspens (A27).
+                        .accessibilityLabel(L10n.libelleAcceptationDocuments)
                         .accessibilityAddTraits(hasAcceptedDocuments ? [.isButton, .isSelected] : .isButton)
 
                         VStack(spacing: 2) {
@@ -194,6 +198,7 @@ struct SignUpView: View {
                                 Text(NSLocalizedString("AUTH_AGREE_TERMS", comment: ""))
                                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                     .underline()
+                                    .zoneDeToucherMinimale()
                             }
 
                             HStack(spacing: 4) {
@@ -204,6 +209,7 @@ struct SignUpView: View {
                                     Text(NSLocalizedString("AUTH_AGREE_PRIVACY", comment: ""))
                                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                         .underline()
+                                        .zoneDeToucherMinimale()
                                 }
                             }
                         }
@@ -296,6 +302,7 @@ struct SignUpView: View {
                                 Text(L10n.t("AUTH_LOGIN"))
                                     .fontWeight(.semibold)
                                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
+                                    .zoneDeToucherMinimale()
                             }
                         }
                         .font(.footnote)

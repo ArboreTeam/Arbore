@@ -270,7 +270,7 @@
 "PRIVACY_SECTION_DATA_ITEM3" = "Gardens & AR: selected plants, 3D positions, questionnaire answers, city and approximate location if you allow it.";
 "PRIVACY_SECTION_DATA_ITEM4" = "Consent records: type, version, server date and the app's user agent. Your IP address is never kept with a consent.";
 "PRIVACY_SECTION_DATA_ITEM5" = "Kept on your device: raw camera and LiDAR images, motion data and ARKit world maps. A photo is uploaded only when you add it to chat or plant diagnosis.";
-"PRIVACY_SECTION_DATA_ITEM6" = "Health diagnosis & assistant: photos you submit for a diagnosis, and your messages, are sent to our servers and then to Mistral AI, hosted in the European Union, for analysis. Model training: [À COMPLÉTER: Mistral setting]. Retention at Mistral: [À COMPLÉTER].";
+"PRIVACY_SECTION_DATA_ITEM6" = "Health diagnosis & assistant: photos you submit for a diagnosis, and your messages, are sent to our servers and then to Mistral AI, hosted in the European Union, for analysis. Model training: turned off in our Mistral console, as are experimental (Labs) models. Retention at Mistral: for the time needed to produce the response, then 30 rolling days for abuse monitoring, per Mistral AI's privacy policy (https://legal.mistral.ai/terms/privacy-policy, version of 3 September 2026).";
 "PRIVACY_SECTION_DATA_ITEM7" = "Technical logs: your IP address is processed to limit abuse and keep the service secure. It is never stored in the database, and only appears in server logs in truncated form (for example 92.184.105.x), for 30 days.";
 "PRIVACY_SECTION_DATA_ITEM8" = "Crash reports: anonymous by default — call stack, app version and device model, with no identifier at all. If you turn on “Link diagnostics to my account”, your Firebase identifier is added so several incidents can be linked.";
 
@@ -298,7 +298,7 @@
 
 // Sharing
 "PRIVACY_SECTION_SHARING_TITLE" = "Sharing & recipients";
-"PRIVACY_SECTION_SHARING_ITEM1" = "Processors: Firebase (Google) and Google or Apple sign-in; MongoDB Atlas (region: [À COMPLÉTER]); OVHcloud (Gravelines, France), which hosts our server; Cloudflare; Mistral AI for health diagnosis and the assistant; Sentry for crash reports; geo.api.gouv.fr and Météo-France for your garden's climate (city or position rounded to about 1 km, then the département number); Apple for address search, and iCloud Mail for support@arbore.app.";
+"PRIVACY_SECTION_SHARING_ITEM1" = "Processors: Firebase (Google) and Google or Apple sign-in; MongoDB Atlas (AWS Paris, eu-west-3 region, replicated on 3 nodes); OVHcloud (Gravelines, France), which hosts our server; Cloudflare; Mistral AI for health diagnosis and the assistant; Sentry for crash reports; geo.api.gouv.fr and Météo-France for your garden's climate (city or position rounded to about 1 km, then the département number); Apple for address search, and iCloud Mail for support@arbore.app.";
 "PRIVACY_SECTION_SHARING_ITEM2" = "No advertising and no cross-app tracking.";
 "PRIVACY_SECTION_SHARING_ITEM3" = "We never sell your data. Transfers are limited to what is necessary and governed by contract.";
 
@@ -322,7 +322,7 @@
 
 // International transfers
 "PRIVACY_SECTION_TRANSFERS_TITLE" = "International transfers";
-"PRIVACY_SECTION_TRANSFERS_ITEM1" = "When data is processed outside the EU/EEA (e.g. by Google, Apple, MongoDB, Cloudflare), we rely on appropriate safeguards: Standard Contractual Clauses and, where applicable, the EU–US Data Privacy Framework. Health diagnosis and the assistant are processed within the European Union, and crash reports are stored there. However, all exchanges with our server, photos and messages included, pass encrypted through Cloudflare, a US company, and Sentry is also a US company.";
+"PRIVACY_SECTION_TRANSFERS_ITEM1" = "When data is processed outside the EU/EEA (e.g. by Google, Apple, Cloudflare), we rely on appropriate safeguards: Standard Contractual Clauses and, where applicable, the EU–US Data Privacy Framework. Our database is hosted in Paris and does not leave the Union. Health diagnosis and the assistant are processed within the European Union, and crash reports are stored there. However, all exchanges with our server, photos and messages included, pass encrypted through Cloudflare, a US company, and Sentry is also a US company.";
 
 // Contact
 "PRIVACY_CONTACT_TITLE" = "Contact us";

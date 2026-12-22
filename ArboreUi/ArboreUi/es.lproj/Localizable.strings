@@ -251,7 +251,7 @@
 "PRIVACY_SECTION_DATA_ITEM3" = "Jardines y RA: plantas seleccionadas, posiciones 3D, respuestas, ciudad y ubicación aproximada si la autorizas.";
 "PRIVACY_SECTION_DATA_ITEM4" = "Consentimientos: tipo, versión, fecha del servidor y agente de usuario de la app. Tu dirección IP nunca se guarda con un consentimiento.";
 "PRIVACY_SECTION_DATA_ITEM5" = "Permanecen en tu dispositivo: imágenes brutas de cámara y LiDAR, movimiento y mapas ARKit. Solo se envía una foto si la añades al chat o al diagnóstico.";
-"PRIVACY_SECTION_DATA_ITEM6" = "Diagnóstico de salud y asistente: las fotos que envías para un diagnóstico, así como tus mensajes, se transmiten a nuestros servidores y luego a Mistral AI, alojado en la Unión Europea, para su análisis. Entrenamiento de modelos: [À COMPLÉTER: ajuste de Mistral]. Conservación en Mistral: [À COMPLÉTER].";
+"PRIVACY_SECTION_DATA_ITEM6" = "Diagnóstico de salud y asistente: las fotos que envías para un diagnóstico, así como tus mensajes, se transmiten a nuestros servidores y luego a Mistral AI, alojado en la Unión Europea, para su análisis. Entrenamiento de modelos: desactivado en nuestra consola de Mistral, al igual que los modelos experimentales (Labs). Conservación en Mistral: el tiempo necesario para generar la respuesta y, después, 30 días continuos para detectar abusos, según la política de privacidad de Mistral AI (https://legal.mistral.ai/terms/privacy-policy, versión del 3 de septiembre de 2026).";
 "PRIVACY_SECTION_DATA_ITEM7" = "Registros técnicos: tu dirección IP se trata para limitar los abusos y proteger el servicio. Nunca se guarda en la base de datos y solo aparece truncada en los registros del servidor (por ejemplo 92.184.105.x), durante 30 días.";
 "PRIVACY_SECTION_DATA_ITEM8" = "Informes de fallos: anónimos por defecto — pila de llamadas, versión de la app y modelo de dispositivo, sin ningún identificador. Si activas «Vincular los diagnósticos a mi cuenta», se añade tu identificador de Firebase para vincular varios incidentes.";
 
@@ -279,7 +279,7 @@
 
 // Compartición
 "PRIVACY_SECTION_SHARING_TITLE" = "Comparticion y destinatarios";
-"PRIVACY_SECTION_SHARING_ITEM1" = "Encargados: Firebase (Google) y el inicio de sesión con Google o Apple; MongoDB Atlas (región: [À COMPLÉTER]); OVHcloud (Gravelines, Francia), que aloja nuestro servidor; Cloudflare; Mistral AI para el diagnóstico de salud y el asistente; Sentry para los informes de fallos; geo.api.gouv.fr y Météo-France para el clima de tu jardín (ciudad o posición redondeada a 1 km aprox., luego número de departamento); Apple para la búsqueda de direcciones e iCloud Mail para support@arbore.app.";
+"PRIVACY_SECTION_SHARING_ITEM1" = "Encargados: Firebase (Google) y el inicio de sesión con Google o Apple; MongoDB Atlas (AWS París, región eu-west-3, replicado en 3 nodos); OVHcloud (Gravelines, Francia), que aloja nuestro servidor; Cloudflare; Mistral AI para el diagnóstico de salud y el asistente; Sentry para los informes de fallos; geo.api.gouv.fr y Météo-France para el clima de tu jardín (ciudad o posición redondeada a 1 km aprox., luego número de departamento); Apple para la búsqueda de direcciones e iCloud Mail para support@arbore.app.";
 "PRIVACY_SECTION_SHARING_ITEM2" = "Sin publicidad y sin seguimiento entre aplicaciones.";
 "PRIVACY_SECTION_SHARING_ITEM3" = "Nunca vendemos tus datos. Las transferencias se limitan a lo necesario y están reguladas por contrato.";
 
@@ -303,7 +303,7 @@
 
 // Transferencias internacionales
 "PRIVACY_SECTION_TRANSFERS_TITLE" = "Transferencias internacionales";
-"PRIVACY_SECTION_TRANSFERS_ITEM1" = "Cuando se tratan datos fuera de la UE/EEE (p. ej. por Google, Apple, MongoDB, Cloudflare), aplicamos garantías adecuadas: cláusulas contractuales tipo y, cuando corresponde, el Marco UE–EE. UU. de Privacidad de Datos. El diagnóstico de salud y el asistente se tratan dentro de la Unión Europea, y los informes de fallos se almacenan allí. Sin embargo, todos los intercambios con nuestro servidor, fotos y mensajes incluidos, pasan cifrados por Cloudflare, empresa estadounidense, y Sentry también es una empresa estadounidense.";
+"PRIVACY_SECTION_TRANSFERS_ITEM1" = "Cuando se tratan datos fuera de la UE/EEE (p. ej. por Google, Apple, Cloudflare), aplicamos garantías adecuadas: cláusulas contractuales tipo y, cuando corresponde, el Marco UE–EE. UU. de Privacidad de Datos. Nuestra base de datos está alojada en París y no sale de la Unión. El diagnóstico de salud y el asistente se tratan dentro de la Unión Europea, y los informes de fallos se almacenan allí. Sin embargo, todos los intercambios con nuestro servidor, fotos y mensajes incluidos, pasan cifrados por Cloudflare, empresa estadounidense, y Sentry también es una empresa estadounidense.";
 
 // Contacto
 "PRIVACY_CONTACT_TITLE" = "Contactar con nosotros";

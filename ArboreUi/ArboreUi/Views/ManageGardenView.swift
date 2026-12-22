@@ -513,7 +513,7 @@ struct GardenDetailsPage: View {
                     .padding(.horizontal, ArboreDesign.Spacing.screenHorizontal)
                     .padding(.top, ArboreDesign.Spacing.lg)
                 }
-                .contentMargins(.bottom, ArboreDesign.Spacing.tabBarClearance, for: .scrollContent)
+                .contentMargins(.bottom, margeBasDuContenu, for: .scrollContent)
                 .scrollIndicators(.hidden)
             }
             
@@ -522,14 +522,18 @@ struct GardenDetailsPage: View {
                 Button {
                     handleFloatingAction()
                 } label: {
+                    // Taille fixe : le rond ne grandit pas avec le texte, et
+                    // l'icône agrandie en sortait aux tailles Accessibilité.
                     Image(systemName: floatingActionIcon)
-                        .font(ArboreFont.scaled(size: 18, weight: .bold))
+                        .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(Color.white)
-                        .frame(width: 56, height: 56)
+                        .frame(width: Self.tailleBoutonFlottant, height: Self.tailleBoutonFlottant)
                         .background(ArboreDesign.Colors.primaryButton)
                         .clipShape(Circle())
                         .shadow(color: ArboreDesign.Colors.primaryGreen.opacity(0.28), radius: 12, x: 0, y: 7)
                 }
+                // VoiceOver lisait le nom du symbole.
+                .accessibilityLabel(L10n.t("ROUTINE_CREATE_TITLE"))
                 .padding(.trailing, ArboreDesign.Spacing.screenHorizontal)
                 .padding(.bottom, ArboreDesign.Spacing.md)
             }
@@ -1155,6 +1159,21 @@ struct GardenDetailsPage: View {
         formatter.locale = Locale.current
         formatter.dateFormat = "d MMMM"
         return L10n.f("CARE_AGENDA_DATE_FORMAT", formatter.string(from: selectedCareDate))
+    }
+
+    static let tailleBoutonFlottant: CGFloat = 56
+
+    /// Sous Soins, le bas de la liste doit pouvoir remonter au-dessus du bouton
+    /// flottant : sa marge du bas, sa hauteur, puis un espacement. La marge de
+    /// la barre d'onglets reste le minimum.
+    static func margeBasDuContenu(avecBoutonFlottant: Bool) -> CGFloat {
+        let barre = ArboreDesign.Spacing.tabBarClearance
+        guard avecBoutonFlottant else { return barre }
+        return max(barre, ArboreDesign.Spacing.md + tailleBoutonFlottant + ArboreDesign.Spacing.md)
+    }
+
+    private var margeBasDuContenu: CGFloat {
+        Self.margeBasDuContenu(avecBoutonFlottant: selectedTab == .tasks)
     }
 
     private var floatingActionIcon: String {

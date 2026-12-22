@@ -80,6 +80,8 @@ faire disparaître une plante.
 | `ArboreUi/ArboreUiTests/PlantPlacementQueueTests.swift` | File « à placer » : tête = première plante prête, téléchargement en cours jamais en tête, pose qui fait avancer le compteur, « Passer », vignette en tête, suspension sans vidage, fin de file, file enregistrée avec le jardin et relue, ancien jardin sans file ; consigne qui nomme la plante en tête. |
 | `ArboreUi/ArboreUiTests/ContrastesCouleursTests.swift` | Contrastes WCAG des jetons de couleur, recalculés dans les deux thèmes (UI Kit §9 v0.23, A24 et A31) : texte d'exemple des champs sur carte et sur fond, pastilles de Soins dans leur teinte à 12 %, scores de compatibilité, jours hors du mois, blanc sur le bouton destructif (4,5 au moins) ; contour du cercle de choix non coché (3 au moins). |
 | `ArboreUi/ArboreUiTests/MargeBoutonFlottantTests.swift` | Sous Soins, la marge du bas de la liste laisse la place du bouton flottant (sa marge, ses 56 pt, un espacement), jamais moins que celle de la barre d'onglets. |
+| `ArboreUi/ArboreUiTests/PlanTailleDuTexteTests.swift` | Plan du jardin (A29) : les noms des plantes et l'échelle gardent 10 pt par défaut, grandissent avec le texte et s'arrêtent à `xxxLarge`. |
+| `ArboreUi/ArboreUiUITests/PlanTailleDuTexteUITests.swift` | Sur le plan du jardin factice, en AX5, l'alerte « plantes trop serrées » reste sous le plan, agrandie, avec « Ajuster en RA ». |
 | `ArboreUi/ArboreUiTests/LibellesAccessibiliteTests.swift` | Libellés VoiceOver composés : jour et mois dans les 4 langues (« 21 décembre », « December 21 », « 21. Dezember », « 21 de diciembre »), case d'acceptation qui nomme les deux documents, valeur de compatibilité (« 72 %, Bonne compatibilité »). |
 
 ## Tests UI (XCUITest)

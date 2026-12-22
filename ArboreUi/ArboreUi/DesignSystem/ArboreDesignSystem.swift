@@ -27,11 +27,21 @@ enum ArboreDesign {
         /// de page. `danger` et `success` sont des couleurs de surface : posées
         /// sur du texte, elles passent sous le seuil de contraste.
         ///
-        /// Déclarés ici et branchés nulle part pour l'instant : les pages du
-        /// guide et la page santé les consommeront.
+        /// Clair : 4,62 et 4,56 dans leur pastille à 12 % sur une carte ;
+        /// sombre : 5,40 et 6,22 (UI Kit §9, v0.23, accessibilité A24).
         static let dangerText = dynamic(light: UIColor(hex: "#B4433E"), dark: UIColor(hex: "#E8807C"))
         static let successText = dynamic(light: UIColor(hex: "#3D7749"), dark: UIColor(hex: "#7DBA88"))
-        static let placeholderLight = Color(hex: "#9B9F98")
+        /// Bleu de texte des pastilles « Aujourd'hui » et « Demain » : 4,75
+        /// dans sa pastille en clair, 6,13 en sombre (A24). Le #3A93B8 des
+        /// icônes d'arrosage reste une couleur de surface.
+        static let infoText = dynamic(light: UIColor(hex: "#2A6F8C"), dark: UIColor(hex: "#6FB3D2"))
+        /// Orange de texte (score de compatibilité moyen) : 5,22 sur une
+        /// carte claire, 7,68 en sombre. L'orange système tombait à 2,20 (A24).
+        static let warningText = dynamic(light: UIColor(hex: "#A35A00"), dark: UIColor(hex: "#E0A040"))
+        /// Fond des boutons destructifs, le même dans les deux thèmes : le
+        /// blanc y fait 5,51, contre 3,96 sur `danger` (A24).
+        static let dangerFill = Color(hex: "#B4433E")
+        static let placeholderLight = Color(hex: "#646A61")
 
         static let background = dynamic(light: UIColor(hex: "#F0EEEA"), dark: UIColor(hex: "#10100E"))
         static let card = dynamic(light: UIColor(hex: "#FFFFFF"), dark: UIColor(hex: "#1B1A17"))
@@ -48,7 +58,10 @@ enum ArboreDesign {
         static let fieldBorder = dynamic(light: UIColor(hex: "#857F74"), dark: UIColor(hex: "#7A776C"))
         static let softSurface = dynamic(light: UIColor(hex: "#E3EBDF"), dark: UIColor(hex: "#2A2924"))
         static let primaryButton = dynamic(light: UIColor(hex: "#234632"), dark: UIColor(hex: "#2F6B46"))
-        static let placeholder = dynamic(light: UIColor(hex: "#9B9F98"), dark: UIColor(hex: "#9EA79D"))
+        /// Texte d'exemple des champs. Clair : la valeur de `textMuted`, 5,56
+        /// sur une carte et 4,80 sur le fond ; l'ancien #9B9F98 faisait 2,69
+        /// (A24). Sombre inchangé, 7,02.
+        static let placeholder = dynamic(light: UIColor(hex: "#646A61"), dark: UIColor(hex: "#9EA79D"))
         static let shadow = Color.black.opacity(0.08)
 
         static func dynamic(light: UIColor, dark: UIColor) -> Color {

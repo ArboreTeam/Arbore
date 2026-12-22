@@ -144,3 +144,15 @@
   - une étiquette qui recouvre le cercle d'une autre plante est masquée, sauf celle de la plante touchée ;
   - fiche courte opaque ; « Voir la fiche » ouvre la fiche complète ;
   - plus de tracé des zones de plantation, qui doublait le contour d'un trait pâle décalé.
+
+## v0.23 · 22 décembre 2026
+
+- Section 9 : couleurs et tailles pour les défauts d'accessibilité A24, A31 et A33, proposées le 21, validées le 22 et appliquées dans l'app :
+  - `placeholder` clair passe de #9B9F98 (2,69 sur carte) à #646A61 (5,56) ; sombre inchangé ;
+  - pastilles de Soins en couleurs de texte : `dangerText`, nouveau `infoText` (#2A6F8C, sombre #6FB3D2), `successText` ;
+  - jours hors du mois en `textMuted` plein et graisse normale : ils restent touchables, donc soumis à 4,5 ;
+  - jardin suggéré : sous-titres en `textSecondary`, scores en `successText`, nouveau `warningText` (#A35A00, sombre #E0A040) et `dangerText` ;
+  - boutons destructifs sur le nouveau `dangerFill` #B4433E dans les deux thèmes (blanc à 5,51) ;
+  - cercle de choix non coché en `fieldBorder` (4,0 sur carte) ;
+  - fiche plante : tuiles des essentiels sur une colonne aux tailles Accessibilité ; recherche du catalogue en police du corps, sur plusieurs lignes et sans loupe aux tailles Accessibilité.
+- Texte d'exemple vérifié en capture à côté d'un champ rempli, dans les deux thèmes : différence nette, sans italique.

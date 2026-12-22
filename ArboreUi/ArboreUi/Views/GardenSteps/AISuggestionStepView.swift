@@ -79,8 +79,9 @@ struct AISuggestionStepView: View {
             : Color.white
     }
 
+    // `.secondary` du système faisait 2,97 sur le fond clair (A24).
     private var subtitleColor: Color {
-        colorScheme == .dark ? Color.white.opacity(0.65) : .secondary
+        ArboreDesign.Colors.textSecondary
     }
 
     // MARK: - Body
@@ -317,6 +318,15 @@ struct AISuggestionStepView: View {
         }
     }
 
+    /// Couleur d'un score de compatibilité, chiffre et anneau. Des couleurs
+    /// de texte : clair 5,34 / 5,22 / 5,51 sur une carte, contre 2,42 / 2,20 /
+    /// 3,55 avec `secondaryGreen`, l'orange et le rouge du système (A24).
+    static func couleurDuScore(_ score: Double) -> Color {
+        if score > 0.75 { return ArboreDesign.Colors.successText }
+        if score > 0.5 { return ArboreDesign.Colors.warningText }
+        return ArboreDesign.Colors.dangerText
+    }
+
     // MARK: - Confidence Badge
 
     private func confidenceBadge(score: Double) -> some View {
@@ -324,9 +334,7 @@ struct AISuggestionStepView: View {
         let niveau = score > 0.75 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_EXCELLENT")
             : score > 0.5 ? L10n.t("AI_SUGGESTION_COMPATIBILITY_GOOD")
             : L10n.t("AI_SUGGESTION_COMPATIBILITY_MODERATE")
-        let color: Color = score > 0.75
-            ? ArboreDesign.Colors.secondaryGreen
-            : score > 0.5 ? .orange : .red
+        let color = Self.couleurDuScore(score)
 
         return HStack(spacing: 10) {
             ZStack {
@@ -540,9 +548,7 @@ struct SuggestedPlantCard: View {
     }
 
     private var scoreColor: Color {
-        if suggested.score > 0.75 { return ArboreDesign.Colors.secondaryGreen }
-        if suggested.score > 0.5 { return .orange }
-        return .red
+        AISuggestionStepView.couleurDuScore(suggested.score)
     }
 
     var body: some View {
@@ -597,7 +603,8 @@ struct SuggestedPlantCard: View {
                     ZStack {
                         Circle()
                             .stroke(
-                                isAccepted ? ArboreDesign.Colors.primaryGreen : Color.gray.opacity(0.3),
+                                // Contour des champs : 4,0 sur la carte (A31).
+                                isAccepted ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder,
                                 lineWidth: 2
                             )
                             .frame(width: 22, height: 22)

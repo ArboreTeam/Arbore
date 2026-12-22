@@ -121,7 +121,7 @@ struct AppButtonStyle: ButtonStyle {
         case .ghost:
             return .clear
         case .danger:
-            return ArboreDesign.Colors.danger
+            return ArboreDesign.Colors.dangerFill
         }
     }
 

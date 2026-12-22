@@ -1244,15 +1244,16 @@ struct GardenDetailsPage: View {
         let days = daysUntil(date)
 
         if days < 0 {
-            return (L10n.t("CARE_STATUS_OVERDUE"), ArboreDesign.Colors.danger)
+            // Couleurs de texte : la pastille écrit en `tint` sur `tint` à 12 % (A24).
+            return (L10n.t("CARE_STATUS_OVERDUE"), ArboreDesign.Colors.dangerText)
         }
         if days == 0 {
-            return (L10n.t("CARE_STATUS_TODAY"), Color(hex: "#3A93B8"))
+            return (L10n.t("CARE_STATUS_TODAY"), ArboreDesign.Colors.infoText)
         }
         if days == 1 {
-            return (L10n.t("CARE_STATUS_TOMORROW"), Color(hex: "#3A93B8"))
+            return (L10n.t("CARE_STATUS_TOMORROW"), ArboreDesign.Colors.infoText)
         }
-        return (L10n.f("CARE_STATUS_IN_DAYS_FORMAT", days), ArboreDesign.Colors.success)
+        return (L10n.f("CARE_STATUS_IN_DAYS_FORMAT", days), ArboreDesign.Colors.successText)
     }
 
     private func wateringSubtitle(for routine: WateringRoutine) -> String {
@@ -2999,9 +3000,12 @@ private struct CareMonthCalendar: View {
                         .fixedSize()
                 }
 
+                // Hors du mois : `textMuted` plein (5,56) et graisse normale
+                // pour rester distinct ; ces jours restent touchables, donc
+                // lisibles (A24). L'ancien `textSecondary` à 55 % faisait 2,49.
                 Text("\(calendar.component(.day, from: date))")
-                    .font(ArboreFont.scaled(size: 13, weight: isSelected || isToday ? .bold : .semibold))
-                    .foregroundColor(isSelected ? .white : (isCurrentMonth ? ArboreDesign.Colors.textPrimary : ArboreDesign.Colors.textSecondary.opacity(0.55)))
+                    .font(ArboreFont.scaled(size: 13, weight: isSelected || isToday ? .bold : (isCurrentMonth ? .semibold : .regular)))
+                    .foregroundColor(isSelected ? .white : (isCurrentMonth ? ArboreDesign.Colors.textPrimary : ArboreDesign.Colors.textMuted))
                     .fixedSize()
                     .padding(grandTexte ? 6 : 0)
                     .frame(minWidth: 30, minHeight: 30)
@@ -3016,10 +3020,10 @@ private struct CareMonthCalendar: View {
                     }
                 }
                 .frame(height: 5)
+                .opacity(isCurrentMonth ? 1 : 0.55)
             }
             .frame(maxWidth: .infinity)
             .frame(minHeight: 48)
-            .opacity(isCurrentMonth ? 1 : 0.55)
             // Toute la case réagit, pas seulement le chiffre (A20).
             .contentShape(Rectangle())
         }

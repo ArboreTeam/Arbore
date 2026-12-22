@@ -1,10 +1,8 @@
-Tes jardins d'invité te suivent quand tu crées ton compte.
+Arbore s'adapte mieux à ta façon d'utiliser ton iPhone.
 
-• Commencé sans compte ? En créant le tien, tu gardes tes jardins, et ta session reste ouverte.
-• La vérification de ton e-mail reprend là où tu l'as laissée, même si tu fermes l'app avant de cliquer sur le lien.
-• Ton nom s'affiche bien dans ton profil après l'inscription par e-mail.
-• « Réduire les animations » arrête maintenant les animations en boucle.
-• Questionnaire et champs mieux lus par VoiceOver.
-• Les mesures suivent le format de ta langue, et les quantités s'accordent enfin.
-• Le catalogue garde ta position quand tu reviens d'une fiche.
-• Démarrage plus solide sur tous les iPhone.
+• VoiceOver : les écrans annoncent leur titre, les champs disent leur nom, et les icônes décoratives ne sont plus lues.
+• Très grandes tailles de texte : la plupart des écrans font de la place au texte agrandi, sans couper les mots ni les cacher sous un bouton.
+• Meilleurs contrastes : les textes d'exemple des champs, les échéances de Soins et les scores du jardin suggéré se lisent mieux.
+• Boutons et liens plus faciles à toucher, et toute la case d'un jour du calendrier réagit.
+• Questionnaire plus fiable : appuyer plusieurs fois sur « Continuer » ne fait plus sauter d'étape.
+• Politique de confidentialité mise à jour : elle dit où sont hébergées tes données et combien de temps on les garde.

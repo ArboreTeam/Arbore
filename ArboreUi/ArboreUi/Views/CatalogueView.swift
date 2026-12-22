@@ -67,17 +67,45 @@ struct CatalogueView: View {
             
             // Barre de recherche stylisée
             HStack(spacing: 12) {
-                // Loupe
-                Image(systemName: "magnifyingglass")
-                    .foregroundColor(ArboreDesign.Colors.textSecondary)
-                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
+                // Loupe. Aux tailles Accessibilité, elle prenait le tiers de la
+                // largeur ; « Rechercher une plante » suffit à dire le rôle.
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(ArboreDesign.Colors.textSecondary)
+                        .font(ArboreFont.scaled(size: 18, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
                 
                 // Champ de texte
-                TextField(
-                    NSLocalizedString("CATALOG_SEARCH_PLACEHOLDER", comment: "Search placeholder"),
-                    text: $searchText
-                )
+                // Police du corps et texte d'exemple en `placeholder` (A33).
+                // Sur une ligne, le champ rétrécissait son texte pour le faire
+                // tenir, et le texte d'exemple natif ne revient jamais à la
+                // ligne (« Reche… » en AX5) : il est donc posé par-dessus, en
+                // texte ordinaire qui passe sur plusieurs lignes.
+                ZStack(alignment: .topLeading) {
+                    if searchText.isEmpty {
+                        Text(NSLocalizedString("CATALOG_SEARCH_PLACEHOLDER", comment: "Search placeholder"))
+                            .foregroundColor(ArboreDesign.Colors.placeholder)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityHidden(true)
+                            .allowsHitTesting(false)
+                    }
+                    TextField("", text: $searchText, axis: .vertical)
+                        .lineLimit(1...4)
+                        .accessibilityLabel(NSLocalizedString("CATALOG_SEARCH_PLACEHOLDER", comment: "Search placeholder"))
+                }
+                .font(ArboreFont.scaled(size: 17))
+                // Sur plusieurs lignes, le texte ne touche pas le bord de la barre.
+                .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
+                .submitLabel(.search)
                 .focused($isSearchFocused)
+                // Retour ne doit pas écrire de saut de ligne dans une recherche :
+                // il ferme le clavier, comme le faisait le champ d'une ligne.
+                .onChange(of: searchText) { _, nouveau in
+                    guard nouveau.contains("\n") else { return }
+                    searchText = nouveau.replacingOccurrences(of: "\n", with: "")
+                    isSearchFocused = false
+                }
                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                 
                 // Bouton effacer (X)

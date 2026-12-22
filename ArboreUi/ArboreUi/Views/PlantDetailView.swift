@@ -14,6 +14,7 @@ struct PlantDetailView: View {
     @AppStorage("selectedLanguage") private var selectedLanguage = "system"
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @EnvironmentObject var themeManager: ThemeManager
 
     init(plantID: String, previewPlant: Plant? = nil) {
@@ -338,11 +339,13 @@ struct PlantDetailView: View {
             }
             .padding(.horizontal)
 
+            // Une colonne aux tailles Accessibilité : à deux, « Entretien »
+            // se coupait en « Entretie/n » (A33), comme les grilles de A14 et A15.
             LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: 10),
-                    GridItem(.flexible(), spacing: 10)
-                ],
+                columns: Array(
+                    repeating: GridItem(.flexible(), spacing: 10),
+                    count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+                ),
                 spacing: 10
             ) {
                 EssentialPlantInfoCard(

@@ -1402,7 +1402,9 @@ struct ImprovedSelectableCard: View {
     private var radio: some View {
         ZStack {
             Circle()
-                .stroke(isSelected ? ArboreDesign.Colors.primaryGreen : Color.gray.opacity(0.3), lineWidth: 2)
+                // Non coché : contour des champs, 4,0 sur la carte ; le gris
+                // à 30 % faisait 1,36 (A31).
+                .stroke(isSelected ? ArboreDesign.Colors.primaryGreen : ArboreDesign.Colors.fieldBorder, lineWidth: 2)
                 .frame(width: 24, height: 24)
             
             if isSelected {

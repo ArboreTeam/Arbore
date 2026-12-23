@@ -137,7 +137,7 @@ Le navigateur n'appelle donc **que sa propre origine** : pas de CORS, et la clé
 
 | Aspect | Détail |
 |---|---|
-| Framework | Next.js 16 (App Router), React 19, TypeScript, Tailwind. `web/next.config.js` : `output: 'standalone'`, en-têtes de sécurité globaux, pas de CSP (différée). |
+| Framework | Next.js 16 (App Router), React 19, TypeScript, Tailwind. `web/next.config.js` : `output: 'standalone'`, en-têtes de sécurité globaux définis et testés dans `web/lib/enTetesSecurite.js`, CSP en **rapport seulement** (`Content-Security-Policy-Report-Only`, aucun `report-uri` : les écarts restent dans la console du navigateur). |
 | Variables publiques | `NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_APP_VERSION` (inlinées au build). |
 | Variables serveur | `BACKEND_API_URL`, `ARBORE_API_KEY` (jamais préfixées `NEXT_PUBLIC_`). Source de vérité : `web/.env.example`. |
 | i18n | Pas de framework i18n : interface **français uniquement** (`<html lang="fr">`) ; le contenu d'entretien est lu depuis `translations.fr.*` du backend. |

@@ -84,6 +84,23 @@ final class PlantAssemblerTests: XCTestCase {
         XCTAssertEqual(plante.baseY, plante.plantMin.y)
     }
 
+    // MARK: Un pot attendu qui manque (#996)
+
+    func testUnPotSansModeleEstSignaleCommeManquant() {
+        let plante = PlantAssembler.assemble(scene: planteRecoupee(), upAxis: nil, pot: pot, potScene: nil)
+        XCTAssertTrue(PlantAssembler.potAttenduManquant(plante, pot: pot),
+                      "un pot prévu dont le modèle n'a pas été chargé doit se voir dans les journaux")
+    }
+
+    func testUnPotPoseNEstPasSignale() {
+        XCTAssertFalse(PlantAssembler.potAttenduManquant(planteAssemblee(), pot: pot))
+    }
+
+    func testUnePlanteSansPotNEstPasSignalee() {
+        let plante = PlantAssembler.assemble(scene: planteRecoupee(), upAxis: nil, pot: nil, potScene: nil)
+        XCTAssertFalse(PlantAssembler.potAttenduManquant(plante, pot: nil))
+    }
+
     // MARK: Le fantôme : la même plante, habillée
 
     func testLeFantomeDUnePlanteRecoupeeALeNoeudDuPotCommeLaPlantePosee() throws {

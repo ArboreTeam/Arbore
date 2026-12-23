@@ -2,8 +2,8 @@
 # Issue #393 — réconciliation Firebase ↔ Mongo.
 #
 # Supprime les données Mongo dont l'uid n'existe plus dans Firebase Auth. Le
-# nettoyage automatique des comptes anonymes inactifs (activé le 2026-09-02)
-# supprime un compte invité après 30 jours ; sans ce job, ses jardins et
+# nettoyage automatique des comptes anonymes (activé le 2026-09-02) supprime
+# un compte invité environ 30 jours après sa création, même utilisé ; sans ce job, ses jardins et
 # consentements resteraient en base sans propriétaire identifiable.
 #
 # Cron hebdomadaire, sur le motif de cleanup-test-users.sh :

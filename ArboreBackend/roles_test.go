@@ -266,7 +266,7 @@ var (
 	// ANONYME y est admise.
 	//
 	// Les jardins y sont entrés avec le job de réconciliation, qui garantit le
-	// sort de leurs données quand Firebase supprime un compte anonyme inactif.
+	// sort de leurs données quand Firebase supprime un compte anonyme (30 jours après sa création).
 	// L'export et la suppression les accompagnent nécessairement : sans eux,
 	// l'invité aurait des données sur le serveur sans pouvoir y accéder
 	// (Art. 15) ni les effacer (Art. 17), et sa session courante est le seul
@@ -374,7 +374,7 @@ func TestRouterExposesExactlyTheClassifiedRoutes(t *testing.T) {
 
 // Les jardins ont motivé la création du groupe `account`, puis l'ont quitté
 // avec #393 : le job de réconciliation garantit le sort de leurs données quand
-// Firebase supprime un compte anonyme inactif, ce qui levait l'objection.
+// Firebase supprime un compte anonyme, ce qui levait l'objection.
 //
 // Le garde reste néanmoins nécessaire sur `/users` et `/consents`, avec une
 // liste d'exceptions COURTE et motivée. Sans elle, il aurait suffi de retirer

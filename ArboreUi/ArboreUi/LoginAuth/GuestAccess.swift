@@ -23,8 +23,8 @@ import SwiftUI
 // Les jardins d'un invité sont donc bien enregistrés côté serveur, sous son uid
 // anonyme. Ce que l'invité ne peut pas faire, c'est tenir un profil ni
 // consigner de consentements serveur. Le compte anonyme n'a, lui, aucune
-// identité à retrouver : le déconnecter ou attendre sa purge par Firebase (30
-// jours d'inactivité) fait perdre l'accès à ces jardins. Créer un compte les
+// identité à retrouver : le déconnecter ou attendre sa purge par Firebase (environ
+// 30 jours après sa création, même utilisé) fait perdre l'accès à ces jardins. Créer un compte les
 // conserve (F17, `GuestLinking.swift`).
 //
 // Ce fichier regroupe les trois éléments côté client :

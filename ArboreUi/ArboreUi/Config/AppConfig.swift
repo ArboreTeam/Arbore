@@ -84,7 +84,8 @@ struct AppConfig {
     /// serveur à 30 jours. La 2.6 ne concernait que le site.
     ///
     /// 2.8 (23 décembre 2026) décrit l'accès invité (session anonyme, jardins
-    /// perdus à la déconnexion ou après 30 jours d'inactivité, puis effacés par
+    /// perdus à la déconnexion ou environ 30 jours après la création de la
+    /// session, même utilisée, puis effacés par
     /// `reconcile-guests`) et complète Sentry : parcours dans l'app même sans
     /// accord, mesures de performance avec l'accord.
     static let privacyPolicyVersion = "2.8"

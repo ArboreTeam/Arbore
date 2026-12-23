@@ -265,7 +265,7 @@
 
 // Données collectées
 "PRIVACY_SECTION_DATA_TITLE" = "Données que nous traitons";
-"PRIVACY_SECTION_DATA_ITEM1" = "Identité : e-mail, nom, identifiant Firebase, et le fournisseur de connexion utilisé (e-mail, Google, Apple ou accès invité). En invité (« Continuer sans compte »), seule une session anonyme est créée, sans e-mail, nom ni profil : tes jardins sont enregistrés sous cet identifiant, et tu en perds l’accès si tu te déconnectes ou si la session reste inactive 30 jours. Créer un compte depuis la session invité les conserve.";
+"PRIVACY_SECTION_DATA_ITEM1" = "Identité : e-mail, nom, identifiant Firebase, et le fournisseur de connexion utilisé (e-mail, Google, Apple ou accès invité). En invité (« Continuer sans compte »), seule une session anonyme est créée, sans e-mail, nom ni profil : tes jardins sont enregistrés sous cet identifiant. Tu en perds l’accès si tu te déconnectes, et Firebase supprime la session invitée environ 30 jours après sa création, même si tu l’utilises. Créer un compte depuis la session invité conserve tes jardins.";
 "PRIVACY_SECTION_DATA_ITEM2" = "Photo de profil : uniquement si tu en ajoutes une.";
 "PRIVACY_SECTION_DATA_ITEM3" = "Jardins & RA : plantes sélectionnées, positions 3D, réponses au questionnaire, ville et position approximative si tu l’autorises.";
 "PRIVACY_SECTION_DATA_ITEM4" = "Consentements : type, version, date serveur et agent utilisateur de l’app. Ton adresse IP n’est jamais conservée avec un consentement.";
@@ -292,7 +292,7 @@
 
 // Conservation
 "PRIVACY_SECTION_RETENTION_TITLE" = "Conservation";
-"PRIVACY_SECTION_RETENTION_ITEM1" = "Ton compte, ton profil et tes jardins sont conservés tant que ton compte existe. En invité, Firebase supprime la session après 30 jours d’inactivité, et les jardins qui y étaient rattachés sont effacés de nos serveurs au plus tard une semaine après.";
+"PRIVACY_SECTION_RETENTION_ITEM1" = "Ton compte, ton profil et tes jardins sont conservés tant que ton compte existe. En invité, Firebase supprime la session environ 30 jours après sa création, même si elle est utilisée, et les jardins qui y étaient rattachés sont effacés de nos serveurs au plus tard une semaine après, par une tâche hebdomadaire.";
 "PRIVACY_SECTION_RETENTION_ITEM2" = "La suppression depuis l’app efface le compte Firebase, le profil, les jardins, les consentements, l’historique local du chatbot et tout ancien contenu partagé associé.";
 "PRIVACY_SECTION_RETENTION_ITEM3" = "Les journaux techniques du serveur, qui ne contiennent que des adresses IP tronquées, sont effacés automatiquement au bout de 30 jours. Rien n’est archivé.";
 

@@ -73,7 +73,13 @@ enum AIProcessingPreference {
     /// nouveau pays d'hébergement. L'incrémenter re-demande l'autorisation à
     /// tout le monde, ce qui est précisément l'effet voulu : l'accord portait sur
     /// l'ancien texte, pas sur le nouveau.
-    static let versionDivulgation = 1
+    ///
+    /// 2 (23 décembre 2026) : le texte « Ce qui est envoyé » liste désormais le
+    /// nom de la plante, les couleurs du feuillage et les messages de la
+    /// conversation en cours, qui partaient déjà sans être nommés. Aucune donnée
+    /// nouvelle, mais l'accord donné sur la version 1 portait sur un texte
+    /// incomplet : chacun revoit l'écran une fois.
+    static let versionDivulgation = 2
 
     /// Vrai si l'utilisateur a vu la divulgation en vigueur et y a répondu,
     /// quelle que soit sa réponse.

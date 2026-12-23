@@ -44,8 +44,10 @@
   },
 
   "ios": {
-    "plancher": 6.5,
+    "plancher": 34.0,
     "mesure_2026_11_03": 6.9,
+    "mesure_2026_12_23": 34.64,
+    "releve_par": "PR #1001 (job ios_ui du 2026-12-23) : la CI signalait 28,1 points de marge",
     "quoi": "cible ArboreUi.app, lignes"
   }
 }

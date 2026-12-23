@@ -515,6 +515,7 @@ struct GardenDetailsPage: View {
                 }
                 .contentMargins(.bottom, margeBasDuContenu, for: .scrollContent)
                 .scrollIndicators(.hidden)
+                .bordBasNetSousLaBarreDOnglets()
             }
             
             // Only the care tab currently exposes a real creation action.
@@ -723,10 +724,7 @@ struct GardenDetailsPage: View {
             ZStack(alignment: .bottom) {
                 Group {
                     if hasMeasuredSpace {
-                        GardenPlanMap(
-                            viewModel: mapViewModel,
-                            onAdjustInAR: { showARShareCapture = true }
-                        )
+                        GardenPlanMap(viewModel: mapViewModel)
                     } else {
                         GardenMeasurementPromptCard {
                             showMeasurementApp = true
@@ -749,6 +747,13 @@ struct GardenDetailsPage: View {
                         .padding(.horizontal, ArboreDesign.Spacing.sm)
                         .padding(.bottom, ArboreDesign.Spacing.sm)
                 }
+            }
+
+            if hasMeasuredSpace {
+                GardenPlanCrowdingCard(
+                    viewModel: mapViewModel,
+                    onAdjustInAR: { showARShareCapture = true }
+                )
             }
 
             GardenStatsGrid(
@@ -4232,4 +4237,23 @@ struct PlantPanelFactRow: View {
 #Preview {
     ManageGardenView()
         .environmentObject(ThemeManager())
+}
+
+private extension View {
+    /// Sous iOS 26, la barre d'onglets en verre laisse transparaître le
+    /// contenu qui défile dessous : les tuiles du bas de la page Jardin s'y
+    /// lisaient comme une seconde barre (#999). `.toolbarBackground` n'a plus
+    /// d'effet sur cette barre ; un bord bas net masque le contenu.
+    @ViewBuilder
+    func bordBasNetSousLaBarreDOnglets() -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            scrollEdgeEffectStyle(.hard, for: .bottom)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
 }

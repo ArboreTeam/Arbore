@@ -5,7 +5,9 @@ import XCTest
 ///   1. « Voir détails » de la fiche courte ouvre la fiche complète de la
 ///      plante, la même que depuis le catalogue ;
 ///   2. « Recentrer » n'apparaît qu'après un pincement, et ramène au cadrage
-///      ajusté, puis disparaît.
+///      ajusté, puis disparaît ;
+///   3. l'alerte « plantes trop proches » ne recouvre ni le plan ni ses
+///      plantes (#999).
 ///
 /// Le jardin factice ne demande ni compte ni réseau : ces tests tournent
 /// sans variable d'environnement.
@@ -69,5 +71,24 @@ final class PlanJardinUITests: XCTestCase {
         let disparu = NSPredicate(format: "exists == false")
         expectation(for: disparu, evaluatedWith: recentrer)
         waitForExpectations(timeout: 5)
+    }
+
+    @MainActor
+    func test_alertePlantesTropProchesHorsDuPlan() throws {
+        XCTAssertTrue(plan.waitForExistence(timeout: 30), "le plan du jardin factice ne s'affiche pas")
+        // Le jardin factice a des plantes trop serrées : l'alerte est là.
+        let alerte = app.descendants(matching: .any)["plan.crowded"]
+        XCTAssertTrue(alerte.waitForExistence(timeout: 10), "l'alerte « plantes trop proches » ne s'affiche pas")
+        XCTAssertTrue(app.buttons["plan.crowded.adjust"].exists, "« Ajuster en RA » manque à l'alerte")
+
+        XCTAssertFalse(alerte.frame.intersects(plan.frame),
+                       "l'alerte \(alerte.frame) recouvre le plan \(plan.frame)")
+        for nom in ["Romarin", "Lavande vraie", "Géranium-lierre"] {
+            let plante = app.buttons[nom]
+            guard plante.exists else { continue }
+            XCTAssertFalse(alerte.frame.intersects(plante.frame), "l'alerte recouvre \(nom)")
+        }
+        // Sous le plan, pas au-dessus.
+        XCTAssertGreaterThanOrEqual(alerte.frame.minY, plan.frame.maxY)
     }
 }

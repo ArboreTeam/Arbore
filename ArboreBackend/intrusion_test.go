@@ -742,16 +742,11 @@ func TestIntrusion_ReponsesSansFuiteTechnique(t *testing.T) {
 	})
 }
 
-// Constat S1 du 23/12/2026 : le back ne pose AUCUN en-tête de sécurité, et
-// nginx non plus sur api.arbore.app (constat 7 de l'audit BC06). Pour une API
-// JSON, le manque qui compte est `X-Content-Type-Options: nosniff` : sans lui,
-// un navigateur peut interpréter une réponse comme autre chose que du JSON.
-// Le test est écrit et passera dès que la correction, dans une PR à part,
-// posera ces en-têtes. Il est neutralisé d'ici là, conformément au périmètre.
+// Constat S1 du 23/12/2026, corrigé : le back ne posait AUCUN en-tête de
+// sécurité, et nginx non plus sur api.arbore.app. Ils sont désormais posés par
+// `middleware.SecurityHeaders` (toute réponse) et `middleware.NoStore` (routes
+// authentifiées), y compris sur les refus et les erreurs.
 func TestIntrusion_EnTetesDeSecurite(t *testing.T) {
-	if os.Getenv("ARBORE_INTRUSION_STRICT") != "1" {
-		t.Skip("constat S1 (23/12/2026) : en-têtes de sécurité absents des réponses de l'API — correction attendue dans une PR séparée")
-	}
 	mt := mtest.New(t, mtest.NewOptions().ClientType(mtest.Mock))
 	for _, r := range []requete{
 		{methode: http.MethodGet, chemin: "/health"},
@@ -769,9 +764,10 @@ func TestIntrusion_EnTetesDeSecurite(t *testing.T) {
 			assert.Equal(mt, "nosniff", rec.Header().Get("X-Content-Type-Options"))
 			assert.Equal(mt, "DENY", rec.Header().Get("X-Frame-Options"))
 			assert.NotEmpty(mt, rec.Header().Get("Referrer-Policy"))
-			if r.jeton != "" {
-				assert.Contains(mt, rec.Header().Get("Cache-Control"), "no-store",
-					"une réponse authentifiée ne doit pas être gardée en cache")
+			if strings.HasPrefix(r.chemin, "/gardens") {
+				// Route authentifiée : réponse comme refus, jamais en cache.
+				assert.Equal(mt, "no-store", rec.Header().Get("Cache-Control"),
+					"une réponse de route authentifiée ne doit pas être gardée en cache")
 			}
 		})
 	}

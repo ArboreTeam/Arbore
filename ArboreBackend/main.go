@@ -89,7 +89,8 @@ const (
 	// Volontairement PAS posé dans `serveStorageObject` : `servePlantModel`
 	// l'emprunte aussi, depuis des routes authentifiées (`protected` et
 	// `internal`). Marquer `public` une réponse qui exige une session serait
-	// une invitation à la mettre en cache pour tout le monde.
+	// une invitation à la mettre en cache pour tout le monde. Ces groupes
+	// posent au contraire `Cache-Control: no-store` (middleware.NoStore).
 	cacheDesActifsPublics = "public, max-age=14400"
 
 	// vignettesParMinute : plafond de `POST /models/thumbnails/:plantId`.
@@ -2534,6 +2535,9 @@ func buildRouter() *gin.Engine {
 	// Logger à IP tronquée plutôt que gin.Default() (#385).
 	router := newRouterEngine()
 	hardenClientIPResolution(router)
+	// nosniff, X-Frame-Options, Referrer-Policy sur TOUTE réponse, refus et 404
+	// compris (constat S1, intrusion_test.go).
+	router.Use(middleware.SecurityHeaders())
 
 	publicLimiter := middleware.NewWindowLimiter(300, time.Minute)
 	apiLimiter := middleware.NewWindowLimiter(120, time.Minute)
@@ -2652,6 +2656,8 @@ func buildRouter() *gin.Engine {
 	// === ROUTES PROTÉGÉES (API Key + Firebase Auth) ===
 	// Ordre important: API Key PUIS Firebase Auth
 	protected := router.Group("/")
+	// En premier : même un refus d'authentification ne doit pas être mis en cache.
+	protected.Use(middleware.NoStore())
 	protected.Use(middleware.APIKeyMiddlewareWithKeys(apiKeyProd, apiKeyTest))
 	protected.Use(middleware.FirebaseAuthMiddleware())
 	protected.Use(apiLimiter.Middleware())
@@ -2773,6 +2779,7 @@ func buildRouter() *gin.Engine {
 	// choisit la base, et deux secrets valent mieux qu'un.
 	internalKey := secretFromFileOrEnv("ARBORE_INTERNAL_KEY")
 	internal := router.Group("/internal")
+	internal.Use(middleware.NoStore())
 	internal.Use(middleware.APIKeyMiddlewareWithKeys(apiKeyProd, apiKeyTest))
 	internal.Use(middleware.InternalKeyMiddleware(internalKey))
 	internal.Use(apiLimiter.Middleware())

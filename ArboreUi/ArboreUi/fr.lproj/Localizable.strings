@@ -261,18 +261,18 @@
 "PRIVACY_HEADER_TITLE" = "%@ respecte ta vie privée.";
 "PRIVACY_HEADER_SUBTITLE" = "Cette politique explique quelles données personnelles nous traitons, pourquoi, avec qui, combien de temps, et les droits dont tu disposes au titre du RGPD.";
 "PRIVACY_LAST_UPDATED" = "Dernière mise à jour : %@ — version %@";
-"PRIVACY_LAST_UPDATED_DATE" = "21 décembre 2026";
+"PRIVACY_LAST_UPDATED_DATE" = "23 décembre 2026";
 
 // Données collectées
 "PRIVACY_SECTION_DATA_TITLE" = "Données que nous traitons";
-"PRIVACY_SECTION_DATA_ITEM1" = "Identité : e-mail, nom, identifiant Firebase, et le fournisseur de connexion utilisé (e-mail, Google ou Apple).";
+"PRIVACY_SECTION_DATA_ITEM1" = "Identité : e-mail, nom, identifiant Firebase, et le fournisseur de connexion utilisé (e-mail, Google, Apple ou accès invité). En invité (« Continuer sans compte »), seule une session anonyme est créée, sans e-mail, nom ni profil : tes jardins sont enregistrés sous cet identifiant, et tu en perds l’accès si tu te déconnectes ou si la session reste inactive 30 jours. Créer un compte depuis la session invité les conserve.";
 "PRIVACY_SECTION_DATA_ITEM2" = "Photo de profil : uniquement si tu en ajoutes une.";
 "PRIVACY_SECTION_DATA_ITEM3" = "Jardins & RA : plantes sélectionnées, positions 3D, réponses au questionnaire, ville et position approximative si tu l’autorises.";
 "PRIVACY_SECTION_DATA_ITEM4" = "Consentements : type, version, date serveur et agent utilisateur de l’app. Ton adresse IP n’est jamais conservée avec un consentement.";
 "PRIVACY_SECTION_DATA_ITEM5" = "Restent sur ton appareil : images brutes de la caméra et du LiDAR, mouvement et cartes spatiales ARKit. Une photo n’est envoyée que si tu l’ajoutes au chatbot ou au diagnostic.";
 "PRIVACY_SECTION_DATA_ITEM6" = "Diagnostic santé & assistant : les photos que tu envoies pour un diagnostic, ainsi que tes messages, sont transmis à nos serveurs puis à Mistral AI, hébergé dans l'Union européenne, pour être analysés. Entraînement de modèles : désactivé dans notre console Mistral, comme les modèles expérimentaux (Labs). Conservation chez Mistral : le temps de produire la réponse, puis 30 jours glissants pour détecter les abus, selon la politique de confidentialité de Mistral AI (https://legal.mistral.ai/terms/privacy-policy, version du 3 septembre 2026).";
 "PRIVACY_SECTION_DATA_ITEM7" = "Journaux techniques : ton adresse IP est traitée pour limiter les abus et sécuriser le service. Elle n’est jamais enregistrée en base, et n’apparaît dans les journaux serveur que tronquée (par exemple 92.184.105.x), pendant 30 jours.";
-"PRIVACY_SECTION_DATA_ITEM8" = "Rapports de plantage : anonymes par défaut — pile d’appel, version de l’app et modèle d’appareil, sans aucun identifiant. Si tu actives « Rattacher les diagnostics à mon compte », ton identifiant Firebase y est ajouté pour relier plusieurs incidents.";
+"PRIVACY_SECTION_DATA_ITEM8" = "Rapports de plantage : anonymes par défaut — pile d’appel, version de l’app, modèle d’appareil et parcours dans l’app avant l’incident (écrans et actions, sans les appels réseau), sans aucun identifiant ni capture d’écran. Si tu actives « Rattacher les diagnostics à mon compte », s’y ajoutent ton identifiant Firebase, la structure de l’écran affiché (dont les textes visibles), les appels réseau et des mesures de performance, sur environ une session sur dix.";
 
 // Pourquoi nous les utilisons
 "PRIVACY_SECTION_USAGE_TITLE" = "Pourquoi nous utilisons ces données";
@@ -292,7 +292,7 @@
 
 // Conservation
 "PRIVACY_SECTION_RETENTION_TITLE" = "Conservation";
-"PRIVACY_SECTION_RETENTION_ITEM1" = "Ton compte, ton profil et tes jardins sont conservés tant que ton compte existe.";
+"PRIVACY_SECTION_RETENTION_ITEM1" = "Ton compte, ton profil et tes jardins sont conservés tant que ton compte existe. En invité, Firebase supprime la session après 30 jours d’inactivité, et les jardins qui y étaient rattachés sont effacés de nos serveurs au plus tard une semaine après.";
 "PRIVACY_SECTION_RETENTION_ITEM2" = "La suppression depuis l’app efface le compte Firebase, le profil, les jardins, les consentements, l’historique local du chatbot et tout ancien contenu partagé associé.";
 "PRIVACY_SECTION_RETENTION_ITEM3" = "Les journaux techniques du serveur, qui ne contiennent que des adresses IP tronquées, sont effacés automatiquement au bout de 30 jours. Rien n’est archivé.";
 

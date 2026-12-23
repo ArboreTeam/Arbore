@@ -137,7 +137,7 @@ The browser therefore only ever calls **its own origin**: no CORS, and the API k
 
 | Aspect | Detail |
 |---|---|
-| Framework | Next.js 16 (App Router), React 19, TypeScript, Tailwind. `web/next.config.js`: `output: 'standalone'`, global security headers, no CSP (deferred). |
+| Framework | Next.js 16 (App Router), React 19, TypeScript, Tailwind. `web/next.config.js`: `output: 'standalone'`, global security headers defined and tested in `web/lib/enTetesSecurite.js`, CSP in **report-only** mode (`Content-Security-Policy-Report-Only`, no `report-uri`: violations stay in the browser console). |
 | Public variables | `NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_APP_VERSION` (inlined at build time). |
 | Server variables | `BACKEND_API_URL`, `ARBORE_API_KEY` (never prefixed `NEXT_PUBLIC_`). Source of truth: `web/.env.example`. |
 | i18n | No i18n framework: **French-only** interface (`<html lang="fr">`); care content is read from the backend's `translations.fr.*`. |

@@ -1,0 +1,72 @@
+# Hébergement : choix, justifications et limites assumées (compétence C30)
+
+Relevé du 23/12/2026. Ce document résume où tourne Arbore et pourquoi. Le détail d'exploitation reste dans les documents existants :
+
+- vue de déploiement : [`../fr/architecture/05-infrastructure.md`](../fr/architecture/05-infrastructure.md) ; conteneurs : [`../fr/architecture/02-containers.md`](../fr/architecture/02-containers.md) ; contexte : [`../fr/architecture/01-context.md`](../fr/architecture/01-context.md) ;
+- provisionnement du serveur : [`../fr/operations/vps-bootstrap.md`](../fr/operations/vps-bootstrap.md) ;
+- environnements prod et dev : [`../fr/operations/environnements.md`](../fr/operations/environnements.md) ;
+- stockage des modèles 3D : [`../fr/operations/stockage-assets.md`](../fr/operations/stockage-assets.md) ;
+- fournisseur d'IA : [`../fr/operations/fournisseurs-llm.md`](../fr/operations/fournisseurs-llm.md) ;
+- supervision : [`../fr/operations/observability.md`](../fr/operations/observability.md) ;
+- configuration système versionnée : [`../../ops/README.md`](../../ops/README.md) ; Terraform : [`../../infra/README.md`](../../infra/README.md).
+
+## 1. Ce qui tourne, et où
+
+| Brique | Fournisseur | Lieu | Rôle | Source |
+|---|---|---|---|---|
+| Serveur applicatif | OVHcloud, VPS Debian 12 | Gravelines (GRA), France | back Go et site web Next.js, prod et dev sur la même machine dans deux checkouts ; nginx sur l'hôte ; Docker Compose | politique de confidentialité de l'app (`PRIVACY_SECTION_SHARING_ITEM1` dans `ArboreUi/ArboreUi/fr.lproj/Localizable.strings`) ; [`../fr/architecture/05-infrastructure.md`](../fr/architecture/05-infrastructure.md) |
+| Base de données | MongoDB Atlas, offre M0 | AWS Paris, région eu-west-3, répliquée sur 3 nœuds | bases `arbore` (prod) et `arbore_dev` sur le même cluster | politique de confidentialité ; [`../fr/operations/vps-bootstrap.md`](../fr/operations/vps-bootstrap.md) ; #973 |
+| Authentification | Firebase Auth (Google), connexion Apple et Google | à compléter (région non documentée dans le dépôt) | identité, jetons vérifiés par le back | [ADR 0004](../fr/decisions/0004-firebase-auth.md) |
+| Bordure réseau | Cloudflare (proxy, TLS « Full (strict) », certificat d'origine), DNS géré par Terraform | réseau Cloudflare | seul point d'entrée HTTP(S) de l'origine | [ADR 0009](../fr/decisions/0009-cloudflare-origin-firewall.md) ; [`../fr/operations/vps-bootstrap.md`](../fr/operations/vps-bootstrap.md) ; `infra/dns.tf` |
+| Modèles 3D et photos | disque du VPS (`STORAGE_PROVIDER=filesystem`) ; R2 conservé en repli | Gravelines | servis par le back | [ADR 0011](../fr/decisions/0011-filesystem-model-storage.md) ; [`../fr/operations/stockage-assets.md`](../fr/operations/stockage-assets.md) |
+| IA (assistant, diagnostic) | Mistral AI, seul fournisseur | Union européenne | appelé par le back uniquement | [ADR 0008](../fr/decisions/0008-mistral-single-llm-provider.md) ; [`../fr/operations/fournisseurs-llm.md`](../fr/operations/fournisseurs-llm.md) |
+| Rapports d'erreurs | Sentry, un projet par composant, opt-in côté app | à compléter | erreurs iOS, web et back | [`../fr/operations/observability.md`](../fr/operations/observability.md) |
+| Images Docker | GitHub Container Registry (ghcr.io) | GitHub | images construites par la CI, tirées au déploiement | [`../../.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) |
+| Site vitrine | GitHub Pages, dépôt `ArboreTeam/Arbore_SiteVitrine`, branche `main`, domaine personnalisé, HTTPS imposé | GitHub | pages statiques | API GitHub `repos/ArboreTeam/Arbore_SiteVitrine/pages`, 23/12/2026 |
+| App iOS | App Store et TestFlight (Apple) | Apple | distribution | [`../fr/operations/publication-app-store.md`](../fr/operations/publication-app-store.md) |
+
+## 2. Justification des choix
+
+### Données dans l'Union européenne
+
+- Le serveur est en France, la base à Paris, l'IA chez Mistral dans l'UE. La politique de confidentialité publiée nomme chaque sous-traitant et son lieu.
+- Pour l'IA, le choix est verrouillé dans le code : toute autre valeur que `mistral` pour `AI_PROVIDER` fait échouer le démarrage ([ADR 0008](../fr/decisions/0008-mistral-single-llm-provider.md)).
+- L'entraînement sur nos données est désactivé dans la console Mistral (deux réglages, documentés dans [`../fr/operations/fournisseurs-llm.md`](../fr/operations/fournisseurs-llm.md)).
+
+### Budget
+
+- **Ce qui est documenté** : Atlas en offre M0 (gratuite) ; R2 abandonné pour la production parce que son palier gratuit plafonne à 10 Go alors que les modèles vont dépasser 30 Go ([`../fr/operations/stockage-assets.md`](../fr/operations/stockage-assets.md)) ; le dépôt est public, donc CodeQL et les minutes GitHub Actions sont gratuits (commentaire de [`../../.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml)).
+- **À compléter** : coût mensuel du VPS, de Mistral et du compte Apple Developer. Aucun chiffre n'est écrit dans le dépôt.
+
+### Disponibilité
+
+| Mécanisme | Où | Source |
+|---|---|---|
+| Contrôle de santé Docker du back et du web (`/health`) | `docker-compose.yml` | [`../fr/architecture/02-containers.md`](../fr/architecture/02-containers.md) |
+| Redémarrage d'un conteneur qui plante (`restart: unless-stopped`) | `docker-compose.yml` | idem |
+| Relance d'un conteneur « unhealthy », toutes les 2 minutes | `ops/sbin/relancer-conteneurs-malades.sh` et son timer systemd | [`../../ops/README.md`](../../ops/README.md) |
+| Sauvegarde `mongodump` avant chaque déploiement ; le script refuse de continuer si elle échoue | `deploy.sh` | [`../fr/operations/vps-bootstrap.md`](../fr/operations/vps-bootstrap.md) |
+| Contrôle de santé après déploiement (10 essais sur `/health`, puis page d'accueil du web) | `deploy.sh` | [`PIPELINE.md`](PIPELINE.md) |
+| Réplication de la base sur 3 nœuds | Atlas | politique de confidentialité |
+| Retour à une version antérieure : redéploiement d'une étiquette (`ARBORE_DEPLOY_TAG`), à la main | `deploy.sh` | [`../fr/architecture/05-infrastructure.md`](../fr/architecture/05-infrastructure.md) |
+
+Il n'y a **aucune sonde de disponibilité externe** : 0 moniteur de disponibilité dans Sentry, et la seule règle d'alerte ne concerne pas les erreurs (lu dans Sentry le 23/12/2026).
+
+### Montée en charge
+
+- Mesure du 23/12/2026 (k6, back local, voir [`PLAN_ASSURANCE_QUALITE.md`](PLAN_ASSURANCE_QUALITE.md)) : 300 requêtes/s sur `/health` à environ 15 % du CPU d'un conteneur de 8 CPU. Ce n'est pas une mesure du VPS.
+- Les conteneurs sont plafonnés : back à 1 Go et 2 CPU, web à 768 Mo et 1,5 CPU (`docker-compose.yml`).
+- Le back limite le débit par utilisateur (par exemple 120 requêtes/min sur l'API authentifiée) et étrangle globalement les appels à Mistral (3 req/s par défaut). nginx compte les dépassements par visiteur en mode observation seulement (`limit_req_dry_run`, PR #983, 23/12/2026) : rien n'est refusé à ce niveau ([`../fr/architecture/05-infrastructure.md`](../fr/architecture/05-infrastructure.md)).
+- Passer à une machine plus grosse ne demande pas de reconfiguration manuelle : le dépôt décrit tout le déploiement (`ops/`, `deploy.sh`, Terraform), et la bascule de VPS du 04/11/2026 l'a mis en pratique (#652). Les enregistrements DNS étant proxifiés par Cloudflare, changer d'origine se fait sans changer d'adresse publique.
+- À compléter : aucune mesure de capacité du VPS lui-même, ni de la base Atlas M0 sous charge.
+
+## 3. Limites assumées
+
+| Limite | Conséquence | Décision | Référence |
+|---|---|---|---|
+| Atlas M0 n'a aucune sauvegarde automatique (« Backups Inactive ») | la réplication protège d'une panne de nœud, pas d'une suppression ou d'une écriture erronée. Seul filet : le `mongodump` avant chaque déploiement, gardé 14 jours | sauvegarde quotidienne chiffrée vers le VPS prévue **après la soutenance** | issue #973 (ouverte) |
+| Un seul projet Firebase pour dev et prod | un compte créé en dev ou par la CI est un vrai compte de production ; une suppression depuis dev supprime l'identité commune et laisse des données orphelines en prod, rattrapées chaque dimanche par `reconcile-guests.sh` | second projet Firebase pour dev **après la soutenance** | issue #946 (ouverte) |
+| Le compte d'exploitation du VPS a `sudo` sans mot de passe sur toutes les commandes (règle posée par l'image Debian du fournisseur) | aucune frontière entre ce compte et root : une clé SSH volée ou un script lancé sous ce compte obtient root | 23/12/2026 : rien n'est changé. Les clés autorisées ont été revues et sont toutes attribuées. Journalisation de `sudo` et restriction aux commandes de `deploy.sh` reportées **après la soutenance** | constat A17 de l'audit de sécurité interne du 23/12/2026 (document hors dépôt) |
+| Pas de sonde de disponibilité ni d'alerte d'erreur | une panne se découvre par l'usage | non tranché | à compléter (pas d'issue dédiée identifiée) |
+| Prod et dev sur la même machine | une saturation du dev peut toucher la prod | assumé depuis la bascule du 04/11/2026 | [`../fr/operations/environnements.md`](../fr/operations/environnements.md) |
+| Retour arrière manuel | un déploiement en échec s'arrête en erreur sans revenir seul à la version précédente | assumé | `deploy.sh` |

@@ -82,7 +82,12 @@ struct AppConfig {
     /// Google et Apple, geo.api.gouv.fr, Météo-France, géocodage et iCloud Mail
     /// d'Apple), précise le transit par Cloudflare et fixe les journaux du
     /// serveur à 30 jours. La 2.6 ne concernait que le site.
-    static let privacyPolicyVersion = "2.7"
+    ///
+    /// 2.8 (23 décembre 2026) décrit l'accès invité (session anonyme, jardins
+    /// perdus à la déconnexion ou après 30 jours d'inactivité, puis effacés par
+    /// `reconcile-guests`) et complète Sentry : parcours dans l'app même sans
+    /// accord, mesures de performance avec l'accord.
+    static let privacyPolicyVersion = "2.8"
 
     /// URL publique de la politique de confidentialité (FR/EN).
     /// Champ obligatoire App Store Connect + liens in-app.

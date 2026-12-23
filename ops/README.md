@@ -28,6 +28,9 @@ C'est le comportement voulu. Pour changer une entrée cron ou une unité systemd
 | `systemd/cf-update-ranges.timer` | `/etc/systemd/system/` | déclenche le rafraîchissement, dimanche 04:00 UTC |
 | `sbin/cf-http-firewall.sh` | `/usr/local/sbin/` | applique les règles iptables |
 | `sbin/cf-update-ranges.sh` | `/usr/local/sbin/` | récupère et valide les plages Cloudflare |
+| `systemd/relancer-conteneurs-malades.service` | `/etc/systemd/system/` | relance un conteneur `arbore-*-backend` ou `arbore-*-web` « unhealthy » |
+| `systemd/relancer-conteneurs-malades.timer` | `/etc/systemd/system/` | déclenche la vérification toutes les 2 minutes |
+| `sbin/relancer-conteneurs-malades.sh` | `/usr/local/sbin/` | relance au plus 3 fois par heure et par conteneur, puis abandonne en erreur (`journalctl -t relance-conteneurs`) |
 
 ## `__ARBORE_ROOT__`
 

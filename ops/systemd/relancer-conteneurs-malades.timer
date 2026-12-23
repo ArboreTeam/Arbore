@@ -1,0 +1,9 @@
+[Unit]
+Description=Vérifie toutes les 2 minutes la santé des conteneurs Arbore
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target

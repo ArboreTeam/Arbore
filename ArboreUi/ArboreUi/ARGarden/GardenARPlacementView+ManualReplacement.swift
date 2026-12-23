@@ -405,16 +405,20 @@ extension GardenARPlacementContainerView.Coordinator {
                   let url = try? await ModelCacheManager.shared.getModelURL(
                     for: persisted.modelURLString, forceDownload: false
                   ) else { return }
-            // Le pot se résout et se charge comme pour une plante posée.
+            // Le pot se résout et se charge comme pour une plante posée : sur
+            // le fil principal, comme `attachLoadedPlantScene`. Chargé en
+            // parallèle hors du fil principal, il manquait à certains fantômes
+            // alors que la plante validée l'avait (#996).
             let potURL = await self.potModelURL(pour: persisted.pot)
-            let loaded = await Task.detached(priority: .userInitiated) {
-                (plant: try? SCNScene(url: url, options: nil), pot: PlantAssembler.loadPotScene(at: potURL))
+            let plant = await Task.detached(priority: .userInitiated) {
+                try? SCNScene(url: url, options: nil)
             }.value
             await MainActor.run {
                 // L'aperçu a pu être annulé, confirmé ou refait entre-temps.
-                guard let holder, let plant = loaded.plant,
+                guard let holder, let plant,
                       generation == self.ghostGeneration, holder.parent != nil else { return }
-                self.attachGhostModel(plant, potScene: loaded.pot, to: holder, persisted: persisted, status: status)
+                let potScene = PlantAssembler.loadPotScene(at: potURL)
+                self.attachGhostModel(plant, potScene: potScene, to: holder, persisted: persisted, status: status)
             }
         }
     }
@@ -435,6 +439,15 @@ extension GardenARPlacementContainerView.Coordinator {
             stripsBuiltInPot: parentProps?.wizard.spaceType == GardenSpaceType.garden.rawValue
         )
         guard assembly.rawHeight > 0 else { return }
+        if PlantAssembler.potAttenduManquant(assembly, pot: persisted.pot) {
+            // Niveau erreur : il reste dans les journaux d'un appareil, ce qui
+            // n'était pas le cas jusqu'ici pour ce chemin (#996).
+            AppLog.manualReplace.error("""
+                ghost without its pot plant=\(persisted.plantName, privacy: .public) \
+                pot=\(persisted.pot?.potID ?? "-", privacy: .public) \
+                modelResolved=\(potScene != nil, privacy: .public)
+                """)
+        }
         let scale = SCNVector3(persisted.scale[0], persisted.scale[1], persisted.scale[2])
         let ghost = GhostRenderer.makeGhost(from: assembly, scale: scale)
 

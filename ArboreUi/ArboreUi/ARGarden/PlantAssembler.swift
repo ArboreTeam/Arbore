@@ -154,6 +154,13 @@ enum PlantAssembler {
         )
     }
 
+    /// Vrai si la plante devait porter un pot (un pot avec sa pose) et que
+    /// l'assemblage n'en a pas : modèle du pot introuvable ou illisible. Un pot
+    /// sans pose est volontairement ignoré, ce n'est pas un manque.
+    static func potAttenduManquant(_ assembly: Assembly, pot: PersistedPot?) -> Bool {
+        pot?.pose != nil && !assembly.hasPot
+    }
+
     /// Charge le modèle d'un pot. À appeler hors du fil principal quand c'est
     /// possible : la lecture d'un fichier 3D prend du temps.
     static func loadPotScene(at url: URL?) -> SCNScene? {

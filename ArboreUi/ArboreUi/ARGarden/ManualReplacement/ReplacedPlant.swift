@@ -128,13 +128,17 @@ struct ReplacedPlantItem: Identifiable, Equatable {
 
 /// Les textes de synthèse de l'aperçu.
 enum ReplacementSummary {
-    /// « 2 plantes replacées, 1 à vérifier » ; sans plante à vérifier,
-    /// « 2 plantes replacées ».
+    /// « 1 à sa place, 1 à vérifier » : deux comptes disjoints, dont la somme
+    /// fait le total de la liste. Sans plante à vérifier, « 2 plantes
+    /// replacées ».
+    ///
+    /// « 2 plantes replacées, 2 à vérifier » se lisait comme deux catégories
+    /// et laissait chercher quatre plantes dans une liste de deux (#1000).
     static func title(for items: [ReplacedPlantItem]) -> String {
-        let replaced = L10n.plural("AR_REPLACED_PLANTS_COUNT", items.count)
         let toCheck = items.filter(\.status.needsAttention).count
-        guard toCheck > 0 else { return replaced }
-        return replaced + ", " + L10n.plural("AR_PLANTS_TO_CHECK_COUNT", toCheck)
+        guard toCheck > 0 else { return L10n.plural("AR_REPLACED_PLANTS_COUNT", items.count) }
+        return L10n.plural("AR_PLANTS_IN_PLACE_COUNT", items.count - toCheck)
+            + ", " + L10n.plural("AR_PLANTS_TO_CHECK_COUNT", toCheck)
     }
 
     static func subtitle(for items: [ReplacedPlantItem]) -> String {

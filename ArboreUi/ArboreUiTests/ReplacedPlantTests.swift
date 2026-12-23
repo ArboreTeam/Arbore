@@ -128,11 +128,21 @@ final class ReplacementSummaryTests: XCTestCase {
         ReplacedPlantItem(id: id, name: "Plante \(id)", status: etat, zone: .center)
     }
 
-    func testLeTitreCompteToutesLesPlantesPasSeulementLesAlertes() {
-        // Deux plantes dont une à vérifier : le titre dit les deux nombres.
+    func testLeTitreDonneDeuxComptesDisjoints() {
+        // Deux plantes dont une à vérifier : 1 à sa place, 1 à vérifier.
         let titre = ReplacementSummary.title(for: [plante(0, .inPlace), plante(1, .toCheck)])
-        XCTAssertTrue(titre.hasPrefix("2 "), titre)
+        XCTAssertEqual(titre, L10n.plural("AR_PLANTS_IN_PLACE_COUNT", 1) + ", " + L10n.plural("AR_PLANTS_TO_CHECK_COUNT", 1))
+        XCTAssertTrue(titre.hasPrefix("1 "), titre)
         XCTAssertTrue(titre.contains(", 1 "), titre)
+    }
+
+    /// #1000 : deux plantes, toutes deux à vérifier. Le bandeau disait
+    /// « 2 plants back in place, 2 to check » pour une liste de deux.
+    func testToutesAVerifierLaSommeFaitLeTotal() {
+        let titre = ReplacementSummary.title(for: [plante(0, .toCheck), plante(1, .toCheck)])
+        XCTAssertTrue(titre.hasPrefix("0 "), titre)
+        XCTAssertTrue(titre.contains(", 2 "), titre)
+        XCTAssertFalse(titre.contains(L10n.plural("AR_REPLACED_PLANTS_COUNT", 2)), titre)
     }
 
     func testSansPlanteAVerifierLeTitreNeLeMentionnePas() {
@@ -150,7 +160,9 @@ final class ReplacementSummaryTests: XCTestCase {
 
     func testHorsDuTraceCompteParmiLesPlantesAVerifier() {
         let plantes = [plante(0, .outsideNewOutline), plante(1, .toCheck), plante(2, .inPlace)]
-        XCTAssertTrue(ReplacementSummary.title(for: plantes).contains(", 2 "))
+        let titre = ReplacementSummary.title(for: plantes)
+        XCTAssertTrue(titre.hasPrefix("1 "), titre)
+        XCTAssertTrue(titre.contains(", 2 "), titre)
         XCTAssertEqual(ReplacementSummary.subtitle(for: plantes), L10n.t("AR_REPLACED_CHECK_EXPLANATION"))
     }
 }

@@ -771,7 +771,10 @@ Selon le provider, le pare-feu au niveau de la VM peut être géré par :
   (chaîne `CF-HTTP`, plages auto-rafraîchies chaque semaine par
   `cf-update-ranges.timer` avec validation + rollback) et **bloquent l'accès
   externe direct** à `:8080`/`:8000` (chaîne `DOCKER-USER`, v4 + v6, scope
-  `eth0`). Script : `/usr/local/sbin/cf-http-firewall.sh`.
+  `eth0`). En IPv6, la chaîne `ARBORE-IN6`, en tête d'`INPUT`, ne laisse
+  entrer sur l'hôte que SSH, l'ICMPv6 et les réponses aux connexions sortantes :
+  sans elle, tout service écoutant sur `[::]` était joignable (audit du
+  2026-12-23). Script : `/usr/local/sbin/cf-http-firewall.sh`.
 - Les règles "Network" du dashboard cloud (Oracle Cloud, OVH, etc.), le cas échéant.
 
 Ports publics : **22** (SSH), **80** et **443** (via nginx, **Cloudflare-only**).

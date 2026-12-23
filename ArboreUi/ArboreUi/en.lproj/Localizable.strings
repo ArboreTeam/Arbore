@@ -265,7 +265,7 @@
 
 // Data we collect
 "PRIVACY_SECTION_DATA_TITLE" = "Data we process";
-"PRIVACY_SECTION_DATA_ITEM1" = "Identity: email, name, Firebase ID, and the sign-in provider you use (email, Google, Apple or guest access). As a guest (“Continue without an account”), only an anonymous session is created, with no email, name or profile: your gardens are saved under that identifier, and you lose access to them if you sign out or if the session stays inactive for 30 days. Creating an account from the guest session keeps them.";
+"PRIVACY_SECTION_DATA_ITEM1" = "Identity: email, name, Firebase ID, and the sign-in provider you use (email, Google, Apple or guest access). As a guest (“Continue without an account”), only an anonymous session is created, with no email, name or profile: your gardens are saved under that identifier. You lose access to them if you sign out, and Firebase deletes the guest session about 30 days after it was created, even if you use it. Creating an account from the guest session keeps your gardens.";
 "PRIVACY_SECTION_DATA_ITEM2" = "Profile photo: only if you choose to add one.";
 "PRIVACY_SECTION_DATA_ITEM3" = "Gardens & AR: selected plants, 3D positions, questionnaire answers, city and approximate location if you allow it.";
 "PRIVACY_SECTION_DATA_ITEM4" = "Consent records: type, version, server date and the app's user agent. Your IP address is never kept with a consent.";
@@ -292,7 +292,7 @@
 
 // Retention
 "PRIVACY_SECTION_RETENTION_TITLE" = "Retention";
-"PRIVACY_SECTION_RETENTION_ITEM1" = "Your account, profile and gardens are kept while your account exists. As a guest, Firebase deletes the session after 30 days of inactivity, and the gardens linked to it are erased from our servers at most one week later.";
+"PRIVACY_SECTION_RETENTION_ITEM1" = "Your account, profile and gardens are kept while your account exists. As a guest, Firebase deletes the session about 30 days after it was created, even if it is in use, and the gardens linked to it are erased from our servers at most one week later, by a weekly task.";
 "PRIVACY_SECTION_RETENTION_ITEM2" = "Deleting from the app erases the Firebase account, profile, gardens, consents, local chat history and any associated legacy shared content.";
 "PRIVACY_SECTION_RETENTION_ITEM3" = "Server technical logs, which contain only truncated IP addresses, are deleted automatically after 30 days. Nothing is archived.";
 

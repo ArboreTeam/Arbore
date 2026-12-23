@@ -1,7 +1,8 @@
 // reconcile_guests.go — réconciliation Firebase ↔ Mongo (#393).
 //
-// Le nettoyage automatique des comptes anonymes inactifs a été activé le
-// 2026-09-02 : Firebase supprime un compte invité après 30 jours d'inactivité.
+// Le nettoyage automatique des comptes anonymes a été activé le 2026-09-02 :
+// Firebase supprime un compte invité environ 30 jours après sa création, même
+// s'il est utilisé, sauf s'il a été lié à un mode de connexion.
 // Les documents Mongo indexés par cet uid deviendraient alors des données
 // personnelles orphelines — plus de propriétaire identifiable, personne pour en
 // demander l'effacement, aucune durée de conservation. Ce job les supprime.

@@ -246,7 +246,7 @@
 
 // Daten, die wir sammeln
 "PRIVACY_SECTION_DATA_TITLE" = "Daten, die wir verarbeiten";
-"PRIVACY_SECTION_DATA_ITEM1" = "Identität: E-Mail, Name, Firebase-ID und der genutzte Anmeldedienst (E-Mail, Google, Apple oder Gastzugang). Als Gast („Ohne Konto fortfahren“) wird nur eine anonyme Sitzung angelegt, ohne E-Mail, Name oder Profil: Deine Gärten werden unter dieser Kennung gespeichert, und du verlierst den Zugriff darauf, wenn du dich abmeldest oder die Sitzung 30 Tage inaktiv bleibt. Legst du aus der Gastsitzung ein Konto an, bleiben sie erhalten.";
+"PRIVACY_SECTION_DATA_ITEM1" = "Identität: E-Mail, Name, Firebase-ID und der genutzte Anmeldedienst (E-Mail, Google, Apple oder Gastzugang). Als Gast („Ohne Konto fortfahren“) wird nur eine anonyme Sitzung angelegt, ohne E-Mail, Name oder Profil: Deine Gärten werden unter dieser Kennung gespeichert. Du verlierst den Zugriff darauf, wenn du dich abmeldest, und Firebase löscht die Gastsitzung etwa 30 Tage nach ihrer Erstellung, auch wenn du sie nutzt. Legst du aus der Gastsitzung ein Konto an, bleiben deine Gärten erhalten.";
 "PRIVACY_SECTION_DATA_ITEM2" = "Profilbild: nur, wenn du eines hinzufügst.";
 "PRIVACY_SECTION_DATA_ITEM3" = "Gärten & AR: ausgewählte Pflanzen, 3D-Positionen, Antworten, Stadt und ungefährer Standort, wenn du ihn erlaubst.";
 "PRIVACY_SECTION_DATA_ITEM4" = "Einwilligungen: Typ, Version, Serverdatum und User-Agent der App. Deine IP-Adresse wird nie mit einer Einwilligung gespeichert.";
@@ -273,7 +273,7 @@
 
 // Aufbewahrung
 "PRIVACY_SECTION_RETENTION_TITLE" = "Aufbewahrung";
-"PRIVACY_SECTION_RETENTION_ITEM1" = "Dein Konto, dein Profil und deine Gärten werden aufbewahrt, solange dein Konto besteht. Als Gast löscht Firebase die Sitzung nach 30 Tagen Inaktivität, und die damit verknüpften Gärten werden spätestens eine Woche danach von unseren Servern gelöscht.";
+"PRIVACY_SECTION_RETENTION_ITEM1" = "Dein Konto, dein Profil und deine Gärten werden aufbewahrt, solange dein Konto besteht. Als Gast löscht Firebase die Sitzung etwa 30 Tage nach ihrer Erstellung, auch wenn sie genutzt wird, und die damit verknüpften Gärten werden spätestens eine Woche danach durch eine wöchentliche Aufgabe von unseren Servern gelöscht.";
 "PRIVACY_SECTION_RETENTION_ITEM2" = "Das Löschen in der App entfernt Firebase-Konto, Profil, Gärten, Einwilligungen, lokalen Chatverlauf und zugehörige frühere geteilte Inhalte.";
 "PRIVACY_SECTION_RETENTION_ITEM3" = "Die technischen Server-Protokolle, die nur gekürzte IP-Adressen enthalten, werden nach 30 Tagen automatisch gelöscht. Nichts wird archiviert.";
 

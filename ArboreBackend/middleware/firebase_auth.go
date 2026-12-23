@@ -360,8 +360,8 @@ func DeleteFirebaseUser(ctx context.Context, uid string) error {
 //
 // Support du job de réconciliation Firebase ↔ Mongo (#393), qui supprime les
 // données Mongo dont l'uid n'existe plus côté Firebase — le nettoyage
-// automatique des comptes anonymes inactifs (activé le 2026-09-02) les fait
-// disparaître au bout de 30 jours.
+// automatique des comptes anonymes (activé le 2026-09-02) les fait
+// disparaître environ 30 jours après leur création.
 //
 // Deux propriétés sont indispensables à la sûreté de l'appelant :
 //

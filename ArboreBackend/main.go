@@ -2668,7 +2668,7 @@ func buildRouter() *gin.Engine {
 	//
 	// Les jardins en sont SORTIS (#393). Ils y figuraient parce qu'aucun
 	// mécanisme ne garantissait le sort de leurs données quand Firebase supprime
-	// un compte anonyme inactif au bout de 30 jours ; le job de réconciliation
+	// un compte anonyme environ 30 jours après sa création ; le job de réconciliation
 	// apporte cette garantie, ce qui lève l'objection.
 	//
 	// Sont sorties avec eux les deux routes sans lesquelles ce stockage serait

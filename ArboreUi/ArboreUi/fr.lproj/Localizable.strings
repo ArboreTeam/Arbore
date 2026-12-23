@@ -958,7 +958,7 @@
 "AIDISCLOSURE_TITLE" = "Analyse par intelligence artificielle";
 "AIDISCLOSURE_SUBTITLE" = "Le diagnostic santé et l'assistant font appel à un service d'IA extérieur. Avant de les activer, voici exactement ce qui quitte ton appareil.";
 "AIDISCLOSURE_WHAT_TITLE" = "Ce qui est envoyé";
-"AIDISCLOSURE_WHAT_TEXT" = "La photo que tu prends pour un diagnostic, les messages que tu écris à l'assistant, et la photo que tu y joins si tu en joins une. Rien d'autre : ni ton identité, ni ta position, ni les images de la caméra en réalité augmentée.";
+"AIDISCLOSURE_WHAT_TEXT" = "Pour un diagnostic : la photo que tu prends, le nom de la plante s'il est connu, et les proportions de couleurs du feuillage mesurées sur ton appareil. Pour l'assistant : les messages de la conversation en cours, et la photo que tu y joins si tu en joins une. Rien d'autre : ni ton identité, ni ta position, ni les images de la caméra en réalité augmentée.";
 "AIDISCLOSURE_WHO_TITLE" = "À qui";
 "AIDISCLOSURE_WHO_TEXT" = "À nos serveurs, puis à Mistral AI, hébergé dans l'Union européenne.";
 "AIDISCLOSURE_WHY_TITLE" = "Pourquoi";

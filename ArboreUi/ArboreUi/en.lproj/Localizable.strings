@@ -833,7 +833,7 @@
 "AIDISCLOSURE_TITLE" = "Artificial intelligence analysis";
 "AIDISCLOSURE_SUBTITLE" = "The health diagnosis and the assistant rely on an outside AI service. Before turning them on, here is exactly what leaves your device.";
 "AIDISCLOSURE_WHAT_TITLE" = "What is sent";
-"AIDISCLOSURE_WHAT_TEXT" = "The photo you take for a diagnosis, the messages you write to the assistant, and any photo you attach to them. Nothing else: not your identity, not your location, not the augmented reality camera feed.";
+"AIDISCLOSURE_WHAT_TEXT" = "For a diagnosis: the photo you take, the plant's name if it is known, and the leaf colour proportions measured on your device. For the assistant: the messages of the current conversation, and any photo you attach. Nothing else: not your identity, not your location, not the augmented reality camera feed.";
 "AIDISCLOSURE_WHO_TITLE" = "Who receives it";
 "AIDISCLOSURE_WHO_TEXT" = "Our servers, then Mistral AI, hosted in the European Union.";
 "AIDISCLOSURE_WHY_TITLE" = "Why";

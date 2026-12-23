@@ -815,7 +815,7 @@
 "AIDISCLOSURE_TITLE" = "Analyse durch künstliche Intelligenz";
 "AIDISCLOSURE_SUBTITLE" = "Die Gesundheitsdiagnose und der Assistent nutzen einen externen KI-Dienst. Bevor du sie einschaltest, siehst du hier genau, was dein Gerät verlässt.";
 "AIDISCLOSURE_WHAT_TITLE" = "Was gesendet wird";
-"AIDISCLOSURE_WHAT_TEXT" = "Das Foto, das du für eine Diagnose aufnimmst, die Nachrichten, die du dem Assistenten schreibst, und ein Foto, das du daran anhängst, falls du eines anhängst. Nichts weiter: weder deine Identität noch dein Standort noch die Bilder der AR-Kamera.";
+"AIDISCLOSURE_WHAT_TEXT" = "Für eine Diagnose: das Foto, das du aufnimmst, der Name der Pflanze, falls er bekannt ist, und die auf deinem Gerät gemessenen Farbanteile des Laubs. Für den Assistenten: die Nachrichten des laufenden Gesprächs und ein Foto, falls du eines anhängst. Nichts weiter: weder deine Identität noch dein Standort noch die Bilder der AR-Kamera.";
 "AIDISCLOSURE_WHO_TITLE" = "An wen";
 "AIDISCLOSURE_WHO_TEXT" = "An unsere Server und dann an Mistral AI, gehostet in der Europäischen Union.";
 "AIDISCLOSURE_WHY_TITLE" = "Wozu";

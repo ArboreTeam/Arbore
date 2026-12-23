@@ -8,6 +8,7 @@
 #    ouverte des que nginx passerait en conteneur -- sans aucune erreur, le
 #    site continuant de fonctionner (#434).
 #  - AUCUN port de conteneur joignable depuis eth0, hors :80/:443 Cloudflare.
+#  - En IPv6, l'hote n'accepte en entree que SSH, ICMPv6 et les reponses.
 #    Liste blanche et non enumeration : enumerer les ports se perime a chaque
 #    environnement ajoute. Constate le 2026-09-08 -- les ports de dev (8081,
 #    3001, 8001) et le web de prod (3000) n'avaient AUCUNE regle. Ce qui les
@@ -138,4 +139,36 @@ for port in 80 443 8080 8000; do
   done
 done
 
-echo "cf-http-firewall applied OK (${#CF_RANGES[@]} plages CF ; INPUT + liste blanche DOCKER-USER)"
+# IPv6 : entree de l'HOTE (INPUT), et plus seulement des conteneurs.
+#
+# Constate le 2026-12-23 (audit interne, A3) : la machine a une adresse IPv6
+# publique, mais la politique INPUT d'ip6tables est ACCEPT sans aucune regle.
+# Tout service de l'hote qui ecoute sur [::] etait donc joignable en IPv6, hors
+# de la liste blanche Cloudflare qui ne protege que l'IPv4 : c'etait le cas de
+# LLMNR (:5355), ferme depuis, et ce serait celui de tout service ajoute plus
+# tard. Comme pour les conteneurs : liste blanche, pas enumeration.
+#
+# Ce qui reste permis :
+#  - lo et les connexions deja etablies (reponses DNS, apt, ghcr, DHCPv6) ;
+#  - ICMPv6 en entier : sans lui, IPv6 casse (decouverte des voisins et des
+#    routeurs, « paquet trop gros »). Filtrer finement l'ICMPv6 n'apporte rien
+#    ici et risque de couper la route par defaut au prochain annonce routeur ;
+#  - SSH (:22), comme en IPv4 : ce script ne doit jamais couper l'acces.
+#    fail2ban couvre l'IPv6.
+# Pas de :80/:443 : nginx n'ecoute qu'en IPv4 et Cloudflare joint l'origine en
+# IPv4 (enregistrements A seulement).
+#
+# Chaine dediee accrochee en tete d'INPUT, politique laissee a ACCEPT : une
+# erreur dans ce bloc ne peut pas fermer la machine entiere, et retirer la
+# chaine suffit a revenir en arriere (ip6tables -D INPUT -j ARBORE-IN6).
+ip6tables -N ARBORE-IN6 2>/dev/null || true
+ip6tables -F ARBORE-IN6
+ip6tables -A ARBORE-IN6 -i lo -j RETURN
+ip6tables -A ARBORE-IN6 -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+ip6tables -A ARBORE-IN6 -p ipv6-icmp -j RETURN
+ip6tables -A ARBORE-IN6 -p tcp --dport 22 -j RETURN
+ip6tables -A ARBORE-IN6 -j DROP
+ip6tables -C INPUT -j ARBORE-IN6 2>/dev/null || \
+  ip6tables -I INPUT 1 -j ARBORE-IN6
+
+echo "cf-http-firewall applied OK (${#CF_RANGES[@]} plages CF ; INPUT v4 et v6 + liste blanche DOCKER-USER)"

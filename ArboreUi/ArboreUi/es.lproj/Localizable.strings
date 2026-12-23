@@ -242,18 +242,18 @@
 "PRIVACY_HEADER_TITLE" = "%@ respeta tu privacidad.";
 "PRIVACY_HEADER_SUBTITLE" = "Esta política explica qué datos personales tratamos, por qué, con quién, durante cuánto tiempo y los derechos que tienes según el RGPD.";
 "PRIVACY_LAST_UPDATED" = "Última actualización: %@ — versión %@";
-"PRIVACY_LAST_UPDATED_DATE" = "21 de diciembre de 2026";
+"PRIVACY_LAST_UPDATED_DATE" = "23 de diciembre de 2026";
 
 // Datos que recopilamos
 "PRIVACY_SECTION_DATA_TITLE" = "Datos que tratamos";
-"PRIVACY_SECTION_DATA_ITEM1" = "Identidad: correo electrónico, nombre, identificador de Firebase y el proveedor de inicio de sesión que uses (correo, Google o Apple).";
+"PRIVACY_SECTION_DATA_ITEM1" = "Identidad: correo electrónico, nombre, identificador de Firebase y el proveedor de inicio de sesión que uses (correo, Google, Apple o acceso de invitado). Como invitado («Continuar sin cuenta»), solo se crea una sesión anónima, sin correo, nombre ni perfil: tus jardines se guardan con ese identificador, y pierdes el acceso a ellos si cierras sesión o si la sesión queda inactiva 30 días. Crear una cuenta desde la sesión de invitado los conserva.";
 "PRIVACY_SECTION_DATA_ITEM2" = "Foto de perfil: solo si añades una.";
 "PRIVACY_SECTION_DATA_ITEM3" = "Jardines y RA: plantas seleccionadas, posiciones 3D, respuestas, ciudad y ubicación aproximada si la autorizas.";
 "PRIVACY_SECTION_DATA_ITEM4" = "Consentimientos: tipo, versión, fecha del servidor y agente de usuario de la app. Tu dirección IP nunca se guarda con un consentimiento.";
 "PRIVACY_SECTION_DATA_ITEM5" = "Permanecen en tu dispositivo: imágenes brutas de cámara y LiDAR, movimiento y mapas ARKit. Solo se envía una foto si la añades al chat o al diagnóstico.";
 "PRIVACY_SECTION_DATA_ITEM6" = "Diagnóstico de salud y asistente: las fotos que envías para un diagnóstico, así como tus mensajes, se transmiten a nuestros servidores y luego a Mistral AI, alojado en la Unión Europea, para su análisis. Entrenamiento de modelos: desactivado en nuestra consola de Mistral, al igual que los modelos experimentales (Labs). Conservación en Mistral: el tiempo necesario para generar la respuesta y, después, 30 días continuos para detectar abusos, según la política de privacidad de Mistral AI (https://legal.mistral.ai/terms/privacy-policy, versión del 3 de septiembre de 2026).";
 "PRIVACY_SECTION_DATA_ITEM7" = "Registros técnicos: tu dirección IP se trata para limitar los abusos y proteger el servicio. Nunca se guarda en la base de datos y solo aparece truncada en los registros del servidor (por ejemplo 92.184.105.x), durante 30 días.";
-"PRIVACY_SECTION_DATA_ITEM8" = "Informes de fallos: anónimos por defecto — pila de llamadas, versión de la app y modelo de dispositivo, sin ningún identificador. Si activas «Vincular los diagnósticos a mi cuenta», se añade tu identificador de Firebase para vincular varios incidentes.";
+"PRIVACY_SECTION_DATA_ITEM8" = "Informes de fallos: anónimos por defecto — pila de llamadas, versión de la app, modelo de dispositivo y recorrido por la app antes del incidente (pantallas y acciones, sin las llamadas de red), sin ningún identificador ni captura de pantalla. Si activas «Vincular los diagnósticos a mi cuenta», se añaden tu identificador de Firebase, la estructura de la pantalla mostrada (incluidos los textos visibles), las llamadas de red y mediciones de rendimiento, en aproximadamente una de cada diez sesiones.";
 
 // Por qué los usamos
 "PRIVACY_SECTION_USAGE_TITLE" = "Por qué usamos estos datos";
@@ -273,7 +273,7 @@
 
 // Conservación
 "PRIVACY_SECTION_RETENTION_TITLE" = "Conservación";
-"PRIVACY_SECTION_RETENTION_ITEM1" = "Tu cuenta, tu perfil y tus jardines se conservan mientras exista tu cuenta.";
+"PRIVACY_SECTION_RETENTION_ITEM1" = "Tu cuenta, tu perfil y tus jardines se conservan mientras exista tu cuenta. Como invitado, Firebase elimina la sesión tras 30 días de inactividad, y los jardines vinculados se borran de nuestros servidores como máximo una semana después.";
 "PRIVACY_SECTION_RETENTION_ITEM2" = "Eliminar desde la app borra la cuenta Firebase, el perfil, los jardines, los consentimientos, el chat local y cualquier contenido compartido antiguo asociado.";
 "PRIVACY_SECTION_RETENTION_ITEM3" = "Los registros técnicos del servidor, que solo contienen direcciones IP truncadas, se borran automáticamente a los 30 días. No se archiva nada.";
 

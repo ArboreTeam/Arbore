@@ -766,7 +766,10 @@ Depending on the provider, the VM-level firewall may be managed by:
   (chain `CF-HTTP`, ranges auto-refreshed every week by
   `cf-update-ranges.timer` with validation + rollback) and **block direct
   external access** to `:8080`/`:8000` (chain `DOCKER-USER`, v4 + v6, scope
-  `eth0`). Script: `/usr/local/sbin/cf-http-firewall.sh`.
+  `eth0`). For IPv6, the `ARBORE-IN6` chain, first in `INPUT`, only lets SSH,
+  ICMPv6 and replies to outgoing connections into the host: without it, any
+  service listening on `[::]` was reachable (audit of 2026-12-23). Script:
+  `/usr/local/sbin/cf-http-firewall.sh`.
 - The cloud dashboard's "Network" rules (Oracle Cloud, OVH, etc.), where applicable.
 
 Public ports: **22** (SSH), **80** and **443** (via nginx, **Cloudflare-only**).

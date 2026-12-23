@@ -242,18 +242,18 @@
 "PRIVACY_HEADER_TITLE" = "%@ respektiert deine Privatsphäre.";
 "PRIVACY_HEADER_SUBTITLE" = "Diese Richtlinie erklärt, welche personenbezogenen Daten wir verarbeiten, warum, mit wem, wie lange und welche Rechte du nach der DSGVO hast.";
 "PRIVACY_LAST_UPDATED" = "Zuletzt aktualisiert: %@ — Version %@";
-"PRIVACY_LAST_UPDATED_DATE" = "21. Dezember 2026";
+"PRIVACY_LAST_UPDATED_DATE" = "23. Dezember 2026";
 
 // Daten, die wir sammeln
 "PRIVACY_SECTION_DATA_TITLE" = "Daten, die wir verarbeiten";
-"PRIVACY_SECTION_DATA_ITEM1" = "Identität: E-Mail, Name, Firebase-ID und der genutzte Anmeldedienst (E-Mail, Google oder Apple).";
+"PRIVACY_SECTION_DATA_ITEM1" = "Identität: E-Mail, Name, Firebase-ID und der genutzte Anmeldedienst (E-Mail, Google, Apple oder Gastzugang). Als Gast („Ohne Konto fortfahren“) wird nur eine anonyme Sitzung angelegt, ohne E-Mail, Name oder Profil: Deine Gärten werden unter dieser Kennung gespeichert, und du verlierst den Zugriff darauf, wenn du dich abmeldest oder die Sitzung 30 Tage inaktiv bleibt. Legst du aus der Gastsitzung ein Konto an, bleiben sie erhalten.";
 "PRIVACY_SECTION_DATA_ITEM2" = "Profilbild: nur, wenn du eines hinzufügst.";
 "PRIVACY_SECTION_DATA_ITEM3" = "Gärten & AR: ausgewählte Pflanzen, 3D-Positionen, Antworten, Stadt und ungefährer Standort, wenn du ihn erlaubst.";
 "PRIVACY_SECTION_DATA_ITEM4" = "Einwilligungen: Typ, Version, Serverdatum und User-Agent der App. Deine IP-Adresse wird nie mit einer Einwilligung gespeichert.";
 "PRIVACY_SECTION_DATA_ITEM5" = "Bleiben auf deinem Gerät: rohe Kamera- und LiDAR-Bilder, Bewegung und ARKit-Weltkarten. Ein Foto wird nur für Chat oder Diagnose hochgeladen.";
 "PRIVACY_SECTION_DATA_ITEM6" = "Gesundheitsdiagnose & Assistent: Fotos, die du für eine Diagnose sendest, sowie deine Nachrichten werden an unsere Server und anschließend an Mistral AI mit Sitz in der Europäischen Union zur Analyse übermittelt. Training von Modellen: in unserer Mistral-Konsole deaktiviert, ebenso wie experimentelle Modelle (Labs). Speicherung bei Mistral: so lange, wie die Antwort erzeugt wird, danach 30 fortlaufende Tage zur Missbrauchserkennung, gemäß der Datenschutzerklärung von Mistral AI (https://legal.mistral.ai/terms/privacy-policy, Fassung vom 3. September 2026).";
 "PRIVACY_SECTION_DATA_ITEM7" = "Technische Protokolle: Deine IP-Adresse wird verarbeitet, um Missbrauch zu begrenzen und den Dienst abzusichern. Sie wird nie in der Datenbank gespeichert und erscheint in den Server-Protokollen nur gekürzt (zum Beispiel 92.184.105.x), 30 Tage lang.";
-"PRIVACY_SECTION_DATA_ITEM8" = "Absturzberichte: standardmäßig anonym — Aufrufliste, App-Version und Gerätemodell, ohne jede Kennung. Wenn du „Diagnosedaten mit meinem Konto verknüpfen“ aktivierst, wird deine Firebase-Kennung ergänzt, um mehrere Vorfälle zu verknüpfen.";
+"PRIVACY_SECTION_DATA_ITEM8" = "Absturzberichte: standardmäßig anonym — Aufrufliste, App-Version, Gerätemodell und dein Weg durch die App vor dem Vorfall (Bildschirme und Aktionen, ohne Netzwerkaufrufe), ohne jede Kennung und ohne Bildschirmfoto. Wenn du „Diagnosedaten mit meinem Konto verknüpfen“ aktivierst, kommen deine Firebase-Kennung, die Struktur des angezeigten Bildschirms (einschließlich sichtbarer Texte), Netzwerkaufrufe und Leistungsmessungen hinzu, bei etwa jeder zehnten Sitzung.";
 
 // Warum wir sie nutzen
 "PRIVACY_SECTION_USAGE_TITLE" = "Warum wir diese Daten nutzen";
@@ -273,7 +273,7 @@
 
 // Aufbewahrung
 "PRIVACY_SECTION_RETENTION_TITLE" = "Aufbewahrung";
-"PRIVACY_SECTION_RETENTION_ITEM1" = "Dein Konto, dein Profil und deine Gärten werden aufbewahrt, solange dein Konto besteht.";
+"PRIVACY_SECTION_RETENTION_ITEM1" = "Dein Konto, dein Profil und deine Gärten werden aufbewahrt, solange dein Konto besteht. Als Gast löscht Firebase die Sitzung nach 30 Tagen Inaktivität, und die damit verknüpften Gärten werden spätestens eine Woche danach von unseren Servern gelöscht.";
 "PRIVACY_SECTION_RETENTION_ITEM2" = "Das Löschen in der App entfernt Firebase-Konto, Profil, Gärten, Einwilligungen, lokalen Chatverlauf und zugehörige frühere geteilte Inhalte.";
 "PRIVACY_SECTION_RETENTION_ITEM3" = "Die technischen Server-Protokolle, die nur gekürzte IP-Adressen enthalten, werden nach 30 Tagen automatisch gelöscht. Nichts wird archiviert.";
 

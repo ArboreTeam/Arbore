@@ -19,7 +19,6 @@ import SwiftUI
 /// La géométrie vit dans `GardenPlanLayout`.
 struct GardenPlanMap: View {
     @ObservedObject var viewModel: Garden2DViewModel
-    let onAdjustInAR: () -> Void
 
     /// Identifiants d'accessibilité, pour les tests d'interface.
     static let mapIdentifier = "plan.map"
@@ -67,11 +66,9 @@ struct GardenPlanMap: View {
 
                     controls(cadrage)
 
-                    if let premiere = serrees.first, viewModel.selectedPlant == nil {
-                        crowdingCard(premiere, count: Set(serrees.flatMap { [$0.first.id, $0.second.id] }).count)
-                            .padding(10)
-                            .frame(maxHeight: .infinity, alignment: .top)
-                    }
+                    // L'alerte « plantes trop proches » n'est plus posée sur le
+                    // plan, qu'elle recouvrait (#999) : `GardenPlanCrowdingCard`
+                    // l'affiche sous le plan.
                 }
             }
             // Le plan garde la taille de son cadre, quel que soit le zoom :
@@ -105,8 +102,10 @@ struct GardenPlanMap: View {
         GardenPlanLayout.groundBoundary(viewModel.boundaryPoints)
     }
 
+    private var layoutPlants: [GardenPlanLayout.Plant] { Self.layoutPlants(of: viewModel) }
+
     /// Les plantes posées, avec leur diamètre adulte s'il est connu.
-    private var layoutPlants: [GardenPlanLayout.Plant] {
+    static func layoutPlants(of viewModel: Garden2DViewModel) -> [GardenPlanLayout.Plant] {
         // Une plante sans position [x, y, z] complète et finie n'est pas
         // dessinée, plutôt que de faire planter le plan.
         viewModel.displayPlants.compactMap { p in
@@ -308,40 +307,6 @@ struct GardenPlanMap: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func crowdingCard(_ paire: GardenPlanLayout.Crowding, count: Int) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(ArboreDesign.Colors.dangerText)
-                    .accessibilityHidden(true)
-                Text(L10n.plural("GARDEN_PLAN_CROWDED_TITLE", count))
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundStyle(ArboreDesign.Colors.textPrimary)
-            }
-            Text(L10n.f("GARDEN_PLAN_CROWDED_BODY_FORMAT", paire.first.name, paire.second.name, paire.suggestedSpacingCm))
-                .font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundStyle(ArboreDesign.Colors.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(action: onAdjustInAR) {
-                HStack(spacing: 4) {
-                    Text(L10n.t("GARDEN_PLAN_ADJUST_IN_AR"))
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold))
-                }
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(ArboreDesign.Colors.primaryGreen)
-                // 44 pt de haut au moins (A32).
-                .zoneDeToucherMinimale()
-            }
-            .accessibilityIdentifier("plan.crowded.adjust")
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ArboreDesign.Colors.card))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(ArboreDesign.Colors.danger.opacity(0.5), lineWidth: 1))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("plan.crowded")
-    }
-
     private func refit() {
         let animation: Animation? = reduceMotion ? nil : .easeInOut(duration: 0.3)
         withAnimation(animation) {
@@ -381,5 +346,59 @@ private struct PlanPlantPhoto: View {
         .clipShape(Circle())
         .overlay(Circle().stroke(ArboreDesign.Colors.card, lineWidth: 2))
         .shadow(color: ArboreDesign.Colors.shadow, radius: 3, x: 0, y: 1)
+    }
+}
+
+/// L'alerte « plantes trop proches » du plan, avec « Ajuster en RA ».
+///
+/// Elle vit sous le plan, entre lui et les tuiles de mesures : posée dans le
+/// plan, en haut, elle recouvrait les plantes, puisque le cadrage utilise
+/// toute la hauteur du plan (#999). Même condition qu'avant : aucune plante
+/// sélectionnée.
+struct GardenPlanCrowdingCard: View {
+    @ObservedObject var viewModel: Garden2DViewModel
+    let onAdjustInAR: () -> Void
+
+    static let identifier = "plan.crowded"
+
+    var body: some View {
+        let serrees = GardenPlanLayout.crowding(GardenPlanMap.layoutPlants(of: viewModel))
+        if let premiere = serrees.first, viewModel.selectedPlant == nil {
+            card(premiere, count: Set(serrees.flatMap { [$0.first.id, $0.second.id] }).count)
+        }
+    }
+
+    private func card(_ paire: GardenPlanLayout.Crowding, count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(ArboreDesign.Colors.dangerText)
+                    .accessibilityHidden(true)
+                Text(L10n.plural("GARDEN_PLAN_CROWDED_TITLE", count))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(ArboreDesign.Colors.textPrimary)
+            }
+            Text(L10n.f("GARDEN_PLAN_CROWDED_BODY_FORMAT", paire.first.name, paire.second.name, paire.suggestedSpacingCm))
+                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .foregroundStyle(ArboreDesign.Colors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: onAdjustInAR) {
+                HStack(spacing: 4) {
+                    Text(L10n.t("GARDEN_PLAN_ADJUST_IN_AR"))
+                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold))
+                }
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(ArboreDesign.Colors.primaryGreen)
+                // 44 pt de haut au moins (A32).
+                .zoneDeToucherMinimale()
+            }
+            .accessibilityIdentifier("plan.crowded.adjust")
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ArboreDesign.Colors.card))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(ArboreDesign.Colors.danger.opacity(0.5), lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(Self.identifier)
     }
 }

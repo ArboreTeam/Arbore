@@ -306,6 +306,30 @@ flowchart LR
 In `DOCKER-USER` you need **`RETURN`**, not `ACCEPT`: an `ACCEPT` is terminal
 for the whole `FORWARD` hook and would short-circuit Docker's own rules.
 
+### Rate limiting in nginx — observation mode
+
+`ops/nginx/01-limites.conf` sets three `limit_req` zones, all under
+`limit_req_dry_run`: nginx **counts and logs** what it would have rejected, and
+rejects nothing.
+
+| Zone | Where | Rate per visitor | Burst |
+|---|---|---|---|
+| `arbore_api` | `api` and `api-dev`, `location /` | 10/s | 40 |
+| `arbore_fichiers` | `api` and `api-dev`, `/models/` and `/photos/` | 30/s | 200 |
+| `arbore_web` | `web` and `generator` | 20/s | 100 |
+
+The key is `$http_cf_connecting_ip`, never the connection address: that one is
+always a Cloudflare node, and using it would put thousands of visitors in a
+single counter. The firewall above makes the key safe: nobody but Cloudflare
+reaches nginx.
+
+This net comes on top of the Go backend's limits (300/min per IP on public
+routes, 120/min per user on the API) and does not replace them. It also covers
+the web app and the workshop, which have no other limit.
+
+Reading: `sudo grep 'limiting requests, dry run' /var/log/nginx/error.log`.
+A separate PR will remove `limit_req_dry_run` after a week of observation.
+
 ---
 
 ## What is guaranteed, and how to verify it

@@ -229,6 +229,14 @@ Quelle que soit l'origine du flow (`create`, `reopen` nominal, `reopen` manual r
 4. Sérialise le scene JSON (positions, modèles, scales) et l'écrit sur disque (`scene_{id}.json`).
 5. Émet un `PUT /gardens/:id` avec les positions actualisées (champ `plants[]` du document `gardens`).
 
+**Contour enregistré.** Le contour, sa surface et son périmètre partent avec les plantes, dans `scene_{id}.json` et dans les mesures du `PUT`. Ils doivent être dans le même repère qu'elles, celui de la session en cours ; `GardenSaveBoundary.resolve` (`ARGarden/ManualReplacement/GardenSaveBoundary.swift`) choisit, au même endroit pour le local et le serveur :
+
+- à la création, le contour qui vient d'être mesuré ;
+- après un replacement manuel validé (`adjusting`, `completed`, puis `scanning` si l'utilisateur ajoute des plantes), le **nouveau** contour tracé s'il a au moins 3 points, sa surface et la somme de ses côtés au sol ;
+- sinon, le contour de l'enregistrement existant : à une réouverture relocalisée par ARKit, la session a retrouvé l'ancien repère.
+
+Avant ce choix (#997), un replacement manuel enregistrait les plantes dans le nouveau repère et relisait l'ancien contour : sur le plan 2D, les plantes tombaient loin du contour. Les jardins déjà replacés ainsi ne se réparent pas seuls ; il faut refaire leur replacement. `GardenReplacementPlanFrameTests` couvre le cas.
+
 `pendingDragTransform` n'est purgée qu'à **Terminer**, juste avant la fermeture : un enregistrement automatique en a encore besoin pour le suivant.
 
 ## Cas particuliers

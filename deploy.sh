@@ -496,6 +496,27 @@ apply_nginx() {
         changed=1
     done
 
+    # `nginx.conf` racine, rangé à part dans `ops/nginx/racine/` : la boucle
+    # ci-dessus installe chaque `*.conf` de `ops/nginx/` DANS `conf.d/`, où un
+    # fichier qui porte ses propres blocs `events` et `http` casserait `nginx -t`.
+    #
+    # Il est versionné parce que son `log_format` lit les variables tronquées
+    # de `00-journaux-anonymes.conf` (IP en /24 et /48, politique de
+    # confidentialité 2.7). Posés à la main le 2026-12-22, ces deux fichiers
+    # n'existaient que sur la machine : une machine refaite par ce script aurait
+    # journalisé les adresses complètes. L'un ne va pas sans l'autre — le
+    # `log_format` seul fait échouer `nginx -t` (variables inconnues).
+    local racine_src="$src_dir/racine/nginx.conf"
+    local racine_dst="/etc/nginx/nginx.conf"
+    if [ -f "$racine_src" ] && ! sudo cmp -s "$racine_src" "$racine_dst" 2>/dev/null; then
+        if [ -f "$racine_dst" ]; then
+            mkdir -p "$backup_dir/racine"
+            sudo cp -a "$racine_dst" "$backup_dir/racine/nginx.conf" 2>/dev/null || true
+        fi
+        sudo install -m 0644 "$racine_src" "$racine_dst"
+        changed=1
+    fi
+
     if [ "$changed" -eq 0 ]; then
         # « Conforme » ne veut pas dire « en service ». Une mise à jour du
         # paquet nginx l'arrête et ne le relance pas : la configuration reste
@@ -516,9 +537,15 @@ apply_nginx() {
     if ! sudo nginx -t > /dev/null 2>&1; then
         fail "Configuration nginx invalide — restauration"
         if [ -d "$backup_dir" ]; then
+            # `-f` et non `-e` : le dossier `racine/` de la sauvegarde ne doit
+            # pas partir vers `conf.d/` (un `install` sur un dossier échoue, et
+            # `set -e` interromprait la restauration à mi-chemin).
             for name in "$backup_dir"/*; do
-                [ -e "$name" ] && sudo install -m 0644 "$name" "/etc/nginx/conf.d/$(basename "$name")"
+                [ -f "$name" ] && sudo install -m 0644 "$name" "/etc/nginx/conf.d/$(basename "$name")"
             done
+            if [ -f "$backup_dir/racine/nginx.conf" ]; then
+                sudo install -m 0644 "$backup_dir/racine/nginx.conf" /etc/nginx/nginx.conf
+            fi
         fi
         sudo nginx -t > /dev/null 2>&1 && fail "État précédent restauré" || fail "ATTENTION : nginx reste invalide"
         return 1

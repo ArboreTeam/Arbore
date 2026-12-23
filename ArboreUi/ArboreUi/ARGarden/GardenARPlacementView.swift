@@ -4664,27 +4664,14 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                     // boundary à `position` et `boundaryPoints` mais pas à
                     // `transform`, produisant un JSON en 2 frames incompatibles
                     // (issues #170 / #136).
-                    var boundaryPointsArray: [[Float]]
-                    var savedArea: Float = props.area
-                    var savedPerimeter: Float = props.perimeter
-
-                    if !props.boundaryPoints.isEmpty {
-                        // Mode création : boundary fraîchement mesurée, world frame.
-                        boundaryPointsArray = props.boundaryPoints.map { [$0.x, $0.y, $0.z] }
-                    } else {
-                        // Mode reopen : on relit la boundary existante. Migration
-                        // legacy → world frame appliquée si nécessaire.
-                        let existingURL = GardenLocalStore.sceneURL(for: id)
-                        if let existingData = try? Data(contentsOf: existingURL),
-                           let existingScene = try? JSONDecoder().decode(PersistedARScene.self, from: existingData).normalizedToWorldFrame() {
-                            boundaryPointsArray = existingScene.boundaryPoints ?? []
-                            savedArea = existingScene.area ?? props.area
-                            savedPerimeter = existingScene.perimeter ?? props.perimeter
-                            AppLog.gardenSave.debug("boundary reloaded from existing JSON points=\(boundaryPointsArray.count, privacy: .public)")
-                        } else {
-                            boundaryPointsArray = []
-                        }
-                    }
+                    // Le contour suit le repère des plantes : mesuré à la
+                    // création, retracé après un replacement manuel (#997),
+                    // relu de l'enregistrement existant sinon.
+                    let boundary = boundaryForSave(id: id, props: props)
+                    let boundaryPointsArray = boundary.points
+                    let savedArea = boundary.area
+                    let savedPerimeter = boundary.perimeter
+                    AppLog.gardenSave.debug("boundary source=\(String(describing: boundary.source), privacy: .public) points=\(boundaryPointsArray.count, privacy: .public)")
 
                     let sceneData = PersistedARScene(
                         savedAt: Date(),
@@ -4718,20 +4705,28 @@ struct GardenARPlacementContainerView: UIViewRepresentable {
                 }
             }
 
-            private func measurementsForSave(id: String, props: GardenARPlacementContainerView) -> GardenMeasurementsDTO? {
-                var boundaryPointsArray: [[Float]] = props.boundaryPoints.map { [$0.x, $0.y, $0.z] }
-                var savedArea: Float = props.area
-                var savedPerimeter: Float = props.perimeter
-
-                if boundaryPointsArray.isEmpty {
-                    let existingURL = GardenLocalStore.sceneURL(for: id)
-                    if let existingData = try? Data(contentsOf: existingURL),
-                       let existingScene = try? JSONDecoder().decode(PersistedARScene.self, from: existingData).normalizedToWorldFrame() {
-                        boundaryPointsArray = existingScene.boundaryPoints ?? []
-                        savedArea = existingScene.area ?? savedArea
-                        savedPerimeter = existingScene.perimeter ?? savedPerimeter
+            /// Le contour enregistré, le même en local et sur le serveur.
+            private func boundaryForSave(id: String, props: GardenARPlacementContainerView) -> GardenSaveBoundary.Resolved {
+                GardenSaveBoundary.resolve(
+                    phase: props.relocationPhase,
+                    creationBoundary: props.boundaryPoints,
+                    creationArea: props.area,
+                    creationPerimeter: props.perimeter,
+                    replacementBoundary: props.newBoundaryPoints,
+                    replacementArea: props.newBoundaryArea,
+                    existing: {
+                        // Migration legacy → world frame appliquée si nécessaire.
+                        guard let data = try? Data(contentsOf: GardenLocalStore.sceneURL(for: id)) else { return nil }
+                        return try? JSONDecoder().decode(PersistedARScene.self, from: data).normalizedToWorldFrame()
                     }
-                }
+                )
+            }
+
+            private func measurementsForSave(id: String, props: GardenARPlacementContainerView) -> GardenMeasurementsDTO? {
+                let boundary = boundaryForSave(id: id, props: props)
+                let boundaryPointsArray = boundary.points
+                let savedArea = boundary.area
+                let savedPerimeter = boundary.perimeter
 
                 guard !boundaryPointsArray.isEmpty || savedArea > 0 || savedPerimeter > 0 else {
                     return nil

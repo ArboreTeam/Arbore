@@ -229,6 +229,14 @@ Whatever the origin of the flow (`create`, nominal `reopen`, `reopen` manual rep
 4. Serializes the scene JSON (positions, models, scales) and writes it to disk (`scene_{id}.json`).
 5. Emits a `PUT /gardens/:id` with the updated positions (the `plants[]` field of the `gardens` document).
 
+**Saved outline.** The outline, its area and its perimeter are saved with the plants, in `scene_{id}.json` and in the `PUT` measurements. They must be in the same frame as the plants, the current session's; `GardenSaveBoundary.resolve` (`ARGarden/ManualReplacement/GardenSaveBoundary.swift`) chooses, in one place for both the local file and the server:
+
+- on creation, the outline that was just measured;
+- after a validated manual replacement (`adjusting`, `completed`, then `scanning` if the user adds plants), the **new** traced outline if it has at least 3 points, its area and the sum of its sides on the ground;
+- otherwise, the outline of the existing save: on a reopen relocalized by ARKit, the session has recovered the former frame.
+
+Before this choice (#997), a manual replacement saved the plants in the new frame and read back the former outline: on the 2D plan, plants landed far from the outline. Gardens already replaced that way do not fix themselves; their replacement must be redone. `GardenReplacementPlanFrameTests` covers the case.
+
 `pendingDragTransform` is only purged on **Terminer**, right before closing: an automatic save still needs it for the next one.
 
 ## Edge cases

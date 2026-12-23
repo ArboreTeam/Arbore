@@ -108,6 +108,13 @@ Le second mérite l'explication : le `nginx.conf` de Debian inclut
 `conf.d/`, ce qui rend le lien inerte ; on le retire pour qu'il ne redevienne
 pas actif à la prochaine réinstallation du paquet Debian.
 
+Le `nginx.conf` de l'amont n'est qu'un point de départ : le premier
+`./deploy.sh` le remplace par `ops/nginx/racine/nginx.conf`. Sa seule
+différence est le `log_format`, qui journalise les IP tronquées à l'aide de
+`ops/nginx/00-journaux-anonymes.conf` (politique de confidentialité 2.7).
+Les deux fichiers sont installés ensemble, et aucun réglage n'est à faire à la
+main.
+
 > La mise à jour du paquet **arrête nginx et ne le relance pas.** La
 > configuration reste valide, le site n'est servi par personne, et jusqu'à
 > #652 le déploiement se terminait quand même en vert — ses health checks

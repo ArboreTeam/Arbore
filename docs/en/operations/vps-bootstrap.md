@@ -108,6 +108,12 @@ The second one deserves the explanation: Debian's `nginx.conf` includes
 `conf.d/`, which makes the symlink inert; it is removed so that it cannot
 become active again if the Debian package is ever reinstalled.
 
+Upstream's `nginx.conf` is only a starting point: the first `./deploy.sh`
+replaces it with `ops/nginx/racine/nginx.conf`. The only difference is the
+`log_format`, which logs truncated IPs using
+`ops/nginx/00-journaux-anonymes.conf` (privacy policy 2.7). Both files are
+installed together, and nothing has to be set by hand.
+
 > Upgrading the package **stops nginx and does not start it again.** The
 > configuration stays valid, nothing serves the site, and until #652 the
 > deploy reported success anyway — its health checks only probe the

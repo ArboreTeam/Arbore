@@ -36,7 +36,7 @@ C'est le comportement voulu. Pour changer une entrée cron ou une unité systemd
 ## Ce qui n'est PAS ici
 
 - **Les secrets** — hors dépôt par conception. Voir #401 §6 bis (piste SOPS + age).
-- **La configuration nginx** — pas encore déclarée, à traiter.
+- **La configuration nginx** — déclarée à part, dans [`nginx/`](nginx/README.md) : `conf.d/` et `nginx.conf` racine.
 - **`/etc/cf-http-firewall/cf-ranges-v4.txt`** — donnée générée par
   `cf-update-ranges.sh`, pas une configuration. Le script **crée son propre
   répertoire** depuis le 2026-11-03 : il ne l'était par personne, et sur une

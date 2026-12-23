@@ -34,6 +34,22 @@
 			<string>%d plantes replacées</string>
 		</dict>
 	</dict>
+	<key>AR_PLANTS_IN_PLACE_COUNT</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d à sa place</string>
+			<key>other</key>
+			<string>%d à leur place</string>
+		</dict>
+	</dict>
 	<key>AR_PLANTS_TO_CHECK_COUNT</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

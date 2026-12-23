@@ -41,6 +41,15 @@ final class PluralStringsTests: XCTestCase {
         }
     }
 
+    /// #1000 : le compte des plantes à leur place, dans le bandeau du replacement.
+    func testPlantesALeurPlace() throws {
+        XCTAssertEqual(try texte("AR_PLANTS_IN_PLACE_COUNT", "fr", 1), "1 à sa place")
+        XCTAssertEqual(try texte("AR_PLANTS_IN_PLACE_COUNT", "fr", 3), "3 à leur place")
+        XCTAssertEqual(try texte("AR_PLANTS_IN_PLACE_COUNT", "en", 3), "3 in place")
+        XCTAssertEqual(try texte("AR_PLANTS_IN_PLACE_COUNT", "es", 3), "3 en su sitio")
+        XCTAssertEqual(try texte("AR_PLANTS_IN_PLACE_COUNT", "de", 3), "3 an ihrem Platz")
+    }
+
     func testFrancais() throws {
         XCTAssertEqual(try texte("PLANT_COUNT_FORMAT", "fr", 1), "1 plante")
         XCTAssertEqual(try texte("PLANT_COUNT_FORMAT", "fr", 4), "4 plantes")

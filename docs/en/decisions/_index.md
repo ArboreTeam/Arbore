@@ -46,6 +46,10 @@ The reason for this nuance: an ADR is only useful if it stays **navigable**. A r
 | [0005](0005-self-authz-pattern.md) | Self-authz via token uid (no uid in the URL) | Accepted (2026-05-10) | Backend security |
 | [0006](0006-ar-quality-adaptive.md) | Adaptive AR quality strategy (`environmentTexturing` + thermal observer) | Accepted (2026-05-12) | AR / perf / thermal |
 | [0007](0007-roles-and-entitlements.md) | Roles (RBAC) kept separate from subscription entitlements | Accepted (2026-09-01) | Backend security / authorization |
+| [0008](0008-mistral-single-llm-provider.md) | Mistral AI as the single AI provider | Accepted (2026-11-29) | AI / personal data |
+| [0009](0009-cloudflare-origin-firewall.md) | Cloudflare in front of the server, and an origin that only accepts Cloudflare | Accepted (2026-09-05) | Infrastructure / network |
+| [0010](0010-in-code-intrusion-tests.md) | Intrusion tests in the code rather than from outside | Accepted (2026-12-23) | Security / tests |
+| [0011](0011-filesystem-model-storage.md) | 3D models served from the server's disk rather than from R2 | Accepted (2026-10-21) | Infrastructure / storage |
 
 ## Why ADRs
 

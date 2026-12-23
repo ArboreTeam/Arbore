@@ -1,0 +1,8 @@
+[Unit]
+Description=Relance des conteneurs Arbore unhealthy (au plus 3 fois par heure)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/relancer-conteneurs-malades.sh

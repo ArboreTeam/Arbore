@@ -557,6 +557,7 @@ Contenu appliqué, détaillé dans [`ops/README.md`](../../../ops/README.md) :
 | `reconcile-guests.sh --apply` (#393) | dimanche 05:00 UTC |
 | `cf-http-firewall.service` | au démarrage |
 | `cf-update-ranges.timer` | dimanche 04:00 UTC |
+| `relancer-conteneurs-malades.timer` | toutes les 2 minutes (5 min après le démarrage) : relance un back ou un web « unhealthy », au plus 3 fois par heure et par conteneur, puis abandonne et passe l'unité en échec |
 
 Le crontab précédent est sauvegardé dans `logs/crontab.bak.<horodatage>` avant
 tout écrasement.
@@ -613,7 +614,8 @@ plus tard pour savoir si la rétention suffit encore.
 
 ```bash
 crontab -l
-systemctl is-enabled cf-http-firewall.service cf-update-ranges.timer
+systemctl is-enabled cf-http-firewall.service cf-update-ranges.timer relancer-conteneurs-malades.timer
+systemctl is-active relancer-conteneurs-malades.timer   # active : enable ne le démarre pas avant un redémarrage
 ```
 
 ### Réconciliation Firebase ↔ Mongo — première exécution

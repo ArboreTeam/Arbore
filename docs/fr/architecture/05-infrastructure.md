@@ -312,6 +312,30 @@ Dans `DOCKER-USER` il faut **`RETURN`** et non `ACCEPT` : un `ACCEPT` est
 terminal pour tout le hook `FORWARD` et court-circuiterait les règles propres de
 Docker.
 
+### Limitation de débit dans nginx — en observation
+
+`ops/nginx/01-limites.conf` pose trois zones `limit_req`, toutes en
+`limit_req_dry_run` : nginx **compte et journalise** ce qu'il aurait refusé, il
+ne refuse rien.
+
+| Zone | Où | Débit par visiteur | Rafale |
+|---|---|---|---|
+| `arbore_api` | `api` et `api-dev`, `location /` | 10/s | 40 |
+| `arbore_fichiers` | `api` et `api-dev`, `/models/` et `/photos/` | 30/s | 200 |
+| `arbore_web` | `web` et `generator` | 20/s | 100 |
+
+La clé est `$http_cf_connecting_ip`, jamais l'adresse de connexion : celle-ci
+est toujours un nœud Cloudflare, et la prendre mettrait des milliers de
+visiteurs dans un seul compteur. Le pare-feu ci-dessus rend la clé sûre :
+personne d'autre que Cloudflare ne joint nginx.
+
+Ce filet s'ajoute aux limites du back Go (300/min par IP sur les routes
+publiques, 120/min par utilisateur sur l'API), sans les remplacer. Il protège
+aussi le web et l'atelier, qui n'en ont pas d'autre.
+
+Lecture : `sudo grep 'limiting requests, dry run' /var/log/nginx/error.log`.
+Une PR à part retirera `limit_req_dry_run` après une semaine d'observation.
+
 ---
 
 ## Ce qui est garanti, et comment le vérifier

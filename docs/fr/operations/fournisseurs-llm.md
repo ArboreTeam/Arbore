@@ -261,6 +261,36 @@ quotas par utilisateur protègent cette même clé des utilisateurs. Aucun des d
 n'a prise sur un droit d'accès qui manque : à un appel par jour comme à cent par
 seconde, la réponse est 402.
 
+### L'accès est revenu, sans engagement écrit
+
+**Mise à jour du 2026-12-24.** La coupure du 2026-11-25 a bien eu lieu, puis
+l'accès API de l'offre gratuite est revenu pour **notre compte** (un compte
+ancien), sans aucune annonce ni documentation officielle de Mistral. Ce sont
+nos appels qui le constatent : ils passent de nouveau.
+
+Ce qu'on peut dater, et ce qu'on ne peut pas :
+
+- **dernier échec connu** : le 2026-11-29 à 14 h 57 (heure de Paris), dernier
+  événement « HTTP 502 sur POST /chat » dans Sentry (7 sur `/chat` et 5 sur
+  `/diagnose` depuis le 25/11) ; **aucun échec d'appel IA depuis**, d'après
+  Sentry relu le 2026-12-24 ;
+- **date exacte du retour : inconnue.** Les appels réussis ne laissent aucune
+  trace serveur (pas de collection dédiée, journaux du conteneur effacés à
+  chaque déploiement). Le retour se situe donc entre le 29/11 et le premier
+  appel réussi qu'on a constaté, sans qu'on puisse le resserrer.
+
+**Ce retour n'est garanti par rien.** Le même changement unilatéral peut se
+reproduire sans préavis. La surveillance en place :
+
+- une alerte Sentry, *Mistral refuse l'appel (402 ou 429)* sur
+  `arbore-backend`, environnement `prod`, envoie un e-mail dès qu'une erreur
+  contient `HTTP 402:` ou `HTTP 429:` (au plus un toutes les 5 minutes). Un 429
+  n'arrive à Sentry qu'après l'échec des réessais du back ;
+- côté app, le refus se traduit par un message, pas par un écran vide. Ce
+  message reste générique pour l'assistant (« réessaie dans quelques
+  instants », faux pour un refus durable) et en français en dur pour le
+  diagnostic : suivi dans #1010.
+
 ### Comment ce refus se voit, depuis novembre 2026
 
 Il ne se voyait pas. Pendant quatre jours, Sentry n'a montré qu'un

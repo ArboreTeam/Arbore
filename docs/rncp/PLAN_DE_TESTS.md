@@ -64,7 +64,7 @@ Le choix de tester l'intrusion dans le code plutôt que depuis l'extérieur est 
 
 - **Outil** : k6 v2.4.0.
 - **Où** : uniquement contre un back lancé en local, avec une base MongoDB jetable et des données synthétiques. Jamais contre la production ni le dev.
-- **Déclencheur** : à la main. Le scénario et ses résultats sont tenus **hors du dépôt** ; ils ne sont ni versionnés ni lancés en CI. À compléter : versionner le scénario dans le dépôt.
+- **Déclencheur** : à la main, hors CI. Scénario, données synthétiques, mode opératoire et résultats sont versionnés dans [`../../scripts/charge-k6/`](../../scripts/charge-k6/README.md) (`scenario.js`, `seed.js`, `README.md`, `RESULTATS.md`).
 - **Critère de passage** : les 8 seuils du scénario (par exemple p95 de `/health` sous 50 ms, p95 de `GET /plants` sous 250 ms, seules les réponses 200 ou 429 sous rafale).
 - **Résultat du 23/12/2026** : 8 seuils sur 8 respectés. Chiffres et limites de la mesure dans [`PLAN_ASSURANCE_QUALITE.md`](PLAN_ASSURANCE_QUALITE.md).
 
@@ -120,6 +120,6 @@ if [[ "${{ needs.backend.result }}" == "failure" ]] || \
 - **La promotion `dev` vers `main` ne rejoue pas les tests macOS** (`ios_ui` et `ios_ar` sautés sur cette PR) : elle s'appuie sur la PR de fonctionnalité.
 - **Le plancher iOS est bas.** 6,5 % pour une mesure à 34,64 % : il ne détecterait qu'un effondrement. La PR #1006, ouverte le 23/12, propose 34,0 %.
 - **Trivy ne bloque qu'en CRITICAL.** Les vulnérabilités HIGH sont visibles dans l'onglet Security sans bloquer.
-- **k6 n'est lancé qu'à la main**, hors CI et hors dépôt.
+- **k6 n'est lancé qu'à la main**, hors CI ; le scénario est dans [`../../scripts/charge-k6/`](../../scripts/charge-k6/README.md).
 - **La protection ne s'applique pas aux administrateurs** (`enforce_admins` à `false`).
 - **Les recettes TestFlight et les tests utilisateurs** reposent sur une décision humaine ; aucun outil ne les impose.

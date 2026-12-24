@@ -16,11 +16,11 @@ Relevé du 23/12/2026. Ce document résume où tourne Arbore et pourquoi. Le dé
 |---|---|---|---|---|
 | Serveur applicatif | OVHcloud, VPS Debian 12 | Gravelines (GRA), France | back Go et site web Next.js, prod et dev sur la même machine dans deux checkouts ; nginx sur l'hôte ; Docker Compose | politique de confidentialité de l'app (`PRIVACY_SECTION_SHARING_ITEM1` dans `ArboreUi/ArboreUi/fr.lproj/Localizable.strings`) ; [`../fr/architecture/05-infrastructure.md`](../fr/architecture/05-infrastructure.md) |
 | Base de données | MongoDB Atlas, offre M0 | AWS Paris, région eu-west-3, répliquée sur 3 nœuds | bases `arbore` (prod) et `arbore_dev` sur le même cluster | politique de confidentialité ; [`../fr/operations/vps-bootstrap.md`](../fr/operations/vps-bootstrap.md) ; #973 |
-| Authentification | Firebase Auth (Google), connexion Apple et Google | à compléter (région non documentée dans le dépôt) | identité, jetons vérifiés par le back | [ADR 0004](../fr/decisions/0004-firebase-auth.md) |
+| Authentification | Firebase Auth (Google), connexion Apple et Google | pas de région configurable : Firebase Authentication est un service global, sans choix d'emplacement | identité, jetons vérifiés par le back | [ADR 0004](../fr/decisions/0004-firebase-auth.md) |
 | Bordure réseau | Cloudflare (proxy, TLS « Full (strict) », certificat d'origine), DNS géré par Terraform | réseau Cloudflare | seul point d'entrée HTTP(S) de l'origine | [ADR 0009](../fr/decisions/0009-cloudflare-origin-firewall.md) ; [`../fr/operations/vps-bootstrap.md`](../fr/operations/vps-bootstrap.md) ; `infra/dns.tf` |
 | Modèles 3D et photos | disque du VPS (`STORAGE_PROVIDER=filesystem`) ; R2 conservé en repli | Gravelines | servis par le back | [ADR 0011](../fr/decisions/0011-filesystem-model-storage.md) ; [`../fr/operations/stockage-assets.md`](../fr/operations/stockage-assets.md) |
 | IA (assistant, diagnostic) | Mistral AI, seul fournisseur | Union européenne | appelé par le back uniquement | [ADR 0008](../fr/decisions/0008-mistral-single-llm-provider.md) ; [`../fr/operations/fournisseurs-llm.md`](../fr/operations/fournisseurs-llm.md) |
-| Rapports d'erreurs | Sentry, un projet par composant, opt-in côté app | à compléter | erreurs iOS, web et back | [`../fr/operations/observability.md`](../fr/operations/observability.md) |
+| Rapports d'erreurs | Sentry, un projet par composant, opt-in côté app | région UE (`de.sentry.io`, Allemagne) : les DSN de l'app et du web visent `ingest.de.sentry.io`, et l'organisation est rattachée à `https://de.sentry.io` (relevé le 24/12/2026) | erreurs iOS, web et back | [`../fr/operations/observability.md`](../fr/operations/observability.md) |
 | Images Docker | GitHub Container Registry (ghcr.io) | GitHub | images construites par la CI, tirées au déploiement | [`../../.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) |
 | Site vitrine | GitHub Pages, dépôt `ArboreTeam/Arbore_SiteVitrine`, branche `main`, domaine personnalisé, HTTPS imposé | GitHub | pages statiques | API GitHub `repos/ArboreTeam/Arbore_SiteVitrine/pages`, 23/12/2026 |
 | App iOS | App Store et TestFlight (Apple) | Apple | distribution | [`../fr/operations/publication-app-store.md`](../fr/operations/publication-app-store.md) |
@@ -36,7 +36,10 @@ Relevé du 23/12/2026. Ce document résume où tourne Arbore et pourquoi. Le dé
 ### Budget
 
 - **Ce qui est documenté** : Atlas en offre M0 (gratuite) ; R2 abandonné pour la production parce que son palier gratuit plafonne à 10 Go alors que les modèles vont dépasser 30 Go ([`../fr/operations/stockage-assets.md`](../fr/operations/stockage-assets.md)) ; le dépôt est public, donc CodeQL et les minutes GitHub Actions sont gratuits (commentaire de [`../../.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml)).
-- **À compléter** : coût mensuel du VPS, de Mistral et du compte Apple Developer. Aucun chiffre n'est écrit dans le dépôt.
+- **Coûts payants** :
+  - compte Apple Developer : 99 $/an ;
+  - VPS OVHcloud : à compléter (€/mois) ;
+  - Mistral AI : à compléter (montant ou offre gratuite).
 
 ### Disponibilité
 
@@ -54,7 +57,7 @@ Il n'y a **aucune sonde de disponibilité externe** : 0 moniteur de disponibilit
 
 ### Montée en charge
 
-- Mesure du 23/12/2026 (k6, back local, voir [`PLAN_ASSURANCE_QUALITE.md`](PLAN_ASSURANCE_QUALITE.md)) : 300 requêtes/s sur `/health` à environ 15 % du CPU d'un conteneur de 8 CPU. Ce n'est pas une mesure du VPS.
+- Mesure du 23/12/2026 (k6, back local : scénario et compte rendu dans [`../../scripts/charge-k6/`](../../scripts/charge-k6/README.md), chiffres dans [`PLAN_ASSURANCE_QUALITE.md`](PLAN_ASSURANCE_QUALITE.md)) : 300 requêtes/s sur `/health` à environ 15 % du CPU d'un conteneur de 8 CPU. Ce n'est pas une mesure du VPS.
 - Les conteneurs sont plafonnés : back à 1 Go et 2 CPU, web à 768 Mo et 1,5 CPU (`docker-compose.yml`).
 - Le back limite le débit par utilisateur (par exemple 120 requêtes/min sur l'API authentifiée) et étrangle globalement les appels à Mistral (3 req/s par défaut). nginx compte les dépassements par visiteur en mode observation seulement (`limit_req_dry_run`, PR #983, 23/12/2026) : rien n'est refusé à ce niveau ([`../fr/architecture/05-infrastructure.md`](../fr/architecture/05-infrastructure.md)).
 - Passer à une machine plus grosse ne demande pas de reconfiguration manuelle : le dépôt décrit tout le déploiement (`ops/`, `deploy.sh`, Terraform), et la bascule de VPS du 04/11/2026 l'a mis en pratique (#652). Les enregistrements DNS étant proxifiés par Cloudflare, changer d'origine se fait sans changer d'adresse publique.

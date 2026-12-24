@@ -45,4 +45,4 @@ Documents de référence : [`../fr/testing/_index.md`](../fr/testing/_index.md),
 |---|---|---|---|
 | Mesurer latence et tenue du limiteur | k6 v2.4.0, contre un back local et une base MongoDB jetable | scénario scriptable, seuils déclaratifs qui font échouer le passage | `mtest` comme base du test de charge : impossible, il n'existe qu'à l'intérieur de `go test` et ne peut servir un serveur lancé. Viser la production ou le dev : écarté, mêmes raisons que pour le test d'intrusion |
 
-Le scénario k6 est tenu hors du dépôt. À compléter : le verser dans le dépôt pour que le test soit rejouable par un tiers.
+Le scénario k6 est versionné dans [`../../scripts/charge-k6/`](../../scripts/charge-k6/README.md) : un tiers peut le rejouer avec le mode opératoire du `README.md`. Ses deux gardes refusent toute cible autre que la boucle locale.

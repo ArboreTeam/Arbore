@@ -22,4 +22,4 @@ Décisions d'architecture ajoutées avec ces pièces, au même endroit et au mê
 | [0010](../fr/decisions/0010-in-code-intrusion-tests.md) | Tests d'intrusion dans le code plutôt que depuis l'extérieur | plan de tests, outils de test |
 | [0011](../fr/decisions/0011-filesystem-model-storage.md) | Modèles 3D servis depuis le disque du serveur | hébergement |
 
-Certaines mesures citées viennent de comptes rendus tenus hors du dépôt (audit d'accessibilité du 22/12/2026, test de charge k6 et audit de sécurité interne du 23/12/2026). Elles sont signalées comme telles là où elles apparaissent.
+Certaines mesures citées viennent de comptes rendus tenus hors du dépôt (audit d'accessibilité du 22/12/2026 et audit de sécurité interne du 23/12/2026 ; le test de charge k6 est, lui, versionné dans [`../../scripts/charge-k6/`](../../scripts/charge-k6/README.md)). Elles sont signalées comme telles là où elles apparaissent.

@@ -6,7 +6,7 @@ Il n'existait pas de journal global du produit : ce fichier le reconstitue à pa
 - **Serveur (back et web)** : PR fusionnées dans `main` (`gh pr list --state merged --base main`), qui marquent ce qui devient déployable en production. Le déploiement lui-même est manuel ([`PIPELINE.md`](PIPELINE.md)) et sa date n'est pas journalisée dans le dépôt.
 - **Étiquettes** : une seule étiquette de release, `v1.0.0` (release GitHub du 07/09/2026), qui concerne le serveur et non l'app.
 
-Les dates d'approbation par Apple ne sont pas dans le dépôt : à compléter depuis App Store Connect. Le journal du UI Kit est à part : [`../design-system/CHANGELOG.md`](../design-system/CHANGELOG.md).
+Les dates de soumission à Apple sont relevées dans App Store Connect plus bas. Le journal du UI Kit est à part : [`../design-system/CHANGELOG.md`](../design-system/CHANGELOG.md).
 
 ## App iOS
 
@@ -21,6 +21,23 @@ Les dates d'approbation par Apple ne sont pas dans le dépôt : à compléter de
 | 1.0.2 | 09/11/2026 (bêta publique) | Catalogue de 123 à 274 plantes, avec verdict de toxicité sourcé ; pots conservés à la réouverture d'un jardin ; filtres appliqués à toutes les plantes | `568f082e`, #817, PR #814 |
 | 1.0.1 | 22/10/2026 | Notes en vigueur le 06/11/2026 : nouveaux modèles 3D, plantes à leur hauteur réelle, cache-pots, accord demandé avant tout envoi à l'assistant | `390bd216`, `372d93d8` |
 | 1.0.0 | 23/09/2026, soumise le 24/09/2026 | Première version App Store : conception du jardin en RA, placement automatique, suggestions par questionnaire, catalogue avec guides et rappels, connexion Apple ou Google | `c86604db`, PR #593, [`../fr/operations/publication-app-store.md`](../fr/operations/publication-app-store.md) |
+
+### Soumissions à Apple
+
+Relevé dans l'API App Store Connect le 24/12/2026, heure de Paris. Toutes ces versions sont à l'état « prête à la vente », publiées automatiquement à l'approbation.
+
+| Version | Soumission terminée |
+|---|---|
+| 1.1.2 | 22/12/2026, 15 h 31 |
+| 1.1.1 | 19/12/2026, 08 h 53 |
+| 1.1.0 | 16/12/2026, 09 h 59 |
+| 1.0.4 | 29/11/2026, 20 h 02 |
+| 1.0.3 | 16/11/2026, 11 h 11 |
+| 1.0.2 | 13/11/2026, 01 h 48 |
+| 1.0.1 | 06/11/2026, 14 h 57 |
+| 1.0.0 | 06/10/2026, 16 h 08 |
+
+**Date d'approbation : non exposée par l'API.** Elle n'apparaît que dans l'interface web d'App Store Connect (historique de chaque version) : à compléter à la main. Pour la 1.0.0, l'API ne garde qu'une soumission, celle du 06/10/2026, alors que le guide de publication date la soumission du 24/09/2026 (voir le tableau plus haut) : écart à vérifier dans l'interface.
 
 Règle du projet : une version publiée ferme son train, et toute build ultérieure exige un nouveau numéro de version marketing (voir [`../fr/operations/publication-app-store.md`](../fr/operations/publication-app-store.md)).
 

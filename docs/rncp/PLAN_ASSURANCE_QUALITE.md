@@ -65,7 +65,7 @@ Les décisions d'architecture sont consignées en ADR, format MADR, dans [`../fr
 | Alertes Dependabot ouvertes | **0** | 23/12/2026 | API GitHub `dependabot/alerts` |
 | Accessibilité : défauts relevés | 18 (A17 à A34), 16 corrigés, 2 ouverts (A29, une partie d'A30) | 22/12/2026 | audit d'accessibilité, hors dépôt (voir 4) |
 | Accessibilité : alertes attribuées à un vrai défaut | de 129 à 18 sur les 13 écrans concernés | 22/12/2026 | même audit |
-| Charge : `/health` | 300 req/s tenues, p95 2,09 ms, 0 erreur sur 49 799 requêtes ; point de rupture non atteint | 23/12/2026 | test k6 local, hors dépôt |
+| Charge : `/health` | 300 req/s tenues, p95 2,09 ms, 0 erreur sur 49 799 requêtes ; point de rupture non atteint | 23/12/2026 | [`../../scripts/charge-k6/RESULTATS.md`](../../scripts/charge-k6/RESULTATS.md) |
 | Charge : `GET /plants?lang=fr` (72/min) | p50 13,9 ms, p95 20,0 ms, 0 erreur | 23/12/2026 | idem |
 | Charge : `GET /gardens` (36/min) | p50 4,2 ms, p95 11,3 ms, 0 erreur | 23/12/2026 | idem |
 | Charge : limiteur sous rafale (300 req en 1 min) | 120 acceptées, 180 refusées en 429, aucune 5xx | 23/12/2026 | idem |

@@ -254,6 +254,35 @@ shared key, and the per-user quotas protect that same key from users. Neither
 has any purchase on a missing access right: at one call a day as at a hundred a
 second, the answer is 402.
 
+### Access came back, with no written commitment
+
+**Update of 2026-12-24.** The 2026-11-25 cut did happen; then the free tier's
+API access came back for **our account** (an old one), with no announcement or
+official documentation from Mistral. Our own calls are what shows it: they go
+through again.
+
+What can be dated, and what cannot:
+
+- **last known failure**: 2026-11-29 at 14:57 (Paris time), the last
+  "HTTP 502 sur POST /chat" event in Sentry (7 on `/chat` and 5 on `/diagnose`
+  since 25/11); **no AI call failure since**, per Sentry as read on 2026-12-24;
+- **exact date of the return: unknown.** Successful calls leave no server-side
+  trace (no dedicated collection, container logs wiped on every deployment). The
+  return therefore lies between 29/11 and the first successful call we noticed,
+  and cannot be narrowed further.
+
+**Nothing guarantees this return.** The same unilateral change can happen again
+without notice. Monitoring in place:
+
+- a Sentry alert, *Mistral refuse l'appel (402 ou 429)* on `arbore-backend`,
+  environment `prod`, sends an e-mail as soon as an error contains `HTTP 402:`
+  or `HTTP 429:` (at most one every 5 minutes). A 429 only reaches Sentry once
+  the backend's retries have failed;
+- in the app, the refusal turns into a message, not an empty screen. That
+  message stays generic for the assistant ("try again in a moment", wrong for a
+  lasting refusal) and is hard-coded in French for the diagnosis: tracked in
+  #1010.
+
 ### How this refusal shows up, as of November 2026
 
 It did not. For four days Sentry showed only a synthetic

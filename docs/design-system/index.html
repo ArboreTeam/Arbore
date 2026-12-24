@@ -1308,7 +1308,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
   <div class="tablewrap"><table>
     <tr><th>Règle</th><th>État au 7/12</th></tr>
     <tr><td>Texte courant à 4,5 de contraste minimum, grands textes à 3</td><td>textSecondary et textMuted non conformes en clair (section 2)</td></tr>
-    <tr><td>Le texte suit le réglage de taille d'iOS</td><td>Non : forcé à une taille plus petite. Correction après le 16/12 (lot F)</td></tr>
+    <tr><td>Le texte suit le réglage de taille d'iOS</td><td>Oui depuis l'audit du 17/12 (A2) : aucune taille forcée pour toute l'app. Plafonds locaux là où la mise en page ne tient pas (questionnaire, fiche plante, profil) ; écran de célébration fixé à AX3</td></tr>
     <tr><td>Les mises en page tiennent aux grandes tailles</td><td>Au 21/12 : fiche plante et page santé (PR #884), puis jardin suggéré, questionnaire, catalogue, plan, guide, santé, soins et profil (PR #939, audit A12 à A15), calendrier de Soins, localisation et acceptation en invité (A19, A21). Aux tailles Accessibilité (AX1 à AX5), ce qui est côte à côte s'empile avec <code>AccessibleHStack</code>, et les textes limités en lignes ne le sont plus (<code>lineLimitHorsAccessibilite</code>). Aucune hauteur fixe ne coupe un texte. Reste : libellés de la barre d'onglets (A16, comportement d'iOS)</td></tr>
     <tr><td>Une information n'est jamais portée par la couleur seule</td><td>Cercle de visée en RA : à corriger après la mesure (A1)</td></tr>
     <tr><td>Le vert de marque reste lisible en texte dans les deux thèmes</td><td>En sombre, <code>primaryGreen</code> (#2F6B46) en texte tombe à 2,3 sur softSurface et 3,0 sur le fond : boutons secondaires et ghost à vérifier dans l'app (voir section 6 en thème sombre)</td></tr>

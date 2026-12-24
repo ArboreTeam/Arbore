@@ -301,8 +301,10 @@ testées ; la **vue** ne l'est pas du tout :
   65.9%     489/742     Thumbnail
 ```
 
-**Aucun seuil** n'est posé : un seuil choisi sur un chiffre qu'on vient de
-découvrir serait arbitraire. Le job `ios_ui` affiche le total et les vingt
+Un **cliquet** est posé (`.github/couverture-planchers.json`) : le job
+`ios_ui` échoue si la couverture descend sous le plancher. Ce n'est pas un
+objectif : un seuil choisi sur un chiffre qu'on vient de découvrir serait
+arbitraire. Le job `ios_ui` affiche le total et les vingt
 fichiers qui manquent le plus de couverture, pour qu'on le voie bouger à
 chaque PR. Les manques qui comptent sont listés dans #725.
 

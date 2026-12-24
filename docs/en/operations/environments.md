@@ -24,7 +24,7 @@ Recorded on 2026-11-04, **after** the #652 DNS cutover:
 
 | | machine | path | user |
 |---|---|---|---|
-| **prod** | Debian 12 VPS, `162.19.13.82` | `/home/debian/Arbore-prod` (`main`) | `debian` |
+| **prod** | Debian 12 VPS, `public IP not published here` | `/home/debian/Arbore-prod` (`main`) | `debian` |
 | **dev** | the same machine | `/home/debian/Arbore` (`dev`) | `debian` |
 
 All four names — `api`, `web`, `generator`, `api-dev` — now resolve to this
@@ -201,7 +201,7 @@ of prod, which is the normal state while a feature is in flight.
 ## Contributing: `dev` no longer accepts direct pushes
 
 Since 2026-09-08 the `dev` branch is protected. Every change goes through a
-**pull request**, administrators included.
+**pull request**. Repository administrators can still bypass it (`enforce_admins: false`, read on 2026-12-24).
 
 ```sh
 git checkout dev && git pull
@@ -227,17 +227,20 @@ These two checks are the only ones that can **never** be skipped:
 conditioned on the PR's content and would be `skipped` — hence treated as
 satisfied — on a docs or iOS pull request.
 
-> **Why it applies to administrators.** The first configuration left
-> `enforce_admins: false`. A direct push then went through anyway, leaving only
-> a `remote: Bypassed rule violations` line behind. A rule that can be stepped
-> over informs; it does not protect.
+> **Administrators are not bound by the rule.** GitHub's API returns
+> `enforce_admins: false` on both `dev` and `main` (read on 2026-12-24). An
+> administrator's direct push therefore goes through, leaving only a
+> `remote: Bypassed rule violations` line behind. A rule that can be stepped
+> over informs; it does not protect. The workflow does not rely on it: every
+> change goes through a PR, without `--admin`.
 
 The next day, the `security` check blocked an unrelated PR over an
 [unauthenticated RCE in Next.js](https://github.com/advisories/GHSA-2xp9-vwfh-vxw4)
 published in the meantime. Without this configuration the PR would have merged.
 
-`main` stays less strict: its protection mainly forbids direct pushes, and a PR
-promoted from `dev` has already passed the upstream gate.
+`main` has the same protection as `dev`: PR required, `security` and
+`build_summary` checks, up-to-date branch required, 0 approvals (read on
+2026-12-24).
 
 ---
 

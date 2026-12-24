@@ -44,7 +44,7 @@ jobs:
             echo "## Déployer cette release"
             echo
             echo '```bash'
-            echo "cd /home/fedora/Arbore"
+            echo "cd /home/debian/Arbore-prod"
             echo "ARBORE_DEPLOY_TAG=$TAG ./deploy.sh"
             echo '```'
             echo
@@ -56,7 +56,7 @@ jobs:
             echo
             echo "## Images"
             echo
-            for suffix in backend ai web; do
+            for suffix in backend web vignettes; do
               echo "- \`ghcr.io/${repo_lower}-${suffix}:${TAG#v}\`"
             done
             echo

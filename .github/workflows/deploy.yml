@@ -72,8 +72,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          # Alignée sur web/Dockerfile (node:24-alpine) : tester sur une autre
-          # version que celle de l'image publiée, c'est tester autre chose.
+          # web/Dockerfile est passé en node:26-alpine : cette version n'y est
+          # plus alignée (relevé le 2026-12-24). À aligner dans une PR dédiée.
           node-version: "24"
           cache: npm
           cache-dependency-path: web/package-lock.json

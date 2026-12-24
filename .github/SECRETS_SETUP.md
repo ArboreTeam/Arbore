@@ -84,10 +84,10 @@ ou la changer, il faut la clé age privée de l'environnement
 4. Valeur: `api.arbore.app`
 5. Cliquez sur "Add secret"
 
-> ⚠️ **Ce document recommandait `79.137.92.154:8080` jusqu'au 2026-10-21.**
+> ⚠️ **Ce document recommandait `<IP de l'ancienne machine>:8080` jusqu'au 2026-10-21.**
 > Cette valeur était injoignable : le port 8080 n'est pas ouvert sur
 > l'origine, et `:80` comme `:443` n'acceptent que les plages Cloudflare.
-> Mesuré depuis une adresse extérieure, `http://79.137.92.154:8080/health`
+> Mesuré depuis une adresse extérieure, `http://<IP de l'ancienne machine>:8080/health`
 > ne répond pas — pas davantage depuis les runners GitHub.
 >
 > Les tests réseau de l'app ne tournaient donc pas contre la production : ils
@@ -121,7 +121,7 @@ d'un compte de test vérifié **n'existe pas en production**, par construction
 vérifié sautent.
 
 > ⚠️ **À vérifier après une migration de VPS.** `ARBORE_BACKEND_HOST` a porté
-> une adresse de machine (`79.137.92.154:8080`) jusqu'au 2026-10-21. Un secret
+> une adresse de machine (`<IP de l'ancienne machine>:8080`) jusqu'au 2026-10-21. Un secret
 > ne se relit pas en PR — personne ne voit qu'il a vieilli, et un test qui
 > saute ne fait échouer aucune CI. Comparer la date de dernière modification du
 > secret à celle de ce document est le réflexe utile.

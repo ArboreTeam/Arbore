@@ -2,7 +2,7 @@
 
 Synthèse de l'audit d'accessibilité mené du **21 au 22/12/2026**, avec le statut au **24/12/2026**. Elle reprend le texte de la preuve 26 du dossier ; la preuve elle-même, avec ses captures et le tri des alertes, est hors du dépôt.
 
-> Les défauts de cet audit sont numérotés **A17 à A34**. L'audit de sécurité ([`AUDIT_SECURITE.md`](AUDIT_SECURITE.md)) numérote ses constats A1 à A17 : les deux séries sont indépendantes.
+> Les défauts de cet audit sont numérotés **A17 à A34**. Les constats de l'audit de sécurité du serveur ([`AUDIT_SECURITE.md`](AUDIT_SECURITE.md)) sont numérotés SEC-01 à SEC-17 : les deux séries sont indépendantes.
 
 ## Méthode
 

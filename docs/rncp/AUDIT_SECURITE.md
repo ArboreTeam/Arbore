@@ -4,7 +4,7 @@ Compte rendu de l'audit du serveur de production, réalisé le **23/12/2026**, a
 
 Cette version est expurgée pour un dépôt public : ni adresse IP, ni nom de machine, ni identifiant de compte, ni empreinte de clé. Le compte rendu complet, avec les sorties de commandes, est conservé hors du dépôt par l'équipe.
 
-> Les constats de cet audit sont numérotés **A1 à A17**. L'audit d'accessibilité ([`AUDIT_ACCESSIBILITE.md`](AUDIT_ACCESSIBILITE.md)) numérote ses défauts A17 à A34 : les deux séries sont indépendantes.
+> Les constats de cet audit sont numérotés **SEC-01 à SEC-17**. Ils s'appelaient A1 à A17 dans le compte rendu d'origine ; ils ont été renommés pour ne plus les confondre avec les défauts de l'audit d'accessibilité ([`AUDIT_ACCESSIBILITE.md`](AUDIT_ACCESSIBILITE.md)), numérotés A17 à A34. Le constat **S1** des tests d'intrusion (aucun en-tête de sécurité sur l'API), cité sous ce nom dans `ArboreBackend/intrusion_test.go` et l'[ADR 0010](../fr/decisions/0010-in-code-intrusion-tests.md), correspond à la partie API de **SEC-14**.
 
 ## Méthode
 
@@ -17,25 +17,25 @@ Cette version est expurgée pour un dépôt public : ni adresse IP, ni nom de ma
 
 | N° | Constat | Gravité | Statut au 24/12/2026 |
 |---|---|---|---|
-| A1 | Redémarrage en attente : le noyau corrigé était installé mais pas chargé (9 semaines sans redémarrage) | Haute | **Corrigé** le 23/12 : redémarrage sur le noyau à jour |
-| A2 | 9 paquets de dépôts tiers en retard (Docker, containerd, nginx, outils MongoDB) : les mises à jour automatiques ne prennent que les paquets Debian | Moyenne | **Corrigé** le 23/12 : mise à jour manuelle groupée |
-| A3 | Entrée IPv6 non filtrée : adresse publique active, aucune règle sur `INPUT` en IPv6 | Moyenne | **Corrigé** le 23/12, de façon permanente : chaîne `ARBORE-IN6` versionnée (PR #991, déployée par #993, vérifiée après déploiement) |
-| A4 | LLMNR (port 5355) ouvert sur toutes les interfaces, en IPv4 et en IPv6 | Moyenne | **Corrigé** le 23/12 : LLMNR et mDNS coupés |
-| A5 | SSH : transfert X11 actif, connexion root par clé possible, pas de limite de tentatives ni de liste d'utilisateurs autorisés | Moyenne | **Corrigé** le 23/12 |
-| A6 | Aucune protection contre l'essai de mots de passe sur SSH | Moyenne | **Corrigé** le 23/12 : fail2ban installé, sur le journal systemd |
-| A7 | 7 clés SSH autorisées sur le compte d'exploitation, qui a sudo sans mot de passe (A17) : une clé compromise donne root | Moyenne | **Revu** le 23/12 : les 7 clés sont attribuées (école et membres de l'équipe) et gardées. Retirer une clé le jour où son propriétaire quitte le projet ; refaire la revue à chaque changement d'équipe |
-| A8 | Les ouvriers de vignettes tournent en root, sans le durcissement du back et du web | Faible à moyenne | **Ouvert**. Préconisation : même bloc que le back (utilisateur non root, système de fichiers en lecture seule, `cap_drop: ALL`, `no-new-privileges`), à tester en dev |
-| A9 | Le service de stockage de développement (profil `dev`, arrêté) publierait ses ports sur toutes les interfaces, avec un mot de passe par défaut | Faible (latent) | **Ouvert**. Préconisation : publier sur la boucle locale et retirer le mot de passe par défaut |
-| A10 | Réglages réseau du noyau permissifs (envoi et acceptation de redirections, `kptr_restrict=0`) | Faible | **Ouvert**. Préconisation : un fichier `sysctl` versionné dans `ops/` |
-| A11 | Serveur de courrier local actif, sans usage visible | Faible | **Ouvert**, à décider : gain faible |
-| A12 | Le vhost de dev ne déclarait pas `ssl_protocols` | Faible | **Corrigé** : PR #987, en prod depuis la promotion #990 (23/12) |
-| A13 | Un conteneur en mauvaise santé n'était ni relancé ni signalé | Moyenne | **En partie corrigé** : relance automatique (au plus 3 fois par heure) en prod depuis #990. **Aucune sonde de disponibilité** : les deux moniteurs préparés ne sont pas créés (voir [`HEBERGEMENT.md`](HEBERGEMENT.md)) |
-| A14 | En-têtes de sécurité absents de l'API ; pas de politique de sécurité du contenu (CSP) sur le web | Faible à moyenne | **Corrigé pour l'API** (en-têtes posés, en prod depuis #992, vérifiés par les tests d'intrusion). **CSP du web en rapport seulement** (#984) : elle observe sans bloquer |
-| A15 | Pas de limitation de débit dans nginx | Moyenne | **En observation** : règles en place en mode `limit_req_dry_run` (#983), maintenu jusqu'au 08/01/2027 inclus. Le back limite déjà le débit par utilisateur |
-| A16 | Version minimale de TLS acceptée par Cloudflare (TLS 1.0 et 1.1 acceptés au relevé de décembre) | Moyenne | **À confirmer** dans le tableau de bord Cloudflare : réglage non lisible depuis le dépôt ni depuis la machine. À l'origine, nginx n'accepte que TLS 1.2 et 1.3 |
-| A17 | Le compte d'exploitation a sudo **sans mot de passe** sur toutes les commandes (règle par défaut de l'image Debian de l'hébergeur) | Moyenne | **Risque accepté** jusqu'après la soutenance (voir ci-dessous) |
+| SEC-01 | Redémarrage en attente : le noyau corrigé était installé mais pas chargé (9 semaines sans redémarrage) | Haute | **Corrigé** le 23/12 : redémarrage sur le noyau à jour |
+| SEC-02 | 9 paquets de dépôts tiers en retard (Docker, containerd, nginx, outils MongoDB) : les mises à jour automatiques ne prennent que les paquets Debian | Moyenne | **Corrigé** le 23/12 : mise à jour manuelle groupée |
+| SEC-03 | Entrée IPv6 non filtrée : adresse publique active, aucune règle sur `INPUT` en IPv6 | Moyenne | **Corrigé** le 23/12, de façon permanente : chaîne `ARBORE-IN6` versionnée (PR #991, déployée par #993, vérifiée après déploiement) |
+| SEC-04 | LLMNR (port 5355) ouvert sur toutes les interfaces, en IPv4 et en IPv6 | Moyenne | **Corrigé** le 23/12 : LLMNR et mDNS coupés |
+| SEC-05 | SSH : transfert X11 actif, connexion root par clé possible, pas de limite de tentatives ni de liste d'utilisateurs autorisés | Moyenne | **Corrigé** le 23/12 |
+| SEC-06 | Aucune protection contre l'essai de mots de passe sur SSH | Moyenne | **Corrigé** le 23/12 : fail2ban installé, sur le journal systemd |
+| SEC-07 | 7 clés SSH autorisées sur le compte d'exploitation, qui a sudo sans mot de passe (SEC-17) : une clé compromise donne root | Moyenne | **Revu** le 23/12 : les 7 clés sont attribuées (école et membres de l'équipe) et gardées. Retirer une clé le jour où son propriétaire quitte le projet ; refaire la revue à chaque changement d'équipe |
+| SEC-08 | Les ouvriers de vignettes tournent en root, sans le durcissement du back et du web | Faible à moyenne | **Ouvert**. Préconisation : même bloc que le back (utilisateur non root, système de fichiers en lecture seule, `cap_drop: ALL`, `no-new-privileges`), à tester en dev |
+| SEC-09 | Le service de stockage de développement (profil `dev`, arrêté) publierait ses ports sur toutes les interfaces, avec un mot de passe par défaut | Faible (latent) | **Ouvert**. Préconisation : publier sur la boucle locale et retirer le mot de passe par défaut |
+| SEC-10 | Réglages réseau du noyau permissifs (envoi et acceptation de redirections, `kptr_restrict=0`) | Faible | **Ouvert**. Préconisation : un fichier `sysctl` versionné dans `ops/` |
+| SEC-11 | Serveur de courrier local actif, sans usage visible | Faible | **Ouvert**, à décider : gain faible |
+| SEC-12 | Le vhost de dev ne déclarait pas `ssl_protocols` | Faible | **Corrigé** : PR #987, en prod depuis la promotion #990 (23/12) |
+| SEC-13 | Un conteneur en mauvaise santé n'était ni relancé ni signalé | Moyenne | **En partie corrigé** : relance automatique (au plus 3 fois par heure) en prod depuis #990. **Aucune sonde de disponibilité** : les deux moniteurs préparés ne sont pas créés (voir [`HEBERGEMENT.md`](HEBERGEMENT.md)) |
+| SEC-14 | En-têtes de sécurité absents de l'API (constat S1 des tests d'intrusion) ; pas de politique de sécurité du contenu (CSP) sur le web | Faible à moyenne | **Corrigé pour l'API** (en-têtes posés, en prod depuis #992, vérifiés par les tests d'intrusion). **CSP du web en rapport seulement** (#984) : elle observe sans bloquer |
+| SEC-15 | Pas de limitation de débit dans nginx | Moyenne | **En observation** : règles en place en mode `limit_req_dry_run` (#983), maintenu jusqu'au 08/01/2027 inclus. Le back limite déjà le débit par utilisateur |
+| SEC-16 | Version minimale de TLS acceptée par Cloudflare (TLS 1.0 et 1.1 acceptés au relevé de décembre) | Moyenne | **Corrigé** le 24/12 : version TLS minimale réglée sur 1.2, à la main dans le tableau de bord Cloudflare. Non vérifié par un test depuis l'extérieur, par choix (voir la méthode). À l'origine, nginx n'accepte que TLS 1.2 et 1.3 |
+| SEC-17 | Le compte d'exploitation a sudo **sans mot de passe** sur toutes les commandes (règle par défaut de l'image Debian de l'hébergeur) | Moyenne | **Risque accepté** jusqu'après la soutenance (voir ci-dessous) |
 
-**Bilan au 24/12, sur 17 constats** : 7 corrigés (A1 à A6, A12) ; 3 en partie traités ou en observation (A13, A14 corrigé pour l'API mais pas encore appliqué au web, A15) ; 1 revu (A7) ; 1 à confirmer (A16) ; 4 ouverts, de gravité faible (A8 à A11) ; 1 risque accepté (A17). Le seul constat de gravité haute (A1) est corrigé, comme toutes les ouvertures réseau relevées (A3, A4).
+**Bilan au 24/12, sur 17 constats** : 8 corrigés (SEC-01 à SEC-06, SEC-12, SEC-16) ; 3 en partie traités ou en observation (SEC-13, SEC-14 corrigé pour l'API mais pas encore appliqué au web, SEC-15) ; 1 revu (SEC-07) ; 4 ouverts, de gravité faible (SEC-08 à SEC-11) ; 1 risque accepté (SEC-17). Le seul constat de gravité haute (SEC-01) est corrigé, comme toutes les ouvertures réseau relevées (SEC-03, SEC-04).
 
 ## Ce qui est en ordre
 
@@ -51,15 +51,15 @@ Vérifié pendant l'audit, à conserver :
 - **Mises à jour Debian** : automatiques, aucune mise à jour de sécurité en attente.
 - **Tâches planifiées** : 4, toutes versionnées dans le dépôt.
 
-## Le risque accepté : A17
+## Le risque accepté : SEC-17
 
 - **Constat** : `sudo -n true` réussit sans saisie ; la règle `NOPASSWD: ALL` vient de cloud-init, configuration par défaut de l'image Debian de l'hébergeur. Il n'y a donc aucune frontière entre le compte d'exploitation et root.
-- **Pourquoi « moyenne » et pas « haute »** : l'accès SSH ne se fait que par clé (A5) ; aucun service exposé ne tourne sous ce compte ; le script de déploiement a besoin de sudo pour Docker, nginx et systemd.
+- **Pourquoi « moyenne » et pas « haute »** : l'accès SSH ne se fait que par clé (SEC-05) ; aucun service exposé ne tourne sous ce compte ; le script de déploiement a besoin de sudo pour Docker, nginx et systemd.
 - **Préconisations, par coût croissant** :
-  1. limiter les clés autorisées (A7) : c'est ce qui borne le risque aujourd'hui ;
+  1. limiter les clés autorisées (SEC-07) : c'est ce qui borne le risque aujourd'hui ;
   2. journaliser sudo dans un fichier dédié ;
   3. restreindre le `NOPASSWD` aux commandes du déploiement et exiger un mot de passe pour le reste, à tester avec une session root ouverte (`visudo -c` avant chaque enregistrement).
-- **Décision du 23/12/2026** : rien n'est changé avant la soutenance. Les clés ont été revues (A7). Les préconisations 2 et 3 attendent un go, après le 08/01/2027.
+- **Décision du 23/12/2026** : rien n'est changé avant la soutenance. Les clés ont été revues (SEC-07). Les préconisations 2 et 3 attendent un go, après le 08/01/2027.
 
 ## Limites de l'audit
 

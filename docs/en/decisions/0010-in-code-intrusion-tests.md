@@ -30,7 +30,7 @@ Scope rule: a test that reveals a flaw does not come with its fix; it is marked 
 
 - Attacks are replayed on every backend PR: a security regression breaks CI.
 - No risk for production, its users or third parties.
-- The first run revealed a real finding (S1: no security header on the API), fixed afterwards and now checked by `TestIntrusion_EnTetesDeSecurite`.
+- The first run revealed a real finding (S1: no security header on the API, the API part of finding [SEC-14](../../rncp/AUDIT_SECURITE.md) of the server audit, in French), fixed afterwards and now checked by `TestIntrusion_EnTetesDeSecurite`.
 
 ### Negative
 

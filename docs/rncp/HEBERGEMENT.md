@@ -36,10 +36,10 @@ Relevé du 23/12/2026. Ce document résume où tourne Arbore et pourquoi. Le dé
 ### Budget
 
 - **Ce qui est documenté** : Atlas en offre M0 (gratuite) ; R2 abandonné pour la production parce que son palier gratuit plafonne à 10 Go alors que les modèles vont dépasser 30 Go ([`../fr/operations/stockage-assets.md`](../fr/operations/stockage-assets.md)) ; le dépôt est public, donc CodeQL et les minutes GitHub Actions sont gratuits (commentaire de [`../../.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml)).
-- **Coûts payants** :
-  - compte Apple Developer : 99 $/an ;
-  - VPS OVHcloud : à compléter (€/mois) ;
-  - Mistral AI : à compléter (montant ou offre gratuite).
+- **Coûts** :
+  - **VPS OVHcloud** : pris en charge par Epitech (crédits de l'école) ; montant non communiqué à l'équipe.
+  - **Compte Apple Developer** : 99 €/an, remboursé par Epitech.
+  - **Mistral AI** : offre gratuite (« Experiment »), sans moyen de paiement enregistré. L'entraînement sur nos données est désactivé dans la console Mistral (deux réglages, voir [`../fr/operations/fournisseurs-llm.md`](../fr/operations/fournisseurs-llm.md)). L'offre gratuite a des limites de débit propres au fournisseur, que ni la doc ni la config du dépôt ne chiffrent. Le back applique les siennes pour ne pas les atteindre : une porte globale à 3 requêtes/s (rafale de 1, `MISTRAL_RPS`), une attente de 5 s au plus avant refus (`AI_THROTTLE_MAX_WAIT`), et des quotas par utilisateur (`/chat` : 20/min et 10, 100 ou 500 par 24 h selon le palier ; `/diagnose` : 6/min et 3, 20 ou 100 par 24 h).
 
 ### Disponibilité
 
@@ -71,5 +71,6 @@ Il n'y a **aucune sonde de disponibilité externe** : 0 moniteur de disponibilit
 | Un seul projet Firebase pour dev et prod | un compte créé en dev ou par la CI est un vrai compte de production ; une suppression depuis dev supprime l'identité commune et laisse des données orphelines en prod, rattrapées chaque dimanche par `reconcile-guests.sh` | second projet Firebase pour dev **après la soutenance** | issue #946 (ouverte) |
 | Le compte d'exploitation du VPS a `sudo` sans mot de passe sur toutes les commandes (règle posée par l'image Debian du fournisseur) | aucune frontière entre ce compte et root : une clé SSH volée ou un script lancé sous ce compte obtient root | 23/12/2026 : rien n'est changé. Les clés autorisées ont été revues et sont toutes attribuées. Journalisation de `sudo` et restriction aux commandes de `deploy.sh` reportées **après la soutenance** | constat A17 de l'audit de sécurité interne du 23/12/2026 (document hors dépôt) |
 | Pas de sonde de disponibilité ni d'alerte d'erreur | une panne se découvre par l'usage | non tranché | à compléter (pas d'issue dédiée identifiée) |
+| L'IP publique de l'origine figure dans `infra/envs/prod.ci.tfvars` (`origin_ip`, lue par Terraform pour les enregistrements DNS Cloudflare), dans un dépôt public, et reste dans l'historique Git des docs | l'adresse du serveur est connue. Elle ne permet pas de contourner Cloudflare pour le web : le pare-feu n'accepte `:80` et `:443` que depuis les plages Cloudflare ([ADR 0009](../fr/decisions/0009-cloudflare-origin-firewall.md)). Reste exposé `:22`, protégé par l'authentification par clé et fail2ban | risque accepté ; valeur inchangée avant le 08/01/2027. Préconisation : après la phase de test, passer `origin_ip` en secret GitHub (`TF_VAR_origin_ip`) et le retirer du fichier | `infra/envs/prod.ci.tfvars`, [`../../.github/workflows/terraform.yml`](../../.github/workflows/terraform.yml) |
 | Prod et dev sur la même machine | une saturation du dev peut toucher la prod | assumé depuis la bascule du 04/11/2026 | [`../fr/operations/environnements.md`](../fr/operations/environnements.md) |
 | Retour arrière manuel | un déploiement en échec s'arrête en erreur sans revenir seul à la version précédente | assumé | `deploy.sh` |

@@ -1,8 +1,7 @@
-Arbore passt sich besser an die Art an, wie du dein iPhone nutzt.
+Arbore richtet einen bestehenden Garten zuverlässiger neu aus und sagt genau, was an die KI geht.
 
-• VoiceOver: Die Bildschirme nennen ihren Titel, Eingabefelder sagen ihren Namen, und dekorative Symbole werden nicht mehr vorgelesen.
-• Sehr große Schrift: Die meisten Bildschirme machen Platz für vergrößerten Text, ohne Wörter abzuschneiden oder unter einer Taste zu verstecken.
-• Bessere Kontraste: Beispieltexte in Feldern, Fälligkeiten unter Pflege und die Werte im vorgeschlagenen Garten sind leichter zu lesen.
-• Tasten und Links lassen sich leichter antippen, und das ganze Kalenderfeld eines Tages reagiert.
-• Zuverlässigerer Fragebogen: Mehrmaliges Tippen auf „Weiter“ überspringt keinen Schritt mehr.
-• Aktualisierte Datenschutzerklärung: Sie sagt, wo deine Daten gespeichert werden und wie lange wir sie aufbewahren.
+• Garten neu ausrichten: Der neue Umriss wird gespeichert, und die Pflanzen bleiben auf dem Plan darin.
+• Beim Neuausrichten zeigt die Vorschau auch den Topf jeder Pflanze, und das Banner zählt die Pflanzen am richtigen Platz und die zu prüfenden getrennt.
+• Seite Garten: Pflanzennamen scheinen nicht mehr unter der Tableiste durch, und die Warnung vor zu eng stehenden Pflanzen steht jetzt unter dem Plan.
+• KI-Analyse: Der Zustimmungsbildschirm nennt genau, was gesendet wird, und erscheint noch einmal, damit du ihn erneut lesen kannst.
+• Aktualisierte Datenschutzerklärung: Eine Gastsitzung wird etwa 30 Tage nach ihrer Erstellung gelöscht, und ein Konto aus dieser Sitzung heraus anzulegen behält deine Gärten.

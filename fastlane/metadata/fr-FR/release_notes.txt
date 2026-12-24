@@ -1,8 +1,7 @@
-Arbore s'adapte mieux à ta façon d'utiliser ton iPhone.
+Arbore replace mieux un jardin existant et dit exactement ce qui part vers l'IA.
 
-• VoiceOver : les écrans annoncent leur titre, les champs disent leur nom, et les icônes décoratives ne sont plus lues.
-• Très grandes tailles de texte : la plupart des écrans font de la place au texte agrandi, sans couper les mots ni les cacher sous un bouton.
-• Meilleurs contrastes : les textes d'exemple des champs, les échéances de Soins et les scores du jardin suggéré se lisent mieux.
-• Boutons et liens plus faciles à toucher, et toute la case d'un jour du calendrier réagit.
-• Questionnaire plus fiable : appuyer plusieurs fois sur « Continuer » ne fait plus sauter d'étape.
-• Politique de confidentialité mise à jour : elle dit où sont hébergées tes données et combien de temps on les garde.
+• Replacer un jardin : le nouveau contour est enregistré, et les plantes restent à l'intérieur sur le plan.
+• Pendant le replacement, l'aperçu montre aussi le pot de chaque plante, et le bandeau compte à part les plantes à leur place et celles à vérifier.
+• Page Jardin : plus aucun nom de plante ne transparaît sous la barre d'onglets, et l'alerte qui signale deux plantes trop proches passe sous le plan.
+• Analyse par IA : l'écran d'accord liste exactement ce qui est envoyé, et il s'affiche une fois de plus pour que tu le relises.
+• Politique de confidentialité mise à jour : une session invitée est supprimée environ 30 jours après sa création, et créer un compte depuis cette session conserve tes jardins.

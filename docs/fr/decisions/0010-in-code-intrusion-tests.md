@@ -30,7 +30,7 @@ Règle du périmètre : un test qui révèle une faille n'est pas accompagné de
 
 - Les attaques sont rejouées à chaque PR du back : une régression de sécurité casse la CI.
 - Aucun risque pour la production, ses utilisateurs ou des tiers.
-- Le premier passage a révélé un constat réel (S1 : aucun en-tête de sécurité sur l'API), corrigé ensuite et désormais vérifié par `TestIntrusion_EnTetesDeSecurite`.
+- Le premier passage a révélé un constat réel (S1 : aucun en-tête de sécurité sur l'API, partie API du constat [SEC-14](../../rncp/AUDIT_SECURITE.md) de l'audit du serveur), corrigé ensuite et désormais vérifié par `TestIntrusion_EnTetesDeSecurite`.
 
 ### Négatives
 

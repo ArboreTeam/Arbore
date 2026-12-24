@@ -10,7 +10,7 @@ The backend and the website run on a single VPS. Public traffic goes through Clo
 
 Traffic to a container does not cross the host's `INPUT` chain but `FORWARD`, through `DOCKER-USER`. Filtering `INPUT` alone would leave the origin open as soon as a service published a port, with no symptom at all.
 
-The internal security audit of 2026-12-23 ([finding A3](../../rncp/AUDIT_SECURITE.md), in French) showed that the host's IPv6 ingress was not filtered at all.
+The internal security audit of 2026-12-23 ([finding SEC-03](../../rncp/AUDIT_SECURITE.md), in French) showed that the host's IPv6 ingress was not filtered at all.
 
 Decision drivers:
 

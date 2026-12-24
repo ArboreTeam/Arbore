@@ -24,7 +24,7 @@
     "à chaque exécution, justement pour qu'on y pense.",
     "",
     "CE QUI N'EST PAS ICI. La suite Python n'a pas de couverture mesurée : ses",
-    "89 tests s'exécutent, mais aucun outil ne dit ce qu'ils couvrent. Poser un",
+    "230 tests s'exécutent, mais aucun outil ne dit ce qu'ils couvrent. Poser un",
     "plancher sur un chiffre qui n'existe pas n'aurait aucun sens.",
     "",
     "Détail des mesures et des manques : #725."

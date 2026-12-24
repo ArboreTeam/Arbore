@@ -10,7 +10,7 @@ Cette section documente les **suites de tests** d'Arbore (front et back), ce qu'
 | Tests Python | Scripts de maintenance, ouvrier et **rendu** des vignettes | `unittest` | voir ci-dessous |
 
 > **La suite Python n'était pas listée ici** jusqu'au 2026-11-03. Elle compte
-> **89 tests** dans `scripts/test_*.py`. Elle couvre l'ouvrier de vignettes
+> **230 tests** dans `scripts/test_*.py` (89 au 2026-11-03). Elle couvre l'ouvrier de vignettes
 > (type d'exception de sa boucle, routes visées, agent annoncé, relevé des
 > mesures) et, depuis #725, le **rendu** lui-même : `rendre.py` est chargé avec
 > `bpy` et `mathutils` simulés, ce qui permet d'éprouver sans Blender le
@@ -59,7 +59,7 @@ Le workflow `.github/workflows/ci.yml` orchestre les tests, avec des jobs **filt
 
 | Job | Périmètre | Contenu |
 |---|---|---|
-| `backend` | `ArboreBackend/**`, `.golangci.yml` | `go vet`, `go test -race -coverprofile`, upload Codecov, `golangci-lint`, **`govulncheck` (bloquant)**, cross-build linux/amd64 + darwin/arm64. |
+| `backend` | `ArboreBackend/**`, `.golangci.yml` | `go vet`, `go test -race -coverprofile`, **cliquet de couverture** (bloquant), `golangci-lint`, **`govulncheck` (bloquant)**, cross-build linux/amd64 + darwin/arm64. |
 | `ios_ui` | `ArboreUi/**` | Une seule compilation (`build-for-testing`, avec les réglages du test) puis `test-without-building` sur `macos-15` (un iPhone réellement présent sur l'image, choisi par `scripts/pick-ios-simulator.sh`, le même pour la compilation et les tests), cache CocoaPods et Swift Package Manager, **couverture** (`-enableCodeCoverage`, résumé + 20 fichiers les moins couverts), parsing `.xcresult` (CLI/txt/html/JUnit). |
 | `ios_ar` | `ArboreARkit/**` | Build + tests du projet AR (`continue-on-error`), sur `macos-15`. |
 | `🌱 Web (Next.js)` | `web/**` | `typecheck`, `lint`, `npm run test:coverage`, résumé de couverture, `npm run build`. |
@@ -78,9 +78,9 @@ couverture, et le provider web n'était pas installé.
 | Zone | Couverture | Tests | Où elle est mesurée |
 |---|---|---|---|
 | **iOS** (`ArboreUi.app`) | **6,94 %** — 6 164 / 88 850 lignes | 335 passés, 26 sautés | `ios_ui`, résumé du job |
-| **Backend Go** | **52,7 %** (principal 51,1 %, middleware 63,9 %) | 355 | `backend`, puis Codecov |
+| **Backend Go** | **52,7 %** (principal 51,1 %, middleware 63,9 %) | 355 | `backend`, résumé du job |
 | **Web** | **32,5 %** — 1 237 / 3 811 instructions | 280 | `🌱 Web`, résumé du job |
-| **Python** (`scripts/`) | non mesurée | 89 | `🐍 Outillage`, exécution seule |
+| **Python** (`scripts/`) | non mesurée | 89 (230 au 2026-12-24) | `🐍 Outillage`, exécution seule |
 
 **Le chiffre du web se lit avec une précaution.** Sans `coverage.all`, v8 ne
 compte que les fichiers que les tests **chargent** : les 140 fichiers
@@ -119,7 +119,7 @@ geste qui fait du cliquet un cliquet ; sans lui le terrain gagné se reperd en
 silence. Les jobs affichent la marge à chaque exécution et suggèrent de
 relever dès qu'elle dépasse un point, justement pour qu'on y pense.
 
-La suite **Python** n'a pas de plancher : ses 89 tests s'exécutent, mais aucun
+La suite **Python** n'a pas de plancher : ses 230 tests s'exécutent, mais aucun
 outil ne mesure ce qu'ils couvrent. Un plancher sur un chiffre qui n'existe
 pas n'aurait aucun sens.
 

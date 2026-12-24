@@ -159,7 +159,7 @@ d'environnement, ni leurs répertoires de données.
 
 ```mermaid
 flowchart TB
-    subgraph vps["VPS Debian 12 · 162.19.13.82 · GRA11"]
+    subgraph vps["VPS Debian 12 · IP publique non publiée · GRA11"]
         subgraph prod["arbore-prod · /home/debian/Arbore-prod · main"]
             p1["backend :8080"]
             p2["web :3000"]
@@ -301,7 +301,7 @@ verrouillage couvre **deux chemins distincts**, et c'est le point le plus facile
 ```mermaid
 flowchart LR
     net["Internet"] --> input["INPUT<br/>chaîne CF-HTTP"] --> hnginx["nginx sur l'hôte"]
-    net --> docker["FORWARD / DOCKER-USER<br/>chaîne CF-DOCKER"] --> cont["conteneur publiant un port"]
+    net --> docker["FORWARD / DOCKER-USER<br/>chaîne ARBORE-EXT"] --> cont["conteneur publiant un port"]
 ```
 
 > Le trafic destiné à un **conteneur** ne traverse pas `INPUT`. Ne protéger que

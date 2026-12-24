@@ -24,7 +24,7 @@ Relevé le 2026-11-04, **après** la bascule DNS de #652 :
 
 | | machine | chemin | utilisateur |
 |---|---|---|---|
-| **prod** | VPS Debian 12, `162.19.13.82` | `/home/debian/Arbore-prod` (`main`) | `debian` |
+| **prod** | VPS Debian 12, `IP publique non publiée ici` | `/home/debian/Arbore-prod` (`main`) | `debian` |
 | **dev** | la même machine | `/home/debian/Arbore` (`dev`) | `debian` |
 
 Les quatre noms — `api`, `web`, `generator`, `api-dev` — résolvent désormais
@@ -207,7 +207,7 @@ cours.
 ## Contribuer : `dev` n'accepte plus de push direct
 
 Depuis le 2026-09-08, la branche `dev` est protégée. Toute modification passe
-par une **pull request**, y compris pour les administrateurs.
+par une **pull request**. Les administrateurs du dépôt peuvent toutefois passer outre (`enforce_admins: false`, relevé le 2026-12-24).
 
 ```sh
 git checkout dev && git pull
@@ -234,17 +234,19 @@ Ces deux checks sont les seuls qui ne peuvent **jamais** être ignorés :
 autres jobs sont conditionnés au contenu de la PR et seraient `skipped` — donc
 considérés comme satisfaits — sur une PR de documentation ou d'iOS.
 
-> **Pourquoi c'est appliqué aux administrateurs.** La première configuration
-> laissait `enforce_admins: false`. Un push direct passait alors quand même,
-> avec pour seule trace un `remote: Bypassed rule violations`. Une règle
-> franchissable informe ; elle ne protège pas.
+> **Les administrateurs ne sont pas tenus par la règle.** L'API de GitHub
+> renvoie `enforce_admins: false` sur `dev` comme sur `main` (relevé le
+> 2026-12-24). Un push direct d'administrateur passe donc, avec pour seule
+> trace un `remote: Bypassed rule violations`. Une règle franchissable informe ;
+> elle ne protège pas. Le flux de travail n'en dépend pas : toutes les
+> modifications passent par une PR, sans `--admin`.
 
 Le lendemain, le check `security` a bloqué une PR sans rapport, sur une
 [RCE non authentifiée dans Next.js](https://github.com/advisories/GHSA-2xp9-vwfh-vxw4)
 publiée entre-temps. Sans cette configuration, la PR aurait été fusionnée.
 
-`main` reste moins stricte : sa protection sert surtout à interdire le push
-direct, et une PR promue depuis `dev` a déjà franchi le contrôle en amont.
+`main` a la même protection que `dev` : PR obligatoire, checks `security` et
+`build_summary`, branche à jour exigée, 0 approbation (relevé le 2026-12-24).
 
 ---
 

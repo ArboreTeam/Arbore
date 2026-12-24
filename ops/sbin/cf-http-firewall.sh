@@ -2,7 +2,8 @@
 # Durcissement reseau de l'origine Arbore (idempotent, ne touche jamais :22) :
 #  - :80 et :443 -> autorise uniquement les IP Cloudflare, sur les DEUX chemins :
 #      * nginx sur l'hote      -> chaine CF-HTTP accrochee a INPUT
-#      * nginx en conteneur    -> chaine CF-DOCKER accrochee a DOCKER-USER
+#      * nginx en conteneur    -> chaine ARBORE-EXT accrochee a DOCKER-USER
+#        (ARBORE-EXT6 en IPv6 ; l'ancienne CF-DOCKER est retiree plus bas)
 #    Le trafic destine a un conteneur ne traverse PAS INPUT (il passe par
 #    FORWARD/DOCKER-USER). Ne proteger que INPUT laisserait donc l'origine
 #    ouverte des que nginx passerait en conteneur -- sans aucune erreur, le

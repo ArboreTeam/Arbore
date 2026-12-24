@@ -157,7 +157,7 @@ share neither version, ports, environment file, nor data directories.
 
 ```mermaid
 flowchart TB
-    subgraph vps["Debian 12 VPS · 162.19.13.82 · GRA11"]
+    subgraph vps["Debian 12 VPS · public IP not published · GRA11"]
         subgraph prod["arbore-prod · /home/debian/Arbore-prod · main"]
             p1["backend :8080"]
             p2["web :3000"]
@@ -296,7 +296,7 @@ covers **two distinct paths**, and this is the easiest point to miss:
 ```mermaid
 flowchart LR
     net["Internet"] --> input["INPUT<br/>CF-HTTP chain"] --> hnginx["nginx on the host"]
-    net --> docker["FORWARD / DOCKER-USER<br/>CF-DOCKER chain"] --> cont["container publishing a port"]
+    net --> docker["FORWARD / DOCKER-USER<br/>ARBORE-EXT chain"] --> cont["container publishing a port"]
 ```
 
 > Traffic destined for a **container** does not traverse `INPUT`. Protecting

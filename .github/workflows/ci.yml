@@ -47,7 +47,7 @@ env:
   # `ArboreBackend/Dockerfile`.
   GO_VERSION: "1.27.5"
   PYTHON_VERSION: "3.11"
-  # Alignée sur web/Dockerfile (node:24-alpine). Tester sur une version autre
+  # Alignée sur web/Dockerfile (node:26-alpine). Tester sur une version autre
   # que celle de l'image publiée, c'est tester autre chose que ce qui tourne.
   NODE_VERSION: "26"
   # latest-stable : chaque runner prend son Xcode le plus récent.
@@ -230,8 +230,8 @@ jobs:
       #   error   -- Commit creating failed: {"message":"Token required -
       #              not valid tokenless upload"}
       #
-      # Aucun secret CODECOV_* n'existe, et le dépôt est privé : le
-      # téléversement sans jeton est refusé. Le step mesurait donc une
+      # Aucun secret CODECOV_* n'existe : le téléversement sans jeton
+      # est refusé sur une branche protégée. Le step mesurait donc une
       # couverture que personne ne recevait.
       #
       # Ce qui fait le travail à sa place est le CLIQUET juste au-dessus
@@ -560,10 +560,9 @@ jobs:
       # 54 000 lignes de Swift n'avaient aucun chiffre. La première mesure, à
       # la main, a donné 6,94 % sur l'application (#725).
       #
-      # Non bloquant, et délibérément : un seuil posé sur un chiffre qu'on
-      # découvre serait arbitraire. Ce qu'on veut d'abord, c'est le VOIR
-      # bouger à chaque PR — la même logique que la garde de cloisonnement
-      # de #434, qui relève sans refuser.
+      # Cette étape n'affiche que le chiffre et reste non bloquante : un
+      # rapport illisible ne doit pas faire échouer la CI. Le seuil bloquant
+      # est le cliquet plus bas (plancher dans .github/couverture-planchers.json).
       - name: 📈 Couverture iOS
         if: always()
         continue-on-error: true
@@ -864,7 +863,8 @@ jobs:
       # affiche, parce que v8 n'y compte que les fichiers que les tests
       # chargent.
       #
-      # Non bloquant : aucun seuil n'est posé, on veut d'abord voir bouger.
+      # Bloquant : vitest.config.mts lit le plancher web dans
+      # .github/couverture-planchers.json (thresholds.statements).
       - name: 🧪 Tests unitaires et d'intégration
         run: npm run test:coverage
 

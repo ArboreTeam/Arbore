@@ -297,8 +297,9 @@ tested; the **view** is not at all:
   65.9%     489/742     Thumbnail
 ```
 
-**No threshold** is set: one chosen on a number you have just discovered would
-be arbitrary. The `ios_ui` job prints the total and the twenty files missing
+A **ratchet** is set (`.github/couverture-planchers.json`): the `ios_ui` job
+fails if coverage drops below the floor. It is not a target: a threshold chosen
+on a number you have just discovered would be arbitrary. The `ios_ui` job prints the total and the twenty files missing
 the most coverage, so it can be seen moving on every PR. The gaps that matter
 are listed in #725.
 

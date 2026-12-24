@@ -67,11 +67,11 @@ cd ArboreBackend && go tool cover -func=coverage.out
 cd ArboreBackend && golangci-lint run --config=../.golangci.yml --timeout=5m ./...
 ```
 
-En CI (`.github/workflows/ci.yml`, job `backend`) : `go mod download && verify` → `go vet` → `go test -race -coverprofile` → upload Codecov (non bloquant) → `golangci-lint` → cross-build linux/amd64 + darwin/arm64. La configuration `.golangci.yml` active notamment `errcheck`, `govet`, `staticcheck`, `revive`, `gocyclo` (complexité max 24) et `gosec`.
+En CI (`.github/workflows/ci.yml`, job `backend`) : `go mod download && verify` → `go vet` → `go test -race -coverprofile` → cliquet de couverture (bloquant, plancher dans `.github/couverture-planchers.json`) → `golangci-lint` → `govulncheck` (bloquant) → cross-build linux/amd64 + darwin/arm64. La configuration `.golangci.yml` active notamment `errcheck`, `govet`, `staticcheck`, `revive`, `gocyclo` (complexité max 24) et `gosec`.
 
 ## Limites connues
 
-- Pas de **seuil de couverture bloquant** (Codecov en publication seule).
+- La couverture est gardée par un **cliquet bloquant** : la CI échoue si elle descend sous le plancher de `.github/couverture-planchers.json`. Codecov n'est plus utilisé (#747).
 - Couverture mesurée le 2026-11-03 : **52,7 %** au total (paquet principal 51,1 %, `middleware` 63,9 %). Les chemins d'effacement, qui étaient à 0 %, sont désormais à 83–100 %.
 - Les tests de logique d'autorisation utilisent des routers mockés ; ceux qui touchent la base passent par `mtest`. Ni les uns ni les autres ne valident l'intégration **avec un vrai mongod** — index, contraintes d'unicité, concurrence réelle. C'est couvert côté iOS par les tests d'intégration qui frappent le vrai backend, lesquels **sautent** si celui-ci est injoignable.
 - `runReconcileGuests` reste à 0 % : il exige Firebase et le client Mongo de paquet. Ce qu'il enchaîne est couvert séparément (`reconcileGuests`, `logReconcileReport`).

@@ -37,7 +37,7 @@ Relevé dans l'API App Store Connect le 24/12/2026, heure de Paris. Toutes ces v
 | 1.0.1 | 06/11/2026, 14 h 57 |
 | 1.0.0 | 06/10/2026, 16 h 08 |
 
-**Date d'approbation : non exposée par l'API.** Elle n'apparaît que dans l'interface web d'App Store Connect (historique de chaque version) : à compléter à la main. Pour la 1.0.0, l'API ne garde qu'une soumission, celle du 06/10/2026, alors que le guide de publication date la soumission du 24/09/2026 (voir le tableau plus haut) : écart à vérifier dans l'interface.
+**Date d'approbation : non exposée par l'API.** Elle n'apparaît que dans l'interface web d'App Store Connect (historique de chaque version) : à compléter à la main. **Écart sur la 1.0.0** : deux dates coexistent. Le guide de publication ([`../fr/operations/publication-app-store.md`](../fr/operations/publication-app-store.md)) date la soumission du 24/09/2026 ; l'API ne garde qu'une soumission terminée, celle du 06/10/2026. Les deux sont conservées ici ; l'interface d'App Store Connect dira laquelle a mené à l'approbation.
 
 Règle du projet : une version publiée ferme son train, et toute build ultérieure exige un nouveau numéro de version marketing (voir [`../fr/operations/publication-app-store.md`](../fr/operations/publication-app-store.md)).
 

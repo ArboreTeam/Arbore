@@ -63,7 +63,7 @@ Les décisions d'architecture sont consignées en ADR, format MADR, dans [`../fr
 | Tests UI iOS | 48 exécutés, 5 sautés, 0 échec | 23/12/2026 | journal du job `ios_ui`, PR #1001 |
 | Alertes d'analyse de code ouvertes (CodeQL et Trivy) | **0** ; 78 corrigées, 1 écartée | 23/12/2026 | API GitHub `code-scanning/alerts` |
 | Alertes Dependabot ouvertes | **0** | 23/12/2026 | API GitHub `dependabot/alerts` |
-| Accessibilité : défauts relevés | 18 (A17 à A34), 16 corrigés, 2 ouverts (A29, une partie d'A30) | 22/12/2026 | audit d'accessibilité, hors dépôt (voir 4) |
+| Accessibilité : défauts relevés | 18 (A17 à A34), 16 corrigés, 2 ouverts (A29, une partie d'A30) | 22/12/2026 | [`AUDIT_ACCESSIBILITE.md`](AUDIT_ACCESSIBILITE.md) |
 | Accessibilité : alertes attribuées à un vrai défaut | de 129 à 18 sur les 13 écrans concernés | 22/12/2026 | même audit |
 | Charge : `/health` | 300 req/s tenues, p95 2,09 ms, 0 erreur sur 49 799 requêtes ; point de rupture non atteint | 23/12/2026 | [`../../scripts/charge-k6/RESULTATS.md`](../../scripts/charge-k6/RESULTATS.md) |
 | Charge : `GET /plants?lang=fr` (72/min) | p50 13,9 ms, p95 20,0 ms, 0 erreur | 23/12/2026 | idem |
@@ -89,6 +89,6 @@ Le UI Kit fixe les règles (section 9 de `docs/design-system/index.html`) ; les 
 
 **Méthode de l'audit (21 et 22/12/2026)** : audit automatique d'Xcode (`performAccessibilityAudit`, tous types) au simulateur, sur chaque écran, au texte par défaut puis en AX5 ; tri manuel des alertes ; parcours VoiceOver sur iPhone réel ; nouvel audit après chaque correction. Corrections fusionnées : PR #964, #965, #970, #971, #972 et #978. Le test qui lance l'audit est décrit dans [`../fr/testing/ios.md`](../fr/testing/ios.md).
 
-**Limites de l'audit**, d'après son compte rendu : audit automatique au simulateur seulement ; gravités attribuées par l'équipe ; parcours VoiceOver non refait après les dernières corrections, et fait avec l'app en anglais ; audit automatique non repassé après la PR #978. Le compte rendu et le tableau de tri des 602 alertes sont tenus hors du dépôt. À compléter : les verser dans le dépôt.
+**Limites de l'audit**, d'après son compte rendu ([`AUDIT_ACCESSIBILITE.md`](AUDIT_ACCESSIBILITE.md)) : audit automatique au simulateur seulement ; gravités attribuées par l'équipe ; parcours VoiceOver non refait après les dernières corrections, et fait avec l'app en anglais ; audit automatique non repassé après la PR #978. Le compte rendu et le tableau de tri des 602 alertes sont tenus hors du dépôt. À compléter : les verser dans le dépôt.
 
 **Le site web** n'a pas d'audit d'accessibilité documenté. À compléter.

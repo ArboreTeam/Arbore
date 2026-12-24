@@ -10,7 +10,7 @@ Le back et le site web tournent sur un seul VPS. Le trafic public passe par Clou
 
 Le trafic vers un conteneur ne traverse pas la chaîne `INPUT` de l'hôte mais `FORWARD`, par `DOCKER-USER`. Filtrer `INPUT` seul laisserait l'origine ouverte dès qu'un service publierait un port, sans aucun symptôme.
 
-L'audit de sécurité interne du 2026-12-23 (constat A3) a montré que l'entrée IPv6 de l'hôte n'était pas filtrée du tout.
+L'audit de sécurité interne du 2026-12-23 ([constat A3](../../rncp/AUDIT_SECURITE.md)) a montré que l'entrée IPv6 de l'hôte n'était pas filtrée du tout.
 
 Facteurs de décision :
 

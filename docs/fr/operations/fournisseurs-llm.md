@@ -286,10 +286,10 @@ reproduire sans préavis. La surveillance en place :
   `arbore-backend`, environnement `prod`, envoie un e-mail dès qu'une erreur
   contient `HTTP 402:` ou `HTTP 429:` (au plus un toutes les 5 minutes). Un 429
   n'arrive à Sentry qu'après l'échec des réessais du back ;
-- côté app, le refus se traduit par un message, pas par un écran vide. Ce
-  message reste générique pour l'assistant (« réessaie dans quelques
-  instants », faux pour un refus durable) et en français en dur pour le
-  diagnostic : suivi dans #1010.
+- côté app, aucun écran vide : le diagnostic se replie sur la colorimétrie
+  calculée sur le téléphone, avec l'avertissement « Analyse IA indisponible » ;
+  l'assistant affiche « L'assistant n'a pas pu répondre. Réessaie dans
+  quelques instants », faux pour un refus durable : suivi dans #1010.
 
 ### Comment ce refus se voit, depuis novembre 2026
 

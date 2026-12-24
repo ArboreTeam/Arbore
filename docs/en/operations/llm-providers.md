@@ -278,10 +278,10 @@ without notice. Monitoring in place:
   environment `prod`, sends an e-mail as soon as an error contains `HTTP 402:`
   or `HTTP 429:` (at most one every 5 minutes). A 429 only reaches Sentry once
   the backend's retries have failed;
-- in the app, the refusal turns into a message, not an empty screen. That
-  message stays generic for the assistant ("try again in a moment", wrong for a
-  lasting refusal) and is hard-coded in French for the diagnosis: tracked in
-  #1010.
+- in the app, no empty screen: the diagnosis falls back on the colour analysis
+  computed on the phone, with the "AI analysis unavailable" warning; the
+  assistant shows "The assistant could not reply. Try again in a moment", wrong
+  for a lasting refusal: tracked in #1010.
 
 ### How this refusal shows up, as of November 2026
 

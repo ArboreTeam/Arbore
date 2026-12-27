@@ -156,3 +156,9 @@
   - cercle de choix non coché en `fieldBorder` (4,0 sur carte) ;
   - fiche plante : tuiles des essentiels sur une colonne aux tailles Accessibilité ; recherche du catalogue en police du corps, sur plusieurs lignes et sans loupe aux tailles Accessibilité.
 - Texte d'exemple vérifié en capture à côté d'un champ rempli, dans les deux thèmes : différence nette, sans italique.
+
+## v0.24 · 27 décembre 2026
+
+- Section 9, tableau des plafonds, et écran « Mon jardin · Plan » : aux tailles Accessibilité, dès `accessibility1`, les noms quittent le plan. Chaque plante y porte un numéro (pastille vert principal, chiffre blanc, plafonné à `xxxLarge` comme les noms) et une légende sous le plan, avant l'alerte « plantes trop serrées », donne le numéro et le nom de chaque plante, en texte de contenu sans plafond. Aucun nom ne disparaît aux tailles Accessibilité (A29). Validé par Antonin le 27 décembre sur capture.
+- Numéros dans l'ordre de lecture du plan (de haut en bas, puis de gauche à droite) ; VoiceOver lit « 1. Géranium-lierre » sur la photo.
+- Au texte par défaut et jusqu'à `xxxLarge`, la règle des étiquettes (v0.20, v0.21) ne change pas : une étiquette qui en gêne une autre est masquée, le nom s'affiche au toucher.

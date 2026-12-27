@@ -45,10 +45,70 @@ final class VerificationAffichageUITests: XCTestCase {
         for ecran in ecrans {
             let pages = capturer(ecran, dans: dossier)
             bilan.append(["ecran": ecran, "pages": pages])
+            // Aux tailles Accessibilité, la légende porte tous les noms : rien à toucher.
+            if ecran == "jardin-plan", variante.hasSuffix("-defaut") {
+                let touchees = capturerPlantesTouchees(dans: dossier)
+                bilan.append(["ecran": Self.ecranPlanteTouchee, "pages": touchees])
+            }
         }
 
         let donnees = try JSONSerialization.data(withJSONObject: ["variante": variante, "ecrans": bilan], options: [.prettyPrinted, .sortedKeys])
         try donnees.write(to: dossier.appendingPathComponent("bilan.json"))
+    }
+
+    // MARK: - Plan : chaque plante touchée
+
+    static let ecranPlanteTouchee = "jardin-plan-toucher"
+
+    /// Au texte par défaut, le plan masque une étiquette qui en gêne une
+    /// autre (UI Kit v0.20, v0.21) : le nom doit alors s'afficher quand on
+    /// touche la plante. Une capture par plante touchée, app relancée à chaque
+    /// fois pour partir d'un plan sans sélection ; `plante` porte le libellé
+    /// d'accessibilité du bouton touché.
+    @MainActor
+    private func capturerPlantesTouchees(dans dossier: URL) -> Int {
+        let app = XCUIApplication()
+        let langue = ProcessInfo.processInfo.environment["ARBORE_VERIFY_LANGUE"] ?? "fr"
+        let region = langue == "fr" ? "fr_FR" : "\(langue)_\(langue.uppercased())"
+        app.launchArguments = [
+            "-mockGarden", "-mockScreen", "jardin-plan",
+            "-AppleLanguages", "(\(langue))", "-AppleLocale", region
+        ]
+        func plantes() -> [XCUIElement] {
+            let plan = app.descendants(matching: .any)["plan.map"]
+            guard plan.waitForExistence(timeout: 20) else { return [] }
+            return plan.buttons.allElementsBoundByIndex.filter { !$0.label.isEmpty && $0.identifier != "plan.recenter" }
+        }
+        app.launch()
+        let libelles = plantes().map(\.label)
+        app.terminate()
+
+        var pages = 0
+        for libelle in libelles {
+            app.launch()
+            defer { app.terminate() }
+            guard let bouton = plantes().first(where: { $0.label == libelle }), bouton.isHittable else { continue }
+            bouton.tap()
+            Thread.sleep(forTimeInterval: 1.0)
+            guard let arbre = attendreStabilite(app) else { continue }
+            let base = "\(Self.ecranPlanteTouchee)__p\(String(format: "%02d", pages))"
+            let image = XCUIScreen.main.screenshot()
+            try? image.pngRepresentation.write(to: dossier.appendingPathComponent(base + ".png"))
+            let fenetre = app.frame
+            let fiche: [String: Any] = [
+                "ecran": Self.ecranPlanteTouchee,
+                "page": pages,
+                "plante": libelle,
+                "fenetre": [fenetre.minX, fenetre.minY, fenetre.width, fenetre.height],
+                "pixels": [image.image.size.width * image.image.scale, image.image.size.height * image.image.scale],
+                "arbre": arbre
+            ]
+            if let donnees = try? JSONSerialization.data(withJSONObject: fiche, options: [.sortedKeys]) {
+                try? donnees.write(to: dossier.appendingPathComponent(base + ".json"))
+            }
+            pages += 1
+        }
+        return pages
     }
 
     // MARK: - Un écran

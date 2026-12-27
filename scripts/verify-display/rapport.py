@@ -59,6 +59,7 @@ ECRANS = [
     ("questionnaire-scanMethod", "Questionnaire · méthode de mesure", [], None),
     ("questionnaire-aiSuggestion", "Questionnaire · jardin suggéré", [r"jardin suggere"], None),
     ("jardin-plan", "Mon jardin · Plan", [r"mon jardin.*plan"], "Mon jardin · Plan"),
+    ("jardin-plan-toucher", "Mon jardin · Plan, plante touchée", [], None),
     ("jardin-soins", "Mon jardin · Soins", [r"mon jardin.*soins"], "Mon jardin · Soins"),
     ("celebration", "Jardin créé · célébration", [r"celebration"], "Jardin créé · célébration"),
 ]
@@ -146,6 +147,7 @@ class Page:
         fiche = json.loads(fichier_json.read_text())
         self.ecran = fiche["ecran"]
         self.rang = fiche["page"]
+        self.plante = fiche.get("plante")
         self.fenetre = fiche["fenetre"]
         self.noeuds = aplatir(fiche["arbre"])
         mesures = pathlib.Path(str(self.base) + ".mesures.json")
@@ -280,11 +282,97 @@ def textes_coupes(page, variante, s):
                       cadre, niveau="a-verifier", cle=alnum(texte)[:40])
 
 
+def lignes_dans(page, cadre):
+    """Le texte lu dans l'image à l'intérieur de `cadre`, et dans la zone où
+    le contenu est lisible, en ordre de lecture (haut en bas, gauche à droite)."""
+    retenues = []
+    for ligne in page.lignes:
+        c = ligne["cadre"]
+        cx, cy = c[0] + c[2] / 2, c[1] + c[3] / 2
+        if not (cadre[0] <= cx <= cadre[0] + cadre[2] and cadre[1] <= cy <= cadre[1] + cadre[3]):
+            continue
+        if cy < page.haut - 1 or cy > page.bas + 1:
+            continue
+        retenues.append(ligne)
+    retenues.sort(key=lambda l: (round(l["cadre"][1] / 4), l["cadre"][0]))
+    return alnum(" ".join(l["texte"] for l in retenues))
+
+
+def cadre_de(page, identifiant):
+    for n in page.noeuds:
+        if n.get("identifiant") == identifiant and aire(n["cadre"]) > 0:
+            return n["cadre"]
+    return None
+
+
+def noms_du_plan(captures, manifeste, s):
+    """Chaque plante du jardin factice doit pouvoir se lire sur l'écran du
+    plan, d'après le texte lu dans l'IMAGE (pas l'arbre d'accessibilité).
+
+    - Aux tailles Accessibilité : dans la légende sous le plan (`plan.legend`),
+      qui porte tous les noms (UI Kit §9, numéros + légende dès AX1). Un nom
+      absent est une alerte.
+    - Au texte par défaut : le plan masque une étiquette qui en gêne une autre
+      (UI Kit v0.20, v0.21), c'est voulu. Un nom absent du plan doit alors
+      s'afficher quand on touche la plante (captures `jardin-plan-toucher`).
+      Sinon, alerte."""
+    noms = [p["nom"] for p in manifeste.get("plantes", []) if p.get("nom")]
+    if not noms:
+        return
+    for variante, _, taille in VARIANTES:
+        pages = captures.get(variante, {}).get("jardin-plan", [])
+        if not pages:
+            continue
+        grande = taille != "défaut"
+        if grande:
+            lu = ""
+            legende_vue = False
+            for page in pages:
+                cadre = cadre_de(page, "plan.legend")
+                if cadre:
+                    legende_vue = True
+                    lu += lignes_dans(page, cadre)
+            for nom in noms:
+                if alnum(nom) in lu:
+                    continue
+                message = (f"Nom de plante absent de la légende du plan : « {nom} »." if legende_vue
+                           else f"Aucune légende sous le plan : « {nom} » ne s'y lit pas.")
+                s.ajouter("jardin-plan", variante, 0, "nom-de-plante", message, cle=alnum(nom))
+            continue
+        sur_le_plan = ""
+        for page in pages:
+            cadre = cadre_de(page, "plan.map")
+            if cadre:
+                sur_le_plan += lignes_dans(page, cadre)
+        touchees = {}
+        for page in captures.get(variante, {}).get("jardin-plan-toucher", []):
+            libelle = re.sub(r"^\d+\.\s*", "", page.plante or "")
+            touchees[alnum(libelle)] = page
+        for nom in noms:
+            cle = alnum(nom)
+            if cle in sur_le_plan:
+                continue
+            page = touchees.get(cle)
+            if page is None:
+                s.ajouter("jardin-plan", variante, 0, "nom-de-plante",
+                          f"« {nom} » n'est pas sur le plan, et aucune capture ne la montre touchée.", cle=cle)
+                continue
+            plein_ecran = [0, 0, page.fenetre[2], page.fenetre[3]]
+            if cle not in lignes_dans(page, plein_ecran):
+                s.ajouter("jardin-plan-toucher", variante, page.rang, "nom-de-plante",
+                          f"« {nom} » touchée : son nom ne s'affiche pas.", cle=cle)
+
+
 def textes_superposes(page, variante, s):
     textes = [n for n in page.noeuds if n["type"] == "texte" and n["libelle"] and page.lisible(n)]
     for i, a in enumerate(textes):
         for b in textes[i + 1:]:
             if a["libelle"] == b["libelle"]:
+                continue
+            # Élément combiné (`.accessibilityElement(children: .combine)`) : l'arbre
+            # garde ses textes en enfants, sous le même cadre. Contenant et
+            # contenu ne se chevauchent pas.
+            if b["chemin"].startswith(a["chemin"] + "/") or a["chemin"].startswith(b["chemin"] + "/"):
                 continue
             # Un en-tête fixe et un contenu qui défile dessous ne se chevauchent pas : l'un cache l'autre.
             if ("defilement" in a["ancetres"]) != ("defilement" in b["ancetres"]):
@@ -586,6 +674,7 @@ GENRES = {
     "icone-deborde": "Icône qui déborde",
     "variante-sombre": "Variante sombre absente",
     "icone-differente": "Icône différente du CSV",
+    "nom-de-plante": "Nom de plante illisible",
 }
 
 
@@ -599,6 +688,10 @@ def construire(travail, rapport, chemin_csv, exceptions):
 
     for variante, _, _ in VARIANTES:
         for ecran, pages in captures[variante].items():
+            if ecran == "jardin-plan-toucher":
+                # Fiche courte ouverte sur le plan : l'arbre garde les éléments
+                # qu'elle recouvre. Ces captures ne servent qu'à noms_du_plan.
+                continue
             for page in pages:
                 derniere = page is pages[-1]
                 textes_coupes(page, variante, s)
@@ -606,6 +699,7 @@ def construire(travail, rapport, chemin_csv, exceptions):
                 sous_les_onglets(page, variante, derniere, s)
                 images_vides(page, variante, s)
                 icones_debordantes(page, variante, s)
+    noms_du_plan(captures, manifeste, s)
     sombre = variantes_sombres(captures, s)
     lignes_csv = icones_du_csv(captures, chemin_csv, s)
 

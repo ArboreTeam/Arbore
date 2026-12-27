@@ -35,7 +35,7 @@ Chaque correction est couverte par des tests d'interface ou des tests unitaires.
 ## Statut au 24/12/2026
 
 - **16 défauts corrigés sur 18.** Restent ouverts :
-  - **A29** : sur le plan du jardin, l'alerte de proximité, « Ajuster en RA », les noms et l'échelle ne grandissent pas avec la taille du texte ;
+  - **A29** : sur le plan du jardin, l'alerte de proximité, « Ajuster en RA », les noms et l'échelle ne grandissent pas avec la taille du texte. **Corrigé sur `dev` le 27/12/2026 (PR #1018), pas encore publié** : la 1.1.3 en vente a toujours le défaut. Aux tailles Accessibilité, chaque plante porte un numéro sur le plan et une légende sous le plan donne tous les noms (UI Kit v0.24) ; la vérification d'affichage contrôle désormais par OCR que chaque nom se lit ;
   - **une partie d'A30** : « fermer le pop-up » lu deux fois. Doublon relevé par l'audit au simulateur, non confirmé sur iPhone, gravité faible, laissé en l'état faute de temps.
 - **Alertes attribuées à un vrai défaut, sur les 13 écrans concernés** : de **129 à 18** (de 98 à 11 au texte par défaut, de 31 à 7 en AX5), chaque écran remesuré après la dernière correction qui le touche. Ces 18 alertes se répartissent ainsi :
   - 15 pour A29, sur le plan ;

@@ -749,6 +749,10 @@ struct GardenDetailsPage: View {
                 }
             }
 
+            if hasMeasuredSpace, GardenPlanMap.numerosEtLegende(dynamicTypeSize) {
+                GardenPlanLegend(viewModel: mapViewModel)
+            }
+
             if hasMeasuredSpace {
                 GardenPlanCrowdingCard(
                     viewModel: mapViewModel,

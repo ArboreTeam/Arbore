@@ -37,7 +37,7 @@ Documents de référence : [`../fr/testing/_index.md`](../fr/testing/_index.md),
 | Vulnérabilités des modules Go | govulncheck v1.8.0, épinglé | ne signale que le code réellement appelé, donc quasi aucun faux positif | `govulncheck@latest` : écarté, une nouvelle version a cassé tous les jobs le 17/09/2026 sans changement du projet |
 | Analyse statique Go | golangci-lint v2.15.0 (dont `gosec`) | un seul outil, une seule config ([`../../.golangci.yml`](../../.golangci.yml)) | aucune documentée |
 | Dépendances et images | Trivy, en deux passes (rapport complet, puis gate CRITICAL) | le rapport alimente l'onglet Security ; le gate bloque | gate en HIGH : écarté pour l'instant, il aurait cassé la CI sur des dépendances npm non encore corrigées |
-| Analyse de code | CodeQL Go et Python sur chaque PR ; Swift chaque semaine et à chaque promotion | gratuit pour un dépôt public | Swift sur chaque PR : écarté, environ 30 minutes de runner macOS par analyse |
+| Analyse de code | CodeQL Go et Python sur chaque PR ; Swift chaque semaine et à chaque promotion | gratuit pour un dépôt public | Swift sur chaque PR : écarté, 58 minutes de runner macOS par analyse (mesuré le 27/12/2026), dont 45 de compilation de l'app |
 
 ## Charge
 

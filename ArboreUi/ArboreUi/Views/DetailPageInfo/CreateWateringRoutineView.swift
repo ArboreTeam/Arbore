@@ -824,7 +824,7 @@ struct CreateWateringRoutineView: View {
     ) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
-                .font(ArboreFont.scaled(size: 18, weight: .semibold))
+                .font(ArboreFont.icon(icon, size: 18, weight: .semibold, inside: 44))
                 .foregroundColor(tint)
                 .frame(width: 44, height: 44)
                 .background(tint.opacity(0.14))

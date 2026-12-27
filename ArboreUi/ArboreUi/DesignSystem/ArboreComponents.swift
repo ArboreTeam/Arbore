@@ -254,7 +254,7 @@ struct SettingsRow: View {
                 ArboreIcon(icon, size: 42)
             } else {
                 Image(systemName: systemImage)
-                    .font(ArboreFont.scaled(size: 18, weight: .semibold))
+                    .font(ArboreFont.icon(systemImage, size: 18, weight: .semibold, inside: 42))
                     .foregroundColor(tint)
                     .frame(width: 42, height: 42)
                     .background(tint.opacity(0.14))
@@ -330,7 +330,7 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: ArboreDesign.Spacing.md) {
             Image(systemName: systemImage)
-                .font(ArboreFont.scaled(size: 34, weight: .semibold))
+                .font(ArboreFont.icon(systemImage, size: 34, weight: .semibold, inside: 64))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 64, height: 64)
                 .background(ArboreDesign.Colors.softSurface)
@@ -444,7 +444,7 @@ struct SettingsTopBar: View {
         HStack {
             Button(action: dismissAction) {
                 Image(systemName: isPushed ? "chevron.left" : "xmark")
-                    .font(ArboreFont.scaled(size: 16, weight: .bold))
+                    .font(ArboreFont.icon(isPushed ? "chevron.left" : "xmark", size: 16, weight: .bold, inside: 42))
                     .foregroundColor(ArboreDesign.Colors.textPrimary)
                     .frame(width: 42, height: 42)
                     .background(ArboreDesign.Colors.card)

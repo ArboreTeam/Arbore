@@ -29,7 +29,7 @@ struct GardenSpaceProfileCard: View {
 
                 Button(action: onEdit) {
                     Image(systemName: "slider.horizontal.3")
-                        .font(ArboreFont.scaled(size: 15, weight: .bold))
+                        .font(ArboreFont.icon("slider.horizontal.3", size: 15, weight: .bold, inside: 38))
                         .foregroundColor(.white)
                         .frame(width: 38, height: 38)
                         .background(ArboreDesign.Colors.primaryButton)
@@ -207,7 +207,7 @@ private struct GardenProfileRow: View {
                     ArboreIcon(icon, size: 32)
                 } else {
                     Image(systemName: icon)
-                        .font(ArboreFont.scaled(size: 14, weight: .semibold))
+                        .font(ArboreFont.icon(icon, size: 14, weight: .semibold, inside: 32))
                         .foregroundColor(ArboreDesign.Colors.primaryGreen)
                         .frame(width: 32, height: 32)
                         .background(ArboreDesign.Colors.primaryGreen.opacity(0.10))

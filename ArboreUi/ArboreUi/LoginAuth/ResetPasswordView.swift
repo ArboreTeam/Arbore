@@ -27,7 +27,7 @@ struct ResetPasswordView: View {
                     Spacer()
                     Button(action: { dismiss() }) {
                         Image(systemName: "xmark")
-                            .font(ArboreFont.scaled(size: 16, weight: .bold))
+                            .font(ArboreFont.icon("xmark", size: 16, weight: .bold, inside: 42))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
                             .frame(width: 42, height: 42)
                             .background(ArboreDesign.Colors.card)

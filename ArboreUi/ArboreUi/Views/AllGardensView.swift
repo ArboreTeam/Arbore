@@ -204,7 +204,7 @@ private extension AllGardensView {
                 }
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(ArboreFont.scaled(size: 16, weight: .semibold))
+                    .font(ArboreFont.icon("chevron.left", size: 16, weight: .semibold, inside: 40))
                     .foregroundColor(textDark)
                     .frame(width: 40, height: 40)
                     .background(ArboreDesign.Colors.card.opacity(0.9))

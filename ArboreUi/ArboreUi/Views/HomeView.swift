@@ -5,7 +5,16 @@ struct HomeView: View {
     @State private var gardens: [GardenDTO] = []
     @State private var goToQuestionnaire = false
     @State private var goToAllGardens = false
-    @State private var showChat = false
+    @State private var showChat = HomeView.chatAuLancement
+
+    /// `-mockScreen chat` ou `chat-photo` : le chat s'ouvre au lancement.
+    private static var chatAuLancement: Bool {
+        #if DEBUG
+        return MockGarden.ecranDuChat != nil
+        #else
+        return false
+        #endif
+    }
     @EnvironmentObject var themeManager: ThemeManager
 
     @State private var gardenToOpen: GardenDTO? = nil

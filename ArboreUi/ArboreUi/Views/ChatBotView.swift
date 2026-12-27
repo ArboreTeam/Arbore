@@ -40,6 +40,9 @@ struct ChatBotView: View {
                 }
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.8), value: activeConversationId)
+            #if DEBUG
+            .task { preparerLEcranFactice() }
+            #endif
             // Sur la racine, et non sur l'une des deux vues que ce `ZStack`
             // échange : seule celle qui est affichée est montée, donc une feuille
             // accrochée à `historyView` ne peut pas s'ouvrir pendant qu'une
@@ -74,6 +77,24 @@ struct ChatBotView: View {
         }
     }
 
+    #if DEBUG
+    /// `-mockScreen chat-photo` : une conversation ouverte, une photo en
+    /// attente d'envoi, pour atteindre ses boutons en test d'interface.
+    private func preparerLEcranFactice() {
+        guard MockGarden.ecranDuChat == "chat-photo", activeConversationId == nil else { return }
+        let conv = conversations.first ?? ChatConversation(title: NSLocalizedString("CHATBOT_NEW_CONVERSATION", comment: ""))
+        if conversations.isEmpty {
+            modelContext.insert(conv)
+            try? modelContext.save()
+        }
+        activeConversationId = conv.id
+        pendingImageData = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).pngData { contexte in
+            UIColor.systemGreen.setFill()
+            contexte.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+        }
+    }
+    #endif
+
     // MARK: - History
 
     private var historyView: some View {
@@ -91,9 +112,12 @@ struct ChatBotView: View {
                                 .frame(width: 42, height: 42)
                                 .background(ArboreDesign.Colors.softSurface)
                                 .clipShape(Circle())
+                                .zoneDeToucherMinimale()
                         }
                         .buttonStyle(.plain)
+                        .placeDuDessin(42)
                         .accessibilityLabel(NSLocalizedString("CHATBOT_CLOSE", comment: ""))
+                        .accessibilityIdentifier("chat.close")
                     }
 
                     VStack(alignment: .leading, spacing: ArboreDesign.Spacing.xs) {
@@ -120,8 +144,12 @@ struct ChatBotView: View {
                                 .frame(width: 42, height: 42)
                                 .background(ArboreDesign.Colors.softSurface)
                                 .clipShape(Circle())
+                                .zoneDeToucherMinimale()
                         }
                         .buttonStyle(.plain)
+                        .placeDuDessin(42)
+                        .accessibilityLabel(NSLocalizedString("CHATBOT_NEW_CONVERSATION", comment: ""))
+                        .accessibilityIdentifier("chat.new")
                     }
                 }
                 .padding(.horizontal, ArboreDesign.Spacing.screenHorizontal)
@@ -299,8 +327,12 @@ struct ChatBotView: View {
                             .frame(width: 38, height: 38)
                             .background(ArboreDesign.Colors.softSurface)
                             .clipShape(Circle())
+                            .zoneDeToucherMinimale()
                     }
                     .buttonStyle(.plain)
+                    .placeDuDessin(38)
+                    .accessibilityLabel(L10n.t("COMMON_BACK"))
+                    .accessibilityIdentifier("chat.back")
 
                     Spacer()
 
@@ -493,8 +525,12 @@ struct ChatBotView: View {
                             .frame(width: 28, height: 28)
                             .background(ArboreDesign.Colors.softSurface)
                             .clipShape(Circle())
+                            .zoneDeToucherMinimale()
                     }
                     .buttonStyle(.plain)
+                    .placeDuDessin(28)
+                    .accessibilityLabel(NSLocalizedString("CHATBOT_REMOVE_PHOTO", comment: ""))
+                    .accessibilityIdentifier("chat.photo.remove")
                 }
                 .padding(ArboreDesign.Spacing.sm)
                 .background(ArboreDesign.Colors.softSurface)
@@ -512,7 +548,11 @@ struct ChatBotView: View {
                         .frame(width: 40, height: 40)
                         .background(ArboreDesign.Colors.softSurface)
                         .clipShape(Circle())
+                        .zoneDeToucherMinimale()
                 }
+                .placeDuDessin(40)
+                .accessibilityLabel(NSLocalizedString("CHATBOT_ADD_PHOTO", comment: ""))
+                .accessibilityIdentifier("chat.photo")
                 .disabled(isTyping)
                 .onChange(of: selectedPhotoItem) { _, newItem in
                     Task {

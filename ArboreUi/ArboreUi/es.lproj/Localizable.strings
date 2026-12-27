@@ -2057,6 +2057,9 @@
 "CHATBOT_ASK_SUBTITLE" = "Puedo ayudarte con jardinería,\nplantas, cuidados y mucho más.";
 "CHATBOT_PHOTO_SELECTED" = "Foto seleccionada";
 "CHATBOT_PHOTO_HINT" = "Pulsa enviar para analizar";
+"CHATBOT_ADD_PHOTO" = "Añadir una foto";
+"CHATBOT_REMOVE_PHOTO" = "Quitar la foto";
+"PROFILE_CHANGE_PHOTO" = "Cambiar la foto de perfil";
 
 /* Assistant — suggestions, titres et libellés de ChatBotView. */
 "CHATBOT_SUGGESTION_WATERING" = "🌱 ¿Cómo riego mis tomates?";

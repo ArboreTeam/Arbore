@@ -48,6 +48,23 @@ struct GardenPlanMap: View {
         return UIFontMetrics(forTextStyle: .caption2).scaledValue(for: base, compatibleWith: traits)
     }
 
+    /// Aux tailles Accessibilité, les noms ne tiennent plus sur le plan : la
+    /// plupart seraient masqués pour ne pas se chevaucher. Chaque plante porte
+    /// alors un numéro, et `GardenPlanLegend` donne tous les noms sous le plan,
+    /// sans plafond (A29).
+    static func numerosEtLegende(_ taille: DynamicTypeSize) -> Bool {
+        taille.isAccessibilitySize
+    }
+
+    /// Le numéro de chaque plante, dans l'ordre de lecture du plan : de haut en
+    /// bas, puis de gauche à droite. Le même pour le plan et la légende.
+    static func numeros(_ plantes: [GardenPlanLayout.Plant]) -> [(numero: Int, plante: GardenPlanLayout.Plant)] {
+        plantes
+            .sorted { ($0.z, $0.x, $0.id) < ($1.z, $1.x, $1.id) }
+            .enumerated()
+            .map { ($0.offset + 1, $0.element) }
+    }
+
     private var guide: Color { Color(ArboreDesign.ARGuideStyle.guide) }
     private var halo: Color { Color(ArboreDesign.ARGuideStyle.halo) }
 
@@ -79,7 +96,9 @@ struct GardenPlanMap: View {
                     .accessibilityHidden(true)
 
                     plantPhotos(cadrage, geo.size, plantes)
-                    plantLabels(cadrage, geo.size, plantes)
+                    if !Self.numerosEtLegende(dynamicTypeSize) {
+                        plantLabels(cadrage, geo.size, plantes)
+                    }
 
                     controls(cadrage)
 
@@ -220,7 +239,10 @@ struct GardenPlanMap: View {
 
     private func plantPhotos(_ c: GardenPlanLayout.Framing, _ taille: CGSize,
                              _ plantes: [GardenPlanLayout.Plant]) -> some View {
-        ForEach(plantes, id: \.id) { p in
+        let numeros = Self.numerosEtLegende(dynamicTypeSize)
+            ? Dictionary(uniqueKeysWithValues: Self.numeros(plantes).map { ($0.plante.id, $0.numero) })
+            : [:]
+        return ForEach(plantes, id: \.id) { p in
             let centre = c.project(x: p.x, z: p.z, in: taille)
             let diametre = CGFloat(p.drawnDiameter) * c.scale
             let cote = max(18, min(diametre * 0.62, 56))
@@ -233,12 +255,18 @@ struct GardenPlanMap: View {
                 // sinon la plante du dessus pour celle qu'on a touchée.
                 PlanPlantPhoto(url: fiche?.currentThumbnailURL)
                     .frame(width: cote, height: cote)
+                    .overlay(alignment: .topTrailing) {
+                        if let n = numeros[p.id] {
+                            PlanPlantNumber(numero: n, police: Self.tailleEtiquette(11, pour: dynamicTypeSize))
+                                .offset(x: 8, y: -8)
+                        }
+                    }
                     .frame(width: max(cote, 44), height: max(cote, 44))
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .position(centre)
-            .accessibilityLabel(p.name)
+            .accessibilityLabel(numeros[p.id].map { "\($0). \(p.name)" } ?? p.name)
             .accessibilityHint(L10n.t("GARDEN_PLAN_PLANT_HINT"))
         }
     }
@@ -342,6 +370,60 @@ struct GardenPlanMap: View {
         guard m.isFinite else { return "0 cm" }
         return m < 1 ? "\(GardenPlanLayout.safeInt((m * 100).rounded())) cm"
               : m.formatted(.number.precision(.fractionLength(0...1)).locale(AppLocale.current)) + " m"
+    }
+}
+
+/// Le numéro d'une plante sur le plan, aux tailles Accessibilité (A29). Un
+/// repère dessiné, plafonné comme les noms ; la légende le relie au nom.
+private struct PlanPlantNumber: View {
+    let numero: Int
+    let police: CGFloat
+
+    var body: some View {
+        Text("\(numero)")
+            .font(.system(size: police, weight: .heavy, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(.white) // UI Kit onPrimary, blanc dans les deux thèmes
+            .frame(minWidth: police * 1.9, minHeight: police * 1.9)
+            .background(Circle().fill(ArboreDesign.Colors.primaryGreen))
+            .overlay(Circle().stroke(ArboreDesign.Colors.card, lineWidth: 2))
+            .accessibilityHidden(true)
+    }
+}
+
+/// La légende du plan aux tailles Accessibilité : le numéro et le nom de
+/// chaque plante, en texte qui suit la taille sans plafond (A29). Sous le
+/// plan, comme l'alerte « plantes trop serrées ».
+struct GardenPlanLegend: View {
+    @ObservedObject var viewModel: Garden2DViewModel
+
+    static let identifier = "plan.legend"
+
+    var body: some View {
+        let lignes = GardenPlanMap.numeros(GardenPlanMap.layoutPlants(of: viewModel))
+        if !lignes.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(lignes, id: \.plante.id) { ligne in
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text("\(ligne.numero)")
+                            .font(ArboreFont.scaled(size: 15, weight: .heavy, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(ArboreDesign.Colors.primaryGreen)
+                        Text(ligne.plante.name)
+                            .font(ArboreFont.scaled(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(ArboreDesign.Colors.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ArboreDesign.Colors.card))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(ArboreDesign.Colors.border, lineWidth: 1))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(Self.identifier)
+        }
     }
 }
 

@@ -229,7 +229,8 @@ bloquerait le travail en solo. C'est la PR qui devient obligatoire, pas la
 validation par un tiers.
 
 Ces deux checks sont les seuls qui ne peuvent **jamais** être ignorés :
-`build_summary` a `if: always()` et agrège les quatre jobs de build ;
+`build_summary` a `if: always()` et agrège les quatre jobs de build et
+l'outillage Python ;
 `security` n'a aucune condition de chemin, donc il tourne sur toute PR. Les
 autres jobs sont conditionnés au contenu de la PR et seraient `skipped` — donc
 considérés comme satisfaits — sur une PR de documentation ou d'iOS.

@@ -14,7 +14,7 @@ Documents de référence :
 
 | # | Phase | Outil | Déclencheur | Critère de passage | Bloque |
 |---|---|---|---|---|---|
-| 1 | Unitaire | `go test`, XCTest, Vitest, `unittest` | CI à chaque PR vers `dev` ou `main` (filtre de chemins) ; en local | 0 échec ; couverture au-dessus du plancher (Go, iOS, web) | la fusion, via `build_summary` (sauf Python, voir plus bas) |
+| 1 | Unitaire | `go test`, XCTest, Vitest, `unittest` | CI à chaque PR vers `dev` ou `main` (filtre de chemins) ; en local | 0 échec ; couverture au-dessus du plancher (Go, iOS, web) | la fusion, via `build_summary` |
 | 2 | Intégration | `httptest` + `mtest` (Go) ; XCTest contre le back de dev (iOS) ; Vitest sur les routes API (web) | CI, mêmes jobs que l'unitaire | 0 échec | la fusion, via `build_summary` |
 | 3 | Interface (UI) | XCUITest | CI, job `ios_ui` | 0 échec | la fusion, si le job aboutit (voir « Ce qui n'est pas bloquant ») |
 | 4 | Sécurité | `intrusion_test.go`, govulncheck, golangci-lint (`gosec`), Trivy, CodeQL | CI à chaque PR ; CodeQL aussi chaque lundi | 0 échec ; 0 vulnérabilité CRITICAL corrigeable (Trivy) ; 0 vulnérabilité appelée (govulncheck) | la fusion (`security` et `build_summary`) ; CodeQL ne bloque pas |
@@ -105,22 +105,22 @@ Protection de branche lue par l'API GitHub le 23/12/2026, identique sur `dev` et
 | Force-push | interdit |
 | Appliqué aux administrateurs | **non** |
 
-`build_summary` échoue seulement si l'un des quatre jobs vaut `failure`. Condition dans [`../../.github/workflows/ci.yml`](../../.github/workflows/ci.yml) :
+`build_summary` échoue seulement si l'un des cinq jobs (quatre de build et l'outillage Python) vaut `failure`. Condition dans [`../../.github/workflows/ci.yml`](../../.github/workflows/ci.yml) :
 
 ```bash
 if [[ "${{ needs.backend.result }}" == "failure" ]] || \
    [[ "${{ needs.ios_ui.result }}" == "failure" ]] || \
    [[ "${{ needs.ios_ar.result }}" == "failure" ]] || \
-   [[ "${{ needs.web.result }}" == "failure" ]]; then
+   [[ "${{ needs.web.result }}" == "failure" ]] || \
+   [[ "${{ needs.outillage.result }}" == "failure" ]]; then
 ```
 
 ## Ce qui n'est pas bloquant aujourd'hui
 
-Pour chaque point : ce qui n'est pas bloquant, pourquoi, et ce qui compense. Un seul est à corriger, après le 08/01/2027.
+Pour chaque point : ce qui n'est pas bloquant, pourquoi, et ce qui compense.
 
 - **Deux checks requis seulement.** CodeQL et la validation de la documentation (`docs.yml`) ne sont pas requis : leur échec n'empêche pas une fusion. *Pourquoi* : CodeQL Swift demande une machine macOS, rare ; la validation de la documentation (syntaxe Mermaid, liens internes, chemins cités) ne concerne que les PR qui touchent `docs/`. Les exiger partout bloquerait des PR sans rapport. *Ce qui compense* : la règle du projet est de ne fusionner qu'après [`../../.github/scripts/verifier-avant-fusion.sh`](../../.github/scripts/verifier-avant-fusion.sh), qui exige que **chaque** vérification, requise ou non, ait conclu en succès, ignorée ou neutre ; 0 alerte CodeQL ouverte au 23/12/2026.
 - **Un job annulé ne fait pas échouer `build_summary`.** Seul `failure` est testé (condition ci-dessus). Un job `cancelled`, par exemple `ios_ui` quand aucune machine macOS n'est attribuée, laisse `build_summary` au vert. *Pourquoi* : l'annulation faute de machine est fréquente et ne dit rien du code ; la compter comme un échec bloquerait le travail. *Ce qui compense* : `verifier-avant-fusion.sh` refuse une PR dont une vérification est annulée ; on relance le job jusqu'à ce qu'il conclue.
-- **Le job Python n'est pas dans la condition.** `outillage` fait partie des `needs` de `build_summary`, mais son résultat n'est pas testé : un test Python en échec ne bloque pas la fusion. *Pourquoi* : un oubli, sans raison de fond. *Ce qui compense* : l'échec reste visible sur la PR, et `verifier-avant-fusion.sh` le refuse. **À corriger après le 08/01/2027** : ajouter `outillage` à la condition de `build_summary`.
 - **Les tests du module RA ne bloquent pas.** L'étape « Run Unit Tests » du job `ios_ar` porte `continue-on-error: true`. *Pourquoi* : la réalité augmentée ne se teste pas au simulateur, qui n'a ni caméra, ni LiDAR, ni suivi ARKit ; un échec y dit peu de chose sur l'app. *Ce qui compense* : les calculs de la RA (reconstruction, voxels, Marching Cubes, calibration) sont testés de façon déterministe dans `ios_ui`, qui bloque ; le comportement réel est validé sur iPhone en recette TestFlight (phase 6), comme pour la 1.1.3 le 24/12/2026.
 - **La promotion `dev` vers `main` ne rejoue pas les tests macOS** (`ios_ui` et `ios_ar` sautés sur cette PR). *Pourquoi* : le même code vient d'être testé sur la PR de fonctionnalité, branche à jour exigée ; le rejouer coûterait une heure de machine macOS. *Ce qui compense* : `dev` exige une branche à jour avant chaque fusion, et CodeQL Swift tourne sur la PR de promotion.
 - **Le plancher iOS est bas.** 6,5 % pour une mesure à 34,64 % : il ne détecterait qu'un effondrement. *Pourquoi* : il a été posé à la première mesure (6,94 %, novembre 2026), et la couverture a monté depuis. *Ce qui compense* : la PR #1006 le relève à 34,0 % ; elle sera fusionnée après l'approbation de la 1.1.3.

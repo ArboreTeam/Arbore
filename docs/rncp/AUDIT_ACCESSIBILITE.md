@@ -45,14 +45,15 @@ Chaque correction est couverte par des tests d'interface ou des tests unitaires.
 
 ## Défauts trouvés après l'audit
 
-Trouvés le **27/12/2026** sur les captures de la correction d'A29 (plan du jardin, texte par défaut et AX5), **après les deux passes de l'audit** (audit automatique du 21 au 22/12 et parcours VoiceOver du 21/12). Ils ne changent pas les totaux ci-dessus : 18 défauts pour l'audit, A17 à A34.
+Trouvés le **27/12/2026** sur les captures de la correction d'A29 (plan du jardin, texte par défaut et AX5), **après les deux passes de l'audit** (audit automatique du 21 au 22/12 et parcours VoiceOver du 21/12). A37 a été relevé le même jour, à la relecture de la correction d'A35. Ils ne changent pas les totaux ci-dessus : 18 défauts pour l'audit, A17 à A34.
 
 | Défaut | Gravité | Écrans | Constat | Correction |
 |---|---|---|---|---|
 | **A35** | moyenne | en-tête du jardin (Plan et Soins), Soins, boutique, profil, réglages, assistant, liste des jardins, profil de l'espace, création de routine, mot de passe oublié | en AX5, un symbole SF dans un rond ou une pastille de taille fixe grandissait sans plafond et se faisait rogner : « ≡ » et « ••• » de l'en-tête du jardin, pastille de la photo du profil, croix de fermeture, goutte de la carte « Arroser » de Soins… 33 sites relevés en mesurant chaque symbole à sa taille AX5 | le symbole grandit jusqu'à occuper 72 % du cadre, jamais plus (UI Kit §9 v0.25) ; boutons d'en-tête du jardin à 44 pt de zone de toucher. Test : `IconesDansUnCadreTests`, rouge sans la correction |
 | **A36** | faible | plan du jardin, fiche courte d'une plante | au texte par défaut, « Taille adulte estimée : Ø 30 cm… » perdait la hauteur de la plante : la ligne était mesurée sur une seule ligne et tronquée, dans les quatre langues | la ligne passe à la suite. Test : `PlanFicheCourteUITests` (français, anglais, allemand, espagnol), rouge sans la correction ; la vérification d'affichage cherche désormais les textes coupés dans la fiche ouverte |
+| **A37** | moyenne | fiche courte du plan, assistant (historique et conversation), Soins (calendrier), profil, liste des jardins, pages de réglages, mot de passe oublié | des boutons ronds réagissaient sur leur seul dessin, sous les 44 pt annoncés par le UI Kit : croix de la fiche (24 pt), retirer la photo du chat (28), mois précédent et suivant (34), photo du profil (36), retour du chat (38), photo du chat et retour de la liste des jardins (40), croix des réglages, du mot de passe oublié, fermer et nouvelle conversation du chat (42). Six d'entre eux n'avaient pas de nom : VoiceOver lisait « Caméra », « Fermer » ou « Ajouter », le nom du symbole. En AX5, les initiales du profil touchaient le bord de leur rond | zone de toucher de 44 pt sans changer le dessin ni décaler la mise en page (captures identiques au pixel au texte par défaut), aucune zone n'en recouvrant une autre ; noms VoiceOver en français, anglais, allemand et espagnol ; 12 pt de marge autour des initiales. Test : `ZonesDeToucher44UITests` (7 tests, 30 assertions rouges sans la correction) |
 
-Statut : corrigés sur `dev`, pas encore publiés ; la 1.1.3 en vente a toujours les deux défauts.
+Statut : corrigés sur `dev`, pas encore publiés ; la 1.1.3 en vente a toujours les trois défauts.
 
 ## Limites
 

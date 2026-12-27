@@ -980,6 +980,7 @@ jobs:
           echo "iOS UI:              ${{ needs.ios_ui.result || 'skipped' }}"
           echo "iOS AR Kit:          ${{ needs.ios_ar.result || 'skipped' }}"
           echo "Web (Next.js):       ${{ needs.web.result || 'skipped' }}"
+          echo "Outillage (Python):  ${{ needs.outillage.result || 'skipped' }}"
           echo "================================"
 
           # Afficher les résultats des tests iOS en console
@@ -996,7 +997,8 @@ jobs:
           if [[ "${{ needs.backend.result }}" == "failure" ]] || \
              [[ "${{ needs.ios_ui.result }}" == "failure" ]] || \
              [[ "${{ needs.ios_ar.result }}" == "failure" ]] || \
-             [[ "${{ needs.web.result }}" == "failure" ]]; then
+             [[ "${{ needs.web.result }}" == "failure" ]] || \
+             [[ "${{ needs.outillage.result }}" == "failure" ]]; then
             echo "❌ Un ou plusieurs builds ont échoué"
             echo "## ❌ Build Failed" >> $GITHUB_STEP_SUMMARY
             exit 1

@@ -222,7 +222,8 @@ gh pr create --base dev
 review would block solo work. The PR becomes mandatory, not third-party sign-off.
 
 These two checks are the only ones that can **never** be skipped:
-`build_summary` has `if: always()` and aggregates the four build jobs;
+`build_summary` has `if: always()` and aggregates the four build jobs and
+the Python tooling job;
 `security` has no path condition, so it runs on every PR. The other jobs are
 conditioned on the PR's content and would be `skipped` — hence treated as
 satisfied — on a docs or iOS pull request.

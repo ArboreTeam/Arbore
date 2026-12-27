@@ -142,7 +142,7 @@ done
 
 # IPv6 : entree de l'HOTE (INPUT), et plus seulement des conteneurs.
 #
-# Constate le 2026-12-23 (audit interne, A3) : la machine a une adresse IPv6
+# Constate le 2026-12-23 (audit interne, SEC-03) : la machine a une adresse IPv6
 # publique, mais la politique INPUT d'ip6tables est ACCEPT sans aucune regle.
 # Tout service de l'hote qui ecoute sur [::] etait donc joignable en IPv6, hors
 # de la liste blanche Cloudflare qui ne protege que l'IPv4 : c'etait le cas de

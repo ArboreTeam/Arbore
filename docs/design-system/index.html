@@ -725,7 +725,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
 <div class="wrap">
 <nav class="toc" aria-label="Sommaire">
   <h1>Arbore UI Kit</h1>
-  <div class="ver">v0.24 · 27 décembre 2026</div>
+  <div class="ver">v0.25 · 27 décembre 2026</div>
   <div class="toc-kit">
   <a href="#principes">1. Principes</a>
   <a href="#couleurs">2. Couleurs</a>
@@ -1319,7 +1319,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
   </table></div>
 
   <h3>Plafonds de taille de texte</h3>
-  <p>Le texte suit le réglage d'iOS sans limite, sauf à cinq endroits. Ce sont des commandes et des repères de navigation, pas du contenu : comme les barres de navigation et d'onglets d'iOS, ils plafonnent pour ne pas recouvrir l'écran qu'ils servent. Le contenu (titres, textes, valeurs) ne plafonne jamais. Tout nouveau plafond s'ajoute à ce tableau avec sa raison.</p>
+  <p>Le texte suit le réglage d'iOS sans limite, sauf à six endroits. Ce sont des commandes et des repères de navigation, pas du contenu : comme les barres de navigation et d'onglets d'iOS, ils plafonnent pour ne pas recouvrir l'écran qu'ils servent. Le contenu (titres, textes, valeurs) ne plafonne jamais. Tout nouveau plafond s'ajoute à ce tableau avec sa raison.</p>
   <div class="tablewrap"><table>
     <tr><th>Élément</th><th>Plafond</th><th>Pourquoi</th></tr>
     <tr><td>Croix de fermeture du questionnaire</td><td><code>xxxLarge</code></td><td>Une commande, comme le bouton fermer d'une feuille iOS. Au texte le plus grand, elle recouvrait « ÉTAPE 1 SUR 7 » (A13). Sa cible reste de 44 pt.</td></tr>
@@ -1327,6 +1327,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
     <tr><td>Barre de titre de la fiche plante (nom et type)</td><td><code>accessibility1</code></td><td>Une barre de navigation : iOS plafonne la sienne de la même façon. Le nom passe à la ligne au lieu d'être coupé ; le nom complet est repris en grand dans la fiche.</td></tr>
     <tr><td>Initiales de l'avatar du profil</td><td><code>xxxLarge</code>, réduction jusqu'à 60 %</td><td>Un dessin dans un rond de taille fixe, pas un texte à lire : le nom complet est écrit à côté, sans plafond, et VoiceOver le lit.</td></tr>
     <tr><td>Noms des plantes, numéros et barre d'échelle du plan du jardin</td><td><code>xxxLarge</code></td><td>Des repères dessinés sur un plan de taille fixe : plus grands, ils se masqueraient les uns les autres et cacheraient les cercles. <b>v0.24</b> · dès <code>accessibility1</code>, les noms quittent le plan : chaque plante y porte un numéro (pastille vert principal, chiffre blanc, plafonné comme les noms) et une <b>légende sous le plan</b> donne le numéro et le nom de chaque plante, en texte de contenu, <b>sans plafond</b>. Aucun nom ne disparaît donc aux tailles Accessibilité. Numéros dans l'ordre de lecture du plan (de haut en bas, puis de gauche à droite). VoiceOver lit « 1. Géranium-lierre » sur la photo. L'alerte « plantes trop serrées » est du contenu : elle grandit sans plafond, sous le plan (A29).</td></tr>
+    <tr><td>Symbole SF dans un rond ou une pastille de taille fixe (boutons d'en-tête « ≡ », « ••• », retour, fermer ; pastille de la photo du profil ; icônes des lignes de réglages, de Soins et de la boutique)</td><td>taille où le dessin occupe 72 % du cadre, mesurée sur le symbole ; jamais sous la taille par défaut</td><td>Un dessin dans un cadre fixe, pas un texte : sans plafond, il débordait du rond et se faisait rogner en AX5 (A35). Il grandit tant qu'il tient, un « ‹ » étroit plus qu'un « ≡ » large. Le nom de la commande est lu par VoiceOver ; la zone de toucher reste d'au moins 44 pt. Dans le code : <code>ArboreFont.icon(_:size:weight:inside:)</code>.</td></tr>
   </table></div>
 
   <h3>Couleurs et tailles pour A24, A31 et A33 <span class="status s-ok">v0.23 · validée le 22/12, appliquée</span></h3>
@@ -1415,6 +1416,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
   <h2>13. Journal</h2>
   <div class="tablewrap"><table>
     <tr><th>Version</th><th>Date</th><th>Changements</th></tr>
+    <tr><td>v0.25</td><td>27 décembre 2026</td><td>Section 9 : sixième plafond, les symboles SF dans un cadre fixe grandissent jusqu'à occuper 72 % du cadre, jamais rognés en AX5 (A35) ; zone de toucher des boutons d'en-tête du jardin à 44 pt.</td></tr>
     <tr><td>v0.24</td><td>27 décembre 2026</td><td>Section 9 et écran « Mon jardin · Plan » : aux tailles Accessibilité, dès <code>accessibility1</code>, un numéro par plante sur le plan et une légende en texte sous le plan avec tous les noms, sans plafond (A29). Au texte par défaut, la règle des étiquettes (v0.20, v0.21) ne change pas.</td></tr>
     <tr><td>v0.23</td><td>21–22 décembre 2026</td><td>Section 9 : proposition de couleurs et de tailles pour A24 (contrastes sous 4,5 sur cinq écrans), A31 (cercle de choix non coché) et A33 (texte de recherche minuscule, mots coupés), avec contrastes avant et après dans les deux thèmes. Validée le 22 décembre et appliquée : jetons <code>infoText</code>, <code>warningText</code> et <code>dangerFill</code>, <code>placeholder</code> clair en #646A61.</td></tr>
     <tr><td>v0.22</td><td>21 décembre 2026</td><td>Section 9 : état des mises en page aux grandes tailles et des cibles tactiles après la PR #939, et tableau des quatre plafonds de taille de texte, avec leur raison.</td></tr>

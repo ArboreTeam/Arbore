@@ -562,7 +562,9 @@ struct SettingsIconBadge: View {
             ArboreIcon(icon, size: size)
         } else {
             Image(systemName: systemImage)
-                .font(ArboreFont.scaled(size: size <= 36 ? 15 : 18, weight: .semibold))
+                // Plafonné pour rester entier dans la pastille en AX5 (A35) :
+                // la goutte de la carte « Arroser » de Soins y était rognée.
+                .font(ArboreFont.icon(systemImage, size: size <= 36 ? 15 : 18, weight: .semibold, inside: size))
                 .foregroundColor(tint)
                 .frame(width: size, height: size)
                 .background(tint.opacity(0.14))

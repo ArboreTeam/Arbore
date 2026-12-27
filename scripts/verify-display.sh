@@ -7,7 +7,9 @@
 # texte par défaut et en Accessibilité 3, compare au UI Kit et signale :
 # texte coupé ou superposé, élément sous la barre d'onglets, image vide,
 # symbole SF resté à un emplacement du CSV des icônes, icône qui déborde,
-# variante sombre absente. Écrit un rapport HTML autonome et un résumé JSON.
+# variante sombre absente, nom de plante illisible sur le plan (légende aux
+# tailles Accessibilité, nom au toucher au texte par défaut). Écrit un
+# rapport HTML autonome et un résumé JSON.
 #
 # Code de retour : 0 sans alerte, 1 avec des alertes, 2 sur une erreur du script.
 #
@@ -68,7 +70,7 @@ while [ $# -gt 0 ]; do
     --variantes) VARIANTES="$2"; shift 2;;
     --skip-build) SAUTER_BUILD=1; shift;;
     --garder-captures) GARDER=1; shift;;
-    -h|--help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
+    -h|--help) sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     *) echo "option inconnue : $1" >&2; exit 2;;
   esac
 done

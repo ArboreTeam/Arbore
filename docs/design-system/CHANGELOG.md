@@ -162,3 +162,8 @@
 - Section 9, tableau des plafonds, et écran « Mon jardin · Plan » : aux tailles Accessibilité, dès `accessibility1`, les noms quittent le plan. Chaque plante y porte un numéro (pastille vert principal, chiffre blanc, plafonné à `xxxLarge` comme les noms) et une légende sous le plan, avant l'alerte « plantes trop serrées », donne le numéro et le nom de chaque plante, en texte de contenu sans plafond. Aucun nom ne disparaît aux tailles Accessibilité (A29). Validé par Antonin le 27 décembre sur capture.
 - Numéros dans l'ordre de lecture du plan (de haut en bas, puis de gauche à droite) ; VoiceOver lit « 1. Géranium-lierre » sur la photo.
 - Au texte par défaut et jusqu'à `xxxLarge`, la règle des étiquettes (v0.20, v0.21) ne change pas : une étiquette qui en gêne une autre est masquée, le nom s'affiche au toucher.
+
+## v0.25 · 27 décembre 2026
+
+- Section 9, tableau des plafonds : sixième plafond, pour un symbole SF posé dans un rond ou une pastille de taille fixe. Il grandit avec le texte jusqu'à ce que son dessin occupe 72 % du cadre (mesuré sur le symbole lui-même), jamais sous sa taille par défaut. Sans ce plafond, « ≡ », « ••• », la croix de fermeture ou la pastille de la photo du profil se faisaient rogner en AX5 (A35, trouvé le 27 décembre sur les captures d'A29). Dans le code : `ArboreFont.icon(_:size:weight:inside:)`.
+- Boutons d'en-tête du jardin : zone de toucher de 44 pt autour du rond de 42 pt.

@@ -132,5 +132,56 @@ class TextesSuperposesDansUnElementCombine(unittest.TestCase):
         ])), 1)
 
 
+
+class TroncatureDansLaFicheCourte(unittest.TestCase):
+    """A36 : sur `jardin-plan-toucher`, seule la troncature est cherchée, et
+    seulement dans la fiche ouverte ; sa description, sur deux lignes, est
+    coupée exprès."""
+
+    FICHE = [16, 480, 358, 180]
+    DESCRIPTION = [120, 520, 230, 32]
+    ADULTE = "Taille adulte estimée : Ø 30 cm · 50 cm de haut"
+    TEXTE_DESCRIPTION = "Le basilic grand vert donne de larges feuilles tendres et très parfumées tout l'été."
+
+    def noeud(self, type_, libelle, identifiant, cadre):
+        return {"type": type_, "libelle": libelle, "identifiant": identifiant, "cadre": cadre,
+                "chemin": "/" + identifiant, "ancetres": [], "zone": None}
+
+    def lancer(self, lignes, adulte_cadre=(120, 560, 230, 18)):
+        p = page("jardin-plan-toucher", lignes)
+        p.noeuds = [
+            self.noeud("autre", "", "plan.sheet", self.FICHE),
+            self.noeud("texte", self.TEXTE_DESCRIPTION, "plan.sheet.description", self.DESCRIPTION),
+            self.noeud("texte", self.ADULTE, "plan.sheet.adult", list(adulte_cadre)),
+            self.noeud("texte", "Adultes, Romarin et Géranium-lierre se toucheront.", "", [20, 700, 340, 40]),
+        ]
+        s = rapport.Signalements([])
+        rapport.textes_coupes_dans_la_fiche(p, "clair-defaut", s)
+        return [x for x in s.liste if x["niveau"] == "alerte"]
+
+    def test_la_taille_adulte_tronquee_est_une_alerte(self):
+        alertes = self.lancer([("Taille adulte estimée : Ø 30 cm...", [120, 560, 230, 16])])
+        self.assertEqual(len(alertes), 1)
+        self.assertIn("50 cm de haut", alertes[0]["message"])
+
+    def test_la_description_coupee_sur_deux_lignes_est_voulue(self):
+        self.assertEqual(self.lancer([("Le basilic grand vert donne de", [120, 522, 220, 14]),
+                                      ("larges feuilles tendres et très p...", [120, 537, 220, 14])]), [])
+
+    def test_un_texte_coupe_hors_de_la_fiche_est_ignore(self):
+        self.assertEqual(self.lancer([("Adultes, Romarin et Géranium-lierre se tou...", [20, 700, 340, 18])]), [])
+
+    def test_la_taille_adulte_entiere_ne_signale_rien(self):
+        self.assertEqual(self.lancer([("Taille adulte estimée : Ø 30 cm ·", [120, 560, 230, 16]),
+                                      ("50 cm de haut", [120, 576, 100, 16])], adulte_cadre=(120, 560, 230, 34)), [])
+
+    def test_sans_fiche_ouverte_rien_n_est_cherche(self):
+        p = page("jardin-plan-toucher", [("Taille adulte estimée : Ø 30 cm...", [120, 560, 230, 16])])
+        p.noeuds = []
+        s = rapport.Signalements([])
+        rapport.textes_coupes_dans_la_fiche(p, "clair-defaut", s)
+        self.assertEqual(s.liste, [])
+
+
 if __name__ == "__main__":
     unittest.main()

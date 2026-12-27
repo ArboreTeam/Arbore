@@ -60,6 +60,8 @@ final class IconesDansUnCadreTests: XCTestCase {
         Site(ou: "Soins, plante", symbole: "leaf", taille: 13, graisse: .semibold, cadre: 30),
         Site(ou: "IconBtn", symbole: "scope", taille: 15, graisse: .semibold, cadre: 42),
         Site(ou: "fiche courte du plan, fermer", symbole: "xmark", taille: 11, graisse: .bold, cadre: 24),
+        Site(ou: "SettingsIconBadge, carte « Arroser » de Soins", symbole: "drop.fill", taille: 18, graisse: .semibold, cadre: 44),
+        Site(ou: "SettingsIconBadge, ligne d'information", symbole: "leaf.fill", taille: 15, graisse: .semibold, cadre: 38),
     ]
 
     private func tailleAgrandie(_ taille: CGFloat, _ categorie: UIContentSizeCategory) -> CGFloat {

@@ -43,6 +43,17 @@ Chaque correction est couverte par des tests d'interface ou des tests unitaires.
   - 1 contraste sur Soins (2,78), sur une pastille à moitié sous le bouton flottant au moment de la capture ; les pastilles voisines identiques mesurent 4,56.
 - Le texte d'exemple des champs se distingue d'un texte saisi : contraste 5,56 contre 16,5 en clair, 7,02 contre 16,1 en sombre.
 
+## Défauts trouvés après l'audit
+
+Trouvés le **27/12/2026** sur les captures de la correction d'A29 (plan du jardin, texte par défaut et AX5), **après les deux passes de l'audit** (audit automatique du 21 au 22/12 et parcours VoiceOver du 21/12). Ils ne changent pas les totaux ci-dessus : 18 défauts pour l'audit, A17 à A34.
+
+| Défaut | Gravité | Écrans | Constat | Correction |
+|---|---|---|---|---|
+| **A35** | moyenne | en-tête du jardin (Plan et Soins), Soins, boutique, profil, réglages, assistant, liste des jardins, profil de l'espace, création de routine, mot de passe oublié | en AX5, un symbole SF dans un rond ou une pastille de taille fixe grandissait sans plafond et se faisait rogner : « ≡ » et « ••• » de l'en-tête du jardin, pastille de la photo du profil, croix de fermeture, goutte de la carte « Arroser » de Soins… 33 sites relevés en mesurant chaque symbole à sa taille AX5 | le symbole grandit jusqu'à occuper 72 % du cadre, jamais plus (UI Kit §9 v0.25) ; boutons d'en-tête du jardin à 44 pt de zone de toucher. Test : `IconesDansUnCadreTests`, rouge sans la correction |
+| **A36** | faible | plan du jardin, fiche courte d'une plante | au texte par défaut, « Taille adulte estimée : Ø 30 cm… » perdait la hauteur de la plante : la ligne était mesurée sur une seule ligne et tronquée, dans les quatre langues | la ligne passe à la suite. Test : `PlanFicheCourteUITests` (français, anglais, allemand, espagnol), rouge sans la correction ; la vérification d'affichage cherche désormais les textes coupés dans la fiche ouverte |
+
+Statut : corrigés sur `dev`, pas encore publiés ; la 1.1.3 en vente a toujours les deux défauts.
+
 ## Limites
 
 - L'audit automatique et la vérification d'affichage sont faits **au simulateur**, pas sur un iPhone.

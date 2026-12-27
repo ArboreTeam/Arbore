@@ -243,9 +243,15 @@ class Signalements:
 
 # ---------------------------------------------------------------- détections
 
-def textes_coupes(page, variante, s):
+def textes_coupes(page, variante, s, dans=None, hors=()):
     """Un texte est coupé quand l'IMAGE montre des points de suspension que le
-    libellé d'accessibilité, lui, n'a pas."""
+    libellé d'accessibilité, lui, n'a pas.
+
+    `dans` limite la recherche aux lignes dont le centre est dans ce cadre ;
+    `hors` écarte celles dont le centre tombe dans l'un de ces cadres."""
+    def centre_dans(c, zone):
+        x, y = c[0] + c[2] / 2, c[1] + c[3] / 2
+        return zone[0] <= x <= zone[0] + zone[2] and zone[1] <= y <= zone[1] + zone[3]
     zones_barres = [n["cadre"] for n in page.noeuds if n["type"] in ("barre-onglets",) and aire(n["cadre"]) > 0]
     etiquetes = [n for n in page.noeuds if n["libelle"] and aire(n["cadre"]) > 0 and n["type"] != "application"]
     for ligne in page.lignes:
@@ -253,6 +259,10 @@ def textes_coupes(page, variante, s):
         if len(texte) < 5 or not re.search(r"(…|\.\.\.)\s*$", texte):
             continue
         cadre = ligne["cadre"]
+        if dans is not None and not centre_dans(cadre, dans):
+            continue
+        if any(centre_dans(cadre, z) for z in hors):
+            continue
         if any(intersection(cadre, z) for z in zones_barres):
             continue
         if cadre[1] + cadre[3] > page.bas:
@@ -280,6 +290,14 @@ def textes_coupes(page, variante, s):
             s.ajouter(page.ecran, variante, page.rang, "texte-coupe",
                       f"Texte peut-être coupé : « {texte} » (aucun libellé d'accessibilité ne correspond à cette ligne).",
                       cadre, niveau="a-verifier", cle=alnum(texte)[:40])
+
+
+def textes_coupes_dans_la_fiche(page, variante, s):
+    fiche = cadre_de(page, "plan.sheet")
+    if not fiche:
+        return
+    description = cadre_de(page, "plan.sheet.description")
+    textes_coupes(page, variante, s, dans=fiche, hors=[description] if description else [])
 
 
 def lignes_dans(page, cadre):
@@ -690,7 +708,11 @@ def construire(travail, rapport, chemin_csv, exceptions):
         for ecran, pages in captures[variante].items():
             if ecran == "jardin-plan-toucher":
                 # Fiche courte ouverte sur le plan : l'arbre garde les éléments
-                # qu'elle recouvre. Ces captures ne servent qu'à noms_du_plan.
+                # qu'elle recouvre. Seule la troncature y est cherchée, et
+                # seulement dans la fiche (`plan.sheet`) ; sa description,
+                # coupée sur deux lignes, l'est exprès (`plan.sheet.description`).
+                for page in pages:
+                    textes_coupes_dans_la_fiche(page, variante, s)
                 continue
             for page in pages:
                 derniere = page is pages[-1]

@@ -1,13 +1,14 @@
 name: "🔒 CodeQL Swift Analysis (Optional)"
 
-# Analyse Swift : lourde (~30 min de runner macOS), donc ni sur chaque PR ni
-# sur chaque push. Elle tourne chaque semaine, à chaque promotion dev -> main,
+# Analyse Swift : lourde (58 min de runner macOS mesurées le 27/12/2026, dont
+# 45 de compilation d'ArboreUi sous CodeQL), donc ni sur chaque PR ni sur
+# chaque push. Elle tourne chaque semaine, à chaque promotion dev -> main,
 # et à la demande.
 
 on:
   workflow_dispatch:
-  # Hebdomadaire : une analyse Swift complète coûte ~30 min de runner macOS,
-  # trop pour chaque PR. Le lundi à 3 h UTC, après l'analyse Go/Python (2 h 30).
+  # Hebdomadaire : une analyse Swift complète coûte environ une heure de
+  # runner macOS, trop pour chaque PR. Le lundi à 3 h UTC, après l'analyse Go/Python (2 h 30).
   schedule:
     - cron: '0 3 * * 1'
   # Et à chaque promotion dev -> main : le code qui part en production est
@@ -88,7 +89,9 @@ jobs:
         category: "/language:swift"
 
     # Mesure : combien de fichiers Swift CodeQL a extraits, et d'où ils viennent
-    # (code de l'app, Pods, autre). La liste complète part en artefact, pour
+    # (code de l'app, paquets Swift, Pods, autre). Le 27/12/2026 : 473 fichiers,
+    # 221 de l'app, 240 des paquets Swift (dont 210 de Firebase), aucun des Pods.
+    # La liste complète part en artefact, pour
     # comparer deux analyses fichier par fichier.
     - name: Count extracted Swift files
       if: always()
@@ -101,18 +104,20 @@ jobs:
         total=$(wc -l < fichiers-swift-extraits.txt | tr -d ' ')
         pods=$(grep -c '^ArboreUi/Pods/' fichiers-swift-extraits.txt || true)
         app=$(grep -c -E '^(ArboreUi/ArboreUi|ArboreARkit/ArboreARkit)/' fichiers-swift-extraits.txt || true)
-        autre=$((total - pods - app))
+        paquets=$(grep -c '/SourcePackages/checkouts/' fichiers-swift-extraits.txt || true)
+        autre=$((total - pods - app - paquets))
         {
           echo "### Fichiers Swift extraits par CodeQL"
           echo "| Origine | Fichiers |"
           echo "|---|---|"
           echo "| App (ArboreUi/ArboreUi, ArboreARkit/ArboreARkit) | $app |"
+          echo "| Paquets Swift (SourcePackages) | $paquets |"
           echo "| Pods | $pods |"
           echo "| Autre | $autre |"
           echo "| Total | $total |"
         } >> "$GITHUB_STEP_SUMMARY"
-        echo "app=$app pods=$pods autre=$autre total=$total"
-        grep -v -E '^(ArboreUi/ArboreUi|ArboreARkit/ArboreARkit|ArboreUi/Pods)/' fichiers-swift-extraits.txt | cut -d/ -f1-3 | sort | uniq -c | head -20
+        echo "app=$app paquets=$paquets pods=$pods autre=$autre total=$total"
+        grep -o -E '/SourcePackages/checkouts/[^/]+' fichiers-swift-extraits.txt | sort | uniq -c | sort -rn | head -20
 
     - name: Upload extracted file list
       if: always()

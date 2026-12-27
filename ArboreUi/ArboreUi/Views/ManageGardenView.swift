@@ -2961,9 +2961,12 @@ private struct CareMonthCalendar: View {
                                 .frame(width: 34, height: 34)
                                 .background(ArboreDesign.Colors.softSurface)
                                 .clipShape(Circle())
+                                .zoneDeToucherMinimale()
                         }
                         .buttonStyle(.plain)
+                        .placeDuDessin(34)
                         .accessibilityLabel(L10n.t("CARE_PREVIOUS_MONTH"))
+                        .accessibilityIdentifier("care.month.previous")
 
                         Text(monthTitle)
                             .font(ArboreFont.scaled(size: 17, weight: .bold, design: .rounded))
@@ -2977,9 +2980,12 @@ private struct CareMonthCalendar: View {
                                 .frame(width: 34, height: 34)
                                 .background(ArboreDesign.Colors.softSurface)
                                 .clipShape(Circle())
+                                .zoneDeToucherMinimale()
                         }
                         .buttonStyle(.plain)
+                        .placeDuDessin(34)
                         .accessibilityLabel(L10n.t("CARE_NEXT_MONTH"))
+                        .accessibilityIdentifier("care.month.next")
                     }
 
                     Button(action: jumpToToday) {
@@ -4032,6 +4038,7 @@ struct PlantMinimapDetailPanel: View {
     static let adultLineIdentifier = "plan.sheet.adult"
     static let identifier = "plan.sheet"
     static let descriptionIdentifier = "plan.sheet.description"
+    static let closeIdentifier = "plan.sheet.close"
 
     /// « Adulte : Ø 1,2 m · 2 m de haut », avec ce que le catalogue connaît.
     /// Un diamètre tiré de la catégorie de taille se dit estimé :
@@ -4188,8 +4195,15 @@ struct PlantMinimapDetailPanel: View {
                     .frame(width: 24, height: 24)
                     .background(ArboreDesign.Colors.softSurface)
                     .clipShape(Circle())
+                    .zoneDeToucherMinimale()
             }
+            // Zone de 44 pt (A37) : elle déborde de 10 pt autour de la croix,
+            // c'est-à-dire exactement la marge qui la sépare du bord de la
+            // fiche ; la croix, elle, ne bouge pas.
+            .placeDuDessin(24)
             .padding(10)
+            .accessibilityLabel(L10n.t("COMMON_CLOSE"))
+            .accessibilityIdentifier(Self.closeIdentifier)
         }
         .frame(maxWidth: .infinity)
         .fixedSize(horizontal: false, vertical: true)

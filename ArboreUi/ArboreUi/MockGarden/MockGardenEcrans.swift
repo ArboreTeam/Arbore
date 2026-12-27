@@ -18,7 +18,16 @@ import SwiftUI
 //   jardin-plan, jardin-soins     les deux segments de Mon jardin
 //   questionnaire-<étape>         une étape de `GardenWizardStep`, par son nom
 //   celebration                   l'écran « jardin créé », quand il est intégré
+//   chat, chat-photo              le chat ouvert depuis l'accueil, sans ou avec une
+//                                 conversation et une photo en attente ; pour les
+//                                 tests d'interface, hors de la liste photographiée
 extension MockGarden {
+
+    /// `chat` ou `chat-photo` quand l'un des deux est demandé, sinon `nil`.
+    static var ecranDuChat: String? {
+        guard let ecran = ecranDemande, ecran == "chat" || ecran == "chat-photo" else { return nil }
+        return ecran
+    }
 
     static let ecranDemande: String? = {
         let arguments = ProcessInfo.processInfo.arguments

@@ -210,8 +210,12 @@ private extension AllGardensView {
                     .background(ArboreDesign.Colors.card.opacity(0.9))
                     .clipShape(Circle())
                     .shadow(color: .black.opacity(0.04), radius: 10, x: 0, y: 6)
+                    .zoneDeToucherMinimale()
             }
             .buttonStyle(.plain)
+            .placeDuDessin(40)
+            .accessibilityLabel(L10n.t("COMMON_BACK"))
+            .accessibilityIdentifier("allGardens.back")
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.t("ALL_GARDENS_TITLE"))

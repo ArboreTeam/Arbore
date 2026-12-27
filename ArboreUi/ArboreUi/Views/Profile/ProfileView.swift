@@ -98,6 +98,9 @@ struct ProfileView: View {
         }
     }
 
+    /// Marge entre les initiales et le bord du rond de 90 pt (A37).
+    static let margeDesInitiales: CGFloat = 12
+
     // MARK: - Header (single line name + editable photo)
     private func header() -> some View {
         AppCard {
@@ -132,11 +135,18 @@ struct ProfileView: View {
                                         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                                         .minimumScaleFactor(0.6)
                                         .lineLimit(1)
+                                        .accessibilityIdentifier("profile.avatar.initials")
+                                        // Marge dans le rond (A37) : sans elle,
+                                        // « CM » touchait le bord au texte le plus
+                                        // grand ; le texte rapetisse plutôt.
+                                        .padding(.horizontal, Self.margeDesInitiales)
                                 )
                         }
                     }
                     .frame(width: 90, height: 90)
                     .clipShape(Circle())
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("profile.avatar")
                     .overlay(
                         Circle()
                             .stroke(ArboreDesign.Colors.card, lineWidth: 3)
@@ -154,8 +164,12 @@ struct ProfileView: View {
                                 Circle()
                                     .stroke(ArboreDesign.Colors.card, lineWidth: 2)
                             )
+                            .zoneDeToucherMinimale()
                     }
                     .buttonStyle(.plain)
+                    .placeDuDessin(36)
+                    .accessibilityLabel(NSLocalizedString("PROFILE_CHANGE_PHOTO", comment: ""))
+                    .accessibilityIdentifier("profile.photo")
                     .offset(x: 6, y: 6)
                 }
 

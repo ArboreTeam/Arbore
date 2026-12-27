@@ -450,8 +450,10 @@ struct SettingsTopBar: View {
                     .background(ArboreDesign.Colors.card)
                     .clipShape(Circle())
                     .overlay(Circle().stroke(ArboreDesign.Colors.border, lineWidth: 1))
+                    .zoneDeToucherMinimale()
             }
             .buttonStyle(.plain)
+            .placeDuDessin(42)
             .disabled(exitLocked)
             .opacity(exitLocked ? 0.4 : 1)
             .accessibilityLabel(L10n.t(isPushed ? "COMMON_BACK" : "COMMON_CLOSE"))
@@ -667,6 +669,15 @@ extension View {
     func zoneDeToucherMinimale(_ cote: CGFloat = 44) -> some View {
         frame(minWidth: cote, minHeight: cote)
             .contentShape(Rectangle())
+    }
+
+    /// Rend à la mise en page la marge que `zoneDeToucherMinimale()` ajoute
+    /// autour d'un dessin plus petit que la zone (accessibilité A37) : le
+    /// bouton réagit sur 44 × 44 pt mais n'occupe que la place de son
+    /// dessin, donc rien ne bouge autour de lui. À poser sur le bouton, dont
+    /// le label porte `zoneDeToucherMinimale()`.
+    func placeDuDessin(_ dessin: CGFloat, zone: CGFloat = 44) -> some View {
+        padding(-max(0, zone - dessin) / 2)
     }
 }
 

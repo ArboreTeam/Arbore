@@ -32,7 +32,11 @@ struct ResetPasswordView: View {
                             .frame(width: 42, height: 42)
                             .background(ArboreDesign.Colors.card)
                             .clipShape(Circle())
+                            // Feuille ouverte à mi-hauteur, qu'iOS affiche
+                            // réduite : 46 pt y donnent 44 à l'écran (A37).
+                            .zoneDeToucherMinimale(46)
                     }
+                    .placeDuDessin(42, zone: 46)
                     .accessibilityLabel(L10n.t("AUTH_RESET_CLOSE"))
                 }
                 .padding(.horizontal, 24)

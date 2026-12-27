@@ -725,7 +725,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
 <div class="wrap">
 <nav class="toc" aria-label="Sommaire">
   <h1>Arbore UI Kit</h1>
-  <div class="ver">v0.23 · 22 décembre 2026</div>
+  <div class="ver">v0.24 · 27 décembre 2026</div>
   <div class="toc-kit">
   <a href="#principes">1. Principes</a>
   <a href="#couleurs">2. Couleurs</a>
@@ -1326,7 +1326,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
     <tr><td>Repère « ÉTAPE X SUR 7 » du questionnaire</td><td><code>accessibility1</code></td><td>Un repère de navigation, comme le titre d'une barre iOS. Au-delà, il passait sous la barre d'état et repoussait la question hors de l'écran (A13).</td></tr>
     <tr><td>Barre de titre de la fiche plante (nom et type)</td><td><code>accessibility1</code></td><td>Une barre de navigation : iOS plafonne la sienne de la même façon. Le nom passe à la ligne au lieu d'être coupé ; le nom complet est repris en grand dans la fiche.</td></tr>
     <tr><td>Initiales de l'avatar du profil</td><td><code>xxxLarge</code>, réduction jusqu'à 60 %</td><td>Un dessin dans un rond de taille fixe, pas un texte à lire : le nom complet est écrit à côté, sans plafond, et VoiceOver le lit.</td></tr>
-    <tr><td>Noms des plantes et barre d'échelle du plan du jardin</td><td><code>xxxLarge</code></td><td>Des repères dessinés sur un plan de taille fixe : plus grands, ils se masqueraient les uns les autres et cacheraient les cercles. VoiceOver lit le nom de chaque plante sur sa photo, sans plafond. L'alerte « plantes trop serrées » est du contenu : elle grandit sans plafond, sous le plan (A29).</td></tr>
+    <tr><td>Noms des plantes, numéros et barre d'échelle du plan du jardin</td><td><code>xxxLarge</code></td><td>Des repères dessinés sur un plan de taille fixe : plus grands, ils se masqueraient les uns les autres et cacheraient les cercles. <b>v0.24</b> · dès <code>accessibility1</code>, les noms quittent le plan : chaque plante y porte un numéro (pastille vert principal, chiffre blanc, plafonné comme les noms) et une <b>légende sous le plan</b> donne le numéro et le nom de chaque plante, en texte de contenu, <b>sans plafond</b>. Aucun nom ne disparaît donc aux tailles Accessibilité. Numéros dans l'ordre de lecture du plan (de haut en bas, puis de gauche à droite). VoiceOver lit « 1. Géranium-lierre » sur la photo. L'alerte « plantes trop serrées » est du contenu : elle grandit sans plafond, sous le plan (A29).</td></tr>
   </table></div>
 
   <h3>Couleurs et tailles pour A24, A31 et A33 <span class="status s-ok">v0.23 · validée le 22/12, appliquée</span></h3>
@@ -1415,6 +1415,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
   <h2>13. Journal</h2>
   <div class="tablewrap"><table>
     <tr><th>Version</th><th>Date</th><th>Changements</th></tr>
+    <tr><td>v0.24</td><td>27 décembre 2026</td><td>Section 9 et écran « Mon jardin · Plan » : aux tailles Accessibilité, dès <code>accessibility1</code>, un numéro par plante sur le plan et une légende en texte sous le plan avec tous les noms, sans plafond (A29). Au texte par défaut, la règle des étiquettes (v0.20, v0.21) ne change pas.</td></tr>
     <tr><td>v0.23</td><td>21–22 décembre 2026</td><td>Section 9 : proposition de couleurs et de tailles pour A24 (contrastes sous 4,5 sur cinq écrans), A31 (cercle de choix non coché) et A33 (texte de recherche minuscule, mots coupés), avec contrastes avant et après dans les deux thèmes. Validée le 22 décembre et appliquée : jetons <code>infoText</code>, <code>warningText</code> et <code>dangerFill</code>, <code>placeholder</code> clair en #646A61.</td></tr>
     <tr><td>v0.22</td><td>21 décembre 2026</td><td>Section 9 : état des mises en page aux grandes tailles et des cibles tactiles après la PR #939, et tableau des quatre plafonds de taille de texte, avec leur raison.</td></tr>
     <tr><td>v0.21</td><td>14 décembre 2026</td><td>Plan 2D, retours du premier essai sur iPhone : « Recentrer » (icône de visée) remplace « ⤢ » et n'apparaît qu'après un pincement ou un déplacement ; cercle estimé d'après la catégorie de taille quand la largeur adulte manque ; étiquettes masquées aussi sur le cercle d'une autre plante ; fiche courte opaque, « Voir la fiche » ouvre la fiche complète ; plus de tracé des zones de plantation.</td></tr>
@@ -1889,6 +1890,7 @@ body.ic-edit img.ic-ov { box-shadow:0 0 0 2px var(--success); border-radius:8px;
       <li><b>Contour</b> en vert guide <code>#3D7749</code> avec liseré blanc, comme le tracé en RA. Fond : quadrillage de 50 cm, sans motif ondulé. Barre d'échelle « 1 m ». <b>v0.21</b> · rien d'autre n'est tracé : ni zones de plantation, ni trait décalé à côté du contour ; le liseré blanc suit exactement le trait vert.</li>
       <li><b>Chaque plante à sa taille adulte</b> : un cercle du diamètre adulte (donnée du catalogue), sa photo au centre. Sans diamètre connu : un cercle de 40 cm, en pointillés. <b>v0.21</b> · si la largeur adulte manque mais que la catégorie de taille existe, cercle estimé en pointillés (petite 30 cm, moyenne 60 cm, grande 120 cm) et fiche courte « Taille adulte estimée : Ø 60 cm · … ». Seuls les diamètres connus comptent pour l'alerte.</li>
       <li><b>Étiquettes</b> : nom commun ; une étiquette qui en chevaucherait une autre est masquée (ici « Sauge »). <b>v0.21</b> · elle l'est aussi quand elle recouvre le cercle d'une autre plante ; celle de la plante touchée reste toujours. Toucher une plante affiche son nom et sa fiche courte. <b>v0.21</b> · fiche courte à fond opaque ; « Voir la fiche » ouvre la fiche complète, la même que depuis le catalogue.</li>
+      <li><b>v0.24 · Numéros et légende dès AX1</b> : aux tailles Accessibilité (<code>accessibility1</code> à <code>accessibility5</code>), les noms agrandis ne tiennent plus sur le plan et la règle ci-dessus en masquerait la plupart. Le plan ne montre plus d'étiquettes de nom : chaque photo porte un numéro, et une carte sous le plan, avant l'alerte « trop serrées », liste « 1 Géranium-lierre », « 2 Lavande vraie »… sans plafond, le nom passant à la ligne. Au texte par défaut et jusqu'à <code>xxxLarge</code>, rien ne change : étiquettes masquées quand elles se gênent, nom affiché au toucher (A29).</li>
       <li><b>Trop serrées</b> : quand deux cercles adultes se recouvrent de plus de 10 cm, la zone est hachurée en rouge et une carte dit lesquelles et de combien les écarter, avec « Ajuster en RA ». Information écrite, jamais seulement la couleur.</li>
       <li>Un seul titre (« Mon balcon ») : plus de « Garden view » ni de sous-titre qui répète. La barre d'onglets ne recouvre plus les cartes (marge de contenu sous iOS 26).</li>
     </ul>

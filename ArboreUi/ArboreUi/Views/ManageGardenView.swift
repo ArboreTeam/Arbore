@@ -670,7 +670,7 @@ struct GardenDetailsPage: View {
                 .accessibilityLabel(L10n.t("GARDEN_VIEW_MY_GARDENS"))
             } else {
                 Color.clear
-                    .frame(width: 42, height: 42)
+                    .frame(width: Self.cibleEnTete, height: Self.cibleEnTete)
             }
 
             Text(L10n.displayGardenName(currentGardenName))
@@ -2101,9 +2101,11 @@ struct GardenDetailsPage: View {
         .padding(.horizontal, ArboreDesign.Spacing.screenHorizontal)
     }
 
+    /// Rond de 42 pt, symbole plafonné pour y rester entier en AX5 (A35) ;
+    /// zone de toucher de 44 pt autour du rond.
     private func headerIcon(_ systemName: String) -> some View {
         Image(systemName: systemName)
-            .font(ArboreFont.scaled(size: 16, weight: .bold))
+            .font(ArboreFont.icon(systemName, size: 16, weight: .bold, inside: 42))
             .foregroundColor(ArboreDesign.Colors.textPrimary)
             .frame(width: 42, height: 42)
             .background(ArboreDesign.Colors.card)
@@ -2112,7 +2114,12 @@ struct GardenDetailsPage: View {
                 Circle()
                     .stroke(ArboreDesign.Colors.border, lineWidth: 1)
             )
+            .frame(width: Self.cibleEnTete, height: Self.cibleEnTete)
+            .contentShape(Rectangle())
     }
+
+    /// Zone de toucher des boutons d'en-tête (UI Kit §9 : 44 pt au moins).
+    static let cibleEnTete: CGFloat = 44
 
     private func tabButton(_ tab: Tab) -> some View {
         Button {
@@ -2180,7 +2187,7 @@ private struct PartnerHeroCard: View {
                 Spacer(minLength: ArboreDesign.Spacing.md)
 
                 Image(systemName: "bag.fill")
-                    .font(ArboreFont.scaled(size: 19, weight: .bold))
+                    .font(ArboreFont.icon("bag.fill", size: 19, weight: .bold, inside: 44))
                     .foregroundColor(Color(hex: "#162016"))
                     .frame(width: 44, height: 44)
                     .background(ArboreDesign.Colors.accentGold)
@@ -2258,7 +2265,7 @@ private struct GardenShopHeroCard: View {
                 Spacer(minLength: 0)
 
                 Image(systemName: "cart.fill")
-                    .font(ArboreFont.scaled(size: 19, weight: .bold))
+                    .font(ArboreFont.icon("cart.fill", size: 19, weight: .bold, inside: 44))
                     .foregroundColor(Color(hex: "#162016"))
                     .frame(width: 44, height: 44)
                     .background(ArboreDesign.Colors.accentGold)
@@ -2451,7 +2458,7 @@ private struct GardenCartEntryRow: View {
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: entry.item.systemIcon)
-                .font(ArboreFont.scaled(size: 13, weight: .bold))
+                .font(ArboreFont.icon(entry.item.systemIcon, size: 13, weight: .bold, inside: 30))
                 .foregroundColor(entry.item.category.tint)
                 .frame(width: 30, height: 30)
                 .background(entry.item.category.tint.opacity(0.12))
@@ -2514,7 +2521,7 @@ private struct GardenShopItemRow: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: item.systemIcon)
-                .font(ArboreFont.scaled(size: 20, weight: .semibold))
+                .font(ArboreFont.icon(item.systemIcon, size: 20, weight: .semibold, inside: 56))
                 .foregroundStyle(item.category.tint)
                 .frame(width: 56, height: 56)
                 .background(item.category.tint.opacity(0.12))
@@ -2559,7 +2566,7 @@ private struct GardenShopItemRow: View {
 
             Button(action: onAdd) {
                 Image(systemName: "cart.badge.plus")
-                    .font(ArboreFont.scaled(size: 13, weight: .bold))
+                    .font(ArboreFont.icon("cart.badge.plus", size: 13, weight: .bold, inside: 40))
                     .foregroundStyle(Color.white)
                     .frame(width: 40, height: 40)
                     .background(ArboreDesign.Colors.primaryButton)
@@ -2874,7 +2881,7 @@ private struct GardenInlineMessage: View {
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: systemImage)
-                .font(ArboreFont.scaled(size: 13, weight: .semibold))
+                .font(ArboreFont.icon(systemImage, size: 13, weight: .semibold, inside: 28))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 28, height: 28)
                 .background(ArboreDesign.Colors.softSurface)
@@ -2949,7 +2956,7 @@ private struct CareMonthCalendar: View {
                     HStack(spacing: ArboreDesign.Spacing.sm) {
                         Button(action: previousMonth) {
                             Image(systemName: "chevron.left")
-                                .font(ArboreFont.scaled(size: 13, weight: .bold))
+                                .font(ArboreFont.icon("chevron.left", size: 13, weight: .bold, inside: 34))
                                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                                 .frame(width: 34, height: 34)
                                 .background(ArboreDesign.Colors.softSurface)
@@ -2965,7 +2972,7 @@ private struct CareMonthCalendar: View {
 
                         Button(action: nextMonth) {
                             Image(systemName: "chevron.right")
-                                .font(ArboreFont.scaled(size: 13, weight: .bold))
+                                .font(ArboreFont.icon("chevron.right", size: 13, weight: .bold, inside: 34))
                                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                                 .frame(width: 34, height: 34)
                                 .background(ArboreDesign.Colors.softSurface)
@@ -3135,7 +3142,7 @@ private struct CareCalendarAgendaRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: item.icon)
-                .font(ArboreFont.scaled(size: 13, weight: .bold))
+                .font(ArboreFont.icon(item.icon, size: 13, weight: .bold, inside: 32))
                 .foregroundColor(item.tint)
                 .frame(width: 32, height: 32)
                 .background(item.tint.opacity(0.12))
@@ -3412,7 +3419,7 @@ private struct CareUpcomingRow: View {
         // « Dans… » (vérification d'affichage du 21/12).
         AccessibleHStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: systemImage)
-                .font(ArboreFont.scaled(size: 14, weight: .semibold))
+                .font(ArboreFont.icon(systemImage, size: 14, weight: .semibold, inside: 34))
                 .foregroundColor(tint)
                 .frame(width: 34, height: 34)
                 .background(tint.opacity(0.12))
@@ -3464,7 +3471,7 @@ private struct CareRoutineSetupRow: View {
     var body: some View {
         HStack(spacing: ArboreDesign.Spacing.sm) {
             Image(systemName: "leaf")
-                .font(ArboreFont.scaled(size: 13, weight: .semibold))
+                .font(ArboreFont.icon("leaf", size: 13, weight: .semibold, inside: 30))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 30, height: 30)
                 .accessibilityHidden(true)
@@ -3833,7 +3840,7 @@ struct IconBtn: View {
     let icon: String
     var body: some View {
         Image(systemName: icon)
-            .font(ArboreFont.scaled(size: 15, weight: .semibold))
+            .font(ArboreFont.icon(icon, size: 15, weight: .semibold, inside: 42))
             .foregroundColor(ArboreDesign.Colors.textPrimary)
             .frame(width: 42, height: 42)
             .background(ArboreDesign.Colors.card)
@@ -4022,6 +4029,9 @@ struct PlantMinimapDetailPanel: View {
     var onOpenDetail: (Plant) -> Void = { _ in }
 
     static let detailButtonIdentifier = "plan.sheet.details"
+    static let adultLineIdentifier = "plan.sheet.adult"
+    static let identifier = "plan.sheet"
+    static let descriptionIdentifier = "plan.sheet.description"
 
     /// « Adulte : Ø 1,2 m · 2 m de haut », avec ce que le catalogue connaît.
     /// Un diamètre tiré de la catégorie de taille se dit estimé :
@@ -4094,6 +4104,9 @@ struct PlantMinimapDetailPanel: View {
                                 .font(ArboreFont.scaled(size: 12, weight: .medium))
                                 .foregroundColor(ArboreDesign.Colors.textSecondary)
                                 .lineLimit(2)
+                                // Coupée sur deux lignes, c'est voulu : la
+                                // fiche complète la donne entière.
+                                .accessibilityIdentifier(Self.descriptionIdentifier)
                         }
 
                         // Lumière et arrosage en lignes de texte, hors
@@ -4103,9 +4116,16 @@ struct PlantMinimapDetailPanel: View {
                         // corps 9. Elle passe à la ligne autant qu'il faut.
                         VStack(alignment: .leading, spacing: 4) {
                             if let adulte = Self.adultLine(for: plant) {
+                                // Sans `fixedSize`, la fiche (elle-même en
+                                // `fixedSize` vertical) mesurait cette ligne
+                                // sur une seule ligne et la tronquait : la
+                                // hauteur adulte disparaissait (A36).
                                 Text(adulte)
                                     .font(ArboreFont.scaled(size: 12, weight: .semibold))
                                     .foregroundColor(ArboreDesign.Colors.textPrimary)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityIdentifier(Self.adultLineIdentifier)
                             }
                             if let sun = translation?.sun?.lightType, !sun.isEmpty {
                                 PlantPanelFactRow(icon: "sun.max.fill", text: sun, color: ArboreDesign.Colors.accentGold)
@@ -4163,7 +4183,7 @@ struct PlantMinimapDetailPanel: View {
             // Close button
             Button { viewModel.deselectPlant() } label: {
                 Image(systemName: "xmark")
-                    .font(ArboreFont.scaled(size: 11, weight: .bold))
+                    .font(ArboreFont.icon("xmark", size: 11, weight: .bold, inside: 24))
                     .foregroundColor(ArboreDesign.Colors.textSecondary)
                     .frame(width: 24, height: 24)
                     .background(ArboreDesign.Colors.softSurface)
@@ -4173,6 +4193,10 @@ struct PlantMinimapDetailPanel: View {
         }
         .frame(maxWidth: .infinity)
         .fixedSize(horizontal: false, vertical: true)
+        // Conteneur nommé, enfants inchangés : scripts/verify-display y
+        // cherche les textes tronqués de la fiche ouverte.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(Self.identifier)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: viewModel.selectedPlantDetail?.id)
         .animation(.easeOut(duration: 0.2), value: viewModel.isLoadingPlantDetail)
     }

@@ -50,6 +50,69 @@ enum ArboreFont {
         return .system(size: metrics.scaledValue(for: size), weight: weight, design: design)
     }
 
+    /// Police d'un symbole SF posé dans un cadre de taille fixe (rond,
+    /// pastille) : il grandit avec le texte comme ``scaled(size:weight:design:relativeTo:)``,
+    /// mais s'arrête quand son dessin remplirait le cadre, au lieu d'être
+    /// rogné par lui (A35). Au réglage par défaut, rien ne change.
+    ///
+    /// - Parameters:
+    ///   - systemName: le symbole affiché ; sa forme fixe la taille où il tient.
+    ///   - cadre: côté du cadre, en points.
+    static func icon(
+        _ systemName: String,
+        size: CGFloat,
+        weight: Font.Weight = .regular,
+        design: Font.Design = .default,
+        inside cadre: CGFloat
+    ) -> Font {
+        let metrics = UIFontMetrics(forTextStyle: textStyle(forSize: size))
+        let taille = iconPointSize(systemName, size: size, scaledSize: metrics.scaledValue(for: size),
+                                   weight: weight, inside: cadre)
+        return .system(size: taille, weight: weight, design: design)
+    }
+
+    /// Part du cadre que le dessin du symbole peut occuper, sur sa plus grande
+    /// dimension : le reste est la marge qui sépare le symbole du bord du rond.
+    static let partDuCadreDesIcones: CGFloat = 0.72
+
+    /// Taille en points du symbole : `scaledSize`, plafonnée à la taille où son
+    /// dessin occupe ``partDuCadreDesIcones`` du cadre, jamais sous `size`.
+    /// Le dessin est mesuré sur le symbole lui-même (`UIImage`), car un
+    /// « ≡ » est bien plus large qu'un « ‹ » à la même taille de police.
+    static func iconPointSize(
+        _ systemName: String,
+        size: CGFloat,
+        scaledSize: CGFloat,
+        weight: Font.Weight = .regular,
+        inside cadre: CGFloat
+    ) -> CGFloat {
+        guard let dessin = glyphSize(systemName, pointSize: size, weight: weight),
+              dessin.width > 0, dessin.height > 0 else { return scaledSize }
+        let plafond = size * (cadre * partDuCadreDesIcones) / max(dessin.width, dessin.height)
+        return max(size, min(scaledSize, plafond))
+    }
+
+    /// Dimensions du dessin d'un symbole SF à une taille donnée, `nil` si le
+    /// symbole n'existe pas.
+    static func glyphSize(_ systemName: String, pointSize: CGFloat, weight: Font.Weight = .regular) -> CGSize? {
+        let configuration = UIImage.SymbolConfiguration(pointSize: pointSize, weight: symbolWeight(weight))
+        return UIImage(systemName: systemName, withConfiguration: configuration)?.size
+    }
+
+    private static func symbolWeight(_ weight: Font.Weight) -> UIImage.SymbolWeight {
+        switch weight {
+        case .ultraLight: return .ultraLight
+        case .thin: return .thin
+        case .light: return .light
+        case .medium: return .medium
+        case .semibold: return .semibold
+        case .bold: return .bold
+        case .heavy: return .heavy
+        case .black: return .black
+        default: return .regular
+        }
+    }
+
     /// Le style de texte natif dont la taille par défaut est la plus proche.
     ///
     /// Les seuils suivent les tailles d'iOS au réglage `.large` : caption2 11,

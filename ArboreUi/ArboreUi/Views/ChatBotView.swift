@@ -86,7 +86,7 @@ struct ChatBotView: View {
                             dismiss()
                         } label: {
                             Image(systemName: "xmark")
-                                .font(ArboreFont.scaled(size: 15, weight: .semibold))
+                                .font(ArboreFont.icon("xmark", size: 15, weight: .semibold, inside: 42))
                                 .foregroundColor(ArboreDesign.Colors.textPrimary)
                                 .frame(width: 42, height: 42)
                                 .background(ArboreDesign.Colors.softSurface)
@@ -115,7 +115,7 @@ struct ChatBotView: View {
                             activeConversationId = conv.id
                         } label: {
                             Image(systemName: "plus")
-                                .font(ArboreFont.scaled(size: 18, weight: .semibold))
+                                .font(ArboreFont.icon("plus", size: 18, weight: .semibold, inside: 42))
                                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                 .frame(width: 42, height: 42)
                                 .background(ArboreDesign.Colors.softSurface)
@@ -163,7 +163,7 @@ struct ChatBotView: View {
             Spacer()
 
             Image(systemName: "bubble.left.and.text.bubble.right")
-                .font(ArboreFont.scaled(size: 34, weight: .semibold))
+                .font(ArboreFont.icon("bubble.left.and.text.bubble.right", size: 34, weight: .semibold, inside: 64))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 64, height: 64)
                 .background(ArboreDesign.Colors.softSurface)
@@ -217,7 +217,7 @@ struct ChatBotView: View {
                         HStack(spacing: ArboreDesign.Spacing.md) {
                             // Icon badge matching SettingsRow style
                             Image(systemName: "bubble.left.fill")
-                                .font(ArboreFont.scaled(size: 15, weight: .semibold))
+                                .font(ArboreFont.icon("bubble.left.fill", size: 15, weight: .semibold, inside: 42))
                                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                                 .frame(width: 42, height: 42)
                                 .background(ArboreDesign.Colors.primaryGreen.opacity(0.14))
@@ -294,7 +294,7 @@ struct ChatBotView: View {
                         activeConversationId = nil
                     } label: {
                         Image(systemName: "chevron.left")
-                            .font(ArboreFont.scaled(size: 14, weight: .bold))
+                            .font(ArboreFont.icon("chevron.left", size: 14, weight: .bold, inside: 38))
                             .foregroundColor(ArboreDesign.Colors.textPrimary)
                             .frame(width: 38, height: 38)
                             .background(ArboreDesign.Colors.softSurface)
@@ -368,7 +368,7 @@ struct ChatBotView: View {
             Spacer()
 
             Image(systemName: "leaf.fill")
-                .font(ArboreFont.scaled(size: 28, weight: .semibold))
+                .font(ArboreFont.icon("leaf.fill", size: 28, weight: .semibold, inside: 56))
                 .foregroundColor(ArboreDesign.Colors.primaryGreen)
                 .frame(width: 56, height: 56)
                 .background(ArboreDesign.Colors.primaryGreen.opacity(0.14))
@@ -488,7 +488,7 @@ struct ChatBotView: View {
                         pendingImageData = nil
                     } label: {
                         Image(systemName: "xmark")
-                            .font(ArboreFont.scaled(size: 12, weight: .bold))
+                            .font(ArboreFont.icon("xmark", size: 12, weight: .bold, inside: 28))
                             .foregroundColor(ArboreDesign.Colors.textSecondary)
                             .frame(width: 28, height: 28)
                             .background(ArboreDesign.Colors.softSurface)
@@ -507,7 +507,7 @@ struct ChatBotView: View {
                 // Photo picker button
                 PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                     Image(systemName: "camera.fill")
-                        .font(ArboreFont.scaled(size: 16, weight: .semibold))
+                        .font(ArboreFont.icon("camera.fill", size: 16, weight: .semibold, inside: 40))
                         .foregroundColor(isTyping ? ArboreDesign.Colors.textMuted : ArboreDesign.Colors.primaryGreen)
                         .frame(width: 40, height: 40)
                         .background(ArboreDesign.Colors.softSurface)
@@ -727,7 +727,7 @@ struct ChatBubble: View {
             } else {
                 // Bot avatar
                 Image(systemName: "leaf.fill")
-                    .font(ArboreFont.scaled(size: 12, weight: .semibold))
+                    .font(ArboreFont.icon("leaf.fill", size: 12, weight: .semibold, inside: 28))
                     .foregroundColor(ArboreDesign.Colors.primaryGreen)
                     .frame(width: 28, height: 28)
                     .background(ArboreDesign.Colors.primaryGreen.opacity(0.14))

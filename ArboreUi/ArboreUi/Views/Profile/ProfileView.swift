@@ -145,7 +145,7 @@ struct ProfileView: View {
 
                     Button(action: { showImagePicker = true }) {
                         Image(systemName: "camera.fill")
-                            .font(ArboreFont.scaled(size: 15, weight: .bold))
+                            .font(ArboreFont.icon("camera.fill", size: 15, weight: .bold, inside: 36))
                             .foregroundColor(ArboreDesign.Colors.primaryGreen)
                             .frame(width: 36, height: 36)
                             .background(ArboreDesign.Colors.softSurface)
